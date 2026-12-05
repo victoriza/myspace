@@ -1,3 +1,4 @@
+import { skyHour } from './sun'
 /**
  * The home sky: colours, sun/moon and stars for any time of day.
  * Four looks (dawn, day, sunset, night) blend smoothly by the hour, so 19:30 and 20:30 look different.
@@ -74,7 +75,8 @@ const SUNRISE = 6.5
 const SUNSET_H = 20.5
 
 export function sceneAt(date: Date, horizon: number): SkyScene {
-  const hour = date.getHours() + date.getMinutes() / 60
+  // With a city, the clock is stretched so sunrise and sunset fall where the real ones do (see sun.ts).
+  const hour = skyHour(date)
   const look = lookAt(hour)
   const elevation = Math.sin((Math.PI * (hour - SUNRISE)) / (SUNSET_H - SUNRISE)) // 1 at midday, <0 at night
   const up = hour >= SUNRISE - 0.3 && hour <= SUNSET_H + 0.3

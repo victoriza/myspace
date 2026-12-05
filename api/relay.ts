@@ -8,7 +8,7 @@
  * Abuse protection (no keys, so it can't be perfect):
  * - only requests made by the app itself (same origin) are served;
  * - at most RATE_LIMIT requests per IP every RATE_WINDOW_MS (per server instance);
- * - only feeds, HTML and plain text, at most 3 MB, never private/internal addresses.
+ * - only feeds, HTML, JSON and plain text, at most 3 MB, never private/internal addresses.
  */
 
 const MAX_BYTES = 3 * 1024 * 1024
@@ -46,7 +46,8 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
-const ALLOWED_TYPES = /(xml|rss|atom|html|text\/plain)/i
+// JSON is for open-data agendas (Barcelona's "Esta semana" plans card).
+const ALLOWED_TYPES = /(xml|rss|atom|html|text\/plain|json)/i
 
 function isBlockedHost(hostname: string): boolean {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, '')

@@ -30,16 +30,30 @@ export async function mockNetwork(page: Page, now: number) {
     const target = new URL(route.request().url()).searchParams.get('url') ?? ''
     if (/youtube\.com/.test(target)) return route.fulfill({ status: 404, body: '' })
     const name = new URL(target).hostname
+    if (name === 'opendata-ajuntament.barcelona.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: agenda(now) })
     return route.fulfill({ status: 200, contentType: 'text/plain', body: rss(name, now) })
   })
   await page.route(/wikipedia\.org|wikimedia\.org|firebaseio\.com|favicon\.ico/, (route) => route.fulfill({ status: 404, body: '' }))
 }
 
+/** Barcelona's open agenda (Tu ciudad → "Esta semana"): a few plans around `now`. */
+function agenda(now: number): string {
+  const day = (d: number, h = 18) => new Date(now + d * 86_400_000).toISOString().slice(0, 11) + String(h).padStart(2, '0') + ':00:00'
+  const records = [
+    { register_id: '101', name: 'Fira de Santa Llúcia', institution_name: 'Pla de la Seu', secondary_filters_name: 'Fires', start_date: day(-8, 10), end_date: day(12, 20) },
+    { register_id: '102', name: 'Concert de Nadal a la Sagrada Família', institution_name: 'Sagrada Família', secondary_filters_name: 'Música', start_date: day(3), end_date: day(3, 20) },
+    { register_id: '103', name: 'Taller de ciència per a famílies', institution_name: 'CosmoCaixa', secondary_filters_name: 'Ciència', start_date: day(1, 11), end_date: day(1, 13) },
+  ]
+  return JSON.stringify({ success: true, result: { records } })
+}
+
 /** Skip onboarding: an existing person, in English, who has already seen what's new. */
-export async function seedReturningUser(page: Page, version: string) {
-  await page.addInitScript((v) => {
-    localStorage.setItem('sf.settings.v1', JSON.stringify({ onboarded: true, lang: 'en' }))
+export async function seedReturningUser(page: Page, version: string, extra: Record<string, unknown> = {}) {
+  await page.addInitScript(([v, more]) => {
+    if (localStorage.getItem('sf.e2e.seeded')) return
+    localStorage.setItem('sf.e2e.seeded', '1')
+    localStorage.setItem('sf.settings.v1', JSON.stringify({ onboarded: true, lang: 'en', ...(more as object) }))
     localStorage.setItem('sf.version.v1', JSON.stringify(v))
     localStorage.setItem('sf.install.v1', JSON.stringify({ state: 'done' }))
-  }, version)
+  }, [version, extra] as const)
 }

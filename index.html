@@ -11,7 +11,8 @@
     <!--/seo-head-->
     <script>
       // Evening theme before the first paint (no bright flash at night): same hours as the sky, or the phone's dark mode.
-      try { var h = new Date().getHours() + new Date().getMinutes() / 60; if (h >= 20.38 || h < 6.6 || matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'night' } catch (e) {}
+      // With a city (Personalizar → Tu ciudad) the night follows its real sunset: today's window is saved in sf.sky.v1.
+      try { var d = new Date(), h = d.getHours() + d.getMinutes() / 60, from = 20.38, to = 6.6, w = JSON.parse(localStorage.getItem('sf.sky.v1') || 'null'); if (w && w.day === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()) { from = w.from; to = w.to } if (h >= from || h < to || matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'night' } catch (e) {}
       // Returning visitors go straight to the app: hide the landing text until it starts.
       try { if (localStorage.getItem('sf.settings.v1')) document.documentElement.classList.add('returning') } catch (e) {}
     </script>

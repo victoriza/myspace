@@ -26,10 +26,13 @@ The feed day starts at 07:00 (`openHour` in settings).
 
 ## Sources
 
-All suggested sources live in one file: **[`src/lib/sources.ts`](src/lib/sources.ts)** (about 60: news, newsletters, pictures and YouTube channels).
+All suggested sources live in one file: **[`src/lib/sources.ts`](src/lib/sources.ts)** (about 70: news, newsletters, pictures and YouTube channels).
 Each entry has its name, language, type, interest (`topic`), angle (good news / progress / solution), feed URL,
 home page (`site`, used to find the feed again if the URL breaks), YouTube channel, whether it starts on, and how often it posts.
 The one-line description shown when choosing sources is in **[`src/lib/sourceInfo.ts`](src/lib/sourceInfo.ts)** (ES / EN / CA).
+
+Local sources carry a `city` (only Barcelona for now) and switch on with Customize → Your city.
+The "This week in Barcelona" plans come from the city's open agenda ([Open Data BCN](https://opendata-ajuntament.barcelona.cat/), CC BY 4.0) — see [`src/lib/plans.ts`](src/lib/plans.ts).
 
 Interests (14, in two groups) are in [`src/lib/types.ts`](src/lib/types.ts) (`INTEREST_GROUPS`).
 The bar for a new source: calm, evidence-based, a few posts a day at most, and it doesn't end up mostly in "Hidden today".
@@ -37,7 +40,7 @@ The bar for a new source: calm, evidence-based, a few posts a day at most, and i
 ## Tests
 
 - `npm test` — unit tests (Vitest): feed picking, filters, parsing, sky contrast every 15 minutes, speech helpers.
-- `npm run test:e2e` — browser tests (Playwright, phone size, mocked feeds): the home screen in **light and dark mode** at 7:30, 11:00, 15:00, 19:40 and 22:30. Text on the sky is checked by real pixel contrast (WCAG AA), cards and every other screen with axe. First time: `npx playwright install chromium`.
+- `npm run test:e2e` — browser tests (Playwright, phone size, mocked feeds): the home screen in **light and dark mode** at 7:30, 11:00, 15:00, 19:40 and 22:30, plus Your city (Barcelona's real sunset, the plans card). Text on the sky is checked by real pixel contrast (WCAG AA), cards and every other screen with axe. First time: `npx playwright install chromium`.
 
 ## Project layout
 

@@ -1,4 +1,5 @@
 import { lookAt, luminance } from './sky'
+import { saveNightWindow, skyHour } from './sun'
 
 /** Part of the day, for the greeting, the living logo and the warm palette. */
 export type DayPart = 'morning' | 'afternoon' | 'evening'
@@ -10,9 +11,9 @@ export function dayPart(date = new Date()): DayPart {
   return 'evening'
 }
 
-/** Night by the clock: the same moment the home sky's ground turns dark (≈ 20:23 → 6:36). */
+/** Night by the clock: the same moment the home sky's ground turns dark (≈ 20:23 → 6:36, or the city's real sun). */
 export function isNightAt(date = new Date()): boolean {
-  return luminance(lookAt(date.getHours() + date.getMinutes() / 60).ground) < 0.3
+  return luminance(lookAt(skyHour(date)).ground) < 0.3
 }
 
 const darkMode = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
@@ -20,18 +21,27 @@ const darkMode = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers
 /** The evening theme is on at night, or all day when the phone is in dark mode. */
 export const themeAt = (date = new Date()): 'day' | 'night' => (isNightAt(date) || darkMode() ? 'night' : 'day')
 
+let lastDay = ''
+/** Sets <html data-daypart/data-theme> and the status-bar colour for now (also right after the city changes). */
+export function applyDayPart() {
+  const today = new Date().toDateString()
+  if (today !== lastDay) {
+    lastDay = today
+    saveNightWindow()
+  }
+  const root = document.documentElement
+  root.dataset.daypart = dayPart()
+  const theme = themeAt()
+  if (root.dataset.theme !== theme) root.dataset.theme = theme
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'night' ? '#0C1129' : '#1E2952')
+}
+
 /**
  * Keeps <html data-daypart="…" data-theme="…"> in sync so CSS can warm the colours as the day goes on
  * and switch every screen to the evening theme with the sky. Also tints the phone's status bar.
  */
 export function trackDayPart(): () => void {
-  const apply = () => {
-    const root = document.documentElement
-    root.dataset.daypart = dayPart()
-    const theme = themeAt()
-    if (root.dataset.theme !== theme) root.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'night' ? '#0C1129' : '#1E2952')
-  }
+  const apply = applyDayPart
   apply()
   const id = setInterval(apply, 60 * 1000)
   const mq = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null

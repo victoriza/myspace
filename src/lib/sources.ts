@@ -74,10 +74,20 @@ export const SUGGESTED_SOURCES: Source[] = [
   { id: 'nasa-apod', name: 'NASA APOD', lang: 'en', type: 'picture', kind: 'rss', url: 'https://apod.nasa.gov/apod.rss', topic: 'space', defaultOn: true, often: 'daily' },
   { id: 'nasa-earth', name: 'NASA Earth Observatory', lang: 'en', type: 'picture', kind: 'rss', url: 'https://earthobservatory.nasa.gov/feeds/image-of-the-day.rss', site: 'https://earthobservatory.nasa.gov/', topic: 'planet', defaultOn: true, often: 'daily' },
   { id: 'wikipedia-potd', name: 'Wikipedia', lang: 'es', type: 'picture', kind: 'wikipedia', defaultOn: true, often: 'daily' },
+  // More pictures (v0.14: up to 6 a day). Weekly ones are kept for a week, so they still show up.
+  { id: 'nasa-iotd', name: 'NASA · Image of the Day', lang: 'en', type: 'picture', kind: 'rss', url: 'https://www.nasa.gov/feeds/iotd-feed/', site: 'https://www.nasa.gov/image-of-the-day/', topic: 'space', defaultOn: true, often: 'daily' },
+  { id: 'eso-potw', name: 'ESO · Picture of the Week', lang: 'en', type: 'picture', kind: 'rss', url: 'https://www.eso.org/public/images/potw/feed/', site: 'https://www.eso.org/public/images/potw/', topic: 'space', defaultOn: true, often: 'weekly' },
+  { id: 'hubble-potw', name: 'ESA/Hubble · Picture of the Week', lang: 'en', type: 'picture', kind: 'rss', url: 'https://esahubble.org/images/potw/feed/', site: 'https://esahubble.org/images/potw/', topic: 'space', defaultOn: true, often: 'weekly' },
+  { id: 'webb-potm', name: 'ESA/Webb · Picture of the Month', lang: 'en', type: 'picture', kind: 'rss', url: 'https://esawebb.org/images/potm/feed/', site: 'https://esawebb.org/images/potm/', topic: 'space', often: 'weekly' },
 
   // Tech
   { id: 'smashing', name: 'Smashing Magazine', lang: 'en', type: 'tech', kind: 'rss', url: 'https://www.smashingmagazine.com/feed/', topic: 'tech', onWithTopic: true, often: 'daily' },
   { id: 'hn', name: 'Hacker News', lang: 'en', type: 'tech', kind: 'hn', topic: 'tech', onWithTopic: true, often: 'daily' },
+
+  // Barcelona (v0.14) — on when the person picks Barcelona in Personalizar → Tu ciudad. Science and culture made here; no city-hall politics.
+  { id: 'isglobal', name: 'ISGlobal', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.isglobal.org/en/feeds/-/rss/all', site: 'https://www.isglobal.org/', topic: 'science', angle: 'progress', city: 'barcelona', often: 'few' },
+  { id: 'beteve-cultura', name: 'betevé · Cultura', lang: 'ca', type: 'news', kind: 'rss', url: 'https://beteve.cat/cultura/feed/', site: 'https://beteve.cat/cultura/', topic: 'culture', city: 'barcelona', often: 'daily' },
+  { id: 'ara-bsc', name: 'Ara · Barcelona Supercomputing Center', lang: 'en', type: 'news', kind: 'rss', url: 'https://en.ara.cat/rss/category/tag/1042176/', site: 'https://en.ara.cat/etiquetes/barcelona-supercomputing-center/', topic: 'science', city: 'barcelona', often: 'weekly' },
 
   // YouTube channels
   { id: 'yt-kurzgesagt', name: 'Kurzgesagt', lang: 'en', type: 'video', kind: 'youtube', channelId: 'UCsXVk37bltHxD1rDPwtNM8Q', topic: 'science', defaultOn: true, often: 'weekly' },
@@ -129,7 +139,7 @@ export function sourcesForTopic(topic: Topic, lang: Lang): string[] {
 }
 
 /** All suggested sources of a topic. */
-export const allSourcesOfTopic = (topic: Topic): string[] => SUGGESTED_SOURCES.filter((s) => s.topic === topic).map((s) => s.id)
+export const allSourcesOfTopic = (topic: Topic): string[] => SUGGESTED_SOURCES.filter((s) => s.topic === topic && !s.city).map((s) => s.id)
 
 /** Interest a topic belongs to (since v0.10 every topic is its own interest). */
 export const interestOf = (topic: Topic): Topic => topic
@@ -146,6 +156,25 @@ export function interestPatch(settings: Settings, interest: Topic): Pick<Setting
   }
   const remove = new Set(allSourcesOfTopic(interest))
   return { topicsOff: [...off, interest], enabledSources: settings.enabledSources.filter((id) => !remove.has(id)) }
+}
+
+/** The local sources of a city (empty for cities without any). */
+export const citySourceIds = (city?: string): string[] => (city ? SUGGESTED_SOURCES.filter((s) => s.city === city).map((s) => s.id) : [])
+
+/** True for a source that belongs to a city (shown with the city's tag, capped per day). */
+export const isLocalSource = (id: string): boolean => !!sourceMeta(id)?.city
+
+/**
+ * Settings change for Personalizar → Tu ciudad: picking a city (or none) swaps the local sources,
+ * and switching "Fuentes de <city>" on/off adds or removes them.
+ */
+export function cityPatch(settings: Settings, change: { city?: string | null; cityNews?: boolean }): Partial<Settings> {
+  const city = change.city === undefined ? settings.city : change.city ?? undefined
+  const news = change.cityNews ?? settings.cityNews ?? true
+  const allLocal = new Set(SUGGESTED_SOURCES.filter((s) => s.city).map((s) => s.id))
+  const keep = settings.enabledSources.filter((id) => !allLocal.has(id))
+  const add = news ? citySourceIds(city) : []
+  return { city, cityNews: news, enabledSources: [...new Set([...keep, ...add])] }
 }
 
 /** Language of an item's text when it differs from the app's (so screen readers pronounce it right). */

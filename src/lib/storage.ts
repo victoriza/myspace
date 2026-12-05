@@ -1,5 +1,6 @@
 import { defaultEnabledSources, SUGGESTED_SOURCES, V01_SOURCE_IDS } from './sources'
 import type { HiddenItem } from './feed'
+import type { PlansCard } from './plans'
 import { DEFAULT_TOPICS_OFF, INTERESTS, V09_INTERESTS, type FeedItem, type Lang, type Settings, type Topic } from './types'
 
 /** Small wrapper around localStorage that never throws (private mode, quota, etc.). */
@@ -32,6 +33,8 @@ const K = {
   durations: 'sf.durations.v1',
   lastVersion: 'sf.version.v1',
   closedDay: 'sf.closed.v1',
+  plans: 'sf.plans.v1',
+  sky: 'sf.sky.v1',
 }
 
 export function detectLang(): Lang {
@@ -132,6 +135,10 @@ export function saveCache(c: SourceCache) {
   for (const entry of Object.values(c)) entry.items = entry.items.slice(0, 15)
   write(K.cache, c)
 }
+
+/** The "Esta semana" plans card (Tu ciudad), kept for its half-week. */
+export const loadPlans = () => read<PlansCard | null>(K.plans, null)
+export const savePlans = (p: PlansCard | null) => write(K.plans, p)
 
 export const loadChannelIds = () => read<Record<string, string>>(K.channels, {})
 export const saveChannelIds = (c: Record<string, string>) => write(K.channels, c)

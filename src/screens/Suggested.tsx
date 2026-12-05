@@ -4,6 +4,7 @@ import { SourceIcon } from '../components/bits'
 import { Header, hostOf, Icon, TypeTag } from '../components/ui'
 import { SOURCE_INFO } from '../lib/sourceInfo'
 import { interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
+import { cityById } from '../lib/sun'
 import { INTEREST_GROUPS, INTERESTS, type Lang, type Source, type Topic } from '../lib/types'
 import { back, go } from '../router'
 import { useApp } from '../state'
@@ -73,8 +74,10 @@ function SourcesStep({ firstRun, interestsOn, onTopics, start }: { firstRun: boo
     updateSettings({ enabledSources: [...next] })
   }
 
-  const groups = interestsOn
-    .map((topic) => ({ id: topic as string, label: t(`interests.${topic}`), list: SUGGESTED_SOURCES.filter((s) => s.topic === topic && s.type !== 'picture' && readable(s)) }))
+  // Local sources only show for the city the person picked (Personalizar → Tu ciudad), in its own group.
+  const city = cityById(settings.city)
+  const groups = (city ? [{ id: 'city', label: city.name, list: SUGGESTED_SOURCES.filter((s) => s.city === city.id) }] : [])
+    .concat(interestsOn.map((topic) => ({ id: topic as string, label: t(`interests.${topic}`), list: SUGGESTED_SOURCES.filter((s) => s.topic === topic && !s.city && s.type !== 'picture' && readable(s)) })))
     .concat([{ id: 'pictures', label: t('interests.pictures'), list: SUGGESTED_SOURCES.filter((s) => s.type === 'picture' && (!s.topic || interestsOn.includes(s.topic))) }])
     .filter((g) => g.list.length)
 

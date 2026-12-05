@@ -30,7 +30,7 @@ export function LivingLogo() {
 }
 
 /** "Good morning ☀️" + a short line, by time of day. */
-export function Greeting() {
+export function Greeting({ place }: { place?: string }) {
   const { t } = useTranslation()
   const part = dayPart()
   return (
@@ -40,6 +40,12 @@ export function Greeting() {
         {part !== 'afternoon' ? <span aria-hidden="true">{part === 'morning' ? ' ☀️' : ' 🌙'}</span> : null}
       </p>
       <p className="greeting-line muted small">{t(`greeting.${part}Line`)}</p>
+      {place ? (
+        <p className="greeting-line greeting-place muted small">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+          {place}
+        </p>
+      ) : null}
     </div>
   )
 }

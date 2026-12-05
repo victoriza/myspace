@@ -11,13 +11,15 @@ const now = Date.UTC(2026, 10, 16, 10)
 const H = 60 * 60 * 1000
 
 const LONG = Array.from({ length: 60 }, (_, k) => 'word' + k).join(' ')
+/** A preview whose full text in the feed is 440 words ≈ 2 min. */
+const TWO_MIN = 440
 function item(i: number, over: Partial<FeedItem> = {}): FeedItem {
   return { id: 'i' + i, sourceId: 's' + (i % 3), sourceName: 'S', type: 'news', title: 'Calm title ' + i, link: 'https://x/' + i, date: now - i * H, summary: LONG, ...over }
 }
 
 describe('feed pipeline', () => {
   it('caps items per source and fills the time budget', () => {
-    const items = Array.from({ length: 30 }, (_, i) => item(i)) // summary-only news ≈ 2 min each
+    const items = Array.from({ length: 30 }, (_, i) => item(i, { words: TWO_MIN })) // 440 words ≈ 2 min each
     expect(pickDaily(items, 30).length).toBe(9) // 3 sources × 3 each = 18 min
     expect(totalMinutes(pickDaily(items, 10))).toBeLessThanOrEqual(10)
     expect(pickDaily(items, 10).length).toBe(5)
@@ -26,7 +28,7 @@ describe('feed pipeline', () => {
   it('allows at most 2 videos a day and skips items that do not fit', () => {
     const videos = Array.from({ length: 5 }, (_, i) => item(i, { type: 'video', sourceId: 'v' + i }))
     const long = item(10, { sourceId: 'long', content: '<p>' + 'word '.repeat(220 * 15) + '</p>' }) // 15 min read
-    const short = item(11, { sourceId: 'short' })
+    const short = item(11, { sourceId: 'short', words: TWO_MIN })
     const picked = pickDaily([...videos, long, short], 30)
     expect(picked.filter((i) => i.type === 'video').length).toBe(2) // 20 min
     expect(picked.map((i) => i.id)).toContain('i11') // 2 min still fits
@@ -34,23 +36,38 @@ describe('feed pipeline', () => {
     expect(estimateMinutes(long)).toBe(15)
   })
 
-  it('keeps at least 2 pictures a day, one per source first, even when newer news fills the budget', () => {
-    const news = Array.from({ length: 30 }, (_, i) => item(i, { sourceId: 'n' + (i % 10) }))
-    const pics = [
-      item(40, { type: 'picture', sourceId: 'wiki' }),
-      item(41, { type: 'picture', sourceId: 'wiki' }),
-      item(42, { type: 'picture', sourceId: 'apod' }),
-    ]
-    const picked = pickDaily([...news, ...pics], 10)
-    const pictures = picked.filter((i) => i.type === 'picture')
-    expect(pictures.length).toBe(2)
-    expect(new Set(pictures.map((p) => p.sourceId)).size).toBe(2)
-    expect(totalMinutes(picked)).toBeLessThanOrEqual(10)
+  it('reserves up to 6 pictures a day (3 on a 10-minute day), one per source first, even when newer news fills the budget', () => {
+    const news = Array.from({ length: 30 }, (_, i) => item(i, { sourceId: 'n' + (i % 10), words: TWO_MIN }))
+    const pics = ['wiki', 'wiki', 'apod', 'apod', 'eso', 'nasa', 'hubble', 'earth', 'earth'].map((src, k) => item(40 + k, { type: 'picture', sourceId: src }))
+    const day20 = pickDaily([...news, ...pics], 20).filter((i) => i.type === 'picture')
+    expect(day20.length).toBe(6)
+    expect(new Set(day20.map((p) => p.sourceId)).size).toBe(6) // six different sources before any repeats
+    const day10 = pickDaily([...news, ...pics], 10)
+    expect(day10.filter((i) => i.type === 'picture').length).toBe(3)
+    expect(totalMinutes(day10)).toBeLessThanOrEqual(10)
+  })
+
+  it('counts a preview by its words (not a flat 2 min), and never two pictures in a row', () => {
+    expect(estimateMinutes(item(1, { words: 80 }))).toBe(0.5) // a short preview: "Breve"
+    expect(estimateMinutes(item(1, { words: 660 }))).toBe(3)
+    const news = Array.from({ length: 8 }, (_, i) => item(i, { sourceId: 'n' + i }))
+    const pics = Array.from({ length: 4 }, (_, k) => item(20 + k, { type: 'picture', sourceId: 'p' + k, date: now }))
+    const order = orderMixed([...news, ...pics]).map((i) => i.type)
+    for (let k = 1; k < order.length; k++) expect(order[k] === 'picture' && order[k - 1] === 'picture').toBe(false)
+    expect(order.slice(0, 3).filter((t) => t === 'picture').length).toBeLessThanOrEqual(1) // spread out, not bunched at the top
+  })
+
+  it('keeps local sources (Tu ciudad) to 3 a day', () => {
+    const local = Array.from({ length: 6 }, (_, i) => item(i, { sourceId: 'bcn' + i, words: 220 }))
+    const other = Array.from({ length: 6 }, (_, i) => item(10 + i, { sourceId: 'o' + i, words: 220 }))
+    const picked = pickDaily([...local, ...other], 30, () => undefined, (i) => i.sourceId.startsWith('bcn'))
+    expect(picked.filter((i) => i.sourceId.startsWith('bcn')).length).toBe(3)
+    expect(picked.length).toBe(9)
   })
 
   it('keeps any one topic under ~40% of the reading time', () => {
-    const science = Array.from({ length: 12 }, (_, i) => item(i, { sourceId: 'sci' + i }))
-    const progress = Array.from({ length: 12 }, (_, i) => item(20 + i, { sourceId: 'prog' + i }))
+    const science = Array.from({ length: 12 }, (_, i) => item(i, { sourceId: 'sci' + i, words: TWO_MIN }))
+    const progress = Array.from({ length: 12 }, (_, i) => item(20 + i, { sourceId: 'prog' + i, words: TWO_MIN }))
     const topic = (i: FeedItem): Topic => (i.sourceId.startsWith('sci') ? 'science' : 'progress')
     const picked = pickDaily([...science, ...progress], 20, topic)
     const sciMinutes = totalMinutes(picked.filter((i) => topic(i) === 'science'))
@@ -81,8 +98,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.13.0', '0.12.3'])
-    expect(notesSince('0.13.0')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.14.0', '0.13.0'])
+    expect(notesSince('0.14.0')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -235,13 +252,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Space Feed 0.13.0 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Space Feed 0.14.0 · ca · about')
     expect(landingUrl('es')).toBe('https://myspace.victoriza.com/')
     expect(landingUrl('ca')).toBe('https://myspace.victoriza.com/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.13.0', '0.12.3'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.14.0', '0.13.0'])
   })
 })
 

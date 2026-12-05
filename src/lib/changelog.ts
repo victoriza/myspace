@@ -6,6 +6,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.14.0',
+    notes: {
+      es: ['Tu ciudad (en Personalizar): fuentes de Barcelona, tres planes tranquilos cada lunes y jueves, y un cielo que sigue el amanecer y el atardecer reales.', 'El tiempo del día es más honesto: un resumen corto cuenta lo que tardas en leerlo («Breve»), no 2 minutos.', 'Hasta 6 imágenes al día, repartidas por el feed, con fotos nuevas de la NASA, el ESO y el Hubble.'],
+      en: ['Your city (in Customize): sources from Barcelona, three calm plans every Monday and Thursday, and a sky that follows the real sunrise and sunset.', 'The day’s time is more honest: a short preview counts as what it takes to read (“Short”), not 2 minutes.', 'Up to 6 pictures a day, spread through the feed, with new ones from NASA, ESO and Hubble.'],
+      ca: ['La teva ciutat (a Personalitzar): fonts de Barcelona, tres plans tranquils cada dilluns i dijous, i un cel que segueix la sortida i la posta de sol reals.', 'El temps del dia és més honest: un resum curt compta el que trigues a llegir-lo («Breu»), no 2 minuts.', 'Fins a 6 imatges al dia, repartides pel feed, amb fotos noves de la NASA, l’ESO i el Hubble.'],
+    },
+  },
+  {
     version: '0.13.0',
     notes: {
       es: ['Contamos visitas a la web de forma anónima y sin cookies (Vercel Analytics), para saber si Space Feed le sirve a alguien. Nunca qué lees: eso sigue solo en tu móvil.'],

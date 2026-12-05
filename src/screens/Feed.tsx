@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { BottomNav, Icon, TypeTag } from '../components/ui'
 import { Picture, SourceIcon, sourceSite, useOnline, videoLength } from '../components/bits'
 import { useInstallOffer } from '../lib/install'
@@ -9,7 +10,10 @@ import { UpdateBar, WhatsNew } from '../components/Updates'
 import { Greeting, LivingLogo, MiniLoader, Preparing } from '../components/Cosy'
 import { SkyBackdrop } from '../components/Sky'
 import { sceneAt, skyColorAt, skyText } from '../lib/sky'
-import { totalMinutes } from '../lib/feed'
+import { estimateMinutes, totalMinutes } from '../lib/feed'
+import { PLANS_MINUTES } from '../lib/plans'
+import { PlansCardView } from '../components/Plans'
+import { cityById, clock, skyPlace, sunTimes } from '../lib/sun'
 import { timeAgo } from '../lib/time'
 import type { ContentType, FeedItem } from '../lib/types'
 import { go } from '../router'
@@ -18,7 +22,7 @@ import { useApp } from '../state'
 
 export function Feed() {
   const { t, i18n } = useTranslation()
-  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen } = useApp()
+  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, plans, markPlansSeen, settings } = useApp()
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
   const [preparing, setPreparing] = useState(() => feedChanged())
   const [revealed, setRevealed] = useState(false)
@@ -52,7 +56,12 @@ export function Feed() {
   const old = inFilter.filter((i) => seenAtOpen[i.id])
   const newCount = inFilter.filter((i) => !seen[i.id]).length
   const allFresh = items.filter((i) => !seen[i.id])
-  const allDone = items.length > 0 && allFresh.length === 0
+  // "Esta semana en <city>" (Tu ciudad): shown with "Todo", until a plan or link is tapped.
+  const [plansSeenAtOpen] = useState(() => !!plans?.seen)
+  const showPlans = !!plans && filter === 'all'
+  const plansFresh = showPlans && !plansSeenAtOpen
+  const plansNew = plans && !plans.seen ? 1 : 0
+  const allDone = items.length > 0 && allFresh.length === 0 && !plansNew
 
   const { heroRef, chipsRef, sentinelRef, horizon, stuck, chipsH } = useHorizon(`${presentTypes.length > 1}-${items.length > 0}`)
   const [now, setNow] = useState(() => new Date())
@@ -83,7 +92,7 @@ export function Feed() {
         </div>
       </div>
 
-      <Greeting />
+      <Greeting place={placeLine(settings.city, now, t)} />
       <UpdateBar />
       </header>
 
@@ -102,7 +111,7 @@ export function Feed() {
       {items.length ? (
         <div className="status-row">
           <span className="muted small">
-            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · {t('feed.newCount', { count: newCount })}
+            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items, plans ? PLANS_MINUTES : 0) })}</strong> · {t('feed.newCount', { count: newCount + (filter === 'all' ? plansNew : 0) })}
           </span>
         </div>
       ) : null}
@@ -120,17 +129,21 @@ export function Feed() {
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
         {fresh.map((item, i) => (
-          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} />
+          <FragmentWithPlans key={item.id} after={plansFresh && i === Math.min(1, fresh.length - 1) && plans ? <PlansCardView card={plans} seen={!!plans.seen} onOpen={markPlansSeen} arriveIndex={arrive ? i + 1 : undefined} /> : null}>
+            <Card item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} />
+          </FragmentWithPlans>
         ))}
-        {old.length ? (
+        {plansFresh && !fresh.length && plans ? <PlansCardView card={plans} seen={!!plans.seen} onOpen={markPlansSeen} /> : null}
+        {old.length || (showPlans && plansSeenAtOpen) ? (
           <>
             <button className="seen-toggle" aria-expanded={showOld} aria-controls="seen-earlier" onClick={() => setShowOld((v) => !v)}>
               <span className="seen-toggle-line" aria-hidden="true" />
-              <span>{showOld ? t('feed.seenHide') : t('feed.seenToggle', { count: old.length })}</span>
+              <span>{showOld ? t('feed.seenHide') : t('feed.seenToggle', { count: old.length + (showPlans && plansSeenAtOpen ? 1 : 0) })}</span>
               <span className={`seen-toggle-chev${showOld ? ' open' : ''}`} aria-hidden="true">{Icon.chevron}</span>
               <span className="seen-toggle-line" aria-hidden="true" />
             </button>
             <div id="seen-earlier" className="stack-tight" hidden={!showOld}>
+              {showOld && showPlans && plansSeenAtOpen && plans ? <PlansCardView card={plans} seen onOpen={() => {}} /> : null}
               {showOld ? old.map((item) => <Card key={item.id} item={item} isSeen seenBefore />) : null}
             </div>
           </>
@@ -240,7 +253,13 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
   )
   // One quiet label per card: the angle for news (good news · progress · solution), otherwise the type.
   const tag = angle && item.type !== 'video' && item.type !== 'picture' ? <span className={`angle angle-${angle}`}>{t(`angles.${angle}`)}</span> : <TypeTag type={item.type} />
-  const top = <span className="card-top">{tag}{seenMark}</span>
+  // Local sources (Tu ciudad) also carry the city's name.
+  const city = cityById(sourceMeta(item.sourceId)?.city)
+  const cityTag = city ? <span className="angle angle-city">{city.name}</span> : null
+  // Reading time for text: "Breve" for a short preview, otherwise minutes (v0.14).
+  const mins = item.type === 'video' || item.type === 'picture' ? null : estimateMinutes(item)
+  const length = mins === null ? null : <span className="card-len">{mins < 1 ? t('feed.brief') : t('feed.minRead', { count: Math.round(mins) })}</span>
+  const top = <span className="card-top">{cityTag}{tag}{length}{seenMark}</span>
   const byline = (
     <span className="byline">
       <SourceIcon name={item.sourceName} host={sourceSite(item)} />
@@ -286,4 +305,25 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
       {byline}
     </button>
   )
+}
+
+function FragmentWithPlans({ children, after }: { children: ReactNode; after: ReactNode }) {
+  return (
+    <>
+      {children}
+      {after}
+    </>
+  )
+}
+
+/** "Barcelona · sol hasta las 17:25" under the greeting, when a city is picked and the sky follows it. */
+function placeLine(cityId: string | undefined, now: Date, t: TFunction): string | undefined {
+  const city = cityById(cityId)
+  if (!city) return undefined
+  const sun = skyPlace() ? sunTimes(now, city.lat, city.lon) : null
+  if (!sun) return city.name
+  const h = now.getHours() + now.getMinutes() / 60
+  if (h < sun.rise) return t('city.lineRise', { city: city.name, time: clock(sun.rise) })
+  if (h < sun.set) return t('city.lineSet', { city: city.name, time: clock(sun.set) })
+  return t('city.lineNight', { city: city.name, time: clock(sun.set) })
 }

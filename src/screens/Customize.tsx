@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { BottomNav, Icon, Segmented, Switch } from '../components/ui'
-import { interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
+import { useState } from 'react'
+import { cityPatch, citySourceIds, interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
+import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
 import { CONTENT_TYPES, INTEREST_GROUPS, type Lang, type Topic } from '../lib/types'
 import { go } from '../router'
 import { useApp } from '../state'
@@ -17,7 +19,7 @@ export function Customize() {
   // Switching an interest on/off switches its suggested sources together.
   const toggleInterest = (interest: Topic) => change(interestPatch(settings, interest))
   // How many suggested sources (that you can read) each interest brings.
-  const available = (topic: Topic) => SUGGESTED_SOURCES.filter((s) => s.topic === topic && readableIn(s.lang, settings.lang)).length
+  const available = (topic: Topic) => SUGGESTED_SOURCES.filter((s) => s.topic === topic && !s.city && readableIn(s.lang, settings.lang)).length
 
   return (
     <div className="screen with-nav">
@@ -65,6 +67,8 @@ export function Customize() {
           <p className="muted small">{t('interests.help')}</p>
         </div>
 
+        <CitySection change={change} />
+
         <h2 className="section-label">{t('customize.language')}</h2>
         <div className="card pad-card">
           <Segmented<Lang>
@@ -94,5 +98,75 @@ export function Customize() {
       </main>
       <BottomNav active="customize" />
     </div>
+  )
+}
+
+/**
+ * Tu ciudad: a little of what's near. Picked by hand (the phone's location is never used).
+ * Local sources and the plans card exist for Barcelona; any city can set the real sky.
+ */
+function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof useApp>['updateSettings']>[0]) => void }) {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const city = cityById(settings.city)
+  const [other, setOther] = useState(() => !!city && city.id !== 'barcelona')
+  const pick = (id: string | null) => change(cityPatch(settings, { city: id }))
+  const hasLocal = !!city && citySourceIds(city.id).length > 0
+  const sun = city ? sunTimes(new Date(), city.lat, city.lon) : null
+  const mode = !city ? 'none' : other || city.id !== 'barcelona' ? 'other' : 'barcelona'
+  return (
+    <>
+      <h2 className="section-label" id="city-title">{t('city.title')}</h2>
+      <section className="card pad-card stack-tight" aria-labelledby="city-title">
+        <p className="muted small">{t('city.intro')}</p>
+        <div className="interest-chips" role="radiogroup" aria-labelledby="city-title">
+          <button role="radio" aria-checked={mode === 'none'} className={`chip interest ${mode === 'none' ? 'on' : ''}`} onClick={() => { setOther(false); pick(null) }}>{t('city.none')}</button>
+          <button role="radio" aria-checked={mode === 'barcelona'} className={`chip interest ${mode === 'barcelona' ? 'on' : ''}`} onClick={() => { setOther(false); pick('barcelona') }}>Barcelona</button>
+          <button role="radio" aria-checked={mode === 'other'} className={`chip interest ${mode === 'other' ? 'on' : ''}`} onClick={() => setOther(true)}>{t('city.other')}</button>
+        </div>
+        {mode === 'other' || other ? (
+          <label className="city-select">
+            <span className="small">{t('city.pick')}</span>
+            <select value={city && city.id !== 'barcelona' ? city.id : ''} onChange={(e) => pick(e.target.value || null)}>
+              <option value="">—</option>
+              {CITIES.filter((c) => c.id !== 'barcelona').map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {city ? (
+          <div className="list city-rows">
+            {hasLocal ? (
+              <>
+                <div className="row">
+                  <span className="row-text">
+                    <span className="row-title">{t('city.news', { city: city.name })}</span>
+                    <span className="muted small">{t('city.newsHelp')}</span>
+                  </span>
+                  <Switch label={t('city.news', { city: city.name })} checked={settings.cityNews !== false} onChange={(v) => change(cityPatch(settings, { cityNews: v }))} />
+                </div>
+                <div className="row">
+                  <span className="row-text">
+                    <span className="row-title">{t('city.plans')}</span>
+                    <span className="muted small">{t('city.plansHelp')}</span>
+                  </span>
+                  <Switch label={t('city.plans')} checked={settings.cityPlans !== false} onChange={(v) => change({ cityPlans: v })} />
+                </div>
+              </>
+            ) : (
+              <p className="muted small">{t('city.noLocal', { city: city.name })}</p>
+            )}
+            <div className="row">
+              <span className="row-text">
+                <span className="row-title">{t('city.sky')}</span>
+                <span className="muted small">{sun ? t('city.skyHelp', { city: city.name, rise: clock(sun.rise), set: clock(sun.set) }) : t('city.skyNone')}</span>
+              </span>
+              <Switch label={t('city.sky')} checked={settings.citySky !== false} onChange={(v) => change({ citySky: v })} />
+            </div>
+          </div>
+        ) : null}
+      </section>
+    </>
   )
 }

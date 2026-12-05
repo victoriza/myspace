@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import { SourceIcon } from '../components/bits'
 import { Header, hostOf, Switch, TypeTag } from '../components/ui'
 import { sourceTopics } from '../lib/feed'
+import { cityById } from '../lib/sun'
 import { loadCache, type SourceCache } from '../lib/storage'
 import { timeAgo } from '../lib/time'
 import { INTERESTS, type Lang, type Source, type Topic } from '../lib/types'
@@ -54,7 +55,10 @@ export function Sources() {
   const groups: Group[] = []
   const add = (id: string, label: string, list: Source[]) => list.length && groups.push({ id, label, list })
   add('custom', t('interests.yours'), shown.filter((s) => s.custom && !s.topic))
-  INTERESTS.forEach((topic: Topic) => add(topic, t(`interests.${topic}`), shown.filter((s) => s.type !== 'picture' && topicOf(s.id) === topic && !(s.custom && !s.topic))))
+  // Local sources (Personalizar → Tu ciudad) get the city's own group.
+  const city = cityById(settings.city)
+  if (city) add('city', city.name, shown.filter((s) => s.city === city.id))
+  INTERESTS.forEach((topic: Topic) => add(topic, t(`interests.${topic}`), shown.filter((s) => s.type !== 'picture' && !s.city && topicOf(s.id) === topic && !(s.custom && !s.topic))))
   add('pictures', t('interests.pictures'), shown.filter((s) => s.type === 'picture'))
   const placed = new Set(groups.flatMap((g) => g.list.map((s) => s.id)))
   add('other', t('interests.yours'), shown.filter((s) => !placed.has(s.id)))

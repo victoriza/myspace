@@ -60,6 +60,8 @@ export interface Source {
   onWithTopic?: boolean
   /** Roughly how often it posts. */
   often?: 'daily' | 'few' | 'weekly'
+  /** Local source: on when the person picks this city in Personalizar → Tu ciudad (see sun.ts CITIES). */
+  city?: string
 }
 
 export interface FeedItem {
@@ -111,4 +113,12 @@ export interface Settings {
   knownInterests?: Topic[]
   /** Hour of the day when tomorrow's feed opens. */
   openHour: number
+  /** Personalizar → Tu ciudad: a city id from CITIES (picked by hand; the phone's location is never used). */
+  city?: string
+  /** With a city: its local sources (only cities that have them). Default on. */
+  cityNews?: boolean
+  /** With a city: the "Esta semana" plans card (only cities that have it). Default on. */
+  cityPlans?: boolean
+  /** With a city: the sky and the evening theme follow its real sunrise and sunset. Default on. */
+  citySky?: boolean
 }

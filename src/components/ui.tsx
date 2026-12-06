@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { back, go } from '../router'
 import { hasCityTab } from '../lib/cityweek'
 import { useApp } from '../state'
+import { SkyStrip, useNow } from './Sky'
+import { SKY_SUNRISE, SKY_SUNSET, skyHour } from '../lib/sun'
 import type { ContentType, Lang } from '../lib/types'
 
 export const Icon = {
@@ -34,13 +36,15 @@ export function TypeTag({ type }: { type: ContentType }) {
 export function Header({ title, onBack = back, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <header className="sub-header">
-      <button className="icon-btn" aria-label={t('nav.back')} onClick={onBack}>
-        {Icon.back}
-      </button>
-      <h1>{title}</h1>
-      {right ? <div className="sub-header-right">{right}</div> : null}
-    </header>
+    <SkyStrip height={100}>
+      <header className="sub-header on-strip">
+        <button className="icon-btn" aria-label={t('nav.back')} onClick={onBack}>
+          {Icon.back}
+        </button>
+        <h1>{title}</h1>
+        {right ? <div className="sub-header-right">{right}</div> : null}
+      </header>
+    </SkyStrip>
   )
 }
 
@@ -55,6 +59,7 @@ export function BottomNav({ active }: { active: 'feed' | 'city' | 'customize' | 
   ]
   return (
     <nav className={`bottom-nav${tabs.length > 3 ? ' four' : ''}`} aria-label="Main">
+      <DayArc />
       {tabs.map((tab) => (
         <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => go(...tab.path)}>
           {tab.icon}
@@ -62,6 +67,32 @@ export function BottomNav({ active }: { active: 'feed' | 'city' | 'customize' | 
         </button>
       ))}
     </nav>
+  )
+}
+
+/**
+ * v0.16 — the day's arc over the bottom bar: a fine dotted line from sunrise to sunset with the sun where it
+ * is now (the city's real sun when there is one); at night the moon crosses it. Decorative: no numbers, no labels.
+ */
+export function DayArc() {
+  const now = useNow(5 * 60_000)
+  const h = skyHour(now)
+  const day = h >= SKY_SUNRISE && h <= SKY_SUNSET
+  const t = day ? (h - SKY_SUNRISE) / (SKY_SUNSET - SKY_SUNRISE) : (((h - SKY_SUNSET + 24) % 24) / (24 - (SKY_SUNSET - SKY_SUNRISE)))
+  const x = 4 + 92 * t
+  const y = 19 - 13 * Math.sin(Math.PI * t)
+  return (
+    <svg className="day-arc" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M4 19 Q 50 -7 96 19" vectorEffect="non-scaling-stroke" />
+      {day ? (
+        <>
+          <ellipse className="arc-halo" cx={x} cy={y} rx="2.4" ry="9" />
+          <ellipse className="arc-sun" cx={x} cy={y} rx="1.2" ry="4.5" />
+        </>
+      ) : (
+        <ellipse className="arc-moon" cx={x} cy={y} rx="1.1" ry="4.2" />
+      )}
+    </svg>
   )
 }
 

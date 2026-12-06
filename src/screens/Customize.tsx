@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { SkyStrip } from '../components/Sky'
 import { BottomNav, Icon, Segmented, Switch } from '../components/ui'
 import { hasCityTab } from '../lib/cityweek'
 import { useState } from 'react'
@@ -24,10 +25,12 @@ export function Customize() {
 
   return (
     <div className="screen with-nav">
-      <header className="top-header">
-        <h1>{t('customize.title')}</h1>
-        <p className="muted small">{t('customize.subtitle')}</p>
-      </header>
+      <SkyStrip height={136}>
+        <header className="top-header on-strip">
+          <h1>{t('customize.title')}</h1>
+          <p className="small strip-sub">{t('customize.subtitle')}</p>
+        </header>
+      </SkyStrip>
 
       <main className="stack">
         <h2 className="section-label">{t('customize.whatsIn')}</h2>
@@ -173,6 +176,13 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
             ) : (
               <p className="muted small">{t('city.noLocal', { city: city.name })}</p>
             )}
+            <div className="row">
+              <span className="row-text">
+                <span className="row-title">{t('city.weather')}</span>
+                <span className="muted small">{t('city.weatherHelp')}</span>
+              </span>
+              <Switch label={t('city.weather')} checked={settings.cityWeather !== false} onChange={(v) => updateSettings({ cityWeather: v }, { silent: true })} />
+            </div>
             <div className="row">
               <span className="row-text">
                 <span className="row-title">{t('city.sky')}</span>

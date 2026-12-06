@@ -12,6 +12,7 @@ import { Done } from './screens/Done'
 import { Feed } from './screens/Feed'
 import { Filters } from './screens/Filters'
 import { Loading } from './screens/Loading'
+import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
 import { More } from './screens/More'
 import { Sources } from './screens/Sources'
@@ -21,17 +22,24 @@ import { Why } from './screens/Why'
 import { useApp } from './state'
 
 const SPLASH_MIN_MS = 1800
+/** Long enough for the sun to clear the waves; a tap skips it. */
+const MORNING_MIN_MS = 2600
 
 export default function App() {
   const route = useRoute()
   const { settings, refresh, loading, today, seen } = useApp()
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
+  // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
+  const [morning] = useState(() => settings.onboarded && morningDue())
+  useEffect(() => {
+    if (morning) markMorningShown()
+  }, [morning])
 
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
     const started = Date.now()
-    const done = () => setTimeout(() => setSplash(false), Math.max(0, SPLASH_MIN_MS - (Date.now() - started)))
+    const done = () => setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
     if (!settings.onboarded) {
       go('why')
       done()
@@ -59,7 +67,7 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [refresh, settings.onboarded])
 
-  if (splash || (loading && !today)) return <Loading />
+  if (splash || (loading && !today)) return morning ? <Morning onContinue={() => setSplash(false)} /> : <Loading />
 
   const [page, arg] = route
   const content = (() => {

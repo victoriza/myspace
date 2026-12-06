@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SkyStrip } from '../components/Sky'
 import { hostOf, Icon, TypeTag } from '../components/ui'
 import { ShareButton, SourceIcon, sourceSite } from '../components/bits'
 import { firstSentence } from '../lib/parse'
@@ -55,10 +56,12 @@ export function Article({ id }: { id: string }) {
   return (
     <div className="screen reader">
       {words >= 400 ? <ReadProgress /> : null}
-      <header className="reader-header">
-        <button className="icon-btn" aria-label={t('nav.back')} onClick={back}>{Icon.back}</button>
-        <button className="icon-btn aa" aria-label={t('article.textSize')} onClick={() => setSize((s) => (s + 1) % SIZES.length)}>Aa</button>
-      </header>
+      <SkyStrip height={86} className="reader-strip">
+        <header className="reader-header on-strip">
+          <button className="icon-btn" aria-label={t('nav.back')} onClick={back}>{Icon.back}</button>
+          <button className="icon-btn aa" aria-label={t('article.textSize')} onClick={() => setSize((s) => (s + 1) % SIZES.length)}>Aa</button>
+        </header>
+      </SkyStrip>
 
       <main className="reader-body">
         {item.image && item.type === 'picture' ? <img className="reader-picture" src={item.image} alt="" /> : null}
@@ -110,15 +113,29 @@ export function Article({ id }: { id: string }) {
 }
 
 /** A thin sun-coloured line at the top that fills as you read. Decorative (screen readers have their own position). */
+/**
+ * v0.16 — reading progress as the sun crossing its arc: it rises as you start and sets into the line at the end.
+ * Fixed at the top, drawn with transforms only (smooth on the phone); decorative for screen readers.
+ */
 function ReadProgress() {
-  const bar = useRef<HTMLSpanElement | null>(null)
+  const sunRef = useRef<HTMLSpanElement | null>(null)
+  const trail = useRef<SVGPathElement | null>(null)
   useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
-      if (bar.current) bar.current.style.transform = `scaleX(${p})`
+      // Quadratic arc M2 22 Q 50 -8 98 22 → point at t.
+      const x = (1 - p) * (1 - p) * 2 + 2 * (1 - p) * p * 50 + p * p * 98
+      const y = (1 - p) * (1 - p) * 22 + 2 * (1 - p) * p * -8 + p * p * 22
+      if (sunRef.current) {
+        sunRef.current.style.left = `${x}%`
+        // The arc is 26 px tall for a 0…26 box (y from -8 to 22 in its own units: about 1 px each). At the end it sinks.
+        sunRef.current.style.transform = `translateY(${y + (p > 0.97 ? (p - 0.97) * 260 : 0)}px)`
+        sunRef.current.style.opacity = p > 0.995 ? '0' : '1'
+      }
+      if (trail.current) trail.current.style.strokeDashoffset = String(1 - p)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -133,8 +150,14 @@ function ReadProgress() {
     }
   }, [])
   return (
-    <div className="read-progress" aria-hidden="true">
-      <span ref={bar} />
+    <div className="read-progress sun-progress" aria-hidden="true">
+      <svg viewBox="0 0 100 26" preserveAspectRatio="none">
+        <path className="arc-line" d="M2 22 Q 50 -8 98 22" vectorEffect="non-scaling-stroke" />
+        <path ref={trail} className="arc-trail" d="M2 22 Q 50 -8 98 22" pathLength={1} vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="sun-progress-track">
+        <span ref={sunRef} className="sun-progress-sun" />
+      </span>
     </div>
   )
 }

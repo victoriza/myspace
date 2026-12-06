@@ -1,4 +1,5 @@
 import { skyHour } from './sun'
+import { CLEAR, moonPhase, type WeatherLayers } from './weather'
 /**
  * The home sky: colours, sun/moon and stars for any time of day.
  * Four looks (dawn, day, sunset, night) blend smoothly by the hour, so 19:30 and 20:30 look different.
@@ -58,13 +59,20 @@ export function lookAt(hour: number): SkyLook {
 }
 
 export interface SkyScene {
+  /** The sky with the weather on it (text colours are picked against this one). */
   look: SkyLook
+  /** The same hour's sky without weather (drawn underneath; the weather fades in over it). */
+  clearLook: SkyLook
+  /** Weather layers, 0…1 each (all zero without a city or without an answer). */
+  weather: WeatherLayers
+  /** 0 new → 0.5 full → 1 new. */
+  moonPhase: number
   /** Text on the sky should be light (sunset, night). */
   lightText: boolean
   /** The page under the horizon is dark (night). */
   darkGround: boolean
   /** Sun position in a 390-wide box whose horizon is at `horizon`; null when it's below the horizon. */
-  sun: { x: number; y: number; r: number; color: string } | null
+  sun: { x: number; y: number; r: number; color: string; diffuse: boolean } | null
   moon: boolean
   /** 0…1 */
   stars: number
@@ -74,10 +82,36 @@ export interface SkyScene {
 const SUNRISE = 6.5
 const SUNSET_H = 20.5
 
-export function sceneAt(date: Date, horizon: number): SkyScene {
+/** Greys and softens a sky for clouds, rain and fog (the hour's colours still show through). */
+export function weatherLook(look: SkyLook, w: WeatherLayers): SkyLook {
+  if (!w.cover && !w.rain && !w.fog) return look
+  const night = luminance(look.sky[1]) < 0.06
+  const grey = (c: string) => {
+    const [r, g, b] = hex(c)
+    const v = (r + g + b) / 3
+    return toHex([v * 0.97, v, v * 1.05]) // a touch of blue, like real overcast
+  }
+  const tint = (c: string) => {
+    let x = mix(c, grey(c), Math.min(0.85, w.cover * 0.8))
+    if (w.rain) x = mix(x, night ? '#151B33' : '#5E6E82', w.rain * 0.35)
+    if (w.fog) x = mix(x, night ? '#3A4366' : '#DCDDD9', w.fog * 0.55)
+    return x
+  }
+  return {
+    sky: [tint(look.sky[0]), tint(look.sky[1]), tint(look.sky[2]), tint(look.sky[3])],
+    sea: tint(look.sea),
+    ground: look.ground,
+    wave1: tint(look.wave1),
+    wave2: tint(look.wave2),
+    card: look.card,
+  }
+}
+
+export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CLEAR): SkyScene {
   // With a city, the clock is stretched so sunrise and sunset fall where the real ones do (see sun.ts).
   const hour = skyHour(date)
-  const look = lookAt(hour)
+  const clearLook = lookAt(hour)
+  const look = weatherLook(clearLook, weather)
   const elevation = Math.sin((Math.PI * (hour - SUNRISE)) / (SUNSET_H - SUNRISE)) // 1 at midday, <0 at night
   const up = hour >= SUNRISE - 0.3 && hour <= SUNSET_H + 0.3
   const e = Math.max(0, elevation)
@@ -88,17 +122,23 @@ export function sceneAt(date: Date, horizon: number): SkyScene {
         y: Math.round(horizon + 8 - e * (horizon - 64)),
         r: Math.round(17 + (1 - e) * 19),
         color: mix('#F7A24C', '#F6C552', Math.min(1, e * 1.6)),
+        // Behind thick clouds the sun is only a soft halo.
+        diffuse: weather.cover > 0.65 || weather.fog > 0.5,
       }
     : null
-  const darkness = Math.min(1, Math.max(0, (0.12 - luminance(look.sky[0])) / 0.1))
+  const darkness = Math.min(1, Math.max(0, (0.12 - luminance(clearLook.sky[0])) / 0.1))
   return {
     look,
+    clearLook,
+    weather,
+    moonPhase: moonPhase(date),
     lightText: luminance(look.sky[1]) < 0.3,
     darkGround: luminance(look.ground) < 0.3,
     sun,
     moon: !up,
-    stars: darkness,
-    clouds: Math.max(0, 1 - darkness * 1.5) * (luminance(look.sky[1]) < 0.3 ? 0.5 : 0.85),
+    // Clouds hide the stars.
+    stars: darkness * (1 - Math.min(1, weather.cover * 1.2)),
+    clouds: Math.max(Math.max(0, 1 - darkness * 1.5) * (luminance(clearLook.sky[1]) < 0.3 ? 0.5 : 0.85), weather.cover),
   }
 }
 

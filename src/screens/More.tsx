@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SkyStrip } from '../components/Sky'
 import { BottomNav, Icon } from '../components/ui'
 import { APP_VERSION } from '../lib/changelog'
 import { useInstall } from '../lib/install'
@@ -61,10 +62,12 @@ export function More() {
 
   return (
     <div className="screen with-nav">
-      <header className="top-header">
-        <h1>{t('more.title')}</h1>
-        <p className="muted small">{t('more.subtitle')}</p>
-      </header>
+      <SkyStrip height={136}>
+        <header className="top-header on-strip">
+          <h1>{t('more.title')}</h1>
+          <p className="small strip-sub">{t('more.subtitle')}</p>
+        </header>
+      </SkyStrip>
       <main className="stack">
         <h2 className="section-label">{t('more.onPhone')}</h2>
         <div className="card list">

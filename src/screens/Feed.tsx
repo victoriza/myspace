@@ -8,8 +8,9 @@ import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
 import { Greeting, LivingLogo, MiniLoader, Preparing } from '../components/Cosy'
-import { SkyBackdrop } from '../components/Sky'
-import { sceneAt, skyColorAt, skyText } from '../lib/sky'
+import { SkyBackdrop, useSkyScene } from '../components/Sky'
+import { skyColorAt, skyText } from '../lib/sky'
+import { kindOf, type Weather } from '../lib/weather'
 import { estimateMinutes, totalMinutes } from '../lib/feed'
 import { cityById, clock, skyPlace, sunTimes } from '../lib/sun'
 import { timeAgo } from '../lib/time'
@@ -20,7 +21,7 @@ import { useApp } from '../state'
 
 export function Feed() {
   const { t, i18n } = useTranslation()
-  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, settings } = useApp()
+  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, settings, weather } = useApp()
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
   const [preparing, setPreparing] = useState(() => feedChanged())
   const [revealed, setRevealed] = useState(false)
@@ -62,7 +63,7 @@ export function Feed() {
     const id = setInterval(() => setNow(new Date()), 5 * 60 * 1000)
     return () => clearInterval(id)
   }, [])
-  const scene = sceneAt(now, horizon)
+  const scene = useSkyScene(horizon, now)
   const L = scene.look
   // Text colours are picked for contrast at this exact time (tested every 15 min of the day).
   const ink = skyText(scene, horizon)
@@ -85,7 +86,7 @@ export function Feed() {
         </div>
       </div>
 
-      <Greeting place={placeLine(settings.city, now, t)} />
+      <Greeting place={placeLine(settings.city, now, t, weather)} />
       <UpdateBar />
       </header>
 
@@ -297,9 +298,11 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
 }
 
 /** "Barcelona · sol hasta las 17:25" under the greeting, when a city is picked and the sky follows it. */
-function placeLine(cityId: string | undefined, now: Date, t: TFunction): string | undefined {
-  const city = cityById(cityId)
-  if (!city) return undefined
+function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null): string | undefined {
+  const c = cityById(cityId)
+  if (!c) return undefined
+  // With a real answer: "Barcelona · 15° · nublado · …". Without one the sky is clear, but the line says nothing about the weather.
+  const city = { ...c, name: weather ? `${c.name} · ${t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) })}` : c.name }
   const sun = skyPlace() ? sunTimes(now, city.lat, city.lon) : null
   if (!sun) return city.name
   const h = now.getHours() + now.getMinutes() / 60

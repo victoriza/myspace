@@ -4,6 +4,7 @@ import { buildDailyFeed, dayKey } from './lib/feed'
 import { fetchSource } from './lib/fetchers'
 import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
+import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
 import { allSources } from './lib/sources'
 import {
   clearAll,
@@ -51,6 +52,8 @@ interface AppState {
   /** Lets one filtered-out item into today's feed. */
   showFiltered: (itemId: string) => void
   resetAll: () => void
+  /** The city's weather for the sky (v0.16), or null: no city, switched off, or no answer (then the sky is clear). */
+  weather: Weather | null
 }
 
 const Ctx = createContext<AppState | null>(null)
@@ -75,6 +78,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     applySky(s)
     return s
   })
+  const weatherCity = settings.city && settings.cityWeather !== false ? settings.city : undefined
+  // What's saved is shown at once (no jump); a new answer, if any, fades in when it arrives.
+  const [weather, setWeather] = useState<Weather | null>(() => usable(loadWeather(), weatherCity))
+  useEffect(() => {
+    if (!weatherCity) {
+      setWeather(null)
+      return
+    }
+    let alive = true
+    const update = () => void getWeather(cityById(weatherCity)).then((w) => alive && setWeather(w))
+    update()
+    const id = setInterval(update, 15 * 60 * 1000)
+    const onVisible = () => document.visibilityState === 'visible' && update()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      alive = false
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [weatherCity])
   const [seen, setSeen] = useState<Record<string, number>>(() => loadSeen())
   const [today, setToday] = useState<TodayFeed | null>(() => loadToday())
   const [loading, setLoading] = useState(false)
@@ -216,8 +239,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<AppState>(
-    () => ({ settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll }),
-    [settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll],
+    () => ({ settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, weather }),
+    [settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, weather],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

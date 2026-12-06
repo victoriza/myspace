@@ -6,6 +6,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.16.0',
+    notes: {
+      es: ['Un cielo vivo en toda la app: cada pantalla tiene su franja de cielo y la barra de abajo, el arco del día con el sol (o la luna) donde está ahora.', 'Con tu ciudad, el cielo trae el tiempo de verdad: nubes, lluvia o niebla, y la luna en su fase real. Si no hay respuesta, cielo despejado.', 'Buenos días con un amanecer la primera vez de cada mañana; al leer, el sol cruza su arco; y al terminar, se pone en el mar con el tiempo de mañana.'],
+      en: ['A living sky across the app: every screen has its strip of sky, and the bottom bar the day’s arc with the sun (or the moon) where it is now.', 'With your city, the sky brings the real weather: clouds, rain or fog, and the moon in its real phase. With no answer, a clear sky.', 'Good morning with a sunrise on each morning’s first open; while reading, the sun crosses its arc; and at the end it sets into the sea with tomorrow’s weather.'],
+      ca: ['Un cel viu a tota l’app: cada pantalla té la seva franja de cel i la barra de baix, l’arc del dia amb el sol (o la lluna) on és ara.', 'Amb la teva ciutat, el cel porta el temps de debò: núvols, pluja o boira, i la lluna en la seva fase real. Sense resposta, cel serè.', 'Bon dia amb una sortida de sol la primera vegada de cada matí; en llegir, el sol creua el seu arc; i en acabar, es pon al mar amb el temps de demà.'],
+    },
+  },
+  {
     version: '0.15.1',
     notes: {
       es: ['El Feed vuelve a ser solo noticias: los planes de la ciudad viven ahora en la pestaña Ciudad, con enlaces a más planes al final de la semana.', '«Planes para» (solo, en pareja, con amigos) y el interruptor de la pestaña Ciudad están en Personalizar → Tu ciudad.', 'Textos más claros en Ciudad, y los títulos de las películas respetan los nombres propios («La Odisea»).'],

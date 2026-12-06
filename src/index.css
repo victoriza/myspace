@@ -371,8 +371,7 @@ h1, h2, h3, p { margin: 0; }
 .sky-sea { position: absolute; left: 0; right: 0; bottom: 0; }
 .sky-sun { position: absolute; border-radius: 50%; animation: sf-sun 8s ease-in-out infinite; }
 @keyframes sf-sun { 0%, 100% { filter: brightness(1) } 50% { filter: brightness(1.07) } }
-.sky-moon { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #f3e6be; box-shadow: 0 0 26px 8px rgba(241, 210, 122, 0.14); overflow: hidden; }
-.sky-moon span { position: absolute; width: 30px; height: 30px; border-radius: 50%; left: 8px; top: -6px; }
+.sky-moon { position: absolute; filter: drop-shadow(0 0 12px rgba(241, 210, 122, 0.25)); transition: opacity 2.5s ease; }
 .sky-stars span { position: absolute; border-radius: 50%; background: #fff; animation: sf-twinkle 5s ease-in-out infinite; }
 .sky-clouds .cloud { position: absolute; height: 18px; border-radius: 999px; filter: blur(1px); animation: sf-drift 30s ease-in-out infinite alternate; }
 .sky-clouds .cloud::after { content: ''; position: absolute; border-radius: 999px; background: inherit; }
@@ -829,3 +828,91 @@ a.more-row { color: inherit; text-decoration: none; }
 .city-inline-icon { display: inline-grid; vertical-align: -4px; color: var(--ink); }
 .city-company-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0 4px; }
 .city-company-row .segmented button { min-height: 44px; }
+
+/* v0.16 — a living sky: the city's weather, the moon's real phase, the sky on every screen */
+.sky-fill { position: absolute; inset: 0; }
+.sky-weather { transition: opacity 2.6s ease; }
+.sky-stars, .sky-clouds { position: absolute; inset: 0; transition: opacity 2.6s ease; }
+.sky-sun.diffuse { background: radial-gradient(circle, rgba(255, 246, 222, 0.95) 0%, rgba(255, 244, 214, 0.55) 22%, rgba(255, 244, 214, 0) 70%); box-shadow: none; animation: sf-sun 10s ease-in-out infinite; }
+.sky-clouds .cloud.wx { height: 26px; filter: blur(2px); opacity: 0.85; animation: sf-drift 50s ease-in-out infinite alternate; }
+.sky-clouds .cloud.wx::after { width: 55%; height: 30px; left: 22%; top: -14px; }
+.sky-fog { position: absolute; inset: 0; transition: opacity 2.6s ease; }
+.sky-fog span { position: absolute; left: -20%; width: 140%; height: 22%; border-radius: 999px; background: rgba(255, 255, 255, 0.55); filter: blur(8px); animation: sf-fog 34s ease-in-out infinite alternate; }
+@keyframes sf-fog { from { transform: translateX(-6%) } to { transform: translateX(6%) } }
+.sky-rain { position: absolute; inset: -40px 0 0 0; transition: opacity 2.6s ease;
+  background-image: repeating-linear-gradient(104deg, transparent 0 11px, var(--rain, rgba(235, 242, 250, 0.5)) 11px 12px, transparent 12px 23px);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 30px); mask-image: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 30px);
+  animation: sf-rain 1.4s linear infinite; }
+.sky-rain.snow { background-image: radial-gradient(circle, rgba(255, 255, 255, 0.9) 1.4px, transparent 1.6px); background-size: 22px 26px; -webkit-mask-image: none; mask-image: none; animation-duration: 6s; }
+@keyframes sf-rain { from { transform: translateY(0) } to { transform: translateY(30px) } }
+
+.sky-strip { position: relative; }
+.sky-strip-sky { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none; }
+.sky-strip-content { position: relative; z-index: 1; }
+.sky-strip-content h1, .sky-strip-content .strip-ink { color: var(--strip-ink); transition: color 2.6s ease; }
+.sky-strip-content .strip-sub, .sky-strip-content .screen-intro, .sky-strip-content .city-sub-hero, .sky-strip-content .city-place { color: var(--strip-sub); transition: color 2.6s ease; }
+.sky-strip-content .sub-header .icon-btn { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
+.sky-strip.on-dark .sky-strip-content .sub-header .icon-btn { background: rgba(255, 255, 255, 0.14); }
+
+/* The day's arc over the bottom bar: the sun (or the moon) where it is now. */
+.day-arc { position: absolute; left: 0; top: -13px; width: 100%; height: 24px; pointer-events: none; overflow: visible; }
+.day-arc path { fill: none; stroke: var(--line-2); stroke-width: 1.3; stroke-dasharray: 2 4; }
+.day-arc .arc-sun { fill: #F2B84B; }
+.day-arc .arc-halo { fill: rgba(246, 195, 90, 0.32); }
+.day-arc .arc-moon { fill: #EDEAD8; }
+.sky-home.sky-dark .day-arc path, :root[data-theme='night'] .day-arc path { stroke: rgba(255, 255, 255, 0.22); }
+.bottom-nav { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-weather, .sky-stars, .sky-clouds, .sky-fog, .sky-rain, .sky-moon, .sky-strip-content h1 { transition: none; }
+  .sky-rain, .sky-fog span, .sky-clouds .cloud { animation: none; }
+}
+.top-header.on-strip { padding: 40px 20px 34px; }
+.sub-header.on-strip { padding: 34px 12px 26px; }
+.city-hero.on-strip { background: none; padding-bottom: 34px; }
+.city-hero.on-strip .city-place { color: var(--strip-sub); }
+.sky-strip { min-height: var(--strip-h); }
+.sky-strip-sky { bottom: 0; }
+.sky-strip-waves { position: absolute; left: 0; right: 0; bottom: -12px; height: 40px; }
+.sky-strip-waves .sky-waves { top: 0; }
+/* Reading progress: the sun crossing its arc. */
+.read-progress.sun-progress { height: 30px; background: linear-gradient(180deg, var(--ground) 45%, color-mix(in srgb, var(--ground) 0%, transparent)); }
+.sun-progress svg { position: absolute; inset: 2px 0 0 0; width: 100%; height: 26px; overflow: visible; }
+.sun-progress .arc-line { fill: none; stroke: var(--line-2); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.sun-progress .arc-trail { fill: none; stroke: #E9B949; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.sun-progress-track { position: absolute; inset: 2px 0 0 0; }
+.sun-progress-track .sun-progress-sun { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .6s ease; will-change: transform; }
+.sun-progress-sun::before { content: ''; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #F2B84B; box-shadow: 0 0 10px 4px rgba(246, 195, 90, 0.4); }
+/* v0.16 — Buenos días: a short sunrise in place of the loading screen, once each morning. */
+.morning { background: none; cursor: pointer; }
+.morning-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #27305E 0%, #4A4880 22%, #6E5A8E 40%, #D9919A 56%, #F8CD95 68%, #F6E9D4 100%); animation: sf-morning-sky 2.6s ease-out both; }
+@keyframes sf-morning-sky { from { filter: brightness(.55) saturate(.8) } to { filter: none } }
+.morning-stars span { animation: sf-twinkle 5s ease-in-out infinite, sf-dusk 2.4s ease-out forwards; }
+.morning-sun { position: absolute; left: 50%; top: 62%; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #FFE3A2 0%, #FAD083 55%, #F2B36A 100%); box-shadow: 0 0 90px 30px rgba(249, 200, 122, 0.45); animation: sf-morning-rise 2.6s cubic-bezier(.25,.1,.25,1) both; }
+@keyframes sf-morning-rise { from { transform: translateY(90px); opacity: .6 } to { transform: translateY(0); opacity: 1 } }
+.morning-waves { top: 66%; }
+.morning-sea { top: 36px; background: linear-gradient(180deg, #B48A94, #7E6A8E); }
+.morning-text { position: absolute; left: 0; right: 0; top: 9%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 30px; text-align: center; color: #fff; animation: sf-fadein 1.2s .4s ease both; }
+.morning-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.3px; text-shadow: 0 1px 12px rgba(40, 30, 80, 0.35); }
+.morning-text p { font-size: 16px; line-height: 1.5; max-width: 320px; text-shadow: 0 1px 8px rgba(40, 30, 80, 0.4); }
+.morning-date { font-size: 13px !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.morning-tap { color: #fff; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .morning-sky, .morning-sun, .morning-text, .morning-stars span { animation: none; } }
+/* v0.16 — Hecho por hoy: the sun's reflection on the sea, and tomorrow. */
+.done-reflection { position: absolute; left: 0; right: 0; top: 50px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.done-reflection span { height: 3px; border-radius: 2px; background: #F2B36A; opacity: 0; animation: sf-reflect 2.4s ease-out forwards; }
+@keyframes sf-reflect { from { opacity: 0; transform: scaleX(.4) } to { opacity: .55; transform: scaleX(1) } }
+.done-reflection span:nth-child(n+4) { animation-name: sf-reflect-soft; }
+@keyframes sf-reflect-soft { from { opacity: 0; transform: scaleX(.4) } to { opacity: .3; transform: scaleX(1) } }
+.done-tomorrow { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 2px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); }
+.done-tomorrow-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #E8DDEA; }
+.done-tomorrow-line { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 600; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .done-reflection span { animation: none; opacity: .45; } }
+.reader-header.on-strip { padding: 30px 10px 30px; }
+.sky-strip-content .reader-header .icon-btn { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
+.sky-strip.on-dark .sky-strip-content .reader-header .icon-btn { background: rgba(255, 255, 255, 0.14); }
+/* The city line sits lower, where clouds or dusk can lighten the sky: it gets its own soft backing. */
+.sky-home .greeting-place { align-self: flex-start; width: fit-content; padding: 3px 10px 3px 8px; margin-left: -8px; border-radius: 999px; background: rgba(255, 255, 255, 0.42); transition: background-color 2.6s ease; }
+.sky-home.sky-light .greeting-place { background: rgba(10, 14, 34, 0.24); }
+.sky-strip-veil { position: absolute; left: 0; right: 0; top: 35%; bottom: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.38)); transition: background 2.6s ease; }
+.sky-strip.on-dark .sky-strip-veil { background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, 0.32)); }

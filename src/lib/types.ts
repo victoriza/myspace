@@ -119,6 +119,8 @@ export interface Settings {
   cityNews?: boolean
   /** With a city that has one: the Ciudad tab (what's on this week). Default on. */
   cityTab?: boolean
+  /** With a city: the real weather on the sky (Open-Meteo, no keys). Default on. */
+  cityWeather?: boolean
   /** With a city: the sky and the evening theme follow its real sunrise and sunset. Default on. */
   citySky?: boolean
   /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */

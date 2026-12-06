@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader } from '../components/Cosy'
+import { SkyStrip } from '../components/Sky'
 import { useOnline } from '../components/bits'
 import { BottomNav, Header, Icon, Segmented } from '../components/ui'
 import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
@@ -216,7 +217,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   if (!hasCityTab(data.city)) {
     return (
       <div className="screen with-nav">
-        <header className="city-hero"><h1 className="city-h1">{t('cityTab.title')}</h1></header>
+        <SkyStrip height={150}><header className="city-hero on-strip"><h1 className="city-h1">{t('cityTab.title')}</h1></header></SkyStrip>
         <main className="stack pad">
           <p className="muted">{t('cityTab.noCity')}</p>
           <button className="btn-primary" onClick={() => go('customize')}>{t('cityTab.pickCity')}</button>
@@ -264,11 +265,13 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const r = f.range(days[0], days[days.length - 1])
   return (
     <div className="screen with-nav city">
-      <header className="city-hero">
+      <SkyStrip height={196}>
+      <header className="city-hero on-strip">
         <button className="city-place" onClick={() => go('customize')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
         <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
         <p className="city-sub-hero">{v === 'finde' ? weekendOf(data.today).map((d) => f.dayLong(d)).join(' · ') : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
       </header>
+      </SkyStrip>
       <div className="city-switch">
         <Segmented
           label={t('cityTab.when')}

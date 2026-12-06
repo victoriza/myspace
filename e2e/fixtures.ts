@@ -37,6 +37,8 @@ export async function mockNetwork(page: Page, now: number) {
     return route.fulfill({ status: 200, contentType: 'text/plain', body: rss(name, now) })
   })
   await page.route(/wikipedia\.org|wikimedia\.org|firebaseio\.com|favicon\.ico/, (route) => route.fulfill({ status: 404, body: '' }))
+  // The sky's weather (v0.16): overcast by default, like Barcelona on 6 Dec 2026. Tests can call mockWeather to change it.
+  await mockWeather(page, 'overcast')
 }
 
 /** Barcelona's open agenda (Tu ciudad → "Esta semana"): a few plans around `now`. */
@@ -103,4 +105,22 @@ function beteve(now: number): string {
     li(6, 'Love of Lesbian. Sala Salamandra | Xiula. 11.30 h. CC Matas i Ramis <strong>(gratuït)</strong>'),
     li(7, 'Andrea Motis (60 anys del Festival de Jazz de Barcelona). Palau de la Música'),
   ].join('')}</ul></body></html>`
+}
+
+/** Open-Meteo answers (v0.16 sky weather). 'fail' = an error, 'hang' = never answers. */
+export type WeatherMock = 'clear' | 'overcast' | 'rain' | 'fog' | 'fail' | 'hang'
+const WMO: Record<string, [number, number, number]> = { clear: [0, 5, 6], overcast: [3, 93, 11], rain: [63, 100, 28], fog: [45, 70, 3] }
+export async function mockWeather(page: Page, kind: WeatherMock) {
+  await page.unroute(/api\.open-meteo\.com/).catch(() => {})
+  await page.route(/api\.open-meteo\.com/, async (route) => {
+    if (kind === 'fail') return route.fulfill({ status: 500, body: 'error' })
+    if (kind === 'hang') return // never answers: the app gives up after 3 s
+    const [code, cloud, wind] = WMO[kind]
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ current: { temperature_2m: 15.1, weather_code: code, cloud_cover: cloud, wind_speed_10m: wind }, daily: { weather_code: [code, 0], temperature_2m_max: [15.2, 15.1] } }),
+    })
+  })
 }

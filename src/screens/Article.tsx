@@ -23,6 +23,20 @@ export function Article({ id }: { id: string }) {
   const [size, setSize] = useState(1)
   const contentRef = useRef<HTMLDivElement | null>(null)
   const titleRef = useRef<HTMLHeadingElement | null>(null)
+  // v0.18: at the end of the article the little sun sets into its waves, once, when it comes into view.
+  const endRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const el = endRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        el.classList.add('is-in')
+        io.disconnect()
+      }
+    }, { threshold: 1 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [id])
 
   useEffect(() => {
     if (item) markSeen(item.id)
@@ -68,7 +82,7 @@ export function Article({ id }: { id: string }) {
       </SkyStrip>
 
       <main className="reader-body">
-        {item.image && item.type === 'picture' ? <img className="reader-picture" src={item.image} alt="" /> : null}
+        {item.image && item.type === 'picture' ? <img className="reader-picture vt-hero" src={item.image} alt="" /> : null}
         <span className="meta reader-meta">
           <TypeTag type={item.type} />
           <SourceIcon name={item.sourceName} host={sourceSite(item)} />
@@ -77,7 +91,7 @@ export function Article({ id }: { id: string }) {
             {html ? ` · ${t('article.minRead', { count: minutes })}` : ''}
           </span>
         </span>
-        <h1 className="reader-title" lang={textLang} ref={titleRef}>{item.title}</h1>
+        <h1 className={`reader-title${item.image && item.type === 'picture' ? '' : ' vt-hero'}`} lang={textLang} ref={titleRef}>{item.title}</h1>
         {item.type !== 'picture' && (html || item.summary) ? (
           <Listen contentRef={contentRef} titleRef={titleRef} lang={textLang ?? (i18n.language as 'es')} words={(html ? words : item.summary.split(/\s+/).length) + item.title.split(/\s+/).length} />
         ) : null}
@@ -99,8 +113,8 @@ export function Article({ id }: { id: string }) {
           </div>
         )}
 
-        <div className="reader-end" aria-hidden="true">
-          <svg width="56" height="22" viewBox="0 0 56 22"><circle cx="28" cy="12" r="6" fill="#E9B949" /><rect x="0" y="12" width="56" height="10" fill="var(--paper)" /><path d="M6 15c4-3 8 3 12 0s8 3 12 0 8 3 12 0 8 3 8 1" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" /></svg>
+        <div className="reader-end" aria-hidden="true" ref={endRef}>
+          <svg width="56" height="22" viewBox="0 0 56 22"><circle className="end-sun" cx="28" cy="12" r="6" fill="#E9B949" /><rect x="0" y="12" width="56" height="10" fill="var(--paper)" /><path d="M6 15c4-3 8 3 12 0s8 3 12 0 8 3 12 0 8 3 8 1" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" /></svg>
         </div>
 
         <a className="btn-outline wide" href={item.link} target="_blank" rel="noopener noreferrer">

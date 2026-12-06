@@ -66,7 +66,12 @@ export function Greeting({ place, icon = 'pin' }: { place?: string; icon?: Place
     <div className="greeting">
       <p className="greeting-hello">
         {t(`greeting.${part}`)}
-        {part !== 'afternoon' ? <span aria-hidden="true">{part === 'morning' ? ' ☀️' : ' 🌙'}</span> : null}
+        {/* v0.18: a drawn sun rising (or the moon), in the same line style as the app's icons, instead of an emoji. */}
+        {part === 'morning' ? (
+          <svg className="greeting-glyph" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 17h16" /><g className="greeting-rise"><path d="M7.5 17a4.5 4.5 0 0 1 9 0" /><path d="M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" /></g></svg>
+        ) : part !== 'afternoon' ? (
+          <svg className="greeting-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="greeting-rise" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+        ) : null}
       </p>
       <p className="greeting-line muted small">{t(`greeting.${part}Line`)}</p>
       {place ? (

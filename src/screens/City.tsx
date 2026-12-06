@@ -7,6 +7,7 @@ import { BottomNav, Header, Icon, Segmented } from '../components/ui'
 import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
 import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Session } from '../lib/cityweek'
 import { viaRelay } from '../lib/fetchers'
+import { toast } from '../components/Toast'
 import { shareUrl } from '../lib/familyshare'
 import { moreLinks } from '../lib/plans'
 import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/storage'
@@ -111,14 +112,30 @@ function useFormats() {
   }, [lang])
 }
 
+/** v0.18: saving fills the bookmark and lets out a small sun, once. */
 function SaveButton({ saved, title, onClick }: { saved: boolean; title: string; onClick: () => void }) {
   const { t } = useTranslation()
+  const [justSaved, setJustSaved] = useState(false)
   return (
-    <button className={`city-save${saved ? ' on' : ''}`} aria-pressed={saved} aria-label={t(saved ? 'cityTab.unsave' : 'cityTab.save', { title })} onClick={onClick}>
+    <button
+      className={`city-save${saved ? ' on' : ''}${justSaved && saved ? ' just-saved' : ''}`}
+      aria-pressed={saved}
+      aria-label={t(saved ? 'cityTab.unsave' : 'cityTab.save', { title })}
+      onClick={() => {
+        setJustSaved(!saved)
+        onClick()
+      }}
+    >
+      {justSaved && saved ? (
+        <svg className="save-rays" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4v5M22 35v5M4 22h5M35 22h5M9 9l3.5 3.5M31.5 31.5 35 35M9 35l3.5-3.5M31.5 12.5 35 9" /></svg>
+      ) : null}
       {saved ? CityIcon.saved : CityIcon.save}
     </button>
   )
 }
+
+/** v0.18: the week's day blocks come in one by one only the first time Ciudad opens in a visit. */
+let cityShown = false
 
 function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string }) {
   const { t } = useTranslation()
@@ -231,6 +248,11 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const cityName = cityById(data.city)?.name ?? ''
   const v = (['', 'finde', 'cine', 'musica', 'expos', 'comer', 'film'].includes(view) ? view : '') as View
   const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
+  const [firstOpen] = useState(() => {
+    const first = !cityShown && !!data.week
+    if (data.week) cityShown = true
+    return first
+  })
 
   if (!hasCityTab(data.city)) {
     return (
@@ -295,11 +317,11 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
           label={t('cityTab.when')}
           value={v === 'finde' ? 'finde' : 'week'}
           onChange={(x) => go(...(x === 'finde' ? ['city', 'finde'] : ['city']))}
-          options={[{ value: 'week', label: t('cityTab.thisWeek') }, { value: 'finde', label: t('cityTab.weekend') }]}
+          options={[{ value: 'week', label: t('cityTab.thisWeek') }, { value: 'finde', label: data.plan?.items.length ? t('cityTab.weekendCount', { label: t('cityTab.weekend'), count: data.plan.items.length }) : t('cityTab.weekend') }]}
         />
       </div>
       {v !== 'finde' ? <Chips view={v} /> : null}
-      <main className="city-main">
+      <main className={`city-main${firstOpen ? ' first-open' : ''}`}>
         {data.loading && week ? <MiniLoader /> : null}
         {body}
       </main>
@@ -477,6 +499,7 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
     try {
       await navigator.clipboard.writeText(text)
       setMsg(t('cityTab.copied'))
+      toast(t('cityTab.copied'))
     } catch {
       setMsg(t('cityTab.shareFailed'))
     }

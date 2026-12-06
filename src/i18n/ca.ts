@@ -163,6 +163,7 @@ export const ca: typeof es = {
     when: 'Quan',
     thisWeek: 'Aquesta setmana',
     weekend: 'Cap de setmana',
+    weekendCount: '{{label}} · {{count}}',
     chips: {
       label: 'Tipus de pla',
       all: 'Tot',

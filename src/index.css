@@ -965,3 +965,114 @@ a.more-row { color: inherit; text-decoration: none; }
 .join .city-day { margin: 0 16px; }
 .join-list { margin: 0 16px; padding-left: 34px; display: grid; gap: 6px; }
 .top-header h1, .sub-header h1, .feed-header h1 { line-height: 28px; }
+
+/* ------------------------------------------------------------------ v0.18: polish and small motion */
+/* Three speeds (tap 160 ms · interface 420 ms · sky 2.6 s), one soft curve, everything plays once. */
+:root { --ease-soft: cubic-bezier(.22, .8, .3, 1); --t-tap: 160ms; --t-ui: 420ms; --focus: #b07710; }
+:root[data-theme='night'] { --focus: #f4c860; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Screens: the sky stays still, only what's on it changes. Sub-pages come in 12 px from the right. */
+.page:not(.page-slide) { animation: none; }
+.page:not(.page-slide) > :not(.screen),
+.page:not(.page-slide) > .screen > :not(.sky-strip):not(.sky-backdrop):not(.bottom-nav),
+.page:not(.page-slide) .sky-strip-content { animation: sf-fadein var(--t-ui) var(--ease-soft) both; }
+.page.page-sub > .screen > :not(.sky-strip):not(.sky-backdrop):not(.bottom-nav),
+.page.page-sub .sky-strip-content { animation: sf-subin var(--t-ui) var(--ease-soft) both; }
+@keyframes sf-subin { from { opacity: 0; transform: translateX(12px) } to { opacity: 1; transform: none } }
+
+/* Feed · the greeting's drawn sun rises once (the moon fades in). */
+.greeting-hello { display: flex; align-items: center; gap: 8px; }
+.greeting-glyph { flex: none; overflow: visible; }
+.greeting-rise { animation: sf-glyph-rise 1.6s var(--ease-soft) .3s both; }
+@keyframes sf-glyph-rise { from { opacity: 0; transform: translateY(5px) } to { opacity: 1; transform: none } }
+
+/* Feed · the selected chip glides. */
+.chips.has-glide { position: relative; }
+.chips.has-glide > .chip:not(.chip-glide) { position: relative; z-index: 1; }
+:root:root:root .chips.has-glide > .chip.on:not(.chip-glide) { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.chip-glide { position: absolute; left: 0; top: 0; z-index: 0; padding: 0; pointer-events: none; transition: transform var(--t-ui) var(--ease-soft), width var(--t-ui) var(--ease-soft); }
+
+/* Feed · the tide: a thin gold line that rises with what you've read. The count rolls down softly. */
+.status-row { position: relative; }
+.tide { position: absolute; left: 20px; right: 20px; top: 8px; display: block; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--sea-ink, var(--muted)) 22%, transparent); overflow: hidden; }
+.tide > span { display: block; height: 100%; border-radius: 2px; background: var(--sun); transform-origin: left; transition: transform 1.2s var(--ease-soft); }
+.count-roll { display: inline-block; animation: sf-roll var(--t-ui) var(--ease-soft) both; }
+@keyframes sf-roll { from { opacity: 0; transform: translateY(-40%) } to { opacity: 1; transform: none } }
+
+/* Feed · cards sink 1 px when tapped; the card you just read softens as you come back. */
+button.card, a.card { transition: opacity .6s ease, box-shadow var(--t-tap) ease, transform var(--t-tap) var(--ease-soft); }
+button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-shadow: 0 1px 2px rgba(23, 32, 54, 0.05); }
+.card.just-read .title { animation: sf-soften .6s ease .25s backwards; }
+.card.just-read .frame, .card.just-read .thumb { animation: sf-dim .6s ease .25s backwards; }
+@keyframes sf-soften { from { color: var(--ink); } }
+@keyframes sf-dim { from { opacity: 1; } }
+
+/* Tabs · a sun dot under the active tab; it travels from the tab you came from. */
+.bottom-nav { position: fixed; }
+.tab-dot { position: absolute; bottom: calc(6px + var(--safe-bottom)); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--sun); pointer-events: none; }
+.tab-dot.travel { animation: sf-dot var(--t-ui) var(--ease-soft) both; }
+@keyframes sf-dot { from { left: var(--from); } }
+.sky-home.sky-dark .tab-dot, :root[data-theme='night'] .tab-dot { background: #f4c860; }
+
+/* Reader · the picture or title grows from the card (View Transitions); drop cap; balanced type; the end sun sets. */
+.vt-hero { view-transition-name: sf-hero; }
+::view-transition-group(sf-hero) { animation-duration: var(--t-ui); animation-timing-function: var(--ease-soft); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; }
+.reader-title, .title, .city-pick-title, h1, h2 { text-wrap: balance; }
+.reader-content p, .card .summary { text-wrap: pretty; }
+.reader-content > p:first-of-type::first-letter, p.reader-content::first-letter { float: left; margin: .08em .12em 0 0; font-size: 3.1em; line-height: .82; font-weight: 600; color: #b07710; }
+:root[data-theme='night'] .reader-content > p:first-of-type::first-letter, p.reader-content::first-letter { color: #f4c860; }
+.city-row-when, .city-time, .card-len, .byline-text, .done-tomorrow-line, .greeting-place { font-variant-numeric: tabular-nums; }
+.reader-end .end-sun { transform: translateY(-6px); transition: transform 1.6s var(--ease-soft); }
+.reader-end.is-in .end-sun { transform: none; }
+.next-bar { animation: sf-next-up var(--t-ui) var(--ease-soft) .2s both; }
+@keyframes sf-next-up { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+
+/* Ciudad · saving lets out a small sun; day blocks come in one by one; the weather icon draws itself; times fill. */
+.city-save { position: relative; }
+.city-save.just-saved svg:not(.save-rays) { animation: sf-save .42s var(--ease-soft); }
+.save-rays { position: absolute; left: 50%; top: 50%; margin: -22px 0 0 -22px; stroke: var(--sun); stroke-width: 2; stroke-linecap: round; fill: none; pointer-events: none; animation: sf-rays .7s var(--ease-soft) both; }
+@keyframes sf-save { 40% { transform: scale(1.18) } }
+@keyframes sf-rays { 0% { opacity: 0; transform: scale(.5) } 35% { opacity: 1 } 100% { opacity: 0; transform: scale(1.2) } }
+.city-main.first-open .city-day { animation: sf-arrive .6s var(--ease-soft) backwards; }
+.city-main.first-open .city-day:nth-of-type(2) { animation-delay: .12s; }
+.city-main.first-open .city-day:nth-of-type(3) { animation-delay: .24s; }
+.city-main.first-open .city-day:nth-of-type(4) { animation-delay: .36s; }
+.city-main.first-open .city-day:nth-of-type(n+5) { animation-delay: .48s; }
+.city-main.first-open .city-day-weather svg :is(path, circle) { stroke-dasharray: 60; animation: sf-draw-icon 1.2s ease .4s backwards; }
+@keyframes sf-draw-icon { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+.city-time { transition: background var(--t-tap) ease, color var(--t-tap) ease, border-color var(--t-tap) ease; }
+
+/* Controls · the selected part glides; switches carry a sun (a moon at night). */
+.segmented.has-glide { position: relative; }
+.segmented.has-glide button { position: relative; z-index: 1; transition: color var(--t-ui) var(--ease-soft); }
+:root:root .segmented.has-glide button.on { background: transparent; }
+.seg-glide { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 9px; background: var(--navy); pointer-events: none; transition: transform var(--t-ui) var(--ease-soft), width var(--t-ui) var(--ease-soft); }
+.segmented.dark .seg-glide { background: #fff; }
+:root[data-theme='night'] .seg-glide { background: #f1d27a; }
+.switch { transition: background var(--t-ui) var(--ease-soft); }
+.switch span { transition: transform var(--t-ui) var(--ease-soft), background var(--t-ui) ease; }
+.switch.on span { background: radial-gradient(circle, var(--sun) 0 36%, #fff 39%); }
+:root[data-theme='night'] .switch.on span { background: radial-gradient(circle at 64% 36%, #141c3d 0 30%, transparent 32%), radial-gradient(circle, #f3e6be 0 42%, #141c3d 45%); }
+.switch.on.tapped span { animation: sf-switch-glow .7s var(--ease-soft); }
+@keyframes sf-switch-glow { 30% { box-shadow: 0 0 0 5px rgba(233, 185, 73, .35); } }
+
+/* Toast · "Enlace copiado" rises from the bottom like a small wave. */
+.toast-host { position: fixed; left: 0; right: 0; bottom: calc(96px + var(--safe-bottom)); z-index: 40; display: flex; justify-content: center; pointer-events: none; }
+.toast { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px 4px; box-sizing: border-box; border-radius: 22px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 600; overflow: hidden; box-shadow: 0 10px 30px -10px rgba(23, 32, 54, .45); animation: sf-toast 2.4s var(--ease-soft) both; }
+.toast svg:first-child { color: #f4c860; }
+.toast-wave { position: absolute; left: 50%; bottom: 4px; margin-left: -50px; color: rgba(244, 200, 96, .55); }
+:root[data-theme='night'] .toast { background: #f1d27a; color: #141c3d; }
+:root[data-theme='night'] .toast svg:first-child, :root[data-theme='night'] .toast-wave { color: #141c3d; }
+@keyframes sf-toast { 0% { opacity: 0; transform: translateY(24px) } 15%, 82% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(12px) } }
+
+/* Night · cards get a hairline of light and a deeper shadow so they don't sink into the dark page. */
+:root[data-theme='night'] .card:not(.is-seen), :root[data-theme='night'] .city-day { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 10px 28px -12px rgba(0, 0, 0, .55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page *, .greeting-rise, .chip-glide, .tide > span, .count-roll, .card, .tab-dot, .next-bar, .save-rays, .city-day, .seg-glide, .switch span, .toast, .reader-end .end-sun { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* The seen mark matches the reading time next to it. */
+.seen-mark { font-size: 12px; font-weight: 600; }

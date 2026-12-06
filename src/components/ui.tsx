@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { back, go } from '../router'
 import { hasCityTab } from '../lib/cityweek'
 import { useApp } from '../state'
 import { SkyStrip, useNow } from './Sky'
 import { SKY_SUNRISE, SKY_SUNSET, skyHour } from '../lib/sun'
+import { tabFrom } from '../lib/motion'
 import type { ContentType, Lang } from '../lib/types'
 
 export const Icon = {
@@ -57,9 +58,14 @@ export function BottomNav({ active }: { active: 'feed' | 'city' | 'you' }) {
     ...(hasCityTab(settings.city) && settings.cityTab !== false ? [{ id: 'city', icon: Icon.city, path: ['city'] }] : []),
     { id: 'you', icon: Icon.you, path: ['you'] },
   ]
+  // v0.18: a small sun dot under the active tab; it travels from the tab you came from (once).
+  const index = Math.max(0, tabs.findIndex((tab) => tab.id === active))
+  const [from] = useState(() => tabFrom(index))
+  const at = (i: number) => `${((i + 0.5) / tabs.length) * 100}%`
   return (
     <nav className={`bottom-nav${tabs.length > 2 ? ' three' : ''}`} aria-label="Main">
       {settings.sunCompanion !== false ? <DayArc /> : null}
+      <span className={`tab-dot${from !== null && from < tabs.length ? ' travel' : ''}`} aria-hidden="true" style={{ left: at(index), ['--from' as string]: at(from ?? index) }} />
       {tabs.map((tab) => (
         <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => go(...tab.path)}>
           {tab.icon}
@@ -96,17 +102,52 @@ export function DayArc() {
   )
 }
 
+/** v0.18: the thumb carries a small sun when on (the moon in the evening theme); a short glow only when tapped. */
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  const [tapped, setTapped] = useState(false)
   return (
-    <button role="switch" aria-checked={checked} aria-label={label} className={`switch ${checked ? 'on' : ''}`} onClick={() => onChange(!checked)}>
+    <button role="switch" aria-checked={checked} aria-label={label} className={`switch ${checked ? 'on' : ''}${tapped ? ' tapped' : ''}`} onClick={() => { setTapped(true); onChange(!checked) }}>
       <span />
     </button>
   )
 }
 
+/** v0.18: the selected part's background glides to the one you tap (it doesn't move when the page opens). */
 export function Segmented<T extends string | number>({ options, value, onChange, label, dark }: { options: { value: T; label: string; lang?: string }[]; value: T; onChange: (v: T) => void; label: string; dark?: boolean }) {
+  const box = useRef<HTMLDivElement | null>(null)
+  const glide = useRef<HTMLSpanElement | null>(null)
+  const placed = useRef(false)
+  const index = options.findIndex((o) => o.value === value)
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = box.current?.querySelectorAll<HTMLElement>('button')[index]
+      const g = glide.current
+      if (!g) return
+      if (!el) {
+        g.style.opacity = '0'
+        return
+      }
+      g.style.opacity = '1'
+      g.style.width = `${el.offsetWidth}px`
+      g.style.height = `${el.offsetHeight}px`
+      g.style.transform = `translate(${el.offsetLeft}px, ${el.offsetTop}px)`
+    }
+    const g = glide.current
+    if (g && !placed.current) g.style.transition = 'none'
+    place()
+    if (g && !placed.current) {
+      void g.offsetWidth
+      g.style.transition = ''
+      placed.current = true
+    }
+    if (typeof ResizeObserver === 'undefined' || !box.current) return
+    const ro = new ResizeObserver(place)
+    ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [index, options.length])
   return (
-    <div role="radiogroup" aria-label={label} className={`segmented ${dark ? 'dark' : ''}`}>
+    <div ref={box} role="radiogroup" aria-label={label} className={`segmented has-glide ${dark ? 'dark' : ''}`}>
+      <span ref={glide} className="seg-glide" aria-hidden="true" />
       {options.map((o) => (
         <button key={String(o.value)} lang={o.lang} role="radio" aria-checked={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => onChange(o.value)}>
           {o.label}

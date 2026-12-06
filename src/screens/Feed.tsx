@@ -19,6 +19,7 @@ import { go } from '../router'
 import { itemLang, sourceMeta } from '../lib/sources'
 import { useApp } from '../state'
 import { claimMoment, momentTakenBy } from '../lib/moments'
+import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motion'
 
 export function Feed() {
   const { t, i18n } = useTranslation()
@@ -34,7 +35,13 @@ export function Feed() {
   const online = useOnline()
   // Grouping (new vs "seen earlier") uses what was seen when the feed opened,
   // so cards don't jump around while you scroll and they get marked as seen.
-  const [seenAtOpen] = useState(() => ({ ...seen }))
+  // v0.18: the card you just read stays in place for this visit and softens as you come back.
+  const [justRead] = useState(() => takeJustOpened())
+  const [seenAtOpen] = useState(() => {
+    const s = { ...seen }
+    if (justRead) delete s[justRead]
+    return s
+  })
   // Cards rise in gently on the first open of the day (and after the "preparing" scene).
   const [arriveDay] = useState(() => {
     const day = today?.day
@@ -103,9 +110,10 @@ export function Feed() {
       <main className="feed-main">
       <div ref={sentinelRef} className="chips-sentinel" aria-hidden="true" />
       {presentTypes.length > 1 ? (
-        <div ref={chipsRef} className={`chips sky-chips${stuck ? ' stuck' : ''}`} role="radiogroup" aria-label={t('feed.show')}>
+        <div ref={chipsRef} className={`chips sky-chips has-glide${stuck ? ' stuck' : ''}`} role="radiogroup" aria-label={t('feed.show')}>
+          <ChipGlide active={filter} />
           {(['all', ...presentTypes] as const).map((type) => (
-            <button key={type} role="radio" aria-checked={filter === type} className={`chip ${filter === type ? 'on' : ''}`} onClick={() => setFilter(type)}>
+            <button key={type} data-chip={type} role="radio" aria-checked={filter === type} className={`chip ${filter === type ? 'on' : ''}`} onClick={() => setFilter(type)}>
               {t(`types.${type}`)}
             </button>
           ))}
@@ -114,8 +122,10 @@ export function Feed() {
 
       {items.length ? (
         <div className="status-row">
+          {/* v0.18: the "tide" — a thin gold line that rises with what you've read today. Decorative. */}
+          <span className="tide" aria-hidden="true"><span style={{ transform: `scaleX(${items.length ? (items.length - allFresh.length) / items.length : 0})` }} /></span>
           <span className="muted small">
-            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · {t('feed.newCount', { count: newCount })}
+            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · <span key={newCount} className="count-roll">{t('feed.newCount', { count: newCount })}</span>
           </span>
         </div>
       ) : null}
@@ -133,7 +143,7 @@ export function Feed() {
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
         {fresh.map((item, i) => (
-          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} />
+          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} />
         ))}
         {old.length ? (
           <>
@@ -240,10 +250,16 @@ function InstallCard({ day }: { day?: string }) {
 }
 
 /** A card in the feed. Only opening it marks it as seen (scrolling past doesn't). */
-function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean }) {
+function Card({ item, isSeen, arriveIndex, seenBefore, justRead }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'
-  const open = () => go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
+  const open = (e: React.MouseEvent<HTMLElement>) => {
+    markOpened(item.id)
+    const video = item.type === 'video' && !!item.videoId
+    // v0.18: the picture (or the title) grows into the reader where the browser can do it.
+    const hero = video ? null : e.currentTarget.querySelector<HTMLElement>(item.type === 'picture' ? '.frame' : '.title')
+    navigateWithTransition(() => go(video ? 'video' : 'article', item.id), hero)
+  }
   const angle = sourceMeta(item.sourceId)?.angle
   const textLang = itemLang(item.sourceId, lang)
   const arriveCls = arriveIndex !== undefined ? ' arrive' : ''
@@ -272,7 +288,7 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
   if (item.type === 'video') {
     const length = videoLength(item)
     return (
-      <button data-item={item.id} className={`card video-card ${isSeen ? 'is-seen' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
+      <button data-item={item.id} className={`card video-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
         <Picture src={item.image} className="thumb">
           <span className="play">{Icon.play}</span>
           {length ? <span className="duration">{length}</span> : null}
@@ -288,7 +304,7 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
 
   if (item.type === 'picture') {
     return (
-      <button data-item={item.id} className={`card picture-card ${isSeen ? 'is-seen' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
+      <button data-item={item.id} className={`card picture-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
         <Picture src={item.image} title={item.title} className="picture" />
         <span className="picture-text">
           {top}
@@ -300,7 +316,7 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
   }
 
   return (
-    <button data-item={item.id} className={`card text-card ${isSeen ? 'is-seen' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
+    <button data-item={item.id} className={`card text-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
       {top}
       <span className="title" lang={textLang}>{item.title}</span>
       {item.summary ? <span className="summary" lang={textLang}>{item.summary}</span> : null}
@@ -327,4 +343,40 @@ function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather:
   if (h < sun.rise) return t('city.lineRise', { city: city.name, time: clock(sun.rise) })
   if (h < sun.set) return t('city.lineSet', { city: city.name, time: clock(sun.set) })
   return t('city.lineNight', { city: city.name, time: clock(sun.set) })
+}
+
+/**
+ * v0.18 — the selected chip's background glides to the chip you tap (420 ms, one soft curve).
+ * It is drawn as a chip itself, so it takes the exact colours each sky gives a selected chip.
+ */
+function ChipGlide({ active }: { active: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null)
+  const first = useRef(true)
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = ref.current?.parentElement?.querySelector<HTMLElement>(`[data-chip="${active}"]`)
+      const glide = ref.current
+      if (!el || !glide) return
+      glide.style.width = `${el.offsetWidth}px`
+      glide.style.height = `${el.offsetHeight}px`
+      glide.style.top = `${el.offsetTop}px`
+      glide.style.transform = `translateX(${el.offsetLeft}px)`
+    }
+    const glide = ref.current
+    if (glide && first.current) glide.style.transition = 'none'
+    place()
+    if (glide && first.current) {
+      void glide.offsetWidth
+      glide.style.transition = ''
+      first.current = false
+    }
+    // Fonts arriving or the screen turning change the chips' widths: follow them.
+    const box = ref.current?.parentElement
+    if (typeof ResizeObserver === 'undefined' || !box) return
+    const ro = new ResizeObserver(place)
+    ro.observe(box)
+    box.querySelectorAll('[data-chip]').forEach((c) => ro.observe(c))
+    return () => ro.disconnect()
+  }, [active])
+  return <span ref={ref} className="chip on chip-glide" aria-hidden="true" />
 }

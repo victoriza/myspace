@@ -161,6 +161,7 @@ export const es = {
     when: 'Cuándo',
     thisWeek: 'Esta semana',
     weekend: 'Finde',
+    weekendCount: '{{label}} · {{count}}',
     chips: {
       label: 'Tipo de plan',
       all: 'Todo',

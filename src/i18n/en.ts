@@ -163,6 +163,7 @@ export const en: typeof es = {
     when: 'When',
     thisWeek: 'This week',
     weekend: 'Weekend',
+    weekendCount: '{{label}} · {{count}}',
     chips: {
       label: 'Kind of plan',
       all: 'All',

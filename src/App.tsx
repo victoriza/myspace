@@ -16,6 +16,7 @@ import { trackDayPart } from './lib/daytime'
 import { You } from './screens/You'
 import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
 import { Join } from './screens/Join'
+import { ToastHost } from './components/Toast'
 import { claimMoment } from './lib/moments'
 import { Sources } from './screens/Sources'
 import { Suggested } from './screens/Suggested'
@@ -122,10 +123,15 @@ export default function App() {
   // Soft page change: opening an item cross-fades with a small slide; other screens just fade.
   // (No transform on screens with the fixed bottom bar, so it doesn't jump.)
   const slide = page === 'article' || page === 'video'
+  // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tabs only cross-fade their content.
+  const sub = !slide && ((page === 'you' && !!arg) || (page === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(page))
   return (
-    <div key={route.join('/') || 'feed'} ref={announceScreen} className={`page${slide ? ' page-slide' : ''}`}>
-      {content}
-    </div>
+    <>
+      <div key={route.join('/') || 'feed'} ref={announceScreen} className={`page${slide ? ' page-slide' : ''}${sub ? ' page-sub' : ''}`}>
+        {content}
+      </div>
+      <ToastHost />
+    </>
   )
 }
 

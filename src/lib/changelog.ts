@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.18.0',
+    notes: {
+      es: ['Pequeños detalles que se mueven con calma: el chip elegido se desliza, una línea dorada sube con lo que lees y la tarjeta que acabas de leer se queda y se suaviza.', 'Al abrir una noticia, el título (o la foto) crece hasta el lector; letra capital y un sol que se pone al final.', 'Guardar un plan suelta un pequeño sol, «Finde · 2», interruptores con sol (luna de noche) y un aviso suave al copiar un enlace. Con «reducir movimiento», nada se mueve.'],
+      en: ['Small details that move calmly: the chosen chip glides, a gold line rises with what you read, and the card you just read stays and softens.', 'Opening a story, its title (or picture) grows into the reader; a drop cap and a sun that sets at the end.', 'Saving a plan lets out a small sun, “Weekend · 2”, switches with a sun (a moon at night) and a gentle note when you copy a link. With “reduce motion”, nothing moves.'],
+      ca: ['Petits detalls que es mouen amb calma: el xip triat llisca, una línia daurada puja amb el que llegeixes i la targeta que acabes de llegir es queda i se suavitza.', 'En obrir una notícia, el títol (o la foto) creix fins al lector; lletra capital i un sol que es pon al final.', 'Desar un pla deixa anar un petit sol, «Cap de setmana · 2», interruptors amb sol (lluna de nit) i un avís suau en copiar un enllaç. Amb «reduir el moviment», res no es mou.'],
+    },
+  },
+  {
     version: '0.17.1',
     quiet: true,
     notes: {

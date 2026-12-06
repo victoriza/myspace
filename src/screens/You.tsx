@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkyStrip } from '../components/Sky'
 import { BottomNav, Icon, Segmented } from '../components/ui'
+import { toast } from '../components/Toast'
 import { APP_VERSION, hasUnreadNotes } from '../lib/changelog'
 import { setupOf, shareUrl } from '../lib/familyshare'
 import { loadLastVersion } from '../lib/storage'
@@ -61,7 +62,6 @@ export function You() {
   const update = useUpdate()
   const [confirm, setConfirm] = useState(false)
   const [showSteps, setShowSteps] = useState(false)
-  const [note, setNote] = useState<{ row: string; text: string } | null>(null)
   const lang = i18n.language as Lang
   // Made ahead of the tap: phones only open the share sheet straight from a tap.
   const [setupLink, setSetupLink] = useState('')
@@ -72,10 +72,9 @@ export function You() {
       alive = false
     }
   }, [settings, lang])
-  const say = (row: string, r: 'shared' | 'copied' | 'failed') => {
+  const say = (_row: string, r: 'shared' | 'copied' | 'failed') => {
     if (r === 'shared') return
-    setNote({ row, text: r === 'copied' ? t('share.copied') : t('share.failed') })
-    setTimeout(() => setNote(null), 3000)
+    toast(r === 'copied' ? t('share.copied') : t('share.failed'))
   }
   const shareApp = async () => say('app', await shareLink({ title: 'Space Feed', text: t('share.appText'), url: landingUrl(lang) }))
   const shareSetup = async () => {
@@ -115,8 +114,8 @@ export function You() {
 
         <h2 className="section-label">{t('you.family')}</h2>
         <div className="card list">
-          <Row icon={G.family} title={t('you.setup')} hint={note?.row === 'setup' ? note.text : t('you.setupHint')} onClick={shareSetup} />
-          <Row icon={G.share} title={t('share.app')} hint={note?.row === 'app' ? note.text : t('share.appHint')} onClick={shareApp} />
+          <Row icon={G.family} title={t('you.setup')} hint={t('you.setupHint')} onClick={shareSetup} />
+          <Row icon={G.share} title={t('share.app')} hint={t('share.appHint')} onClick={shareApp} />
         </div>
 
         <h2 className="section-label">{t('more.onPhone')}</h2>

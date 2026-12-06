@@ -56,7 +56,7 @@ export const es = {
   },
   why: {
     title: 'Por qué existe Space Feed',
-    intro: 'Casi todos los feeds están hechos para que sigas haciendo scroll. Este está hecho para que puedas parar.',
+    intro: 'Casi todos los feeds están hechos para que sigas haciendo scroll. Este está hecho para que puedas parar: lo bueno del mundo y, con tu ciudad, qué hacer cerca.',
     madeBy: 'Hecho por Victor',
     feedback: '¿Ideas o comentarios? Me encantará leerlos.',
     sayHi: 'Saluda en LinkedIn',
@@ -67,6 +67,7 @@ export const es = {
       ['Buenas noticias, sin ruido', 'Sin política, sin salseo, sin sensacionalismo. Historias positivas, ciencia y cultura.'],
       ['Nada que venderte', 'Sin anuncios ni rastreo: solo un recuento anónimo de visitas, sin cookies. Tus datos se quedan en tu móvil.'],
       ['Amable por diseño', 'Sin globos rojos, sin rachas, sin contadores de likes que te reclamen.'],
+      ['Y qué hacer cerca', 'Con tu ciudad (por ahora, Barcelona), la pestaña Ciudad trae planes para la semana: cine, música, exposiciones y dos sitios para comer. También se acaba.'],
     ],
   },
   suggested: {
@@ -345,7 +346,7 @@ export const es = {
     family: 'Con los tuyos',
     setup: 'Pasa tu feed a alguien de casa',
     setupHint: 'Un enlace con tus intereses, fuentes y ciudad. Viaja dentro del mensaje: Space Feed no lo guarda.',
-    setupText: 'Te paso mi Space Feed: un feed tranquilo de buenas noticias que se acaba. Ábrelo y empieza con mis intereses y fuentes:',
+    setupText: 'Te paso mi Space Feed: un feed tranquilo de buenas noticias que se acaba, y planes en la ciudad. Ábrelo y empieza con mis intereses y fuentes:',
   },
   join: {
     planTitle: 'Un plan para el finde',
@@ -441,7 +442,7 @@ export const es = {
     noTopic: 'Sin tema',
     youtubeNotFound: 'No encontramos ese canal. Copia el enlace desde la página del canal (youtube.com/@nombre).',
   },
-  about: { title: 'Quién lo hace', tagline: 'Un feed tranquilo que se acaba.', version: 'Versión {{version}}', author: 'Quién lo hace' },
+  about: { title: 'Quién lo hace', tagline: 'Lo bueno del mundo y planes cerca de ti. Tranquilo, y se acaba.', version: 'Versión {{version}}', author: 'Quién lo hace' },
   more: {
     title: 'Más',
     subtitle: 'Sin cuenta y sin rastreo. Todo vive en tu móvil.',
@@ -454,7 +455,7 @@ export const es = {
     youtubeHint: 'Con YouTube Premium: inicia sesión en YouTube en este navegador.',
     aboutSection: 'Sobre Space Feed',
     why: 'Por qué existe',
-    whyHint: 'Un feed que se acaba.',
+    whyHint: 'Lo bueno del mundo y planes cerca. Y se acaba.',
     rules: 'Cómo elegimos las fuentes',
     rulesHint: 'Seis reglas para un feed tranquilo.',
     news: 'Novedades',
@@ -525,7 +526,7 @@ export const es = {
     via: 'visto en Space Feed',
     app: 'Compartir Space Feed',
     appHint: 'Envíaselo a alguien que lo disfrute.',
-    appText: 'Un feed tranquilo que se acaba: buenas noticias, ciencia y cultura, y luego se cierra hasta mañana.',
+    appText: 'Space Feed: lo bueno del mundo y, con tu ciudad, planes cerca de ti. Tranquilo, y se acaba hasta mañana.',
   },
   contact: {
     title: 'Escríbeme',

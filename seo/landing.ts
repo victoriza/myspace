@@ -21,24 +21,24 @@ const LOCALE: Record<Lang, string> = { es: 'es_ES', en: 'en_GB', ca: 'ca_ES' }
 const META: Record<Lang, { title: string; description: string; open: string; whatYouGet: string; items: string[] }> = {
   es: {
     title: 'Space Feed · Un feed tranquilo que se acaba',
-    description: 'Buenas noticias, ciencia, imágenes y vídeos tranquilos en un feed diario que se termina. Sin política, sin salseo, sin anuncios. Gratis, en español, catalán e inglés.',
+    description: 'Buenas noticias, ciencia e imágenes en un feed diario que se termina; y con tu ciudad, planes para la semana. Sin política, sin salseo, sin anuncios. Gratis, en español, catalán e inglés.',
     open: 'Abrir Space Feed',
-    whatYouGet: 'Qué encontrarás cada día',
-    items: ['Buenas noticias, progreso y soluciones', 'Ciencia, imágenes del día y vídeos tranquilos', 'Unos 10, 20 o 30 minutos, y se acaba'],
+    whatYouGet: 'Qué encontrarás',
+    items: ['Buenas noticias, progreso y soluciones', 'Ciencia, imágenes del día y vídeos tranquilos', 'Unos 10, 20 o 30 minutos, y se acaba', 'Con tu ciudad: cine, música y planes para la semana (por ahora, Barcelona)'],
   },
   en: {
     title: 'Space Feed · A calm feed that ends',
-    description: 'Good news, science, pictures and calm videos in a daily feed that ends. No politics, no gossip, no ads. Free, in English, Spanish and Catalan.',
+    description: 'Good news, science and pictures in a daily feed that ends; and with your city, plans for the week. No politics, no gossip, no ads. Free, in English, Spanish and Catalan.',
     open: 'Open Space Feed',
-    whatYouGet: 'What you’ll find each day',
-    items: ['Good news, progress and solutions', 'Science, pictures of the day and calm videos', 'About 10, 20 or 30 minutes, then it ends'],
+    whatYouGet: 'What you’ll find',
+    items: ['Good news, progress and solutions', 'Science, pictures of the day and calm videos', 'About 10, 20 or 30 minutes, then it ends', 'With your city: films, music and plans for the week (Barcelona for now)'],
   },
   ca: {
     title: 'Space Feed · Un feed tranquil que s’acaba',
-    description: 'Bones notícies, ciència, imatges i vídeos tranquils en un feed diari que s’acaba. Sense política, sense xafarderies, sense anuncis. Gratis, en català, castellà i anglès.',
+    description: 'Bones notícies, ciència i imatges en un feed diari que s’acaba; i amb la teva ciutat, plans per a la setmana. Sense política, sense xafarderies, sense anuncis. Gratis, en català, castellà i anglès.',
     open: 'Obre Space Feed',
-    whatYouGet: 'Què hi trobaràs cada dia',
-    items: ['Bones notícies, progrés i solucions', 'Ciència, imatges del dia i vídeos tranquils', 'Uns 10, 20 o 30 minuts, i s’acaba'],
+    whatYouGet: 'Què hi trobaràs',
+    items: ['Bones notícies, progrés i solucions', 'Ciència, imatges del dia i vídeos tranquils', 'Uns 10, 20 o 30 minuts, i s’acaba', 'Amb la teva ciutat: cinema, música i plans per a la setmana (de moment, Barcelona)'],
   },
 }
 

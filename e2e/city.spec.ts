@@ -73,6 +73,7 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
     await page.goto('/en/#/you/sky')
     await expect(page.getByRole('switch', { name: 'Your real sky' })).toBeVisible()
+    await page.waitForTimeout(800) // let the soft page fade-in finish
     const r2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(r2.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })

@@ -58,7 +58,7 @@ export const en: typeof es = {
   },
   why: {
     title: 'Why Space Feed exists',
-    intro: 'Most feeds are built to keep you scrolling. This one is built so you can stop.',
+    intro: 'Most feeds are built to keep you scrolling. This one is built so you can stop: the good in the world and, with your city, what to do nearby.',
     madeBy: 'Made by Victor',
     feedback: 'Ideas or feedback? I’d love to hear them.',
     sayHi: 'Say hi on LinkedIn',
@@ -69,6 +69,7 @@ export const en: typeof es = {
       ['Good news, no noise', 'No politics, no gossip, no sensationalism. Positive stories, science and culture.'],
       ['Nothing to sell you', 'No ads, no tracking: just an anonymous visit count, no cookies. Your data stays on your phone.'],
       ['Gentle by design', 'No red badges, no streaks, no like counts pulling you back.'],
+      ['And what to do nearby', 'With your city (Barcelona for now), the City tab brings plans for the week: films, music, exhibitions and two places to eat. It ends too.'],
     ],
   },
   suggested: {
@@ -347,7 +348,7 @@ export const en: typeof es = {
     family: 'With your people',
     setup: 'Pass your feed to someone at home',
     setupHint: 'A link with your interests, sources and city. It travels inside the message: Space Feed doesn’t keep it.',
-    setupText: 'Here’s my Space Feed: a calm feed of good news that ends. Open it to start with my interests and sources:',
+    setupText: 'Here’s my Space Feed: a calm feed of good news that ends, and plans in the city. Open it to start with my interests and sources:',
   },
   join: {
     planTitle: 'A plan for the weekend',
@@ -443,7 +444,7 @@ export const en: typeof es = {
     noTopic: 'No topic',
     youtubeNotFound: 'We couldn’t find that channel. Copy the link from the channel page (youtube.com/@name).',
   },
-  about: { title: 'Who makes it', tagline: 'A calm feed that ends.', version: 'Version {{version}}', author: 'Who makes it' },
+  about: { title: 'Who makes it', tagline: 'The good in the world and plans near you. Calm, and it ends.', version: 'Version {{version}}', author: 'Who makes it' },
   more: {
     title: 'More',
     subtitle: 'No account, no tracking. Everything lives on your phone.',
@@ -456,7 +457,7 @@ export const en: typeof es = {
     youtubeHint: 'With YouTube Premium: sign in to YouTube in this browser.',
     aboutSection: 'About Space Feed',
     why: 'Why it exists',
-    whyHint: 'A feed that ends.',
+    whyHint: 'The good in the world and plans nearby. And it ends.',
     rules: 'How we choose sources',
     rulesHint: 'Six rules for a calm feed.',
     news: 'What’s new',
@@ -527,7 +528,7 @@ export const en: typeof es = {
     via: 'seen on Space Feed',
     app: 'Share Space Feed',
     appHint: 'Send it to someone who’d enjoy it.',
-    appText: 'A calm feed that ends: good news, science and culture, then it closes until tomorrow.',
+    appText: 'Space Feed: the good in the world and, with your city, plans near you. Calm, and it ends until tomorrow.',
   },
   contact: {
     title: 'Write to me',

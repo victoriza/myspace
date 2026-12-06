@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.17.1',
+    quiet: true,
+    notes: {
+      es: ['Textos al día: Space Feed es lo bueno del mundo y, con tu ciudad, planes cerca de ti. Por qué existe tiene un sexto punto, «Y qué hacer cerca».'],
+      en: ['Words brought up to date: Space Feed is the good in the world and, with your city, plans near you. Why it exists has a sixth point, “And what to do nearby”.'],
+      ca: ['Textos al dia: Space Feed és el bo del món i, amb la teva ciutat, plans a prop teu. Per què existeix té un sisè punt, «I què fer a prop».'],
+    },
+  },
+  {
     version: '0.17.0',
     notes: {
       es: ['Tres pestañas: Feed, Ciudad y Tú. En Tú está todo lo tuyo, ordenado: tu feed, tu ciudad, tu cielo, el idioma y la app.', 'Con los tuyos: pasa tu feed a alguien de casa con un enlace, y al compartir un plan del finde, el otro móvil puede añadirlo con un toque. Nada pasa por ningún servidor.', 'En Ciudad, el tiempo de cada día (y un aviso si puede llover el finde); y al terminar el día, una línea con tu plan de esta noche.'],

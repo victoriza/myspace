@@ -58,7 +58,7 @@ export const ca: typeof es = {
   },
   why: {
     title: 'Per què existeix Space Feed',
-    intro: 'Gairebé tots els feeds estan fets perquè continuïs fent scroll. Aquest està fet perquè puguis parar.',
+    intro: 'Gairebé tots els feeds estan fets perquè continuïs fent scroll. Aquest està fet perquè puguis parar: el bo del món i, amb la teva ciutat, què fer a prop.',
     madeBy: 'Fet per Victor',
     feedback: 'Idees o comentaris? M’encantarà llegir-los.',
     sayHi: 'Saluda a LinkedIn',
@@ -69,6 +69,7 @@ export const ca: typeof es = {
       ['Bones notícies, sense soroll', 'Sense política, sense xafarderies, sense sensacionalisme. Històries positives, ciència i cultura.'],
       ['Res a vendre’t', 'Sense anuncis ni seguiment: només un recompte anònim de visites, sense galetes. Les teves dades es queden al mòbil.'],
       ['Amable per disseny', 'Sense globus vermells, sense ratxes, sense comptadors de likes que et reclamin.'],
+      ['I què fer a prop', 'Amb la teva ciutat (de moment, Barcelona), la pestanya Ciutat porta plans per a la setmana: cinema, música, exposicions i dos llocs per menjar. També s’acaba.'],
     ],
   },
   suggested: {
@@ -347,7 +348,7 @@ export const ca: typeof es = {
     family: 'Amb els teus',
     setup: 'Passa el teu feed a algú de casa',
     setupHint: 'Un enllaç amb els teus interessos, fonts i ciutat. Viatja dins del missatge: Space Feed no el guarda.',
-    setupText: 'Et passo el meu Space Feed: un feed tranquil de bones notícies que s’acaba. Obre’l i comença amb els meus interessos i fonts:',
+    setupText: 'Et passo el meu Space Feed: un feed tranquil de bones notícies que s’acaba, i plans a la ciutat. Obre’l i comença amb els meus interessos i fonts:',
   },
   join: {
     planTitle: 'Un pla per al cap de setmana',
@@ -443,7 +444,7 @@ export const ca: typeof es = {
     noTopic: 'Sense tema',
     youtubeNotFound: 'No trobem aquest canal. Copia l’enllaç des de la pàgina del canal (youtube.com/@nom).',
   },
-  about: { title: 'Qui el fa', tagline: 'Un feed tranquil que s’acaba.', version: 'Versió {{version}}', author: 'Qui el fa' },
+  about: { title: 'Qui el fa', tagline: 'El bo del món i plans a prop teu. Tranquil, i s’acaba.', version: 'Versió {{version}}', author: 'Qui el fa' },
   more: {
     title: 'Més',
     subtitle: 'Sense compte i sense rastreig. Tot viu al teu mòbil.',
@@ -456,7 +457,7 @@ export const ca: typeof es = {
     youtubeHint: 'Amb YouTube Premium: inicia sessió a YouTube en aquest navegador.',
     aboutSection: 'Sobre Space Feed',
     why: 'Per què existeix',
-    whyHint: 'Un feed que s’acaba.',
+    whyHint: 'El bo del món i plans a prop. I s’acaba.',
     rules: 'Com triem les fonts',
     rulesHint: 'Sis regles per a un feed tranquil.',
     news: 'Novetats',
@@ -527,7 +528,7 @@ export const ca: typeof es = {
     via: 'vist a Space Feed',
     app: 'Compartir Space Feed',
     appHint: 'Envia’l a algú que el gaudeixi.',
-    appText: 'Un feed tranquil que s’acaba: bones notícies, ciència i cultura, i després es tanca fins demà.',
+    appText: 'Space Feed: el bo del món i, amb la teva ciutat, plans a prop teu. Tranquil, i s’acaba fins demà.',
   },
   contact: {
     title: 'Escriu-me',

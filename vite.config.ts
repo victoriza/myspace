@@ -33,7 +33,7 @@ export default defineConfig({
       manifest: {
         name: 'Space Feed',
         short_name: 'Space Feed',
-        description: 'Un feed tranquilo que se acaba: buenas noticias, ciencia y vídeos tranquilos.',
+        description: 'Lo bueno del mundo y planes cerca de ti. Un feed tranquilo que se acaba.',
         lang: 'es',
         start_url: '/',
         scope: '/',

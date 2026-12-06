@@ -58,10 +58,11 @@ for (const scheme of ['light', 'dark'] as const) {
 
       // Music: free filter.
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Music' }).click()
-      await expect(page.locator('.city-row')).toHaveCount(5)
-      await page.getByRole('radio', { name: 'Free' }).click()
-      await expect(page.locator('.city-row')).toHaveCount(1)
-      await expect(page.locator('.city-row')).toContainText('Xiula')
+      await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
+      await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(1)
+      await page.getByRole('button', { name: 'Free', exact: true }).click()
+      await expect(page.locator('.city-row').filter({ hasText: 'Xiula' })).toHaveCount(1)
+      await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(0)
       await axe(page)
 
       // Food: never more than two.

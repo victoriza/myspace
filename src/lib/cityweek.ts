@@ -12,6 +12,7 @@
 import { politicalMatch, scoreText, threshold } from './filters'
 import { fetchAgendaRows, slug } from './plans'
 import type { Lang } from './types'
+import { matchVenue } from './venues'
 
 export type CityKind = 'cine' | 'musica' | 'expo' | 'feria' | 'plan'
 
@@ -56,7 +57,15 @@ export interface Gig {
   free?: boolean
   /** "Taquilla inversa": in for free, pay what you like on the way out. */
   payWhatYouLike?: boolean
+  /** v0.19: one of our rooms (venues.ts), when the venue name matches. */
+  venueId?: string
+  /** Where it came from (betevé, the city's open agenda…); all of them when two sources list the same gig. */
+  sources?: GigSource[]
+  /** The source's own page for it. */
+  url?: string
 }
+
+export type GigSource = 'beteve' | 'bcn'
 
 export interface AgendaItem {
   id: string
@@ -403,7 +412,7 @@ export function parseBeteveConcerts(html: string, from: string, to: string): Gig
       })
       title = clean(title.replace(/^["“”']+|["“”']+$/g, ''))
       if (!title || title.length > 90) return
-      gigs.push({ id: `${day}-${i}-${slug(title)}`, day, time, title, venue, note, free, payWhatYouLike })
+      gigs.push({ id: `${day}-${i}-${slug(title)}`, day, time, title, venue, note, free, payWhatYouLike, venueId: matchVenue(venue)?.id, sources: ['beteve'], url: 'https://beteve.cat/agenda/concerts-barcelona-setmana/' })
     })
   }
   return gigs
@@ -456,6 +465,74 @@ export function pickAgenda(rows: Record<string, unknown>[], from: string, lang: 
   return items.slice(0, max).map(({ score: _score, ...rest }) => rest)
 }
 
+/**
+ * v0.19 — concerts at our small rooms from the city's open agenda (single evenings only: a month-long
+ * "Concerts de desembre al Harlem" entry is the room's programme, not a gig).
+ */
+export function pickConcerts(rows: Record<string, unknown>[], from: string, lang: Lang, city = 'barcelona'): Gig[] {
+  const start = dateOf(from).getTime()
+  const end = start + WINDOW_DAYS * DAY
+  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v))
+  const out: Gig[] = []
+  const seen = new Set<string>()
+  for (const r of rows) {
+    const title = str(r.name ?? r.nom)
+    const id = str(r.register_id ?? r._id)
+    const place = str(r.institution_name)
+    const venue = matchVenue(place, city)
+    const s = Date.parse(str(r.start_date))
+    const e = r.end_date ? Date.parse(str(r.end_date)) : s
+    if (!venue || !title || !id || Number.isNaN(s) || s < start || s >= end || seen.has(id)) continue
+    if (Number.isFinite(e) && e - s > DAY) continue
+    if (title.length > 120 || politicalMatch(title, '')) continue
+    seen.add(id)
+    const sd = new Date(s)
+    // "Concert "Name"" → Name; the agenda writes most gigs that way.
+    const clean = title.replace(/^(concert|concierto)\s+/i, '').replace(/^["“'«]+|["”'»]+$/g, '').trim() || title
+    out.push({
+      id: `bcn-${id}`,
+      day: iso(sd),
+      time: sd.getHours() || sd.getMinutes() ? `${pad(sd.getHours())}:${pad(sd.getMinutes())}` : undefined,
+      title: clean,
+      venue: venue.name,
+      venueId: venue.id,
+      free: /gratu[ïi]t|gratis|free/i.test(str(r.secondary_filters_name)) || undefined,
+      sources: ['bcn'],
+      url: `https://guia.barcelona.cat/${lang}/detall/${slug(title)}_${id}.html`,
+    })
+  }
+  return out
+}
+
+const words = (s: string) => new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2))
+
+/**
+ * One gig per evening: the same day, the same room and a similar title (half the words in common) are one,
+ * keeping every source; the first source's details win, missing ones are filled from the others.
+ */
+export function mergeGigs(lists: Gig[][]): Gig[] {
+  const out: Gig[] = []
+  for (const g of lists.flat()) {
+    const place = g.venueId ?? (g.venue ? [...words(g.venue)].join(' ') : '')
+    const w = words(g.title)
+    const twin = out.find((o) => {
+      if (o.day !== g.day || (o.venueId ?? (o.venue ? [...words(o.venue)].join(' ') : '')) !== place || !place) return false
+      const ow = words(o.title)
+      const common = [...w].filter((x) => ow.has(x)).length
+      return common > 0 && common >= Math.min(w.size, ow.size) / 2
+    })
+    if (!twin) {
+      out.push({ ...g })
+      continue
+    }
+    twin.sources = [...new Set([...(twin.sources ?? []), ...(g.sources ?? [])])]
+    twin.time ??= g.time
+    twin.free ??= g.free
+    twin.url ??= g.url
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '99').localeCompare(b.time ?? '99'))
+}
+
 /* ------------------------------------------------------------------ fetching */
 
 type Get = (url: string) => Promise<string>
@@ -486,11 +563,14 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
   const from = ymd(now)
   const days = windowDays(from)
   const to = days[days.length - 1]
-  const [phen, glor, gigs, agenda] = await Promise.allSettled([
+  // The open agenda is read once: exhibitions/fairs and (v0.19) concerts at our rooms.
+  const rows = fetchAgendaRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), get)
+  const [phen, glor, gigs, agenda, bcnGigs] = await Promise.allSettled([
     get(CINEMAS.barcelona[0].url).then((h) => parsePhenomena(h, from, to)),
     fetchSensacine(CINEMAS.barcelona[1], days, get),
     get('https://beteve.cat/agenda/concerts-barcelona-setmana/').then((h) => parseBeteveConcerts(h, from, to)),
-    fetchAgendaRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), get).then((rows) => pickAgenda(rows, from, lang)),
+    rows.then((r) => pickAgenda(r, from, lang)),
+    rows.then((r) => pickConcerts(r, from, lang, city)),
   ])
   const failed: string[] = []
   const val = <T,>(r: PromiseSettledResult<T>, name: string, empty: T): T => {
@@ -503,7 +583,7 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
     from,
     at: now.getTime(),
     films: [...val(phen, 'phenomena', [] as Film[]), ...val(glor, 'glories', [] as Film[])],
-    gigs: val(gigs, 'concerts', [] as Gig[]),
+    gigs: mergeGigs([val(gigs, 'concerts', [] as Gig[]), bcnGigs.status === 'fulfilled' ? bcnGigs.value : []]),
     agenda: val(agenda, 'agenda', [] as AgendaItem[]),
     failed,
   }

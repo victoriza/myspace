@@ -85,6 +85,7 @@ test('You → Your city: the City tab switch and "Plans for"', async ({ page }) 
   await page.getByRole('radio', { name: 'Barcelona' }).click()
   await page.getByRole('radio', { name: 'For two' }).click()
   await expect(page.getByRole('radio', { name: 'For two' })).toHaveAttribute('aria-checked', 'true')
+  await page.waitForTimeout(800) // v0.18: let the segment's glide settle before checking contrast
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   await page.getByRole('switch', { name: 'City tab' }).click()

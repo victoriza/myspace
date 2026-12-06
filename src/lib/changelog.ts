@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.19.0',
+    notes: {
+      es: ['Ciudad → Música en directo: salas pequeñas, jams y bandas de aquí. «Esta noche» arriba y filtros por estilo, gratis y sala pequeña.', 'Salas: diez sitios elegidos a mano, cada uno con su página, sus noches habituales (confírmalas en su web) y cómo llegar. Marca con ☆ las tuyas y sus conciertos saldrán primero.', 'Solo lo que traen betevé y la agenda abierta de Barcelona; para más, enlaces a agendas de fuera.'],
+      en: ['City → Live music: small rooms, jams and local bands. “Tonight” at the top and filters by style, free and small room.', 'Venues: ten hand-picked places, each with its own page, its regular nights (check them on their website) and how to get there. Star yours with ☆ and their gigs come first.', 'Only what betevé and Barcelona’s open agenda carry; for more, links to outside listings.'],
+      ca: ['Ciutat → Música en directe: sales petites, jams i bandes d’aquí. «Aquesta nit» a dalt i filtres per estil, gratis i sala petita.', 'Sales: deu llocs triats a mà, cadascun amb la seva pàgina, les seves nits habituals (confirma-les al seu web) i com arribar-hi. Marca amb ☆ les teves i els seus concerts sortiran primer.', 'Només el que porten betevé i l’agenda oberta de Barcelona; per a més, enllaços a agendes de fora.'],
+    },
+  },
+  {
     version: '0.18.0',
     notes: {
       es: ['Pequeños detalles que se mueven con calma: el chip elegido se desliza, una línea dorada sube con lo que lees y la tarjeta que acabas de leer se queda y se suaviza.', 'Al abrir una noticia, el título (o la foto) crece hasta el lector; letra capital y un sol que se pone al final.', 'Guardar un plan suelta un pequeño sol, «Finde · 2», interruptores con sol (luna de noche) y un aviso suave al copiar un enlace. Con «reducir movimiento», nada se mueve.'],

@@ -48,6 +48,9 @@ function agenda(now: number): string {
     { register_id: '101', name: 'Fira de Santa Llúcia', institution_name: 'Pla de la Seu', secondary_filters_name: 'Fires', start_date: day(-8, 10), end_date: day(12, 20) },
     { register_id: '102', name: 'Concert de Nadal a la Sagrada Família', institution_name: 'Sagrada Família', secondary_filters_name: 'Música', start_date: day(3), end_date: day(3, 20) },
     { register_id: '103', name: 'Taller de ciència per a famílies', institution_name: 'CosmoCaixa', secondary_filters_name: 'Ciència', start_date: day(1, 11), end_date: day(1, 13) },
+    // v0.19: concerts at our small rooms (Música en directo).
+    { register_id: '104', name: 'Concert "Trío Nocturno"', institution_name: 'Harlem Jazz Club', secondary_filters_name: 'Música', start_date: day(0, 21), end_date: day(0, 23) },
+    { register_id: '105', name: 'Concert "Doom de barrio"', institution_name: 'Bar Ceferino', secondary_filters_name: 'Música', start_date: day(4, 21), end_date: day(4, 23) },
   ]
   return JSON.stringify({ success: true, result: { records } })
 }

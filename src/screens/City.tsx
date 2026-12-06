@@ -5,7 +5,7 @@ import { SkyStrip } from '../components/Sky'
 import { useOnline } from '../components/bits'
 import { BottomNav, Header, Icon, Segmented } from '../components/ui'
 import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
-import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Session } from '../lib/cityweek'
+import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type GigSource, type Session } from '../lib/cityweek'
 import { viaRelay } from '../lib/fetchers'
 import { toast } from '../components/Toast'
 import { shareUrl } from '../lib/familyshare'
@@ -14,12 +14,13 @@ import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/s
 import { cityById } from '../lib/sun'
 import type { Lang } from '../lib/types'
 import { forecastFor, isWet, kindOf, type DayForecast } from '../lib/weather'
+import { GENRES, matchVenue, MORE_MUSIC_LINKS, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../lib/venues'
 import { go } from '../router'
 import { useApp } from '../state'
 
 const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 
-type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'film'
+type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'film' | 'salas' | 'sala'
 
 const G = (d: ReactNode, size = 20) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -246,7 +247,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const data = useCity()
   const f = useFormats()
   const cityName = cityById(data.city)?.name ?? ''
-  const v = (['', 'finde', 'cine', 'musica', 'expos', 'comer', 'film'].includes(view) ? view : '') as View
+  const v = (['', 'finde', 'cine', 'musica', 'expos', 'comer', 'film', 'salas', 'sala'].includes(view) ? view : '') as View
   const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
   const [firstOpen] = useState(() => {
     const first = !cityShown && !!data.week
@@ -282,6 +283,10 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
         return <AgendaView week={week} data={data} f={f} days={days} />
       case 'comer':
         return <FoodView data={data} />
+      case 'salas':
+        return <VenuesView week={week} data={data} f={f} days={days} />
+      case 'sala':
+        return <VenueView week={week} data={data} f={f} days={days} id={arg ?? ''} />
       case 'finde':
         return <WeekendView week={week} data={data} f={f} ctx={ctx} />
       default:
@@ -294,9 +299,9 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   if (v && v !== 'finde') {
     return (
       <div className="screen with-nav city">
-        <Header title={t(`cityTab.views.${v}`)} onBack={() => go('city')} />
-        <p className="city-sub">{t(`cityTab.viewsIntro.${v}`)}</p>
-        {v !== 'comer' ? <Chips view={v} /> : null}
+        <Header title={v === 'sala' ? venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas') : t(`cityTab.views.${v}`)} onBack={() => (v === 'sala' ? go('city', 'salas') : v === 'salas' ? go('city', 'musica') : go('city'))} />
+        {v !== 'sala' ? <p className="city-sub">{t(`cityTab.viewsIntro.${v}`)}</p> : null}
+        {v !== 'comer' && v !== 'salas' && v !== 'sala' ? <Chips view={v} /> : null}
         <main className="city-main">{body}</main>
         <BottomNav active="city" />
       </div>
@@ -712,28 +717,312 @@ function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f: Fmt; i
 
 /* ---------- music, exhibitions & fairs, food */
 
+/* ---------- live music (v0.19): small rooms, weekly nights, tonight */
+
+type LiveRow = {
+  key: string
+  day: string
+  time?: string
+  title: string
+  place?: string
+  venue?: Venue
+  genres: Genre[]
+  free?: boolean
+  price?: string
+  regular?: boolean
+  sources?: GigSource[]
+  url?: string
+  item: SavedItem
+}
+
+const STAR_KEY = 'sf.venues.v1'
+function useStarred() {
+  const [starred, setStarred] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(STAR_KEY) ?? '[]')
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+    } catch {
+      return []
+    }
+  })
+  const toggle = useCallback((id: string) => {
+    setStarred((list) => {
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+      try {
+        localStorage.setItem(STAR_KEY, JSON.stringify(next))
+      } catch {
+        /* private mode */
+      }
+      return next
+    })
+  }, [])
+  return { starred, toggle }
+}
+
+/** Every gig and weekly night of the window, as rows (weekly nights only where no listed gig already covers them). */
+function liveRows(week: CityWeek, days: string[], city: string, lang: Lang): LiveRow[] {
+  const rows: LiveRow[] = week.gigs.map((g) => {
+    const venue = VENUES.find((v) => v.id === (g.venueId ?? matchVenue(g.venue, city)?.id))
+    return {
+      key: g.id,
+      day: g.day,
+      time: g.time,
+      title: g.title,
+      place: venue?.name ?? g.venue,
+      venue,
+      genres: venue?.genres ?? [],
+      free: g.free || g.payWhatYouLike,
+      sources: g.sources ?? ['beteve'],
+      url: g.url,
+      item: gigItem(g),
+    }
+  })
+  for (const day of days) {
+    for (const { venue, night } of regularOn(day, city)) {
+      const covered = rows.some((r) => r.day === day && r.venue?.id === venue.id && (r.time === night.time || r.title.toLowerCase().includes(night.title.toLowerCase().split(' ')[0])))
+      if (covered) continue
+      rows.push({
+        key: `reg-${venue.id}-${day}-${night.time ?? ''}`,
+        day,
+        time: night.time,
+        title: night.title,
+        place: venue.name,
+        venue,
+        genres: night.genres ?? venue.genres,
+        free: night.free,
+        price: night.price?.[lang],
+        regular: true,
+        item: { id: `reg-${venue.id}-${day}-${night.time ?? ''}`, kind: 'musica', title: night.title, place: venue.name, placeId: venue.id, day, time: night.time, url: venue.agenda ?? venue.website },
+      })
+    }
+  }
+  return rows
+}
+
+function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean }) {
+  const { t } = useTranslation()
+  const extra = (
+    <span className="live-meta">
+      {r.genres.slice(0, 1).map((g) => <span key={g} className="live-tag">{t(`cityTab.live.genres.${g}`)}</span>)}
+      {r.venue?.small ? <span className="live-tag small">{t('cityTab.live.small')}</span> : null}
+      {r.free ? <span className="live-tag free">{t('cityTab.free')}</span> : null}
+      {starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : null}
+      <span>{r.regular ? t('cityTab.live.regularHint') : (r.sources ?? []).map((s) => t('cityTab.live.via', { source: t(`cityTab.live.sources.${s}`) })).join(' · ')}{r.price ? ` · ${r.price}` : ''}</span>
+    </span>
+  )
+  // In the lists a row opens its room; on the room's own page it opens the source's page.
+  const href = !toSource && r.venue ? `#/city/sala/${r.venue.id}` : r.url
+  return <Row kind="musica" when={r.time ?? ''} title={r.title} place={r.place} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
+}
+
 function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
+  const [genre, setGenre] = useState<Genre | 'all'>('all')
   const [freeOnly, setFreeOnly] = useState(false)
-  const gigs = week.gigs.filter((g) => !freeOnly || g.free || g.payWhatYouLike)
+  const [smallOnly, setSmallOnly] = useState(false)
+  const { starred } = useStarred()
+  const all = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
+  const rows = all
+    .filter((r) => genre === 'all' || r.genres.includes(genre))
+    .filter((r) => !freeOnly || r.free)
+    .filter((r) => !smallOnly || r.venue?.small)
+    .sort((a, b) => a.day.localeCompare(b.day) || Number(starred.includes(b.venue?.id ?? '')) - Number(starred.includes(a.venue?.id ?? '')) || (a.time ?? '99').localeCompare(b.time ?? '99'))
+  const tonight = rows.filter((r) => r.day === data.today && (!r.time || r.time >= '18:00'))
+  const rest = rows.filter((r) => !tonight.includes(r))
+  const genreVenues = genre === 'all' ? [] : venuesFor(data.city).filter((v) => v.genres.includes(genre) && !v.pending)
   return (
     <div className="city-stack">
-      <Segmented label={t('cityTab.musicFilter')} value={freeOnly ? 'free' : 'all'} onChange={(x) => setFreeOnly(x === 'free')} options={[{ value: 'all', label: t('cityTab.chips.all') }, { value: 'free', label: t('cityTab.freeFilter') }]} />
+      <div className="live-chips" role="radiogroup" aria-label={t('cityTab.live.genre')}>
+        {(['all', ...GENRES] as const).map((g) => (
+          <button key={g} role="radio" aria-checked={genre === g} className={`chip${genre === g ? ' on' : ''}`} onClick={() => setGenre(g)}>
+            {g === 'all' ? t('cityTab.chips.all') : t(`cityTab.live.genres.${g}`)}
+          </button>
+        ))}
+      </div>
+      <div className="live-toggles">
+        <button className={`chip${freeOnly ? ' on' : ''}`} aria-pressed={freeOnly} onClick={() => setFreeOnly((v) => !v)}>{t('cityTab.freeFilter')}</button>
+        <button className={`chip${smallOnly ? ' on' : ''}`} aria-pressed={smallOnly} onClick={() => setSmallOnly((v) => !v)}>{t('cityTab.live.small')}</button>
+        <a className="live-venues-link" href="#/city/salas">{t('cityTab.live.venuesLink')} {Icon.chevron}</a>
+      </div>
       {freeOnly ? <p className="city-note">{t('cityTab.freeHelp')}</p> : null}
       {week.failed.includes('concerts') ? <p className="city-note">{t('cityTab.partly', { list: t('cityTab.sources.concerts') })}</p> : null}
+
+      {tonight.length ? (
+        <section className="live-tonight" aria-labelledby="live-tonight">
+          <h2 id="live-tonight"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>{t('cityTab.live.tonight')}</h2>
+          <p className="live-tonight-sub">{t('cityTab.live.tonightSub', { day: f.dayLong(data.today), count: tonight.length })}</p>
+          <ul className="city-rows-list">{tonight.map((r) => <LiveRowView key={r.key} r={r} data={data} starred={starred.includes(r.venue?.id ?? '')} />)}</ul>
+        </section>
+      ) : null}
+
       {days.map((day) => {
-        const list = gigs.filter((g) => g.day === day)
+        const list = rest.filter((r) => r.day === day)
         return list.length ? (
-          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />}>
-            {list.map((g) => {
-              const item = gigItem(g)
-              return <Row key={g.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
-            })}
+          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)}>
+            {list.map((r) => <LiveRowView key={r.key} r={r} data={data} starred={starred.includes(r.venue?.id ?? '')} />)}
           </DayBlock>
         ) : null
       })}
-      {!gigs.length ? <p className="city-empty">{t('cityTab.noGigs')}</p> : null}
-      <p className="city-source">{t('cityTab.musicSource')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a></p>
+
+      {!rows.length ? (
+        genre !== 'all' ? (
+          <p className="city-empty">
+            {t('cityTab.live.emptyGenre', { genre: t(`cityTab.live.genres.${genre}`) })}{' '}
+            {genreVenues.map((v, i) => <span key={v.id}>{i ? ', ' : ''}<a href={`#/city/sala/${v.id}`}>{v.name}</a></span>)}
+          </p>
+        ) : (
+          <p className="city-empty">{t('cityTab.noGigs')}</p>
+        )
+      ) : null}
+
+      <EndMark title={t('cityTab.endTitle')} text={t('cityTab.live.updated', { time: new Date(week.at).toLocaleTimeString(f.lang === 'en' ? 'en-GB' : f.lang === 'ca' ? 'ca-ES' : 'es-ES', { hour: '2-digit', minute: '2-digit' }) })} />
+      <MoreMusic />
+      <p className="city-source">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a> · <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a></p>
+    </div>
+  )
+}
+
+/** Agendas outside Space Feed: links only (no feeds, keys or permission to copy their lists). */
+function MoreMusic() {
+  const { t } = useTranslation()
+  return (
+    <nav className="city-outside" aria-labelledby="live-more">
+      <h2 id="live-more" className="city-h3">{t('cityTab.live.moreTitle')}</h2>
+      <p className="city-note">{t('cityTab.live.moreNote')}</p>
+      <ul>
+        {MORE_MUSIC_LINKS.map((l) => (
+          <li key={l.id}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer">{t(`cityTab.live.more.${l.id}`)} <span className="city-outside-site">· {l.name}</span> {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+const weekdayName = (lang: Lang, weekday: number) => {
+  // 2026-12-06 is a Sunday: add the weekday to it.
+  const s = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang === 'ca' ? 'ca-ES' : 'es-ES', { weekday: 'long' }).format(new Date(2026, 11, 6 + weekday))
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+function StarButton({ venue, on, onToggle }: { venue: Venue; on: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button className={`live-star-btn${on ? ' on' : ''}`} aria-pressed={on} aria-label={t(on ? 'cityTab.live.unstar' : 'cityTab.live.star', { name: venue.name })} onClick={onToggle}>
+      <svg width="22" height="22" viewBox="0 0 24 24" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z" /></svg>
+    </button>
+  )
+}
+
+/** Salas: the hand-picked rooms, your starred ones first, grouped by what they play. */
+function VenuesView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
+  const { t } = useTranslation()
+  const { starred, toggle } = useStarred()
+  const [genre, setGenre] = useState<'all' | 'jazz' | 'rock'>('all')
+  const rows = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
+  const venues = venuesFor(data.city).filter((v) => genre === 'all' || v.group === genre)
+  const next = (v: Venue) => rows.filter((r) => r.venue?.id === v.id && !r.regular).sort((a, b) => (a.day + (a.time ?? '99')).localeCompare(b.day + (b.time ?? '99')))[0]
+  const card = (v: Venue) => {
+    const n = next(v)
+    const nights = (v.regular ?? []).map((r) => `${weekdayName(f.lang, r.weekday).slice(0, 3).toLowerCase()} ${r.time ?? ''} ${r.title}`.replace(/\s+/g, ' ').trim())
+    return (
+      <li key={v.id} className="card live-venue">
+        <span className="live-venue-top">
+          <a className="live-venue-name" href={`#/city/sala/${v.id}`}>{v.name}</a>
+          <StarButton venue={v} on={starred.includes(v.id)} onToggle={() => toggle(v.id)} />
+        </span>
+        <span className="live-venue-area">{v.pending ? t('cityTab.live.pending') : [v.barrio, v.address].filter(Boolean).join(' · ')}</span>
+        <span className="live-meta">
+          {v.genres.slice(0, 2).map((g) => <span key={g} className="live-tag">{t(`cityTab.live.genres.${g}`)}</span>)}
+          {v.small ? <span className="live-tag small">{t('cityTab.live.small')}</span> : null}
+        </span>
+        <span className="live-venue-next">
+          {n ? t('cityTab.live.next', { when: `${f.day(n.day)}${n.time ? ` · ${n.time}` : ''}`, title: n.title }) : nights.length ? t('cityTab.live.regularList', { list: nights.join(' · ') }) : v.pending ? '' : t('cityTab.live.none')}
+        </span>
+      </li>
+    )
+  }
+  const mine = venues.filter((v) => starred.includes(v.id))
+  const others = venues.filter((v) => !starred.includes(v.id))
+  return (
+    <div className="city-stack">
+      <div className="live-chips" role="radiogroup" aria-label={t('cityTab.live.genre')}>
+        {(['all', 'jazz', 'rock'] as const).map((g) => (
+          <button key={g} role="radio" aria-checked={genre === g} className={`chip${genre === g ? ' on' : ''}`} onClick={() => setGenre(g)}>
+            {g === 'all' ? t('cityTab.live.allVenues') : t(`cityTab.live.groups.${g}`)}
+          </button>
+        ))}
+      </div>
+      {mine.length ? (
+        <section aria-labelledby="live-mine">
+          <h2 id="live-mine" className="city-h3">{t('cityTab.live.mine')}</h2>
+          <ul className="live-venues">{mine.map(card)}</ul>
+        </section>
+      ) : null}
+      {(['jazz', 'rock'] as const).map((g) => {
+        const list = others.filter((v) => v.group === g)
+        return list.length ? (
+          <section key={g} aria-labelledby={`live-g-${g}`}>
+            <h2 id={`live-g-${g}`} className="city-h3">{t(`cityTab.live.groups.${g}`)}</h2>
+            <ul className="live-venues">{list.map(card)}</ul>
+          </section>
+        ) : null
+      })}
+      <p className="city-source">{t('cityTab.live.venuesNote')}</p>
+    </div>
+  )
+}
+
+/** One room: what it is, how to get there, its weekly nights (as the room says) and the gigs our sources list. */
+function VenueView({ week, data, f, days, id }: { week: CityWeek; data: Data; f: Fmt; days: string[]; id: string }) {
+  const { t } = useTranslation()
+  const { starred, toggle } = useStarred()
+  const v = venuesFor(data.city).find((x) => x.id === id)
+  const rows = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
+  if (!v) return <p className="city-empty">{t('cityTab.live.none')}</p>
+  const gigs = rows.filter((r) => r.venue?.id === v.id && !r.regular)
+  const sourceNames = [...new Set(gigs.flatMap((g) => g.sources ?? []))].map((s) => t(`cityTab.live.sources.${s}`))
+  return (
+    <div className="city-stack">
+      <div className="live-venue-head">
+        <span className="live-meta">
+          {v.genres.map((g) => <span key={g} className="live-tag">{t(`cityTab.live.genres.${g}`)}</span>)}
+          {v.small ? <span className="live-tag small">{t('cityTab.live.small')}</span> : null}
+        </span>
+        <StarButton venue={v} on={starred.includes(v.id)} onToggle={() => toggle(v.id)} />
+      </div>
+      <p className="live-venue-text">{v.text[f.lang]}</p>
+      <p className="city-note">{v.pending ? t('cityTab.live.pending') : [v.address, v.barrio].filter(Boolean).join(' · ')}</p>
+      {!v.pending ? (
+        <div className="grid-2">
+          <a className="btn-primary city-btn" href={venueMap(v)} target="_blank" rel="noopener noreferrer">{t('cityTab.live.howTo')}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+          {v.agenda || v.website ? <a className="btn-secondary city-btn" href={v.agenda ?? v.website} target="_blank" rel="noopener noreferrer">{t('cityTab.live.agenda')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a> : null}
+        </div>
+      ) : null}
+      {v.regular?.length ? (
+        <section aria-labelledby="live-regular">
+          <h2 id="live-regular" className="city-h3">{t('cityTab.live.regularTitle')}</h2>
+          <ul className="card live-regular">
+            {v.regular.map((n) => (
+              <li key={`${n.weekday}-${n.time}`}>
+                <strong>{weekdayName(f.lang, n.weekday)}{n.time ? ` ${n.time}` : ''}</strong>
+                <span>{n.title}{n.free ? ` · ${t('cityTab.free')}` : n.price ? ` · ${n.price[f.lang]}` : ''}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="city-note">{t('cityTab.live.regularNote')}</p>
+        </section>
+      ) : null}
+      <section aria-labelledby="live-upcoming">
+        <h2 id="live-upcoming" className="city-h3">{t('cityTab.live.upcoming')}</h2>
+        {gigs.length ? (
+          <ul className="card city-day city-rows-list">{gigs.map((r) => <LiveRowView key={r.key} r={{ ...r, place: f.day(r.day) }} data={data} toSource />)}</ul>
+        ) : (
+          <p className="city-note">{t('cityTab.live.none')}</p>
+        )}
+      </section>
+      {sourceNames.length ? <p className="city-source">{t('cityTab.live.venueSources', { list: sourceNames.join(', ') })}</p> : null}
     </div>
   )
 }

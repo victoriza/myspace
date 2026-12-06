@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { moreLinks, planWhen, type PlansCard } from '../lib/plans'
 import { cityById } from '../lib/sun'
+import { hasCityTab } from '../lib/cityweek'
 import type { Lang } from '../lib/types'
 import { Icon } from './ui'
 
@@ -44,6 +45,9 @@ export function PlansCardView({ card, seen, onOpen, arriveIndex }: { card: Plans
           )
         })}
       </ul>
+      {hasCityTab(card.city) ? (
+        <a href="#/city" className="plans-week" onClick={onOpen}>{t('plans.seeWeek')}</a>
+      ) : null}
       <div className="plans-links">
         {moreLinks(lang).map((l) => (
           <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" onClick={onOpen} className="plans-link">

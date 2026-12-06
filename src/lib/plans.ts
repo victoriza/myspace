@@ -49,7 +49,7 @@ const FIELDS = ['register_id', 'name', 'institution_name', 'addresses_neighborho
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** The agenda's rows for a date window: a small SQL query first, then the plain API as a fallback. */
-async function fetchRows(from: Date, to: Date, get: (url: string) => Promise<string>): Promise<Record<string, unknown>[]> {
+export async function fetchAgendaRows(from: Date, to: Date, get: (url: string) => Promise<string>): Promise<Record<string, unknown>[]> {
   const sql =
     `SELECT ${FIELDS.map((f) => `"${f}"`).join(',')} FROM "${AGENDA_RESOURCE}" ` +
     `WHERE "start_date" <= '${iso(to)}T23:59:59' AND ("end_date" >= '${iso(from)}' OR "end_date" IS NULL) LIMIT 600`
@@ -146,7 +146,7 @@ export function pickPlans(rows: Record<string, unknown>[], from: Date, key: stri
 export async function fetchPlans(city: string, lang: Lang, now = new Date(), get: (url: string) => Promise<string> = viaRelay): Promise<PlansCard | null> {
   if (city !== 'barcelona') return null
   const key = halfWeekKey(now)
-  const rows = await fetchRows(now, new Date(now.getTime() + 7 * DAY), get)
+  const rows = await fetchAgendaRows(now, new Date(now.getTime() + 7 * DAY), get)
   const plans = pickPlans(rows, now, key, lang)
   return plans.length ? { key, city, plans, at: now.getTime() } : null
 }

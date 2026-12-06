@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { back, go } from '../router'
+import { hasCityTab } from '../lib/cityweek'
+import { useApp } from '../state'
 import type { ContentType, Lang } from '../lib/types'
 
 export const Icon = {
@@ -8,6 +10,7 @@ export const Icon = {
   chevron: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>,
   feed: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" /></svg>,
   customize: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>,
+  city: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18" /><path d="M5 21V9l5-3v15" /><path d="M10 21V4l9 4v13" /><path d="M14 10h2M14 14h2" /></svg>,
   more: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>,
   check: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>,
   play: <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>,
@@ -41,15 +44,17 @@ export function Header({ title, onBack = back, right }: { title: string; onBack?
   )
 }
 
-export function BottomNav({ active }: { active: 'feed' | 'customize' | 'more' }) {
+export function BottomNav({ active }: { active: 'feed' | 'city' | 'customize' | 'more' }) {
   const { t } = useTranslation()
+  const { settings } = useApp()
   const tabs = [
     { id: 'feed', icon: Icon.feed, path: [] as string[] },
+    ...(hasCityTab(settings.city) ? [{ id: 'city', icon: Icon.city, path: ['city'] }] : []),
     { id: 'customize', icon: Icon.customize, path: ['customize'] },
     { id: 'more', icon: Icon.more, path: ['more'] },
-  ] as const
+  ]
   return (
-    <nav className="bottom-nav" aria-label="Main">
+    <nav className={`bottom-nav${tabs.length > 3 ? ' four' : ''}`} aria-label="Main">
       {tabs.map((tab) => (
         <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => go(...tab.path)}>
           {tab.icon}

@@ -1,0 +1,731 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MiniLoader } from '../components/Cosy'
+import { useOnline } from '../components/bits'
+import { BottomNav, Header, Icon, Segmented } from '../components/ui'
+import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
+import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Session } from '../lib/cityweek'
+import { viaRelay } from '../lib/fetchers'
+import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/storage'
+import { cityById } from '../lib/sun'
+import type { Lang } from '../lib/types'
+import { go } from '../router'
+import { useApp } from '../state'
+
+const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
+
+type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'film'
+
+const G = (d: ReactNode, size = 20) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+)
+const CityIcon = {
+  pin: G(<><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>, 15),
+  save: G(<path d="M7 4h10v17l-5-4-5 4z" />),
+  saved: G(<path d="M7 4h10v17l-5-4-5 4z" fill="currentColor" />),
+  share: G(<><path d="M12 4v11" /><path d="M8 8l4-4 4 4" /><path d="M5 13v6h14v-6" /></>, 18),
+  cal: G(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>, 18),
+}
+
+/* ------------------------------------------------------------------ data */
+
+function useCity() {
+  const { settings } = useApp()
+  const { i18n } = useTranslation()
+  const online = useOnline()
+  const city = settings.city
+  const [week, setWeek] = useState<CityWeek | null>(() => {
+    const w = loadCityWeek()
+    return w && w.city === city ? w : null
+  })
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const today = ymd(new Date())
+  const [plan, setPlan] = useState<SavedPlan | null>(() => prunePlan(loadCityPlan(), today))
+
+  useEffect(() => {
+    if (!city || isFresh(week, city) || !online) return
+    let alive = true
+    setLoading(true)
+    fetchCityWeek(city, i18n.language as Lang, viaRelay)
+      .then((w) => {
+        if (!alive) return
+        if (w) {
+          saveCityWeek(w)
+          setWeek(w)
+        } else if (!week) setFailed(true)
+      })
+      .catch(() => alive && !week && setFailed(true))
+      .finally(() => alive && setLoading(false))
+    return () => {
+      alive = false
+    }
+    // Fetch once per mount when what we have is stale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, online])
+
+  const toggle = useCallback(
+    (item: SavedItem) => {
+      if (!city) return
+      setPlan((p) => {
+        const next = toggleSaved(p, city, item)
+        saveCityPlan(next)
+        return next
+      })
+    },
+    [city],
+  )
+  return { city, week, loading, failed, plan, toggle, today }
+}
+
+/* ------------------------------------------------------------------ small pieces */
+
+function useFormats() {
+  const { i18n } = useTranslation()
+  const lang = i18n.language as Lang
+  return useMemo(() => {
+    const loc = LOCALE[lang]
+    const dayShort = new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric' })
+    const dayLong = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric' })
+    const dateShort = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' })
+    const wd = new Intl.DateTimeFormat(loc, { weekday: 'short' })
+    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+    return {
+      lang,
+      day: (d: string) => cap(dayShort.format(dateOf(d)).replace('.', '')),
+      dayLong: (d: string) => cap(dayLong.format(dateOf(d))),
+      date: (d: string) => dateShort.format(dateOf(d)).replace('.', ''),
+      weekday: (d: string) => cap(wd.format(dateOf(d)).replace('.', '')),
+      range: (a: string, b: string) => {
+        const A = dateOf(a)
+        const B = dateOf(b)
+        const month = new Intl.DateTimeFormat(loc, { month: 'long' })
+        return A.getMonth() === B.getMonth() ? { from: String(A.getDate()), to: String(B.getDate()), month: month.format(B) } : { from: dateShort.format(A), to: dateShort.format(B), month: '' }
+      },
+    }
+  }, [lang])
+}
+
+function SaveButton({ saved, title, onClick }: { saved: boolean; title: string; onClick: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button className={`city-save${saved ? ' on' : ''}`} aria-pressed={saved} aria-label={t(saved ? 'cityTab.unsave' : 'cityTab.save', { title })} onClick={onClick}>
+      {saved ? CityIcon.saved : CityIcon.save}
+    </button>
+  )
+}
+
+function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string }) {
+  const { t } = useTranslation()
+  const text = (
+    <span className="city-row-text">
+      <span className="city-row-title" lang={lang}>{title}</span>
+      {place ? <span className="city-row-place">{place}</span> : null}
+      {extra}
+    </span>
+  )
+  return (
+    <li className={`city-row k-${kind}`}>
+      <span className="city-row-bar" aria-hidden="true" />
+      {when === '' ? <span className="city-row-when" aria-hidden="true" /> : <span className="city-row-when">{when ?? t('cityTab.anyTime')}</span>}
+      {href ? (
+        href.startsWith('#') ? (
+          <a className="city-row-link" href={href}>{text}</a>
+        ) : (
+          <a className="city-row-link" href={href} target="_blank" rel="noopener noreferrer">{text}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+        )
+      ) : (
+        text
+      )}
+      <SaveButton saved={saved} title={title} onClick={onSave} />
+    </li>
+  )
+}
+
+function DayBlock({ label, badge, children }: { label: string; badge?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="card city-day">
+      <h3 className="city-day-label">{label}{badge}</h3>
+      <ul className="city-rows-list">{children}</ul>
+    </section>
+  )
+}
+
+function Chips({ view }: { view: View }) {
+  const { t } = useTranslation()
+  const chips: { id: View; label: string }[] = [
+    { id: '', label: t('cityTab.chips.all') },
+    { id: 'cine', label: t('cityTab.chips.cine') },
+    { id: 'musica', label: t('cityTab.chips.musica') },
+    { id: 'expos', label: t('cityTab.chips.expos') },
+    { id: 'comer', label: t('cityTab.chips.comer') },
+  ]
+  return (
+    <nav className="chips city-chips" aria-label={t('cityTab.chips.label')}>
+      {chips.map((c) => (
+        <a key={c.id} href={c.id ? `#/city/${c.id}` : '#/city'} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}>{c.label}</a>
+      ))}
+    </nav>
+  )
+}
+
+/** Film session → saved item. */
+const filmItem = (f: Film, s: Session, cinemaName: string): SavedItem => ({
+  id: `${f.id}@${s.day}T${s.time}`,
+  kind: 'cine',
+  title: f.title,
+  place: cinemaName,
+  placeId: f.cinema,
+  day: s.day,
+  time: s.time,
+  url: f.url,
+})
+const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time })
+const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, day: a.until ? day : a.day, time: a.time, url: a.url })
+const foodItem = (r: Restaurant): SavedItem => ({ id: `food-${r.id}`, kind: 'comer', title: r.name, place: r.area, url: r.map })
+
+const cinemaName = (city: string, id: string) => CINEMAS[city]?.find((c) => c.id === id)?.name ?? id
+
+/** Up to `max` films for a day in the overview: special formats at the small cinema first. */
+function filmsForDay(films: Film[], day: string, max: number): { film: Film; session: Session }[] {
+  const out: { film: Film; session: Session; score: number }[] = []
+  for (const f of films)
+    for (const s of f.sessions)
+      if (s.day === day) {
+        const score = (f.cinema === 'phenomena' ? 2 : 0) + (f.tags.some((x) => /mm$|Atmos|4K/.test(x)) ? 1 : 0) + (f.label ? 1 : 0)
+        if (!out.some((o) => o.film.id === f.id)) out.push({ film: f, session: s, score })
+      }
+  return out
+    .sort((a, b) => b.score - a.score || a.session.time.localeCompare(b.session.time))
+    .slice(0, max)
+    .sort((a, b) => a.session.time.localeCompare(b.session.time))
+}
+
+/* ------------------------------------------------------------------ screen */
+
+export function City({ view = '', arg }: { view?: string; arg?: string }) {
+  const { t } = useTranslation()
+  const { settings, updateSettings } = useApp()
+  const data = useCity()
+  const f = useFormats()
+  const cityName = cityById(data.city)?.name ?? ''
+  const v = (['', 'finde', 'cine', 'musica', 'expos', 'comer', 'film'].includes(view) ? view : '') as View
+  const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
+
+  if (!hasCityTab(data.city)) {
+    return (
+      <div className="screen with-nav">
+        <header className="city-hero"><h1 className="city-h1">{t('cityTab.title')}</h1></header>
+        <main className="stack pad">
+          <p className="muted">{t('cityTab.noCity')}</p>
+          <button className="btn-primary" onClick={() => go('customize')}>{t('cityTab.pickCity')}</button>
+        </main>
+        <BottomNav active="city" />
+      </div>
+    )
+  }
+
+  const week = data.week
+  const days = windowDays(week?.from ?? data.today)
+  const body = (() => {
+    if (!week) return data.loading || !data.failed ? <MiniLoader /> : <p className="muted city-empty">{t('cityTab.failed')}</p>
+    switch (v) {
+      case 'cine':
+        return <CinemaView week={week} data={data} f={f} days={days} />
+      case 'film':
+        return <FilmView week={week} data={data} f={f} id={arg ?? ''} />
+      case 'musica':
+        return <MusicView week={week} data={data} f={f} days={days} />
+      case 'expos':
+        return <AgendaView week={week} data={data} f={f} days={days} />
+      case 'comer':
+        return <FoodView data={data} />
+      case 'finde':
+        return <WeekendView week={week} data={data} f={f} ctx={ctx} />
+      default:
+        return <WeekView week={week} data={data} f={f} days={days} ctx={ctx} />
+    }
+  })()
+
+  // Sub-pages have a back header; the week and the weekend have the tab's own header.
+  if (v === 'film') return <div className="screen with-nav city">{body}<BottomNav active="city" /></div>
+  if (v && v !== 'finde') {
+    return (
+      <div className="screen with-nav city">
+        <Header title={t(`cityTab.views.${v}`)} onBack={() => go('city')} />
+        <p className="city-sub">{t(`cityTab.viewsIntro.${v}`)}</p>
+        {v !== 'comer' ? <Chips view={v} /> : null}
+        <main className="city-main">{body}</main>
+        <BottomNav active="city" />
+      </div>
+    )
+  }
+  const r = f.range(days[0], days[days.length - 1])
+  return (
+    <div className="screen with-nav city">
+      <header className="city-hero">
+        <button className="city-place" onClick={() => go('customize')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
+        <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
+        <p className="city-sub-hero">{v === 'finde' ? weekendOf(data.today).map((d) => f.dayLong(d)).join(' · ') : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
+        <div className="city-company">
+          <Segmented
+            label={t('cityTab.company.label')}
+            value={settings.cityCompany ?? 'solo'}
+            onChange={(c) => updateSettings({ cityCompany: c }, { silent: true })}
+            options={(['solo', 'pair', 'friends'] as const).map((c) => ({ value: c, label: t(`cityTab.company.${c}`) }))}
+          />
+        </div>
+      </header>
+      <div className="city-switch">
+        <Segmented
+          label={t('cityTab.when')}
+          value={v === 'finde' ? 'finde' : 'week'}
+          onChange={(x) => go(...(x === 'finde' ? ['city', 'finde'] : ['city']))}
+          options={[{ value: 'week', label: t('cityTab.thisWeek') }, { value: 'finde', label: t('cityTab.weekend') }]}
+        />
+      </div>
+      {v !== 'finde' ? <Chips view={v} /> : null}
+      <main className="city-main">
+        {data.loading && week ? <MiniLoader /> : null}
+        {body}
+      </main>
+      <BottomNav active="city" />
+    </div>
+  )
+}
+
+type Data = ReturnType<typeof useCity>
+type Fmt = ReturnType<typeof useFormats>
+
+function TodayBadge({ day, today }: { day: string; today: string }) {
+  const { t } = useTranslation()
+  return day === today ? <span className="city-badge today">{t('cityTab.today')}</span> : null
+}
+
+function Failed({ week }: { week: CityWeek }) {
+  const { t } = useTranslation()
+  if (!week.failed.length) return null
+  return <p className="city-note">{t('cityTab.partly', { list: week.failed.map((x) => t(`cityTab.sources.${x}`)).join(', ') })}</p>
+}
+
+function EndMark({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="city-end">
+      <svg width="54" height="22" viewBox="0 0 54 22" aria-hidden="true"><circle cx="27" cy="12" r="7" fill="var(--sun)" /><path d="M0 16 Q 7 12 13 16 T 27 16 T 41 16 T 54 16" fill="none" stroke="#9DBBC8" strokeWidth="2" /></svg>
+      <strong>{title}</strong>
+      <span>{text}</span>
+    </div>
+  )
+}
+
+/* ---------- week overview */
+
+function dayRows(week: CityWeek, day: string, data: Data, f: Fmt, caps = { films: 2, gigs: 3 }, onlyFirst = true) {
+  const { city, plan, toggle } = data
+  const rows: ReactNode[] = []
+  // In the overview each film shows once, on its first day in the window (the Cine page has every session).
+  const firstDay = (film: Film) => film.sessions.find((s) => s.day >= data.today)?.day
+  const fresh = onlyFirst ? week.films.filter((film) => firstDay(film) === day) : week.films
+  for (const { film, session } of filmsForDay(fresh, day, caps.films)) {
+    const item = filmItem(film, session, cinemaName(city!, film.cinema))
+    rows.push(
+      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={`#/city/film/${encodeURIComponent(film.id)}`} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />,
+    )
+  }
+  for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {
+    const item = gigItem(g)
+    rows.push(<Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />)
+  }
+  for (const a of week.agenda.filter((x) => !x.until && x.day === day)) {
+    const item = agendaItem(a, day)
+    rows.push(<Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />)
+  }
+  void f
+  return rows
+}
+
+function GigFlags({ g }: { g: Gig }) {
+  const { t } = useTranslation()
+  const flags = [g.free ? t('cityTab.free') : null, g.payWhatYouLike ? t('cityTab.payWhatYouLike') : null, g.note].filter(Boolean)
+  return flags.length ? <span className="city-row-flags" lang={g.note && !g.free && !g.payWhatYouLike ? 'ca' : undefined}>{flags.join(' · ')}</span> : null
+}
+
+function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f: Fmt; days: string[]; ctx?: string }) {
+  const { t } = useTranslation()
+  const picks = highlights(week)
+  const running = week.agenda.filter((a) => a.until).slice(0, 3)
+  const food = pickRestaurants(data.city!, data.plan)
+  return (
+    <div className="city-stack">
+      {picks.length ? (
+        <section aria-labelledby="city-picks" className="city-stack">
+          <h2 id="city-picks" className="city-h2">{t('cityTab.dontMiss', { context: ctx })}</h2>
+          {picks.map((p) =>
+            p.kind === 'lastDays' ? (
+              <a key={p.item.id} className="card city-pick" href={p.item.url} target="_blank" rel="noopener noreferrer">
+                <span className="city-pick-tags"><span className={`city-tag k-${p.item.kind}`}>{t(`cityTab.kinds.${p.item.kind}`)}</span><span className="city-badge">{t('cityTab.lastDays')}</span></span>
+                <span className="city-pick-title" lang="ca">{p.item.title}</span>
+                <span className="city-pick-meta">{t('cityTab.closes', { date: f.dayLong(p.item.until!) })}{p.item.place ? ` · ${p.item.place}` : ''}</span>
+              </a>
+            ) : (
+              <a key={p.film.id} className="card city-pick" href={`#/city/film/${encodeURIComponent(p.film.id)}`}>
+                <span className="city-pick-tags"><span className="city-tag k-cine">{t('cityTab.kinds.cine')}</span><span className="city-badge">{p.kind === 'preview' ? t('cityTab.preview') : t('cityTab.onlyOnce')}</span></span>
+                <span className="city-pick-title">{p.film.title}</span>
+                <span className="city-pick-meta">{f.day(p.session.day)} · {p.session.time} · {cinemaName(data.city!, p.film.cinema)} · {p.film.tags.join(', ')}</span>
+              </a>
+            ),
+          )}
+        </section>
+      ) : null}
+
+      <h2 className="city-h2">{t('cityTab.dayByDay')}</h2>
+      {running.length ? (
+        <DayBlock label={t('cityTab.allWeek')}>
+          {running.map((a) => {
+            const item = agendaItem(a, days[0])
+            return <Row key={a.id} kind={a.kind} when={t('cityTab.untilShort', { date: f.date(a.until!) })} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+          })}
+        </DayBlock>
+      ) : null}
+      {days.map((day) => {
+        const rows = dayRows(week, day, data, f)
+        return rows.length ? (
+          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />}>{rows}</DayBlock>
+        ) : null
+      })}
+
+      <section className="card city-day city-food-mini" aria-labelledby="city-food-mini">
+        <h3 className="city-day-label" id="city-food-mini">{t('cityTab.foodMini', { count: MAX_RESTAURANTS })}</h3>
+        <ul className="city-rows-list">
+          {food.map((r) => {
+            const item = foodItem(r)
+            return <Row key={r.id} kind="comer" when="" title={r.name} place={r.area} href="#/city/comer" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+          })}
+        </ul>
+      </section>
+      <Failed week={week} />
+      <EndMark title={t('cityTab.endTitle')} text={t('cityTab.endText')} />
+      <p className="city-source">{t('cityTab.sourcesLine')}</p>
+    </div>
+  )
+}
+
+/* ---------- weekend: the saved plan + ideas */
+
+function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fmt; ctx?: string }) {
+  const { t } = useTranslation()
+  const [msg, setMsg] = useState('')
+  const [sat, sun] = weekendOf(data.today)
+  const items = data.plan?.items ?? []
+  const byDay = (d: string) => items.filter((i) => i.day === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
+  const other = items.filter((i) => i.day && i.day !== sat && i.day !== sun)
+  const food = items.filter((i) => !i.day)
+  const heading = t('cityTab.shareHeading', { context: ctx, city: cityById(data.city)?.name ?? '' })
+  const share = async () => {
+    if (!data.plan) return
+    const text = planText(data.plan, f.lang, heading)
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: heading, text })
+        return
+      } catch (e) {
+        if ((e as Error)?.name === 'AbortError') return
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text)
+      setMsg(t('cityTab.copied'))
+    } catch {
+      setMsg(t('cityTab.shareFailed'))
+    }
+  }
+  const calendar = () => {
+    if (!data.plan) return
+    const blob = new Blob([planIcs(data.plan)], { type: 'text/calendar' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'plan.ics'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }
+  const savedRow = (i: SavedItem) => (
+    <Row key={i.id} kind={i.kind} when={i.time ?? ''} title={i.title} place={i.place} saved onSave={() => data.toggle(i)} href={i.url} />
+  )
+  return (
+    <div className="city-stack">
+      {items.length ? (
+        <>
+          {[sat, sun].map((d) => (byDay(d).length ? <DayBlock key={d} label={f.dayLong(d)}>{byDay(d).map(savedRow)}</DayBlock> : null))}
+          {food.length ? <DayBlock label={t('cityTab.foodSaved')}>{food.map(savedRow)}</DayBlock> : null}
+          {other.length ? <DayBlock label={t('cityTab.alsoSaved')}>{other.sort((a, b) => (a.day! + (a.time ?? '')).localeCompare(b.day! + (b.time ?? ''))).map((i) => savedRow({ ...i, time: `${f.weekday(i.day!)} ${i.time ?? ''}`.trim() }))}</DayBlock> : null}
+          <div className="grid-2">
+            <button className="btn-primary city-btn" onClick={share}>{CityIcon.share}{t('cityTab.share')}</button>
+            <button className="btn-secondary city-btn" onClick={calendar}>{CityIcon.cal}{t('cityTab.calendar')}</button>
+          </div>
+          <p className="city-note" role="status">{msg || t('cityTab.planNote')}</p>
+        </>
+      ) : (
+        <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
+      )}
+      <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
+      {[sat, sun].map((day) => {
+        const rows = dayRows(week, day, data, f, { films: 2, gigs: 3 }, false)
+        return rows.length ? <DayBlock key={day} label={f.dayLong(day)}>{rows}</DayBlock> : null
+      })}
+    </div>
+  )
+}
+
+/* ---------- cinema */
+
+function Times({ film, sessions, data }: { film: Film; sessions: Session[]; data: Data }) {
+  const { t } = useTranslation()
+  return (
+    <span className="city-times" role="group" aria-label={t('cityTab.times', { title: film.title })}>
+      {sessions.map((s) => {
+        const item = filmItem(film, s, cinemaName(data.city!, film.cinema))
+        const on = isSaved(data.plan, item.id)
+        return (
+          <button key={item.id + (s.version ?? '')} className={`city-time${on ? ' on' : ''}`} aria-pressed={on} onClick={() => data.toggle(item)}>
+            {s.time}
+            {s.version && film.tags.length > 1 ? <span className="city-time-v">{s.version}</span> : null}
+          </button>
+        )
+      })}
+    </span>
+  )
+}
+
+function FilmMeta({ film }: { film: Film }) {
+  const { t } = useTranslation()
+  return (
+    <span className="city-film-meta">
+      {[film.director, film.minutes ? t('cityTab.minutes', { count: film.minutes }) : null].filter(Boolean).join(' · ')}
+    </span>
+  )
+}
+
+function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
+  const { t } = useTranslation()
+  const [day, setDay] = useState(days[0])
+  const cinemas = CINEMAS[data.city!] ?? []
+  const cycles = useMemo(() => {
+    const m = new Map<string, { name: string; first: string; last: string; film: Film }>()
+    for (const film of week.films) {
+      const name = film.cycle ?? (film.label && /preestreno/i.test(film.label) ? `${film.label}: ${film.title}` : null)
+      if (!name || !film.sessions.length) continue
+      const c = m.get(name)
+      const first = film.sessions[0].day
+      const last = film.sessions[film.sessions.length - 1].day
+      if (!c) m.set(name, { name, first, last, film })
+      else {
+        if (first < c.first) c.first = first
+        if (last > c.last) c.last = last
+      }
+    }
+    return [...m.values()].slice(0, 4)
+  }, [week.films])
+  const nearFood = pickRestaurants(data.city!, null).filter((r) => r.near?.length)
+  return (
+    <div className="city-stack">
+      <div className="city-days" role="group" aria-label={t('cityTab.pickDay')}>
+        {days.map((d) => (
+          <button key={d} className={`city-dayBtn${d === day ? ' on' : ''}`} aria-pressed={d === day} onClick={() => setDay(d)}>
+            <span>{d === data.today ? t('cityTab.today') : f.weekday(d)}</span>
+            <strong>{dateOf(d).getDate()}</strong>
+          </button>
+        ))}
+      </div>
+      {cycles.length ? (
+        <section aria-labelledby="city-cycles">
+          <h2 id="city-cycles" className="city-h3">{t('cityTab.cycles')}</h2>
+          <div className="city-cycles">
+            {cycles.map((c) => (
+              <a key={c.name} className="card city-cycle" href={`#/city/film/${encodeURIComponent(c.film.id)}`}>
+                <strong>{c.name}</strong>
+                <span>{c.first === c.last ? f.day(c.first) : `${f.day(c.first)} – ${f.day(c.last)}`}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      {cinemas.map((cin) => {
+        const films = week.films
+          .filter((x) => x.cinema === cin.id)
+          .map((film) => ({ film, sessions: film.sessions.filter((s) => s.day === day) }))
+          .filter((x) => x.sessions.length)
+          .sort((a, b) => a.sessions[0].time.localeCompare(b.sessions[0].time))
+        const pair = nearFood.find((r) => r.near?.includes(cin.id))
+        return (
+          <section key={cin.id} className="card city-cinema" aria-labelledby={`cin-${cin.id}`}>
+            <h2 id={`cin-${cin.id}`} className="city-cinema-name">
+              <span>{cin.name}</span>
+              <a href={cin.url} target="_blank" rel="noopener noreferrer">{t('cityTab.tickets')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+            </h2>
+            <span className="city-cinema-area">{cin.area}</span>
+            {week.failed.includes(cin.id) ? (
+              <p className="city-note">{t('cityTab.cinemaFailed')}</p>
+            ) : films.length ? (
+              <ul className="city-films">
+                {films.map(({ film, sessions }) => (
+                  <li key={film.id} className="city-film">
+                    <a className="city-film-title" href={`#/city/film/${encodeURIComponent(film.id)}`}>
+                      {film.label ? <span className="city-badge">{film.label}</span> : null}
+                      <span>{film.title}</span>
+                      {film.original ? <span className="city-film-orig" lang="en"> · {film.original}</span> : null}
+                    </a>
+                    <FilmMeta film={film} />
+                    {film.tags.length ? <span className="city-film-tags">{film.tags.map((x) => <span key={x} className="city-fmt">{x}</span>)}</span> : null}
+                    {film.synopsis ? <p className="city-synopsis">{film.synopsis}</p> : null}
+                    <Times film={film} sessions={sessions} data={data} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="city-note">{t('cityTab.noFilms')}</p>
+            )}
+            {pair ? (
+              <p className="city-pair">{t('cityTab.pairNear', { name: pair.name })} <a href="#/city/comer">{t('cityTab.seeFood')}</a></p>
+            ) : null}
+          </section>
+        )
+      })}
+      <p className="city-source">{t('cityTab.cinemaSource')}</p>
+    </div>
+  )
+}
+
+function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f: Fmt; id: string }) {
+  const { t } = useTranslation()
+  const film = week.films.find((x) => x.id === id)
+  if (!film) {
+    return (
+      <>
+        <Header title={t('cityTab.views.cine')} onBack={() => go('city', 'cine')} />
+        <main className="city-main"><p className="city-empty">{t('cityTab.filmGone')}</p></main>
+      </>
+    )
+  }
+  const days = [...new Set(film.sessions.map((s) => s.day))]
+  const cin = CINEMAS[data.city!]?.find((c) => c.id === film.cinema)
+  return (
+    <>
+      <Header title={film.title} onBack={() => go('city', 'cine')} />
+      <main className="city-main city-stack">
+        <section className="card city-film-page">
+          <span className="city-pick-tags">
+            <span className="city-tag k-cine">{cin?.name}</span>
+            {film.label ? <span className="city-badge">{film.label}</span> : null}
+            {film.cycle ? <span className="city-badge">{film.cycle}</span> : null}
+          </span>
+          {film.original ? <span className="city-film-orig" lang="en">{film.original}</span> : null}
+          <FilmMeta film={film} />
+          {film.tags.length ? <span className="city-film-tags">{film.tags.map((x) => <span key={x} className="city-fmt">{x}</span>)}</span> : null}
+          {film.synopsis ? <p className="city-synopsis full">{film.synopsis}</p> : null}
+          {film.synopsis ? <span className="city-source">{t('cityTab.synopsisFrom', { site: film.cinema === 'phenomena' ? 'Phenomena' : 'SensaCine' })}</span> : null}
+        </section>
+        <section className="card city-film-page" aria-labelledby="film-sessions">
+          <h2 id="film-sessions" className="city-h3">{t('cityTab.sessions')}</h2>
+          <p className="city-note">{t('cityTab.tapToSave')}</p>
+          {days.map((d) => (
+            <div key={d} className="city-session-day">
+              <span className="city-session-label">{d === data.today ? t('cityTab.today') : f.dayLong(d)}</span>
+              <Times film={film} sessions={film.sessions.filter((s) => s.day === d)} data={data} />
+            </div>
+          ))}
+        </section>
+        <a className="btn-secondary city-btn" href={film.url} target="_blank" rel="noopener noreferrer">{t('cityTab.tickets')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+      </main>
+    </>
+  )
+}
+
+/* ---------- music, exhibitions & fairs, food */
+
+function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
+  const { t } = useTranslation()
+  const [freeOnly, setFreeOnly] = useState(false)
+  const gigs = week.gigs.filter((g) => !freeOnly || g.free || g.payWhatYouLike)
+  return (
+    <div className="city-stack">
+      <Segmented label={t('cityTab.musicFilter')} value={freeOnly ? 'free' : 'all'} onChange={(x) => setFreeOnly(x === 'free')} options={[{ value: 'all', label: t('cityTab.chips.all') }, { value: 'free', label: t('cityTab.freeFilter') }]} />
+      {week.failed.includes('concerts') ? <p className="city-note">{t('cityTab.partly', { list: t('cityTab.sources.concerts') })}</p> : null}
+      {days.map((day) => {
+        const list = gigs.filter((g) => g.day === day)
+        return list.length ? (
+          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />}>
+            {list.map((g) => {
+              const item = gigItem(g)
+              return <Row key={g.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+            })}
+          </DayBlock>
+        ) : null
+      })}
+      {!gigs.length ? <p className="city-empty">{t('cityTab.noGigs')}</p> : null}
+      <p className="city-source">{t('cityTab.musicSource')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a></p>
+    </div>
+  )
+}
+
+function AgendaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
+  const { t } = useTranslation()
+  const items = week.agenda.filter((a) => a.kind !== 'plan')
+  const list = items.length ? items : week.agenda
+  return (
+    <div className="city-stack">
+      {list.length ? (
+        <DayBlock label={t('cityTab.allWeek')}>
+          {list.map((a) => {
+            const item = agendaItem(a, days[0])
+            return (
+              <Row
+                key={a.id}
+                kind={a.kind}
+                when={a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : `${f.day(a.day)}${a.time ? ` ${a.time}` : ''}`}
+                title={a.title}
+                place={a.place}
+                href={a.url}
+                lang="ca"
+                saved={isSaved(data.plan, item.id)}
+                onSave={() => data.toggle(item)}
+              />
+            )
+          })}
+        </DayBlock>
+      ) : (
+        <p className="city-empty">{t('cityTab.noAgenda')}</p>
+      )}
+      <p className="city-source">{t('plans.source').split('.')[0]}.</p>
+    </div>
+  )
+}
+
+function FoodView({ data }: { data: Data }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Lang
+  const food = pickRestaurants(data.city!, data.plan)
+  return (
+    <div className="city-stack">
+      {food.map((r) => {
+        const item = foodItem(r)
+        const saved = isSaved(data.plan, item.id)
+        return (
+          <section key={r.id} className="card city-food" aria-labelledby={`food-${r.id}`}>
+            <span className="city-pick-tags">
+              <span className="city-tag k-comer">{t('cityTab.kinds.comer')}</span>
+              <span className="city-badge">{r.near?.length ? t('cityTab.nearCinema', { name: cinemaName(data.city!, r.near[0]) }) : t('cityTab.newPlace')}</span>
+              <SaveButton saved={saved} title={r.name} onClick={() => data.toggle(item)} />
+            </span>
+            <h2 id={`food-${r.id}`} className="city-food-name">{r.name}</h2>
+            <span className="city-food-area">{CityIcon.pin}{r.area}</span>
+            <p>{r.text[lang]}</p>
+            {r.price ? <span className="city-food-price">{r.price[lang]}</span> : null}
+            <a className="btn-secondary city-btn" href={r.map} target="_blank" rel="noopener noreferrer">{t('cityTab.map')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+            <span className="city-source">{t('cityTab.via', { source: r.source })}</span>
+          </section>
+        )
+      })}
+      <EndMark title={t('cityTab.foodEndTitle')} text={t('cityTab.foodEndText', { count: MAX_RESTAURANTS })} />
+    </div>
+  )
+}

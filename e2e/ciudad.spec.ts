@@ -1,0 +1,94 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import pkg from '../package.json' with { type: 'json' }
+import { mockNetwork, seedReturningUser } from './fixtures'
+
+/**
+ * v0.15 — Ciudad: with Barcelona picked, a "City" tab shows the week (films at Phenomena and Glòries,
+ * concerts, the city's agenda, two places to eat) and the weekend plan you build by saving things.
+ */
+
+/** Sunday 6 December 2026 at h:00 in Madrid (UTC+1). */
+const at = (h: number) => Date.UTC(2026, 11, 6, h - 1, 0)
+
+async function open(page: Page, h: number, scheme: 'light' | 'dark', path = '/en/#/city', settings: Record<string, unknown> = {}) {
+  await page.emulateMedia({ colorScheme: scheme })
+  await page.clock.setFixedTime(new Date(at(h)))
+  await mockNetwork(page, at(h))
+  await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
+  await page.goto(path)
+}
+
+async function axe(page: Page) {
+  await page.waitForTimeout(900) // let the soft page fade-in finish
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+}
+
+test('the City tab is only there with a city that has one', async ({ page }) => {
+  await open(page, 11, 'light', '/en/', { city: 'madrid' })
+  await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button')).toHaveCount(3)
+})
+
+for (const scheme of ['light', 'dark'] as const) {
+  for (const h of [11, 21]) {
+    test(`${scheme} mode at ${h}:00: week, cinema, music, food and the weekend plan`, async ({ page }) => {
+      await open(page, h, scheme)
+      await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toHaveAttribute('aria-current', 'page')
+      // Week: highlights (the one-off 70 mm print), today's films and concerts, two restaurants at most.
+      await expect(page.locator('.city-pick').first()).toContainText('La odisea')
+      await expect(page.locator('.city-day').filter({ hasText: 'Today' }).first()).toContainText('Dune: Parte dos')
+      await expect(page.locator('.city-food-mini .city-row')).toHaveCount(2)
+      await expect(page.locator('.city-end')).toBeVisible()
+      await axe(page)
+
+      // Cinema: both cinemas, synopses, tap a time to save it.
+      await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Cinema' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Cinema' })).toBeVisible()
+      await expect(page.locator('.city-cinema')).toHaveCount(2)
+      await expect(page.locator('.city-cinema').first()).toContainText('La vida de Brian')
+      await expect(page.locator('.city-cinema').last()).toContainText('Club Kid')
+      await page.locator('.city-cinema').last().getByRole('button', { name: '18:40' }).click()
+      await expect(page.locator('.city-cinema').last().getByRole('button', { name: '18:40' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.locator('.city-pair')).toContainText('Mussol Glòries')
+      await axe(page)
+
+      // Music: free filter.
+      await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Music' }).click()
+      await expect(page.locator('.city-row')).toHaveCount(5)
+      await page.getByRole('radio', { name: 'Free' }).click()
+      await expect(page.locator('.city-row')).toHaveCount(1)
+      await expect(page.locator('.city-row')).toContainText('Xiula')
+      await axe(page)
+
+      // Food: never more than two.
+      await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Food' }).click()
+      await expect(page.locator('.city-food')).toHaveCount(2)
+      await axe(page)
+    })
+  }
+}
+
+test('saved things make the weekend plan; "for two" changes the words', async ({ page }) => {
+  await open(page, 11, 'light')
+  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('radio', { name: 'For two' }).click()
+  await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()
+  await page.getByRole('radio', { name: 'Weekend' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Our weekend' })).toBeVisible()
+  await expect(page.locator('.city-day').first()).toContainText('Love of Lesbian')
+  await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
+  await axe(page)
+  // Unsave: the plan is empty again.
+  await page.getByRole('button', { name: 'Remove “Love of Lesbian” from the plan' }).first().click()
+  await expect(page.locator('.city-empty')).toBeVisible()
+})
+
+test('the feed’s plans card leads to the City tab', async ({ page }) => {
+  await open(page, 11, 'light', '/en/')
+  await expect(page.locator('.plans-card')).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('link', { name: 'See the whole week in City' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible()
+})

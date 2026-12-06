@@ -46,7 +46,7 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
-// JSON is for open-data agendas (Barcelona's "Esta semana" plans card).
+// JSON is for open-data agendas (Barcelona's "Esta semana" plans card) and cinema showtimes (Ciudad).
 const ALLOWED_TYPES = /(xml|rss|atom|html|text\/plain|json)/i
 
 function isBlockedHost(hostname: string): boolean {

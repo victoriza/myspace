@@ -1,6 +1,8 @@
 import { defaultEnabledSources, SUGGESTED_SOURCES, V01_SOURCE_IDS } from './sources'
 import type { HiddenItem } from './feed'
 import type { PlansCard } from './plans'
+import type { CityWeek } from './cityweek'
+import type { SavedPlan } from './cityplan'
 import { DEFAULT_TOPICS_OFF, INTERESTS, V09_INTERESTS, type FeedItem, type Lang, type Settings, type Topic } from './types'
 
 /** Small wrapper around localStorage that never throws (private mode, quota, etc.). */
@@ -34,6 +36,8 @@ const K = {
   lastVersion: 'sf.version.v1',
   closedDay: 'sf.closed.v1',
   plans: 'sf.plans.v1',
+  cityWeek: 'sf.cityweek.v1',
+  cityPlan: 'sf.cityplan.v1',
   sky: 'sf.sky.v1',
 }
 
@@ -139,6 +143,13 @@ export function saveCache(c: SourceCache) {
 /** The "Esta semana" plans card (Tu ciudad), kept for its half-week. */
 export const loadPlans = () => read<PlansCard | null>(K.plans, null)
 export const savePlans = (p: PlansCard | null) => write(K.plans, p)
+
+/** Ciudad: the week's films, concerts and agenda (refetched each day, or after 6 hours). */
+export const loadCityWeek = () => read<CityWeek | null>(K.cityWeek, null)
+export const saveCityWeek = (w: CityWeek | null) => write(K.cityWeek, w)
+/** Ciudad: the plan saved for the weekend (only on the phone; clears itself once its days pass). */
+export const loadCityPlan = () => read<SavedPlan | null>(K.cityPlan, null)
+export const saveCityPlan = (p: SavedPlan | null) => write(K.cityPlan, p)
 
 export const loadChannelIds = () => read<Record<string, string>>(K.channels, {})
 export const saveChannelIds = (c: Record<string, string>) => write(K.channels, c)

@@ -6,6 +6,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.15.0',
+    notes: {
+      es: ['Nueva pestaña Ciudad (con Barcelona elegida): qué hacer esta semana y el finde, día a día. Cine en Phenomena y Glòries con sinopsis y horarios, conciertos, exposiciones y ferias, y como mucho dos sitios para comer.', 'Guarda lo que te apetezca y arma tu finde: compártelo en un mensaje o pásalo al calendario. Se queda solo en tu móvil.', '¿Planes en pareja o con amigos? Elígelo arriba y Ciudad te habla en plural.'],
+      en: ['New City tab (with Barcelona picked): what’s on this week and at the weekend, day by day. Films at Phenomena and Glòries with synopses and times, concerts, exhibitions and fairs, and two places to eat at most.', 'Save what you fancy and build your weekend: share it in a message or add it to your calendar. It stays on your phone.', 'Plans for two or with friends? Pick it at the top.'],
+      ca: ['Nova pestanya Ciutat (amb Barcelona triada): què fer aquesta setmana i el cap de setmana, dia a dia. Cinema a Phenomena i Glòries amb sinopsi i horaris, concerts, exposicions i fires, i com a molt dos llocs per menjar.', 'Desa el que et vingui de gust i munta el cap de setmana: comparteix-lo en un missatge o passa’l al calendari. Es queda només al teu mòbil.', 'Plans en parella o amb amics? Tria-ho a dalt i Ciutat et parla en plural.'],
+    },
+  },
+  {
     version: '0.14.0',
     notes: {
       es: ['Tu ciudad (en Personalizar): fuentes de Barcelona, tres planes tranquilos cada lunes y jueves, y un cielo que sigue el amanecer y el atardecer reales.', 'El tiempo del día es más honesto: un resumen corto cuenta lo que tardas en leerlo («Breve»), no 2 minutos.', 'Hasta 6 imágenes al día, repartidas por el feed, con fotos nuevas de la NASA, el ESO y el Hubble.'],

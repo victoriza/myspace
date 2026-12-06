@@ -121,4 +121,6 @@ export interface Settings {
   cityPlans?: boolean
   /** With a city: the sky and the evening theme follow its real sunrise and sunset. Default on. */
   citySky?: boolean
+  /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */
+  cityCompany?: 'solo' | 'pair' | 'friends'
 }

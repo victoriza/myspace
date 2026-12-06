@@ -31,6 +31,9 @@ export async function mockNetwork(page: Page, now: number) {
     if (/youtube\.com/.test(target)) return route.fulfill({ status: 404, body: '' })
     const name = new URL(target).hostname
     if (name === 'opendata-ajuntament.barcelona.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: agenda(now) })
+    if (name === 'phenomena-experience.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: phenomena(now) })
+    if (name === 'www.sensacine.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: sensacine(target) })
+    if (name === 'beteve.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: beteve(now) })
     return route.fulfill({ status: 200, contentType: 'text/plain', body: rss(name, now) })
   })
   await page.route(/wikipedia\.org|wikimedia\.org|firebaseio\.com|favicon\.ico/, (route) => route.fulfill({ status: 404, body: '' }))
@@ -56,4 +59,48 @@ export async function seedReturningUser(page: Page, version: string, extra: Reco
     localStorage.setItem('sf.version.v1', JSON.stringify(v))
     localStorage.setItem('sf.install.v1', JSON.stringify({ state: 'done' }))
   }, [version, extra] as const)
+}
+
+/* Ciudad (v0.15): Phenomena's day-by-day page, SensaCine's showtimes for Glòries, betevé's concerts. */
+const dmy = (now: number, d: number) => {
+  const x = new Date(now + d * 86_400_000)
+  return { dmy: `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}/${x.getFullYear()}`, ymd: x.toISOString().slice(0, 10), day: x.getDate() }
+}
+const b64 = (s: string) => Buffer.from(s, 'latin1').toString('base64')
+
+function phenomena(now: number): string {
+  const block = (d: number, time: string, ses: number, ficha: number, title: string, original: string, director: string, minutes: number, synopsis: string, cycle = '') =>
+    `<div class="cartelera-dias evento" data-dia="${dmy(now, d).dmy}" data-hora="${time}" id-ses="${ses}"><div class="cartelera-informacion"><div class="cartelera-titulo-ciclo">${cycle ? `<span>${cycle}</span>` : ''}</div><div class="cartelera-titulo"><div class="ver-ficha" id-ficha="${ficha}">${title}</div><div class="ver-ficha" id-ficha="${ficha}">${original}</div></div><div><b>${minutes}'</b></div>${director}<br>Int:Someone<div><script>addToJSON('f', {"${ficha}":{"sinopsis":"${b64(synopsis)}"}})</script></div></div><div class="cartelera-imagen"><a href='https://phenomena-experience.com/index?pag=ficha&evento=${ficha}'><img src="x.jpg"></a></div></div>`
+  return `<html><body>${[
+    block(0, '18:00', 1, 10, 'DUNE: PARTE DOS (Proyección en Dolby Atmos, 4K y VOSE)', 'Dune: Part Two', 'Denis Villeneuve', 175, 'Paul se une a los Fremen para vengar a su familia. Proyección en VOSE'),
+    block(0, '21:30', 2, 11, 'LA VIDA DE BRIAN (Proyección en 35 mm y VOSE)', "Monty Python's The Life of Brian", 'Terry Jones', 94, 'Brian nace en el establo de al lado y lo confunden con el Mesías.'),
+    block(3, '18:00', 3, 12, 'LA ODISEA (Proyección en 70 mm, DTS y VOSE)', 'The Odyssey', 'Christopher Nolan', 173, 'Ulises vuelve a casa tras la guerra.'),
+    block(6, '19:00', 4, 13, 'PHANTASMA 2026: SCREAM 2 (Proyección en 4K y VOSE)', 'Scream 2', 'Wes Craven', 120, 'Una secuela con mucho humor.', 'PHANTASMA: X WEEKEND OF HORROR'),
+  ].join('')}</body></html>`
+}
+
+function sensacine(url: string): string {
+  const day = url.match(/d-(\d{4}-\d{2}-\d{2})/)?.[1] ?? '2026-12-06'
+  const movie = (id: number, title: string, synopsis: string) => ({ internalId: id, title, originalTitle: title, runtime: '1h 50min', synopsis, credits: [] })
+  return JSON.stringify({
+    results: [
+      { movie: movie(1, 'Club Kid', 'Un promotor de la noche descubre que tiene un hijo.'), showtimes: { local: [{ startsAt: `${day}T18:40:00`, diffusionVersion: 'LOCAL' }, { startsAt: `${day}T21:20:00`, diffusionVersion: 'LOCAL' }] } },
+      { movie: movie(2, 'La bola negra', 'Tres hombres de épocas distintas.'), showtimes: { local: [{ startsAt: `${day}T17:10:00`, diffusionVersion: 'LOCAL' }] } },
+    ],
+    pagination: { totalPages: 1 },
+  })
+}
+
+function beteve(now: number): string {
+  const months = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre']
+  const li = (d: number, text: string) => {
+    const x = new Date(now + d * 86_400_000)
+    return `<li><strong>${x.getDate()} de ${months[x.getMonth()]}</strong>: ${text}</li>`
+  }
+  return `<html><body><ul>${[
+    li(0, 'Orquestra Simfònica del Vallès. Palau de la Música'),
+    li(5, 'Las cuatro estaciones con DJ Délica. Palau de la Música'),
+    li(6, 'Love of Lesbian. Sala Salamandra | Xiula. 11.30 h. CC Matas i Ramis <strong>(gratuït)</strong>'),
+    li(7, 'Andrea Motis (60 anys del Festival de Jazz de Barcelona). Palau de la Música'),
+  ].join('')}</ul></body></html>`
 }

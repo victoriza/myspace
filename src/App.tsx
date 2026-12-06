@@ -4,6 +4,7 @@ import { loadClosedDay } from './lib/storage'
 import { About } from './screens/About'
 import { AddSource } from './screens/AddSource'
 import { Changelog } from './screens/Changelog'
+import { City } from './screens/City'
 import { Rules } from './screens/Rules'
 import { Article } from './screens/Article'
 import { Customize } from './screens/Customize'
@@ -83,6 +84,8 @@ export default function App() {
       return <Sources />
     case 'add':
       return <AddSource />
+    case 'city':
+      return <City view={arg} arg={route[2]} />
     case 'more':
       return <More />
     case 'changelog':

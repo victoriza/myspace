@@ -117,8 +117,8 @@ export interface Settings {
   city?: string
   /** With a city: its local sources (only cities that have them). Default on. */
   cityNews?: boolean
-  /** With a city: the "Esta semana" plans card (only cities that have it). Default on. */
-  cityPlans?: boolean
+  /** With a city that has one: the Ciudad tab (what's on this week). Default on. */
+  cityTab?: boolean
   /** With a city: the sky and the evening theme follow its real sunrise and sunset. Default on. */
   citySky?: boolean
   /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */

@@ -5,7 +5,7 @@ import { measure } from './contrast'
 import { mockNetwork, seedReturningUser } from './fixtures'
 
 /**
- * v0.14 — Tu ciudad: picking Barcelona brings its local sources, the "This week" plans card,
+ * v0.14 — Tu ciudad: picking Barcelona brings its local sources, the City tab (v0.15.1: plans live there, not in the Feed),
  * and a sky (and evening theme) that follows Barcelona's real sunset.
  */
 
@@ -46,14 +46,12 @@ test('at 18:00 in December the sky follows Barcelona’s real sunset (17:23): ev
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [h, label] of [[11, 'morning'], [18, 'after sunset']] as const) {
-    test(`${scheme} mode, ${label}: Barcelona's plans card and local tags are readable`, async ({ page }) => {
+    test(`${scheme} mode, ${label}: Barcelona's local tags are readable, the Feed has no plans, City is a tab`, async ({ page }) => {
       await open(page, at(h), scheme)
       await pickBarcelona(page)
-      const plans = page.locator('.plans-card')
-      await expect(plans).toBeVisible()
-      await expect(plans.locator('.plan')).toHaveCount(3)
-      await expect(plans.getByRole('link', { name: /Concerts/ })).toHaveAttribute('href', /songkick\.com/)
       await expect(page.locator('.angle-city').filter({ hasText: 'Barcelona' }).first()).toBeVisible()
+      await expect(page.locator('.plans-card')).toHaveCount(0) // news here; plans in City
+      await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toBeVisible()
 
       // Text straight on the sky (the city line) by real pixels; the cards with axe.
       await page.evaluate(() => window.scrollTo(0, 0))
@@ -61,11 +59,6 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(r.ratio, `greeting-place ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       const results = await new AxeBuilder({ page }).include('.card').withTags(['wcag2a', 'wcag2aa']).analyze()
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
-
-      // Tapping a plan marks the card as seen.
-      await plans.locator('.plan').first().evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()))
-      await plans.locator('.plan').first().click()
-      await expect(plans.locator('.seen-mark')).toBeVisible()
     })
   }
 
@@ -76,7 +69,21 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByLabel('Pick your city').selectOption('madrid')
     await expect(page.getByText('No sources or plans for Madrid yet')).toBeVisible()
     await expect(page.getByRole('switch', { name: 'Your real sky' })).toBeVisible()
+    await expect(page.getByRole('switch', { name: 'City tab' })).toHaveCount(0) // only cities with a City tab
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })
 }
+
+test('Personalizar → Your city: the City tab switch and "Plans for"', async ({ page }) => {
+  await open(page, at(11), 'light')
+  await page.goto('/en/#/customize')
+  await page.getByRole('radio', { name: 'Barcelona' }).click()
+  await page.getByRole('radio', { name: 'For two' }).click()
+  await expect(page.getByRole('radio', { name: 'For two' })).toHaveAttribute('aria-checked', 'true')
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  await page.getByRole('switch', { name: 'City tab' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button')).toHaveCount(3)
+  await expect(page.getByRole('radio', { name: 'For two' })).toHaveCount(0)
+})

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { BottomNav, Icon, TypeTag } from '../components/ui'
@@ -11,8 +11,6 @@ import { Greeting, LivingLogo, MiniLoader, Preparing } from '../components/Cosy'
 import { SkyBackdrop } from '../components/Sky'
 import { sceneAt, skyColorAt, skyText } from '../lib/sky'
 import { estimateMinutes, totalMinutes } from '../lib/feed'
-import { PLANS_MINUTES } from '../lib/plans'
-import { PlansCardView } from '../components/Plans'
 import { cityById, clock, skyPlace, sunTimes } from '../lib/sun'
 import { timeAgo } from '../lib/time'
 import type { ContentType, FeedItem } from '../lib/types'
@@ -22,7 +20,7 @@ import { useApp } from '../state'
 
 export function Feed() {
   const { t, i18n } = useTranslation()
-  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, plans, markPlansSeen, settings } = useApp()
+  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, settings } = useApp()
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
   const [preparing, setPreparing] = useState(() => feedChanged())
   const [revealed, setRevealed] = useState(false)
@@ -56,12 +54,7 @@ export function Feed() {
   const old = inFilter.filter((i) => seenAtOpen[i.id])
   const newCount = inFilter.filter((i) => !seen[i.id]).length
   const allFresh = items.filter((i) => !seen[i.id])
-  // "Esta semana en <city>" (Tu ciudad): shown with "Todo", until a plan or link is tapped.
-  const [plansSeenAtOpen] = useState(() => !!plans?.seen)
-  const showPlans = !!plans && filter === 'all'
-  const plansFresh = showPlans && !plansSeenAtOpen
-  const plansNew = plans && !plans.seen ? 1 : 0
-  const allDone = items.length > 0 && allFresh.length === 0 && !plansNew
+  const allDone = items.length > 0 && allFresh.length === 0
 
   const { heroRef, chipsRef, sentinelRef, horizon, stuck, chipsH } = useHorizon(`${presentTypes.length > 1}-${items.length > 0}`)
   const [now, setNow] = useState(() => new Date())
@@ -111,7 +104,7 @@ export function Feed() {
       {items.length ? (
         <div className="status-row">
           <span className="muted small">
-            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items, plans ? PLANS_MINUTES : 0) })}</strong> · {t('feed.newCount', { count: newCount + (filter === 'all' ? plansNew : 0) })}
+            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · {t('feed.newCount', { count: newCount })}
           </span>
         </div>
       ) : null}
@@ -129,21 +122,17 @@ export function Feed() {
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
         {fresh.map((item, i) => (
-          <FragmentWithPlans key={item.id} after={plansFresh && i === Math.min(1, fresh.length - 1) && plans ? <PlansCardView card={plans} seen={!!plans.seen} onOpen={markPlansSeen} arriveIndex={arrive ? i + 1 : undefined} /> : null}>
-            <Card item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} />
-          </FragmentWithPlans>
+          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} />
         ))}
-        {plansFresh && !fresh.length && plans ? <PlansCardView card={plans} seen={!!plans.seen} onOpen={markPlansSeen} /> : null}
-        {old.length || (showPlans && plansSeenAtOpen) ? (
+        {old.length ? (
           <>
             <button className="seen-toggle" aria-expanded={showOld} aria-controls="seen-earlier" onClick={() => setShowOld((v) => !v)}>
               <span className="seen-toggle-line" aria-hidden="true" />
-              <span>{showOld ? t('feed.seenHide') : t('feed.seenToggle', { count: old.length + (showPlans && plansSeenAtOpen ? 1 : 0) })}</span>
+              <span>{showOld ? t('feed.seenHide') : t('feed.seenToggle', { count: old.length })}</span>
               <span className={`seen-toggle-chev${showOld ? ' open' : ''}`} aria-hidden="true">{Icon.chevron}</span>
               <span className="seen-toggle-line" aria-hidden="true" />
             </button>
             <div id="seen-earlier" className="stack-tight" hidden={!showOld}>
-              {showOld && showPlans && plansSeenAtOpen && plans ? <PlansCardView card={plans} seen onOpen={() => {}} /> : null}
               {showOld ? old.map((item) => <Card key={item.id} item={item} isSeen seenBefore />) : null}
             </div>
           </>
@@ -304,15 +293,6 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
       {item.summary ? <span className="summary" lang={textLang}>{item.summary}</span> : null}
       {byline}
     </button>
-  )
-}
-
-function FragmentWithPlans({ children, after }: { children: ReactNode; after: ReactNode }) {
-  return (
-    <>
-      {children}
-      {after}
-    </>
   )
 }
 

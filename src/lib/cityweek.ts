@@ -132,10 +132,13 @@ export function weekendOf(today: string): [string, string] {
 
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim()
 
-/** "EL QUIMÉRICO INQUILINO" → "El quimérico inquilino", keeping words the original title capitalises ("Brian"). */
+/** Proper names that keep their capital in Spanish and Catalan titles ("La Odisea", "Qué bello es vivir… en Navidad"). */
+const PROPER = ['odisea', 'navidad', 'nadal', 'mesías', 'dios', 'déu', 'parís', 'roma', 'londres', 'tokio', 'nueva', 'york', 'barcelona', 'madrid', 'españa', 'cataluña', 'catalunya', 'marte', 'drácula', 'frankenstein', 'hitler', 'oz', 'atlántida']
+
+/** "EL QUIMÉRICO INQUILINO" → "El quimérico inquilino", keeping words the original title capitalises ("Brian") and proper names ("La Odisea"). */
 export function sentenceCase(upper: string, original = ''): string {
   if (/[a-zà-ÿ]/.test(upper)) return upper // already mixed case
-  const keep = new Set(original.split(/[^\p{L}\p{N}']+/u).filter((w) => /^\p{Lu}/u.test(w) && w.length > 1).map((w) => w.toLowerCase()))
+  const keep = new Set([...PROPER, ...original.split(/[^\p{L}\p{N}']+/u).filter((w) => /^\p{Lu}/u.test(w) && w.length > 1).map((w) => w.toLowerCase())])
   const lower = upper.toLowerCase()
   let out = lower.replace(/[\p{L}\p{N}']+/gu, (w) => (keep.has(w) ? w[0].toUpperCase() + w.slice(1) : w))
   out = out.replace(/^(\P{L}*)(\p{L})/u, (_, a, b) => a + b.toUpperCase())

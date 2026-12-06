@@ -49,7 +49,7 @@ export function BottomNav({ active }: { active: 'feed' | 'city' | 'customize' | 
   const { settings } = useApp()
   const tabs = [
     { id: 'feed', icon: Icon.feed, path: [] as string[] },
-    ...(hasCityTab(settings.city) ? [{ id: 'city', icon: Icon.city, path: ['city'] }] : []),
+    ...(hasCityTab(settings.city) && settings.cityTab !== false ? [{ id: 'city', icon: Icon.city, path: ['city'] }] : []),
     { id: 'customize', icon: Icon.customize, path: ['customize'] },
     { id: 'more', icon: Icon.more, path: ['more'] },
   ]

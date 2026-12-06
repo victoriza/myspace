@@ -6,6 +6,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.15.1',
+    notes: {
+      es: ['El Feed vuelve a ser solo noticias: los planes de la ciudad viven ahora en la pestaña Ciudad, con enlaces a más planes al final de la semana.', '«Planes para» (solo, en pareja, con amigos) y el interruptor de la pestaña Ciudad están en Personalizar → Tu ciudad.', 'Textos más claros en Ciudad, y los títulos de las películas respetan los nombres propios («La Odisea»).'],
+      en: ['The Feed is news only again: the city’s plans now live in the City tab, with links to more plans at the end of the week.', '“Plans for” (just me, for two, with friends) and the City tab switch are in Customize → Your city.', 'Clearer words in City, and film titles keep their proper names (“La Odisea”).'],
+      ca: ['El Feed torna a ser només notícies: els plans de la ciutat viuen ara a la pestanya Ciutat, amb enllaços a més plans al final de la setmana.', '«Plans per a» (només jo, en parella, amb amics) i l’interruptor de la pestanya Ciutat són a Personalitzar → La teva ciutat.', 'Textos més clars a Ciutat, i els títols de les pel·lícules respecten els noms propis («La Odisea»).'],
+    },
+  },
+  {
     version: '0.15.0',
     notes: {
       es: ['Nueva pestaña Ciudad (con Barcelona elegida): qué hacer esta semana y el finde, día a día. Cine en Phenomena y Glòries con sinopsis y horarios, conciertos, exposiciones y ferias, y como mucho dos sitios para comer.', 'Guarda lo que te apetezca y arma tu finde: compártelo en un mensaje o pásalo al calendario. Se queda solo en tu móvil.', '¿Planes en pareja o con amigos? Elígelo arriba y Ciudad te habla en plural.'],

@@ -229,7 +229,7 @@ export function buildDailyFeed(all: FeedItem[], settings: Settings, seen: Record
   const { kept, hidden } = filterItems(all, settings, seen, now)
   const topicFor = sourceTopics(settings)
   const getTopic = (i: FeedItem) => (i.type === 'video' || i.type === 'picture' ? undefined : topicFor(i.sourceId))
-  // Local items have their own cap (LOCAL_PER_DAY); the plans card's minutes come off the budget.
+  // Local items have their own cap (LOCAL_PER_DAY).
   const picked = orderMixed(pickDaily(kept, Math.max(5, settings.minutesPerDay - reservedMinutes), getTopic))
   const filtered: HiddenItem[] = hidden
     .filter((h) => h.kind)

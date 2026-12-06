@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { BottomNav, Icon, Segmented, Switch } from '../components/ui'
+import { hasCityTab } from '../lib/cityweek'
 import { useState } from 'react'
 import { cityPatch, citySourceIds, interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
 import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
@@ -103,11 +104,11 @@ export function Customize() {
 
 /**
  * Tu ciudad: a little of what's near. Picked by hand (the phone's location is never used).
- * Local sources and the plans card exist for Barcelona; any city can set the real sky.
+ * Local sources and the Ciudad tab exist for Barcelona; any city can set the real sky.
  */
 function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof useApp>['updateSettings']>[0]) => void }) {
   const { t } = useTranslation()
-  const { settings } = useApp()
+  const { settings, updateSettings } = useApp()
   const city = cityById(settings.city)
   const [other, setOther] = useState(() => !!city && city.id !== 'barcelona')
   const pick = (id: string | null) => change(cityPatch(settings, { city: id }))
@@ -146,13 +147,28 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
                   </span>
                   <Switch label={t('city.news', { city: city.name })} checked={settings.cityNews !== false} onChange={(v) => change(cityPatch(settings, { cityNews: v }))} />
                 </div>
-                <div className="row">
-                  <span className="row-text">
-                    <span className="row-title">{t('city.plans')}</span>
-                    <span className="muted small">{t('city.plansHelp')}</span>
-                  </span>
-                  <Switch label={t('city.plans')} checked={settings.cityPlans !== false} onChange={(v) => change({ cityPlans: v })} />
-                </div>
+                {hasCityTab(city.id) ? (
+                  <>
+                    <div className="row">
+                      <span className="row-text">
+                        <span className="row-title">{t('city.tab')}</span>
+                        <span className="muted small">{t('city.tabHelp')}</span>
+                      </span>
+                      <Switch label={t('city.tab')} checked={settings.cityTab !== false} onChange={(v) => updateSettings({ cityTab: v }, { silent: true })} />
+                    </div>
+                    {settings.cityTab !== false ? (
+                      <div className="city-company-row">
+                        <span className="row-title" id="city-company">{t('city.company')}</span>
+                        <Segmented
+                          label={t('city.company')}
+                          value={settings.cityCompany ?? 'solo'}
+                          onChange={(c) => updateSettings({ cityCompany: c }, { silent: true })}
+                          options={(['solo', 'pair', 'friends'] as const).map((c) => ({ value: c, label: t(`cityTab.company.${c}`) }))}
+                        />
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
               </>
             ) : (
               <p className="muted small">{t('city.noLocal', { city: city.name })}</p>

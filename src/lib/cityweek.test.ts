@@ -64,7 +64,7 @@ export const BETEVE_HTML = `<html><body><ul class="wp-block-list">
 describe('Phenomena', () => {
   it('reads films with their sessions, formats, director, runtime and a short synopsis', () => {
     const films = parsePhenomena(PHENOMENA_HTML, '2026-12-06', '2026-12-13')
-    expect(films.map((f) => f.title)).toEqual(['El quimérico inquilino', 'Akira', 'La odisea'])
+    expect(films.map((f) => f.title)).toEqual(['El quimérico inquilino', 'Akira', 'La Odisea'])
     const [tenant, akira, odyssey] = films
     expect(tenant.original).toBe('Le Locataire')
     expect(tenant.minutes).toBe(126)
@@ -92,6 +92,7 @@ describe('Phenomena', () => {
     expect(splitPhenomenaTitle('PHANTASMA 2026: SCREAM 2 (Proyección en 4K y VOSE)')).toEqual({ title: 'SCREAM 2', tags: ['4K', 'VOSE'], label: 'Phantasma 2026' })
     expect(sentenceCase('LA VIDA DE BRIAN', "Monty Python's The Life of Brian")).toBe('La vida de Brian')
     expect(sentenceCase('DUNE: PARTE DOS')).toBe('Dune: Parte dos')
+    expect(sentenceCase('SCROOGE Y LOS FANTASMAS DE LA NAVIDAD', 'Ebenezer')).toBe('Scrooge y los fantasmas de la Navidad')
     expect(decodeLatin1Base64(latin1('Año, acción y ñ'))).toBe('Año, acción y ñ')
     expect(shortSynopsis('Una frase. Otra frase. Y una tercera muy larga que ya no cabe porque el límite es corto.', 30)).toBe('Una frase. Otra frase.')
   })
@@ -165,7 +166,7 @@ describe('the weekend and highlights', () => {
     }
     const h = highlights(week)
     expect(h.map((x) => x.kind)).toEqual(['once', 'lastDays'])
-    expect(h[0].kind === 'once' && h[0].film.title).toBe('La odisea')
+    expect(h[0].kind === 'once' && h[0].film.title).toBe('La Odisea')
   })
 })
 

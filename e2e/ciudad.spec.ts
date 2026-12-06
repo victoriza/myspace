@@ -38,9 +38,10 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toHaveAttribute('aria-current', 'page')
       // Week: highlights (the one-off 70 mm print), today's films and concerts, two restaurants at most.
-      await expect(page.locator('.city-pick').first()).toContainText('La odisea')
+      await expect(page.locator('.city-pick').first()).toContainText('La Odisea')
       await expect(page.locator('.city-day').filter({ hasText: 'Today' }).first()).toContainText('Dune: Parte dos')
       await expect(page.locator('.city-food-mini .city-row')).toHaveCount(2)
+      await expect(page.getByRole('radio', { name: 'For two' })).toHaveCount(0) // "plans for" lives in Personalizar
       await expect(page.locator('.city-end')).toBeVisible()
       await axe(page)
 
@@ -72,9 +73,8 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('saved things make the weekend plan; "for two" changes the words', async ({ page }) => {
-  await open(page, 11, 'light')
+  await open(page, 11, 'light', '/en/#/city', { cityCompany: 'pair' })
   await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('radio', { name: 'For two' }).click()
   await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()
   await page.getByRole('radio', { name: 'Weekend' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Our weekend' })).toBeVisible()
@@ -86,9 +86,9 @@ test('saved things make the weekend plan; "for two" changes the words', async ({
   await expect(page.locator('.city-empty')).toBeVisible()
 })
 
-test('the feed’s plans card leads to the City tab', async ({ page }) => {
-  await open(page, 11, 'light', '/en/')
-  await expect(page.locator('.plans-card')).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('link', { name: 'See the whole week in City' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible()
+test('the week ends with quiet links to more plans outside Space Feed', async ({ page }) => {
+  await open(page, 11, 'light')
+  const out = page.getByRole('navigation', { name: 'More plans outside Space Feed' })
+  await expect(out).toBeVisible({ timeout: 20_000 })
+  await expect(out.getByRole('link', { name: /Concerts · Songkick/ })).toHaveAttribute('href', /songkick\.com/)
 })

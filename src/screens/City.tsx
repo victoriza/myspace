@@ -6,6 +6,7 @@ import { BottomNav, Header, Icon, Segmented } from '../components/ui'
 import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
 import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Session } from '../lib/cityweek'
 import { viaRelay } from '../lib/fetchers'
+import { moreLinks } from '../lib/plans'
 import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/storage'
 import { cityById } from '../lib/sun'
 import type { Lang } from '../lib/types'
@@ -205,7 +206,7 @@ function filmsForDay(films: Film[], day: string, max: number): { film: Film; ses
 
 export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const { t } = useTranslation()
-  const { settings, updateSettings } = useApp()
+  const { settings } = useApp()
   const data = useCity()
   const f = useFormats()
   const cityName = cityById(data.city)?.name ?? ''
@@ -267,14 +268,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
         <button className="city-place" onClick={() => go('customize')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
         <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
         <p className="city-sub-hero">{v === 'finde' ? weekendOf(data.today).map((d) => f.dayLong(d)).join(' · ') : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
-        <div className="city-company">
-          <Segmented
-            label={t('cityTab.company.label')}
-            value={settings.cityCompany ?? 'solo'}
-            onChange={(c) => updateSettings({ cityCompany: c }, { silent: true })}
-            options={(['solo', 'pair', 'friends'] as const).map((c) => ({ value: c, label: t(`cityTab.company.${c}`) }))}
-          />
-        </div>
       </header>
       <div className="city-switch">
         <Segmented
@@ -322,26 +315,27 @@ function EndMark({ title, text }: { title: string; text: string }) {
 
 function dayRows(week: CityWeek, day: string, data: Data, f: Fmt, caps = { films: 2, gigs: 3 }, onlyFirst = true) {
   const { city, plan, toggle } = data
-  const rows: ReactNode[] = []
+  const rows: { at: string; node: ReactNode }[] = []
   // In the overview each film shows once, on its first day in the window (the Cine page has every session).
   const firstDay = (film: Film) => film.sessions.find((s) => s.day >= data.today)?.day
   const fresh = onlyFirst ? week.films.filter((film) => firstDay(film) === day) : week.films
   for (const { film, session } of filmsForDay(fresh, day, caps.films)) {
     const item = filmItem(film, session, cinemaName(city!, film.cinema))
-    rows.push(
-      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={`#/city/film/${encodeURIComponent(film.id)}`} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />,
-    )
+    rows.push({ at: session.time, node: (
+      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={`#/city/film/${encodeURIComponent(film.id)}`} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
+    ) })
   }
   for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {
     const item = gigItem(g)
-    rows.push(<Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />)
+    rows.push({ at: g.time ?? '99', node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   for (const a of week.agenda.filter((x) => !x.until && x.day === day)) {
     const item = agendaItem(a, day)
-    rows.push(<Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />)
+    rows.push({ at: a.time ?? '98', node: <Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   void f
-  return rows
+  // In time order; things with no time ("all day", evening concerts) after.
+  return rows.sort((a, b) => a.at.localeCompare(b.at)).map((r) => r.node)
 }
 
 function GigFlags({ g }: { g: Gig }) {
@@ -405,8 +399,26 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
       </section>
       <Failed week={week} />
       <EndMark title={t('cityTab.endTitle')} text={t('cityTab.endText')} />
+      <OutsideLinks />
       <p className="city-source">{t('cityTab.sourcesLine')}</p>
     </div>
+  )
+}
+
+/** A quiet way to look further: other sites, never feeds (they have none, or need keys). */
+function OutsideLinks() {
+  const { t, i18n } = useTranslation()
+  return (
+    <nav className="city-outside" aria-labelledby="city-outside">
+      <h2 id="city-outside" className="city-h3">{t('cityTab.outside')}</h2>
+      <ul>
+        {moreLinks(i18n.language as Lang).map((l) => (
+          <li key={l.id}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer">{t(`cityTab.outsideLinks.${l.id}`)} <span className="city-outside-site">· {l.name}</span> {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 
@@ -465,7 +477,7 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
           <p className="city-note" role="status">{msg || t('cityTab.planNote')}</p>
         </>
       ) : (
-        <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
+        <p className="city-empty">{t('cityTab.planEmptyA', { context: ctx })} <span className="city-inline-icon" role="img" aria-label={t('cityTab.saveIcon')}>{CityIcon.save}</span> {t('cityTab.planEmptyB', { context: ctx })}</p>
       )}
       <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
       {[sat, sun].map((day) => {
@@ -649,6 +661,7 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
   return (
     <div className="city-stack">
       <Segmented label={t('cityTab.musicFilter')} value={freeOnly ? 'free' : 'all'} onChange={(x) => setFreeOnly(x === 'free')} options={[{ value: 'all', label: t('cityTab.chips.all') }, { value: 'free', label: t('cityTab.freeFilter') }]} />
+      {freeOnly ? <p className="city-note">{t('cityTab.freeHelp')}</p> : null}
       {week.failed.includes('concerts') ? <p className="city-note">{t('cityTab.partly', { list: t('cityTab.sources.concerts') })}</p> : null}
       {days.map((day) => {
         const list = gigs.filter((g) => g.day === day)
@@ -695,7 +708,7 @@ function AgendaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fm
       ) : (
         <p className="city-empty">{t('cityTab.noAgenda')}</p>
       )}
-      <p className="city-source">{t('plans.source').split('.')[0]}.</p>
+      <p className="city-source">{t('cityTab.agendaSource')}</p>
     </div>
   )
 }

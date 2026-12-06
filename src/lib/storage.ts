@@ -1,6 +1,5 @@
 import { defaultEnabledSources, SUGGESTED_SOURCES, V01_SOURCE_IDS } from './sources'
 import type { HiddenItem } from './feed'
-import type { PlansCard } from './plans'
 import type { CityWeek } from './cityweek'
 import type { SavedPlan } from './cityplan'
 import { DEFAULT_TOPICS_OFF, INTERESTS, V09_INTERESTS, type FeedItem, type Lang, type Settings, type Topic } from './types'
@@ -140,9 +139,14 @@ export function saveCache(c: SourceCache) {
   write(K.cache, c)
 }
 
-/** The "Esta semana" plans card (Tu ciudad), kept for its half-week. */
-export const loadPlans = () => read<PlansCard | null>(K.plans, null)
-export const savePlans = (p: PlansCard | null) => write(K.plans, p)
+/** v0.15.1: the Feed's "Esta semana" plans card moved to the Ciudad tab; its saved card goes. */
+export function dropOldPlansCard() {
+  try {
+    localStorage.removeItem(K.plans)
+  } catch {
+    memory.delete(K.plans)
+  }
+}
 
 /** Ciudad: the week's films, concerts and agenda (refetched each day, or after 6 hours). */
 export const loadCityWeek = () => read<CityWeek | null>(K.cityWeek, null)

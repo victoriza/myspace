@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cityById, stretchHour, sunTimes, unstretchHour, SKY_SUNRISE, SKY_SUNSET } from './sun'
-import { halfWeekKey, pickPlans, slug, fetchPlans } from './plans'
+import { fetchAgendaRows, moreLinks, slug } from './plans'
+import { pickAgenda } from './cityweek'
 import { cityPatch, citySourceIds } from './sources'
 import { defaultSettings } from './storage'
 
@@ -44,13 +45,6 @@ describe('Tu ciudad: sources and plans', () => {
     for (const id of citySourceIds('barcelona')) expect(off.enabledSources).not.toContain(id)
   })
 
-  it('renews the plans card on Mondays and Thursdays', () => {
-    expect(halfWeekKey(new Date(2026, 11, 7))).toBe('2026-12-07a') // Monday
-    expect(halfWeekKey(new Date(2026, 11, 9))).toBe('2026-12-07a') // Wednesday
-    expect(halfWeekKey(new Date(2026, 11, 10))).toBe('2026-12-07b') // Thursday
-    expect(halfWeekKey(new Date(2026, 11, 13))).toBe('2026-12-07b') // Sunday
-  })
-
   const rows = [
     { register_id: '1', name: 'Fira de Santa Llúcia', institution_name: 'Pla de la Seu', secondary_filters_name: 'Fires', start_date: '2026-11-27T00:00:00', end_date: '2026-12-23T00:00:00' },
     { register_id: '2', name: 'Concert de Nadal', institution_name: 'Palau de la Música', secondary_filters_name: 'Música', start_date: '2026-12-10T19:00:00', end_date: '2026-12-10T21:00:00' },
@@ -60,24 +54,24 @@ describe('Tu ciudad: sources and plans', () => {
     { register_id: '2', name: 'Concert de Nadal', institution_name: 'Palau de la Música', secondary_filters_name: 'Música', start_date: '2026-12-10T19:00:00' },
   ]
 
-  it('picks three calm plans for the coming week, no politics, nothing outside the week, no repeats', () => {
-    const plans = pickPlans(rows, new Date(2026, 11, 7), '2026-12-07a', 'ca')
-    expect(plans.map((p) => p.id).sort()).toEqual(['1', '2', '3'])
-    expect(plans[0].url).toMatch(/^https:\/\/guia\.barcelona\.cat\/ca\/detall\/[a-z0-9-]+_\d+\.html$/)
+  it('picks exhibitions and fairs for Ciudad: no politics, nothing outside the window, no repeats', () => {
+    const items = pickAgenda(rows, '2026-12-07', 'ca')
+    expect(items.map((p) => p.id).sort()).toEqual(['1', '2', '3'])
+    expect(items[0]).toMatchObject({ id: '1', kind: 'feria', until: '2026-12-23', day: '2026-12-07' }) // fairs first
+    expect(items[0].url).toMatch(/^https:\/\/guia\.barcelona\.cat\/ca\/detall\/[a-z0-9-]+_\d+\.html$/)
+    expect(items.find((p) => p.id === '2')?.time).toBe('19:00')
     expect(slug('Fira de Santa Llúcia')).toBe('fira-de-santa-llucia')
   })
 
-  it('reads the city’s open agenda (SQL first, plain API as a fallback) and gives up quietly elsewhere', async () => {
+  it('reads the city’s open agenda (SQL first, plain API as a fallback)', async () => {
     const calls: string[] = []
     const get = async (url: string) => {
       calls.push(url)
       if (url.includes('datastore_search_sql')) throw new Error('sql off')
       return JSON.stringify({ success: true, result: { records: rows } })
     }
-    const card = await fetchPlans('barcelona', 'es', new Date(2026, 11, 7, 9), get)
-    expect(card?.plans.length).toBe(3)
-    expect(card?.key).toBe('2026-12-07a')
+    expect((await fetchAgendaRows(new Date(2026, 11, 7), new Date(2026, 11, 14), get)).length).toBe(rows.length)
     expect(calls.length).toBe(2)
-    expect(await fetchPlans('madrid', 'es', new Date(), get)).toBeNull()
+    expect(moreLinks('en').map((l) => l.name)).toEqual(['Songkick', 'Time Out', 'Fira de Barcelona', 'Eventbrite'])
   })
 })

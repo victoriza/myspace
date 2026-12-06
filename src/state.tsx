@@ -2,21 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import i18n from './i18n'
 import { buildDailyFeed, dayKey } from './lib/feed'
 import { fetchSource } from './lib/fetchers'
-import { fetchPlans, halfWeekKey, PLANS_MINUTES, type PlansCard } from './lib/plans'
 import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
 import { allSources } from './lib/sources'
 import {
   clearAll,
+  dropOldPlansCard,
   clearToday,
   defaultSettings,
   loadCache,
   loadSeen,
   loadSettings,
-  loadPlans,
   loadToday,
   saveCache,
-  savePlans,
   saveSeen,
   saveSettings,
   saveToday,
@@ -26,30 +24,11 @@ import type { FeedItem, Settings, Source } from './lib/types'
 
 const CACHE_FRESH_MS = 30 * 60 * 1000
 /** Settings that change what's in the feed. */
-const FEED_KEYS: (keyof Settings)[] = ['types', 'topicsOff', 'enabledSources', 'customSources', 'minutesPerDay', 'strictness', 'hidePolitics', 'skipShorts', 'blockWords', 'city', 'cityPlans']
+const FEED_KEYS: (keyof Settings)[] = ['types', 'topicsOff', 'enabledSources', 'customSources', 'minutesPerDay', 'strictness', 'hidePolitics', 'skipShorts', 'blockWords', 'city']
 
 /** The sky follows the city's real sun when Tu ciudad → "Tu cielo de verdad" is on. */
 function applySky(s: Settings) {
   setSkyPlace(s.city && s.citySky !== false ? cityById(s.city) ?? null : null)
-}
-
-/** Fetches and saves the half-week's plans card; null when there's none or it can't be fetched (then there's simply no card). */
-async function plansFor(s: Settings): Promise<PlansCard | null> {
-  if (!s.city) return null
-  try {
-    const card = await fetchPlans(s.city, s.lang)
-    if (card) savePlans(card)
-    return card
-  } catch {
-    return null
-  }
-}
-
-/** This half-week's plans card, if the person's city has one and it's switched on. */
-function currentPlans(s: Settings, now = new Date()): PlansCard | null {
-  if (!s.city || s.cityPlans === false) return null
-  const p = loadPlans()
-  return p && p.city === s.city && p.key === halfWeekKey(now) ? p : null
 }
 
 interface AppState {
@@ -72,13 +51,7 @@ interface AppState {
   /** Lets one filtered-out item into today's feed. */
   showFiltered: (itemId: string) => void
   resetAll: () => void
-  /** "Esta semana en <city>" (Tu ciudad), or null. */
-  plans: PlansCard | null
-  markPlansSeen: () => void
 }
-
-/** Settings as saved (for initial state that's computed before the settings state exists). */
-const settings0 = () => loadSettings()
 
 const Ctx = createContext<AppState | null>(null)
 
@@ -96,12 +69,12 @@ function dayStart(now: number, openHour: number): number {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  useEffect(() => dropOldPlansCard(), [])
   const [settings, setSettings] = useState<Settings>(() => {
     const s = loadSettings()
     applySky(s)
     return s
   })
-  const [plans, setPlans] = useState<PlansCard | null>(() => currentPlans(settings0()))
   const [seen, setSeen] = useState<Record<string, number>>(() => loadSeen())
   const [today, setToday] = useState<TodayFeed | null>(() => loadToday())
   const [loading, setLoading] = useState(false)
@@ -135,15 +108,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       applySky(next)
       applyDayPart()
     }
-    if ('city' in patch || 'cityPlans' in patch) setPlans(currentPlans(next))
-  }, [])
-
-  const markPlansSeen = useCallback(() => {
-    const p = loadPlans()
-    if (!p || p.seen) return
-    const next = { ...p, seen: true }
-    savePlans(next)
-    setPlans((cur) => (cur && cur.key === next.key ? next : cur))
   }, [])
 
   const markSeen = useCallback((id: string) => {
@@ -163,8 +127,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const current = loadToday()
       if (!opts.force && current && current.day === day) {
         setToday(current)
-        // The day is built already; still make sure the half-week's plans card is here (it renews on Mon/Thu).
-        if (!currentPlans(s) && s.city && s.cityPlans !== false && navigator.onLine !== false) setPlans(await plansFor(s))
         return
       }
       setLoading(true)
@@ -191,13 +153,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }),
       )
       saveCache(cache)
-      // Tu ciudad → "Qué hacer esta semana": renewed on Mondays and Thursdays. If it can't be fetched, there's simply no card.
-      const card = currentPlans(s) ?? (s.city && s.cityPlans !== false && !offline ? await plansFor(s) : null)
-      setPlans(card)
       // Items already seen *today* stay in today's feed (under "Seen earlier").
       const start = dayStart(now, s.openHour)
       const seenBefore = Object.fromEntries(Object.entries(seenRef.current).filter(([, t]) => t < start))
-      const { items, filtered } = buildDailyFeed(results.flat(), s, seenBefore, now, card && !card.seen ? PLANS_MINUTES : 0)
+      const { items, filtered } = buildDailyFeed(results.flat(), s, seenBefore, now)
       const next = { day, items, filtered }
       saveToday(next)
       setToday(next)
@@ -252,14 +211,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings(d)
     setSeen({})
     setToday(null)
-    setPlans(null)
     applySky(d)
     applyDayPart()
   }, [])
 
   const value = useMemo<AppState>(
-    () => ({ settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, plans, markPlansSeen }),
-    [settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, plans, markPlansSeen],
+    () => ({ settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll }),
+    [settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

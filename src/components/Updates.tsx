@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { APP_VERSION, notesSince } from '../lib/changelog'
+import { APP_VERSION, loudNotesSince } from '../lib/changelog'
+import { claimMoment } from '../lib/moments'
 import { loadLastVersion, saveLastVersion } from '../lib/storage'
 import type { Lang } from '../lib/types'
 import { useUpdate } from '../lib/update'
@@ -25,7 +26,15 @@ export function WhatsNew() {
   const { t, i18n } = useTranslation()
   const [entries, setEntries] = useState(() => {
     const last = loadLastVersion()
-    return last === APP_VERSION ? [] : notesSince(last)
+    if (last === APP_VERSION) return []
+    const loud = loudNotesSince(last)
+    // Only quiet releases since last time: nothing to show, just remember the version.
+    if (!loud.length) {
+      saveLastVersion(APP_VERSION)
+      return []
+    }
+    // v0.17: one moment per open — after Buenos días (or with another card), the notes wait for the next open.
+    return claimMoment('whatsNew') ? loud : []
   })
   if (!entries.length) return null
   const lang = (i18n.language as Lang) || 'es'

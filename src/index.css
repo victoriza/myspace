@@ -66,7 +66,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- headers & nav ---------- */
 .top-header { padding: 20px 20px 10px; display: flex; flex-direction: column; gap: 6px; }
-.top-header h1, .sub-header h1, .feed-header h1 { font-family: 'Space Grotesk Variable', 'Inter Variable', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.top-header h1, .sub-header h1, .feed-header h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
 .sub-header { display: flex; align-items: center; gap: 4px; padding: 14px 12px 10px; }
 .sub-header h1 { flex: 1; min-width: 0; }
 .feed-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 10px; }
@@ -155,7 +155,7 @@ h1, h2, h3, p { margin: 0; }
 .divider span { flex: 1; height: 1px; background: #ddd9cf; }
 .done-card { position: relative; overflow: hidden; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .done-card-sun { position: absolute; right: 8px; top: 8px; }
-.done-card h2 { font-family: 'Space Grotesk Variable', sans-serif; font-size: 20px; max-width: 200px; }
+.done-card h2 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 20px; max-width: 200px; }
 .done-card p { font-size: 14px; line-height: 1.45; color: #dce1ee; max-width: 230px; }
 .done-card .btn-sun { align-self: flex-start; min-height: 42px; font-size: 14px; margin-top: 4px; }
 .empty { padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -177,7 +177,7 @@ h1, h2, h3, p { margin: 0; }
 .video-screen { background: var(--ground); }
 .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #101626; }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video-title { font-family: 'Space Grotesk Variable', sans-serif; font-size: 20px; line-height: 1.25; }
+.video-title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 20px; line-height: 1.25; }
 .clamp-3 { font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---------- why ---------- */
@@ -185,7 +185,7 @@ h1, h2, h3, p { margin: 0; }
 .why-hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; padding: 12px 12px 22px; }
 .why-sun { position: absolute; right: -24px; top: 44px; opacity: 0.9; }
 .why-top { position: relative; display: flex; align-items: center; justify-content: space-between; }
-.why-hero h1 { position: relative; padding: 6px 12px 0; max-width: 270px; font-family: 'Space Grotesk Variable', sans-serif; font-size: 28px; line-height: 1.1; letter-spacing: -0.5px; }
+.why-hero h1 { position: relative; padding: 6px 12px 0; max-width: 270px; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 28px; line-height: 1.1; letter-spacing: -0.5px; }
 .why-hero p { position: relative; padding: 10px 12px 0; max-width: 270px; font-size: 15px; line-height: 1.45; color: #dce1ee; }
 .why-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .principle { padding: 10px 14px; display: flex; gap: 12px; align-items: flex-start; }
@@ -196,7 +196,7 @@ h1, h2, h3, p { margin: 0; }
 .author { padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .author .btn-outline { flex: 1 1 100%; }
 .about-hero { padding: 20px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.about-hero strong { font-family: 'Space Grotesk Variable', sans-serif; font-size: 20px; }
+.about-hero strong { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 20px; }
 .author-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
 .author-text strong { font-size: 14px; }
 .avatar { width: 40px; height: 40px; flex: none; border-radius: 20px; background: var(--sun); color: var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 700; }
@@ -221,7 +221,7 @@ h1, h2, h3, p { margin: 0; }
 .waves .w3 { top: 46px; animation: sf-wave 7s linear infinite; }
 .sea { position: absolute; top: 90px; left: 0; right: 0; bottom: 0; background: #4a7a90; }
 .loading-text { position: absolute; left: 0; right: 0; top: 66%; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 32px; text-align: center; }
-.loading-text h1 { font-family: 'Space Grotesk Variable', sans-serif; font-size: 34px; letter-spacing: -0.5px; }
+.loading-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 34px; letter-spacing: -0.5px; }
 .loading-msg { min-height: 24px; font-size: 16px; font-weight: 500; animation: sf-fade 2.6s ease-in-out both; }
 .dots { display: flex; gap: 8px; }
 .dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--sun); animation: sf-dot 1.4s ease-in-out infinite; }
@@ -714,7 +714,7 @@ a.more-row { color: inherit; text-decoration: none; }
 
 .city-hero { padding: 46px 20px 10px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 12%, var(--ground)) 0%, var(--ground) 100%); }
 .city-place { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
-.city-h1 { font-family: 'Space Grotesk Variable', 'Inter Variable', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.3px; }
+.city-h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 30px; font-weight: 700; letter-spacing: -0.3px; }
 .city-sub-hero { font-size: 15px; color: var(--ink-2); }
 .city-switch { padding: 6px 16px 10px; }
 .city-chips { padding: 0 16px 10px; }
@@ -762,7 +762,7 @@ a.more-row { color: inherit; text-decoration: none; }
 .city-days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 4px; }
 .city-days::-webkit-scrollbar { display: none; }
 .city-dayBtn { flex: none; width: 54px; min-height: 60px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--ink); }
-.city-dayBtn strong { font-family: 'Space Grotesk Variable', sans-serif; font-size: 19px; }
+.city-dayBtn strong { font-size: 19px; font-variant-numeric: tabular-nums; }
 .city-dayBtn.on { background: var(--navy); color: #fff; }
 :root[data-theme='night'] .city-dayBtn.on { background: #f1d27a; color: #141c3d; }
 .city-cycles { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 4px 6px; }
@@ -771,7 +771,7 @@ a.more-row { color: inherit; text-decoration: none; }
 .city-cycle strong { font-size: 13.5px; line-height: 1.25; }
 .city-cycle span { color: var(--ink-2); }
 .city-cinema { padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 2px; }
-.city-cinema-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: 'Space Grotesk Variable', sans-serif; font-size: 19px; font-weight: 700; }
+.city-cinema-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 19px; font-weight: 700; }
 .city-cinema-name a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; font-family: 'Inter Variable', sans-serif; font-size: 13.5px; font-weight: 600; }
 .city-cinema-area { font-size: 12.5px; color: var(--ink-2); margin-top: -6px; }
 .city-films { list-style: none; margin: 4px 0 0; padding: 0; }
@@ -939,3 +939,29 @@ a.more-row { color: inherit; text-decoration: none; }
   .done-stars span { opacity: .8; }
   .done-reflection span { opacity: .45; }
 }
+
+/* ------------------------------------------------------------------ v0.17 */
+/* Fewer pills: "Listen to today's feed" is a quiet line on the sea, in the same ink as the time line above it. */
+:root:root .sky-home .listen-pill.feed-listen { background: none; border: 0; padding: 0 8px; margin-left: -8px; color: var(--sea-strong); font-weight: 600; }
+:root:root .sky-home .listen-pill.feed-listen svg { opacity: 0.85; }
+.sky-home .feed-listen-row { padding: 0 20px 6px; margin-top: -6px; }
+
+/* Ciudad: the day's weather at the end of its name; a quiet word when the weekend looks wet. */
+.city-day-label { display: flex; align-items: center; gap: 8px; }
+.city-day-weather { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.city-rain-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--surface); color: var(--muted); font-size: 14px; }
+.city-rain-note svg { flex: none; color: #6f8fa8; }
+
+/* Hecho por hoy: one line from Ciudad, above the Mañana card. */
+.done-tonight { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f4f1ff; font-size: 14px; line-height: 1.4; width: 100%; box-sizing: border-box; }
+.done-tonight svg { flex: none; margin-top: 1px; }
+.done-tonight strong { font-weight: 600; color: #fff; }
+
+/* Tú: language right in the list. */
+.you-lang .row-text { gap: 10px; width: 100%; }
+.you-lang .segmented { width: 100%; }
+
+/* Join: a plan or a setup from someone at home. */
+.join .city-day { margin: 0 16px; }
+.join-list { margin: 0 16px; padding-left: 34px; display: grid; gap: 6px; }
+.top-header h1, .sub-header h1, .feed-header h1 { line-height: 28px; }

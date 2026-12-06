@@ -2,6 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/ui'
 import { cityById, clock, sunTimes } from '../lib/sun'
 import { kindOf } from '../lib/weather'
+import { prunePlan, tonightPick } from '../lib/cityplan'
+import { hasCityTab, ymd } from '../lib/cityweek'
+import { loadCityPlan, loadCityWeek } from '../lib/storage'
 import { go } from '../router'
 import { useApp } from '../state'
 
@@ -23,6 +26,15 @@ export function Done() {
   const tomorrowLine = rise !== undefined
     ? t('done.tomorrowRise', { time: clock(rise) }) + (fc ? ` · ${t('done.tomorrowWeather', { kind: t(`weather.kinds.${kindOf(fc.code)}`), max: fc.max })}` : '')
     : null
+  // v0.17: one quiet line from Ciudad — what's saved for tonight or tomorrow, else a film on this evening. No link.
+  const tonight = (() => {
+    if (!hasCityTab(settings.city) || settings.cityTab === false) return null
+    const now = new Date()
+    const week = loadCityWeek()
+    const plan = prunePlan(loadCityPlan(), ymd(now))
+    return tonightPick(plan && plan.city === settings.city ? plan : null, week && week.city === settings.city ? week : null, now)
+  })()
+  const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
   return (
     <div className="done">
       <div className="done-sky" aria-hidden="true" />
@@ -45,6 +57,12 @@ export function Done() {
         <p>{t('done.text')}</p>
       </main>
       <div className="done-bottom">
+        {tonight ? (
+          <p className="done-tonight">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+            <span><strong>{t(`done.tonight.${tonight.kind}`, { context: ctx })}</strong> {[tonight.time, tonight.title].filter(Boolean).join(' · ')}{tonight.place ? ` — ${tonight.place}` : ''}</span>
+          </p>
+        ) : null}
         <section className="done-tomorrow" aria-labelledby="done-tomorrow">
           <h2 id="done-tomorrow" className="done-tomorrow-label">{t('done.tomorrow')}</h2>
           {tomorrowLine ? (

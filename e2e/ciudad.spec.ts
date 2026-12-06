@@ -28,7 +28,7 @@ async function axe(page: Page) {
 test('the City tab is only there with a city that has one', async ({ page }) => {
   await open(page, 11, 'light', '/en/', { city: 'madrid' })
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button')).toHaveCount(3)
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button')).toHaveCount(2) // Feed · You
 })
 
 for (const scheme of ['light', 'dark'] as const) {

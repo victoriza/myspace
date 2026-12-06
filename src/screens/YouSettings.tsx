@@ -1,22 +1,27 @@
 import { useTranslation } from 'react-i18next'
-import { SkyStrip } from '../components/Sky'
-import { BottomNav, Icon, Segmented, Switch } from '../components/ui'
+import { BottomNav, Header, Icon, Segmented, Switch } from '../components/ui'
 import { hasCityTab } from '../lib/cityweek'
 import { useState } from 'react'
 import { cityPatch, citySourceIds, interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
 import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
-import { CONTENT_TYPES, INTEREST_GROUPS, type Lang, type Topic } from '../lib/types'
+import { CONTENT_TYPES, INTEREST_GROUPS, type Topic } from '../lib/types'
 import { go } from '../router'
 import { useApp } from '../state'
 
-export function Customize() {
-  const { t } = useTranslation()
-  const { settings, updateSettings, refresh } = useApp()
-  const change = (patch: Parameters<typeof updateSettings>[0]) => {
+/** The settings that shape the feed's change: rebuild today's feed with them (cached sources, no waiting). */
+function useChange() {
+  const { updateSettings, refresh } = useApp()
+  return (patch: Parameters<typeof updateSettings>[0]) => {
     updateSettings(patch)
-    // Rebuild today's feed with the new choices (uses cached sources, no extra waiting).
     setTimeout(() => void refresh({ force: true }), 0)
   }
+}
+
+/** Tú → Tu feed (v0.17; was the top of Personalizar): what's in it, interests, how much, filters and sources. */
+export function YouFeed() {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const change = useChange()
   const topicsOff = settings.topicsOff ?? []
   // Switching an interest on/off switches its suggested sources together.
   const toggleInterest = (interest: Topic) => change(interestPatch(settings, interest))
@@ -25,14 +30,9 @@ export function Customize() {
 
   return (
     <div className="screen with-nav">
-      <SkyStrip height={136}>
-        <header className="top-header on-strip">
-          <h1>{t('customize.title')}</h1>
-          <p className="small strip-sub">{t('customize.subtitle')}</p>
-        </header>
-      </SkyStrip>
-
+      <Header title={t('you.feed')} />
       <main className="stack">
+        <p className="muted small pad-x">{t('customize.subtitle')}</p>
         <h2 className="section-label">{t('customize.whatsIn')}</h2>
         <div className="card list">
           {CONTENT_TYPES.map((type) => (
@@ -71,29 +71,6 @@ export function Customize() {
           <p className="muted small">{t('interests.help')}</p>
         </div>
 
-        <CitySection change={change} />
-
-        <h2 className="section-label" id="sky-title">{t('skySettings.title')}</h2>
-        <section className="card pad-card" aria-labelledby="sky-title">
-          <div className="row">
-            <span className="row-text">
-              <span className="row-title">{t('skySettings.sun')}</span>
-              <span className="muted small">{t('skySettings.sunHelp')}</span>
-            </span>
-            <Switch label={t('skySettings.sun')} checked={settings.sunCompanion !== false} onChange={(v) => updateSettings({ sunCompanion: v }, { silent: true })} />
-          </div>
-        </section>
-
-        <h2 className="section-label">{t('customize.language')}</h2>
-        <div className="card pad-card">
-          <Segmented<Lang>
-            label={t('customize.language')}
-            value={settings.lang}
-            onChange={(lang) => updateSettings({ lang })}
-            options={(['es', 'ca', 'en'] as const).map((l) => ({ value: l, label: t(`langs.${l}`), lang: l }))}
-          />
-        </div>
-
         <h2 className="section-label">{t('customize.howMuch')}</h2>
         <div className="card pad-card stack-tight">
           <Segmented
@@ -111,7 +88,73 @@ export function Customize() {
           <button className="row link-row" onClick={() => go('add')}>{t('more.addSource')}{Icon.chevron}</button>
         </div>
       </main>
-      <BottomNav active="customize" />
+      <BottomNav active="you" />
+    </div>
+  )
+}
+
+/** Tú → Tu ciudad. */
+export function YouCity() {
+  const { t } = useTranslation()
+  const change = useChange()
+  return (
+    <div className="screen with-nav">
+      <Header title={t('city.title')} />
+      <main className="stack">
+        <CitySection change={change} />
+      </main>
+      <BottomNav active="you" />
+    </div>
+  )
+}
+
+/** Tú → Tu cielo: the sun that keeps you company and, with a city, its weather and its real sunrise and sunset. */
+export function YouSky() {
+  const { t } = useTranslation()
+  const { settings, updateSettings } = useApp()
+  const change = useChange()
+  const city = cityById(settings.city)
+  const sun = city ? sunTimes(new Date(), city.lat, city.lon) : null
+  return (
+    <div className="screen with-nav">
+      <Header title={t('skySettings.title')} />
+      <main className="stack">
+        <p className="muted small pad-x">{t('skySettings.intro')}</p>
+        <section className="card list" aria-label={t('skySettings.title')}>
+          <div className="row">
+            <span className="row-text">
+              <span className="row-title">{t('skySettings.sun')}</span>
+              <span className="muted small">{t('skySettings.sunHelp')}</span>
+            </span>
+            <Switch label={t('skySettings.sun')} checked={settings.sunCompanion !== false} onChange={(v) => updateSettings({ sunCompanion: v }, { silent: true })} />
+          </div>
+          {city ? (
+            <>
+              <div className="row">
+                <span className="row-text">
+                  <span className="row-title">{t('city.weather')}</span>
+                  <span className="muted small">{t('city.weatherHelp')}</span>
+                </span>
+                <Switch label={t('city.weather')} checked={settings.cityWeather !== false} onChange={(v) => updateSettings({ cityWeather: v }, { silent: true })} />
+              </div>
+              <div className="row">
+                <span className="row-text">
+                  <span className="row-title">{t('city.sky')}</span>
+                  <span className="muted small">{sun ? t('city.skyHelp', { city: city.name, rise: clock(sun.rise), set: clock(sun.set) }) : t('city.skyNone')}</span>
+                </span>
+                <Switch label={t('city.sky')} checked={settings.citySky !== false} onChange={(v) => change({ citySky: v })} />
+              </div>
+            </>
+          ) : null}
+        </section>
+        {!city ? (
+          <div className="card pad-card stack-tight">
+            <p className="muted small">{t('skySettings.noCity')}</p>
+            <button className="btn-link align-start" onClick={() => go('you', 'city')}>{t('skySettings.pickCity')}</button>
+          </div>
+        ) : null}
+      </main>
+      <BottomNav active="you" />
     </div>
   )
 }
@@ -127,7 +170,6 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
   const [other, setOther] = useState(() => !!city && city.id !== 'barcelona')
   const pick = (id: string | null) => change(cityPatch(settings, { city: id }))
   const hasLocal = !!city && citySourceIds(city.id).length > 0
-  const sun = city ? sunTimes(new Date(), city.lat, city.lon) : null
   const mode = !city ? 'none' : other || city.id !== 'barcelona' ? 'other' : 'barcelona'
   return (
     <>
@@ -187,20 +229,6 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
             ) : (
               <p className="muted small">{t('city.noLocal', { city: city.name })}</p>
             )}
-            <div className="row">
-              <span className="row-text">
-                <span className="row-title">{t('city.weather')}</span>
-                <span className="muted small">{t('city.weatherHelp')}</span>
-              </span>
-              <Switch label={t('city.weather')} checked={settings.cityWeather !== false} onChange={(v) => updateSettings({ cityWeather: v }, { silent: true })} />
-            </div>
-            <div className="row">
-              <span className="row-text">
-                <span className="row-title">{t('city.sky')}</span>
-                <span className="muted small">{sun ? t('city.skyHelp', { city: city.name, rise: clock(sun.rise), set: clock(sun.set) }) : t('city.skyNone')}</span>
-              </span>
-              <Switch label={t('city.sky')} checked={settings.citySky !== false} onChange={(v) => change({ citySky: v })} />
-            </div>
           </div>
         ) : null}
       </section>

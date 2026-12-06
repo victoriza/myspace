@@ -21,6 +21,16 @@ export interface Weather {
   /** km/h */
   wind: number
   tomorrow?: { code: number; max: number }
+  /** v0.17: the next days (today first), for Ciudad's week and weekend. */
+  days?: DayForecast[]
+}
+
+/** One day's forecast: WMO code, highest temperature and the chance of rain (%, −1 when unknown). */
+export interface DayForecast {
+  day: string
+  code: number
+  max: number
+  rain: number
 }
 
 /** What the sky draws: each 0…1. All zero = clear. */
@@ -91,7 +101,7 @@ function saveWeather(w: Weather) {
 export function weatherUrl(c: City): string {
   return (
     `https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lon.toFixed(3)}` +
-    '&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m&daily=weather_code,temperature_2m_max&timezone=auto&forecast_days=2'
+    '&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=auto&forecast_days=8'
   )
 }
 
@@ -99,12 +109,21 @@ export function weatherUrl(c: City): string {
 export function parseWeather(text: string, city: string, now = Date.now()): Weather {
   const d = JSON.parse(text) as {
     current?: { temperature_2m?: number; weather_code?: number; cloud_cover?: number; wind_speed_10m?: number }
-    daily?: { weather_code?: number[]; temperature_2m_max?: number[] }
+    daily?: { time?: string[]; weather_code?: number[]; temperature_2m_max?: number[]; precipitation_probability_max?: (number | null)[] }
   }
   const c = d.current
   if (!c || typeof c.weather_code !== 'number' || typeof c.temperature_2m !== 'number') throw new Error('no weather')
   const tc = d.daily?.weather_code?.[1]
   const tm = d.daily?.temperature_2m_max?.[1]
+  const days: DayForecast[] = []
+  const dd = d.daily
+  for (let i = 0; i < (dd?.time?.length ?? 0); i++) {
+    const code = dd?.weather_code?.[i]
+    const max = dd?.temperature_2m_max?.[i]
+    const rain = dd?.precipitation_probability_max?.[i]
+    if (typeof code !== 'number' || typeof max !== 'number' || !/^\d{4}-\d\d-\d\d$/.test(dd!.time![i])) continue
+    days.push({ day: dd!.time![i], code, max: Math.round(max), rain: typeof rain === 'number' ? Math.round(rain) : -1 })
+  }
   return {
     city,
     at: now,
@@ -113,6 +132,7 @@ export function parseWeather(text: string, city: string, now = Date.now()): Weat
     temp: Math.round(c.temperature_2m),
     wind: c.wind_speed_10m ?? 0,
     tomorrow: typeof tc === 'number' && typeof tm === 'number' ? { code: tc, max: Math.round(tm) } : undefined,
+    days: days.length ? days : undefined,
   }
 }
 
@@ -143,6 +163,18 @@ export function getWeather(city: City | undefined, fetcher: typeof fetch = fetch
       inflight = null
     })
   return inflight
+}
+
+/** v0.17 — Ciudad: a day's forecast, if we have one for it. */
+export function forecastFor(w: Weather | null, day: string): DayForecast | undefined {
+  return w?.days?.find((d) => d.day === day)
+}
+
+/** Wet enough to say so: rain, drizzle, snow or storms, or a good chance of rain. */
+export function isWet(f: DayForecast | undefined): boolean {
+  if (!f) return false
+  const k = kindOf(f.code)
+  return k === 'drizzle' || k === 'rain' || k === 'snow' || k === 'storm' || f.rain >= 60
 }
 
 /* ------------------------------------------------------------------ the moon */

@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MiniLoader } from '../components/Cosy'
+import { Glyph, MiniLoader, weatherIconFor } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
 import { useOnline } from '../components/bits'
 import { BottomNav, Header, Icon, Segmented } from '../components/ui'
 import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
 import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Session } from '../lib/cityweek'
 import { viaRelay } from '../lib/fetchers'
+import { shareUrl } from '../lib/familyshare'
 import { moreLinks } from '../lib/plans'
 import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/storage'
 import { cityById } from '../lib/sun'
 import type { Lang } from '../lib/types'
+import { forecastFor, isWet, kindOf, type DayForecast } from '../lib/weather'
 import { go } from '../router'
 import { useApp } from '../state'
 
@@ -77,7 +79,8 @@ function useCity() {
     },
     [city],
   )
-  return { city, week, loading, failed, plan, toggle, today }
+  const { weather } = useApp()
+  return { city, week, loading, failed, plan, toggle, today, weather }
 }
 
 /* ------------------------------------------------------------------ small pieces */
@@ -144,10 +147,25 @@ function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { k
   )
 }
 
-function DayBlock({ label, badge, children }: { label: string; badge?: ReactNode; children: ReactNode }) {
+/** v0.17 — the day's weather next to its name (only when the sky's weather is on and Open-Meteo answered). */
+function DayWeather({ fc }: { fc?: DayForecast }) {
+  const { t } = useTranslation()
+  if (!fc) return null
+  const kind = kindOf(fc.code)
+  const wet = isWet(fc) && fc.rain >= 0
+  return (
+    <span className="city-day-weather">
+      <Glyph icon={weatherIconFor(kind)} size={15} />
+      <span aria-hidden="true">{fc.max}°{wet ? ` · ${fc.rain} %` : ''}</span>
+      <span className="sr-only">{t('cityTab.dayWeather', { kind: t(`weather.kinds.${kind}`), max: fc.max })}{wet ? `, ${t('cityTab.rainChance', { n: fc.rain })}` : ''}</span>
+    </span>
+  )
+}
+
+function DayBlock({ label, badge, fc, children }: { label: string; badge?: ReactNode; fc?: DayForecast; children: ReactNode }) {
   return (
     <section className="card city-day">
-      <h3 className="city-day-label">{label}{badge}</h3>
+      <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
       <ul className="city-rows-list">{children}</ul>
     </section>
   )
@@ -220,7 +238,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
         <SkyStrip height={150}><header className="city-hero on-strip"><h1 className="city-h1">{t('cityTab.title')}</h1></header></SkyStrip>
         <main className="stack pad">
           <p className="muted">{t('cityTab.noCity')}</p>
-          <button className="btn-primary" onClick={() => go('customize')}>{t('cityTab.pickCity')}</button>
+          <button className="btn-primary" onClick={() => go('you', 'city')}>{t('cityTab.pickCity')}</button>
         </main>
         <BottomNav active="city" />
       </div>
@@ -267,7 +285,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     <div className="screen with-nav city">
       <SkyStrip height={236} skyline className="with-skyline">
       <header className="city-hero on-strip">
-        <button className="city-place" onClick={() => go('customize')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
+        <button className="city-place" onClick={() => go('you', 'city')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
         <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
         <p className="city-sub-hero">{v === 'finde' ? weekendOf(data.today).map((d) => f.dayLong(d)).join(' · ') : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
       </header>
@@ -387,7 +405,7 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
       {days.map((day) => {
         const rows = dayRows(week, day, data, f)
         return rows.length ? (
-          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />}>{rows}</DayBlock>
+          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)}>{rows}</DayBlock>
         ) : null
       })}
 
@@ -436,9 +454,18 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
   const other = items.filter((i) => i.day && i.day !== sat && i.day !== sun)
   const food = items.filter((i) => !i.day)
   const heading = t('cityTab.shareHeading', { context: ctx, city: cityById(data.city)?.name ?? '' })
+  // v0.17: the message ends with a link that adds the plan to the other phone's Finde (made ahead of the tap).
+  const [link, setLink] = useState('')
+  useEffect(() => {
+    let alive = true
+    if (data.plan) void shareUrl({ kind: 'plan', plan: data.plan }, f.lang).then((u) => alive && setLink(u))
+    return () => {
+      alive = false
+    }
+  }, [data.plan, f.lang])
   const share = async () => {
     if (!data.plan) return
-    const text = planText(data.plan, f.lang, heading)
+    const text = planText(data.plan, f.lang, heading) + (link ? `\n\n${t('cityTab.shareAdd')}\n${link}` : '')
     if (navigator.share) {
       try {
         await navigator.share({ title: heading, text })
@@ -466,11 +493,16 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
   const savedRow = (i: SavedItem) => (
     <Row key={i.id} kind={i.kind} when={i.time ?? ''} title={i.title} place={i.place} saved onSave={() => data.toggle(i)} href={i.url} />
   )
+  // v0.17: a quiet word when the weekend looks wet.
+  const wetSat = isWet(forecastFor(data.weather, sat))
+  const wetSun = isWet(forecastFor(data.weather, sun))
+  const rainNote = wetSat && wetSun ? t('cityTab.rainBoth', { context: ctx }) : wetSat ? t('cityTab.rainSat', { context: ctx }) : wetSun ? t('cityTab.rainSun', { context: ctx }) : ''
   return (
     <div className="city-stack">
+      {rainNote ? <p className="city-rain-note"><Glyph icon="rain" size={18} />{rainNote}</p> : null}
       {items.length ? (
         <>
-          {[sat, sun].map((d) => (byDay(d).length ? <DayBlock key={d} label={f.dayLong(d)}>{byDay(d).map(savedRow)}</DayBlock> : null))}
+          {[sat, sun].map((d) => (byDay(d).length ? <DayBlock key={d} label={f.dayLong(d)} fc={forecastFor(data.weather, d)}>{byDay(d).map(savedRow)}</DayBlock> : null))}
           {food.length ? <DayBlock label={t('cityTab.foodSaved')}>{food.map(savedRow)}</DayBlock> : null}
           {other.length ? <DayBlock label={t('cityTab.alsoSaved')}>{other.sort((a, b) => (a.day! + (a.time ?? '')).localeCompare(b.day! + (b.time ?? ''))).map((i) => savedRow({ ...i, time: `${f.weekday(i.day!)} ${i.time ?? ''}`.trim() }))}</DayBlock> : null}
           <div className="grid-2">
@@ -485,7 +517,7 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
       <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
       {[sat, sun].map((day) => {
         const rows = dayRows(week, day, data, f, { films: 2, gigs: 3 }, false)
-        return rows.length ? <DayBlock key={day} label={f.dayLong(day)}>{rows}</DayBlock> : null
+        return rows.length ? <DayBlock key={day} label={f.dayLong(day)} fc={forecastFor(data.weather, day)}>{rows}</DayBlock> : null
       })}
     </div>
   )

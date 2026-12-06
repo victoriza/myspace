@@ -1,12 +1,22 @@
 import type { Lang } from './types'
 
 /**
- * What's new, newest first. The first entry is the app's version (shown in About).
+ * What's new, newest first. `quiet: true` = a small release: listed in Novedades, but no card on the feed (v0.17).
+ * The first entry is the app's version (shown in About).
  * When you release: bump package.json, add an entry here with 2–3 short lines in ES/EN/CA.
  */
-export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
+export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
+  {
+    version: '0.17.0',
+    notes: {
+      es: ['Tres pestañas: Feed, Ciudad y Tú. En Tú está todo lo tuyo, ordenado: tu feed, tu ciudad, tu cielo, el idioma y la app.', 'Con los tuyos: pasa tu feed a alguien de casa con un enlace, y al compartir un plan del finde, el otro móvil puede añadirlo con un toque. Nada pasa por ningún servidor.', 'En Ciudad, el tiempo de cada día (y un aviso si puede llover el finde); y al terminar el día, una línea con tu plan de esta noche.'],
+      en: ['Three tabs: Feed, City and You. You has everything that’s yours, in order: your feed, your city, your sky, language and the app.', 'With your people: pass your feed to someone at home with a link, and when you share a weekend plan, the other phone can add it with one tap. Nothing goes through any server.', 'In City, each day’s weather (and a word if it may rain at the weekend); and when you finish the day, a line with your plan for tonight.'],
+      ca: ['Tres pestanyes: Feed, Ciutat i Tu. A Tu hi ha tot el que és teu, endreçat: el teu feed, la teva ciutat, el teu cel, l’idioma i l’app.', 'Amb els teus: passa el teu feed a algú de casa amb un enllaç, i quan comparteixis un pla del cap de setmana, l’altre mòbil el pot afegir amb un toc. Res no passa per cap servidor.', 'A Ciutat, el temps de cada dia (i un avís si pot ploure el cap de setmana); i en acabar el dia, una línia amb el teu pla d’aquesta nit.'],
+    },
+  },
   {
     version: '0.16.2',
+    quiet: true,
     notes: {
       es: ['El icono de la pestaña sigue al cielo: el sol sobre el mar de día, un sol bajo y dorado al amanecer y al atardecer, y la luna de noche.'],
       en: ['The tab’s icon follows the sky: the sun over the sea by day, a low golden sun at dawn and dusk, and the moon at night.'],
@@ -277,3 +287,12 @@ export function notesSince(lastSeen: string | null): typeof CHANGELOG {
   if (!lastSeen) return CHANGELOG.slice(0, 1)
   return CHANGELOG.filter((e) => compareVersions(e.version, lastSeen) > 0).slice(0, 2)
 }
+
+/** v0.17: entries worth the one-time card on the feed (small releases are quiet). */
+export const loudNotesSince = (lastSeen: string | null) => notesSince(lastSeen).filter((e) => !e.quiet)
+
+/** Whether Novedades has something not seen yet that's worth a dot. */
+export function hasUnreadNotes(lastSeen: string | null): boolean {
+  return lastSeen !== null && lastSeen !== APP_VERSION && CHANGELOG.some((e) => !e.quiet && compareVersions(e.version, lastSeen) > 0)
+}
+

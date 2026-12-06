@@ -7,14 +7,16 @@ import { Changelog } from './screens/Changelog'
 import { City } from './screens/City'
 import { Rules } from './screens/Rules'
 import { Article } from './screens/Article'
-import { Customize } from './screens/Customize'
 import { Done } from './screens/Done'
 import { Feed } from './screens/Feed'
 import { Filters } from './screens/Filters'
 import { Loading } from './screens/Loading'
 import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
-import { More } from './screens/More'
+import { You } from './screens/You'
+import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
+import { Join } from './screens/Join'
+import { claimMoment } from './lib/moments'
 import { Sources } from './screens/Sources'
 import { Suggested } from './screens/Suggested'
 import { Video } from './screens/Video'
@@ -31,9 +33,12 @@ export default function App() {
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
   // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
-  const [morning] = useState(() => settings.onboarded && morningDue())
+  const [morning] = useState(() => settings.onboarded && route[0] !== 'join' && morningDue())
   useEffect(() => {
-    if (morning) markMorningShown()
+    if (morning) {
+      markMorningShown()
+      claimMoment('morning')
+    }
   }, [morning])
   // The morning stays until the feed is ready and the sun is up; then "Empezar" (or a moment later, by itself).
   const [morningHold, setMorningHold] = useState(morning)
@@ -44,7 +49,8 @@ export default function App() {
     const started = Date.now()
     const done = () => setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
     if (!settings.onboarded) {
-      go('why')
+      // A link from someone at home opens on its own screen, even before the first run.
+      if (route[0] !== 'join') go('why')
       done()
       return
     }
@@ -88,8 +94,15 @@ export default function App() {
       return <Video id={arg} />
     case 'done':
       return <Done />
+    case 'you':
+      return arg === 'feed' ? <YouFeed /> : arg === 'city' ? <YouCity /> : arg === 'sky' ? <YouSky /> : <You />
+    // Before v0.17: Personalizar and Más (old links and bookmarks keep working).
     case 'customize':
-      return <Customize />
+      return <YouFeed />
+    case 'more':
+      return <You />
+    case 'join':
+      return <Join kind={arg} code={route[2]} />
     case 'filters':
       return <Filters />
     case 'sources':
@@ -98,8 +111,6 @@ export default function App() {
       return <AddSource />
     case 'city':
       return <City view={arg} arg={route[2]} />
-    case 'more':
-      return <More />
     case 'changelog':
       return <Changelog />
     case 'rules':

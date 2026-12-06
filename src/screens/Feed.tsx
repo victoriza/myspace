@@ -7,7 +7,7 @@ import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
-import { Greeting, LivingLogo, MiniLoader, Preparing, type PlaceIcon } from '../components/Cosy'
+import { Greeting, LivingLogo, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
 import { SkyBackdrop, useSkyScene } from '../components/Sky'
 import { skyColorAt, skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
@@ -18,12 +18,14 @@ import type { ContentType, FeedItem } from '../lib/types'
 import { go } from '../router'
 import { itemLang, sourceMeta } from '../lib/sources'
 import { useApp } from '../state'
+import { claimMoment, momentTakenBy } from '../lib/moments'
 
 export function Feed() {
   const { t, i18n } = useTranslation()
   const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, settings, weather } = useApp()
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
-  const [preparing, setPreparing] = useState(() => feedChanged())
+  // It also takes this open's one moment, so the Novedades card waits (v0.17).
+  const [preparing, setPreparing] = useState(() => feedChanged() && claimMoment('preparing'))
   const [revealed, setRevealed] = useState(false)
   useEffect(() => clearFeedChanged(), [clearFeedChanged])
   const [filter, setFilter] = useState<ContentType | 'all'>('all')
@@ -221,8 +223,10 @@ function useHorizon(layoutKey: string) {
 /** "Put it on your home screen?" — once, at the end of the first day. */
 function InstallCard({ day }: { day?: string }) {
   const { t } = useTranslation()
-  const offer = useInstallOffer(day)
-  if (!offer.show) return null
+  // One moment per open: if Buenos días or the Novedades card had this one, the offer waits (still that day).
+  const taken = momentTakenBy()
+  const offer = useInstallOffer(taken === null || taken === 'install' ? day : undefined)
+  if (!offer.show || !claimMoment('install')) return null
   return (
     <section className="card install-card" aria-labelledby="install-title">
       <h2 id="install-title" className="card-title">{t('install.title')}</h2>
@@ -309,13 +313,7 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
 /** The weather's icon for the city line (the pin when we don't know the weather). */
 function placeIcon(weather: Weather | null, night: boolean): PlaceIcon {
   if (!weather) return 'pin'
-  const k = kindOf(weather.code, weather.cloud)
-  if (k === 'clear' || k === 'mostlyClear') return night ? 'moon' : 'sun'
-  if (k === 'partly') return night ? 'cloud' : 'partly'
-  if (k === 'overcast') return 'cloud'
-  if (k === 'fog') return 'fog'
-  if (k === 'snow') return 'snow'
-  return 'rain'
+  return weatherIconFor(kindOf(weather.code, weather.cloud), night)
 }
 
 function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null): string | undefined {

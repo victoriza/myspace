@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dayPart, sunY, themeAt } from '../lib/daytime'
+import type { WeatherKind } from '../lib/weather'
 
 /** The header logo, alive: the sun's height follows the time of day and it glows very slowly. */
 export function LivingLogo() {
@@ -42,6 +43,21 @@ const PLACE_ICONS: Record<string, ReactNode> = {
   snow: <><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 14z" /><path d="M9 18h.01M13 19h.01M17 18h.01" strokeWidth="2.6" /></>,
 }
 export type PlaceIcon = keyof typeof PLACE_ICONS
+
+/** The weather's icon (the city line, Ciudad's days). */
+export function weatherIconFor(kind: WeatherKind, night = false): PlaceIcon {
+  if (kind === 'clear' || kind === 'mostlyClear') return night ? 'moon' : 'sun'
+  if (kind === 'partly') return night ? 'cloud' : 'partly'
+  if (kind === 'overcast') return 'cloud'
+  if (kind === 'fog') return 'fog'
+  if (kind === 'snow') return 'snow'
+  return 'rain'
+}
+
+/** A small line icon (decorative: the text next to it says the same). */
+export function Glyph({ icon, size = 16 }: { icon: PlaceIcon; size?: number }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
+}
 
 export function Greeting({ place, icon = 'pin' }: { place?: string; icon?: PlaceIcon }) {
   const { t } = useTranslation()

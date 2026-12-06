@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MiniLoader } from '../components/Cosy'
+import { Header } from '../components/ui'
+import { dateOf, ymd } from '../lib/cityweek'
+import { mergePlans, readShared, type Shared } from '../lib/familyshare'
+import { prunePlan, type SavedPlan } from '../lib/cityplan'
+import { cityPatch, SUGGESTED_SOURCES } from '../lib/sources'
+import { loadCityPlan, saveCityPlan } from '../lib/storage'
+import { cityById } from '../lib/sun'
+import { INTERESTS, type Lang } from '../lib/types'
+import { goReplace } from '../router'
+import { useApp } from '../state'
+
+const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
+
+/**
+ * v0.17 — a link from someone at home: a weekend plan ("Añadir a mi finde") or a whole setup
+ * ("Usar este feed"). Nothing is changed until the person taps; "Ahora no" leaves everything as it was.
+ */
+export function Join({ kind, code }: { kind?: string; code?: string }) {
+  const { t } = useTranslation()
+  const [shared, setShared] = useState<Shared | null | undefined>(undefined)
+  useEffect(() => {
+    let alive = true
+    void readShared(kind, code).then((s) => alive && setShared(s))
+    return () => {
+      alive = false
+    }
+  }, [kind, code])
+  const title = kind === 'setup' ? t('join.setupTitle') : t('join.planTitle')
+  return (
+    <div className="screen join">
+      <Header title={title} onBack={() => goReplace()} />
+      <main className="stack">
+        {shared === undefined ? <MiniLoader /> : shared === null ? <Broken /> : shared.kind === 'plan' ? <PlanJoin plan={shared.plan} /> : <SetupJoin setup={shared.setup} />}
+      </main>
+    </div>
+  )
+}
+
+function Broken() {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  return (
+    <div className="card pad-card stack-tight">
+      <p>{t('join.broken')}</p>
+      <button className="btn-primary" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.goOn')}</button>
+    </div>
+  )
+}
+
+function PlanJoin({ plan }: { plan: SavedPlan }) {
+  const { t, i18n } = useTranslation()
+  const { settings, updateSettings } = useApp()
+  const today = ymd(new Date())
+  const upcoming = prunePlan(plan, today)
+  const city = cityById(plan.city)
+  const fmt = new Intl.DateTimeFormat(LOCALE[i18n.language as Lang] ?? 'es-ES', { weekday: 'long', day: 'numeric' })
+  if (!upcoming) {
+    return (
+      <div className="card pad-card stack-tight">
+        <p>{t('join.planPast')}</p>
+        <button className="btn-primary" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.goOn')}</button>
+      </div>
+    )
+  }
+  const days = [...new Set(upcoming.items.map((i) => i.day ?? ''))].sort((a, b) => (a || '9').localeCompare(b || '9'))
+  const add = () => {
+    if (settings.city !== plan.city) updateSettings({ ...cityPatch(settings, { city: plan.city }), cityTab: true }, { silent: true })
+    else if (settings.cityTab === false) updateSettings({ cityTab: true }, { silent: true })
+    saveCityPlan(mergePlans(prunePlan(loadCityPlan(), today), upcoming))
+    goReplace(...(settings.onboarded ? ['city', 'finde'] : ['why']))
+  }
+  return (
+    <>
+      <p className="muted pad-x">{t('join.planIntro', { city: city?.name ?? '' })}</p>
+      {days.map((d) => (
+        <section key={d || 'food'} className="card city-day">
+          <h2 className="city-day-label">{d ? cap(fmt.format(dateOf(d))) : t('cityTab.foodSaved')}</h2>
+          <ul className="city-rows-list">
+            {upcoming.items.filter((i) => (i.day ?? '') === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')).map((i) => (
+              <li key={i.id} className={`city-row k-${i.kind}`}>
+                <span className="city-row-bar" aria-hidden="true" />
+                <span className="city-row-when">{i.time ?? ''}</span>
+                <span className="city-row-text">
+                  <span className="city-row-title">{i.title}</span>
+                  {i.place ? <span className="city-row-place">{i.place}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {settings.city && settings.city !== plan.city ? <p className="muted small pad-x">{t('join.planCity', { city: city?.name ?? '' })}</p> : null}
+      <div className="stack-tight pad-x">
+        <button className="btn-primary" onClick={add}>{t('join.planAdd')}</button>
+        <button className="btn-link" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.notNow')}</button>
+      </div>
+      <p className="muted small pad-x">{t('join.onlyHere')}</p>
+    </>
+  )
+}
+
+function SetupJoin({ setup }: { setup: NonNullable<Extract<Shared, { kind: 'setup' }>['setup']> }) {
+  const { t } = useTranslation()
+  const { settings, updateSettings, refresh } = useApp()
+  const interests = INTERESTS.filter((i) => !(setup.topicsOff ?? []).includes(i)).length
+  const sources = setup.enabledSources?.length ?? 0
+  const city = cityById(setup.city)
+  const use = () => {
+    updateSettings({
+      ...setup,
+      city: setup.city,
+      knownSources: SUGGESTED_SOURCES.map((s) => s.id),
+      knownInterests: INTERESTS,
+      onboarded: true,
+    })
+    void refresh({ force: true })
+    goReplace()
+  }
+  const lines = [
+    t('join.setupInterests', { count: interests }),
+    t('join.setupSources', { count: sources }),
+    setup.minutesPerDay ? t('join.setupMinutes', { count: setup.minutesPerDay }) : null,
+    city ? t('join.setupCity', { city: city.name }) : null,
+  ].filter(Boolean) as string[]
+  return (
+    <>
+      <p className="muted pad-x">{t('join.setupIntro')}</p>
+      <ul className="card pad-card join-list">
+        {lines.map((l) => <li key={l}>{l}</li>)}
+      </ul>
+      <p className="muted small pad-x">{settings.onboarded ? t('join.setupReplace') : t('join.setupKeep')}</p>
+      <div className="stack-tight pad-x">
+        <button className="btn-primary" onClick={use}>{t('join.setupUse')}</button>
+        <button className="btn-link" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.notNow')}</button>
+      </div>
+      <p className="muted small pad-x">{t('join.onlyHere')}</p>
+    </>
+  )
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

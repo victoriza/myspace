@@ -57,7 +57,7 @@ for (const scheme of SCHEMES) {
 
   test(`${scheme} mode: every other screen passes axe`, async ({ page }) => {
     await openFeed(page, scheme, 11, 0)
-    const screens = ['#/customize', '#/sources', '#/filters', '#/add', '#/more', '#/about', '#/rules', '#/changelog', '#/suggested']
+    const screens = ['#/you', '#/you/feed', '#/you/city', '#/you/sky', '#/sources', '#/filters', '#/add', '#/about', '#/rules', '#/changelog', '#/suggested', '#/join/plan/broken']
     const problems: string[] = []
     for (const hash of screens) {
       await page.goto('/en/' + hash)

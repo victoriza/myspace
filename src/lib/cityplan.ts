@@ -3,7 +3,7 @@
  * The plan lives only on the phone and is dropped once its days have passed.
  */
 import type { Lang } from './types'
-import { addDays, dateOf, ymd } from './cityweek'
+import { addDays, CINEMAS, dateOf, highlights, ymd, type CityWeek } from './cityweek'
 
 /* ------------------------------------------------------------------ restaurants */
 
@@ -167,4 +167,44 @@ export function planIcs(plan: SavedPlan, now = new Date()): string {
   }
   lines.push('END:VCALENDAR')
   return lines.join('\r\n')
+}
+
+/* ------------------------------------------------------------------ v0.17: one line on "Hecho por hoy" */
+
+export interface Tonight {
+  /** plan: something saved for later today · planTomorrow: saved for tomorrow · film: a film on tonight. */
+  kind: 'plan' | 'planTomorrow' | 'film'
+  time?: string
+  title: string
+  place?: string
+}
+
+const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+
+/**
+ * The one line "Hecho por hoy" may carry: what you saved for later today, else for tomorrow, else one film
+ * on this evening (a highlight first, then the cinemas in their order). Nothing before the evening's films
+ * are near (from 16:00) and nothing that starts in under half an hour.
+ */
+export function tonightPick(plan: SavedPlan | null, week: CityWeek | null, now = new Date()): Tonight | null {
+  const today = ymd(now)
+  const soon = hhmm(new Date(now.getTime() + 30 * 60000))
+  const later = (plan?.items ?? []).filter((i) => i.day === today && (!i.time || i.time >= soon)).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
+  if (later.length) return { kind: 'plan', time: later[0].time, title: later[0].title, place: later[0].place }
+  const tomorrow = addDays(today, 1)
+  const next = (plan?.items ?? []).filter((i) => i.day === tomorrow).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
+  if (next.length) return { kind: 'planTomorrow', time: next[0].time, title: next[0].title, place: next[0].place }
+  if (!week || now.getHours() < 16) return null
+  const from = soon < '18:00' ? '18:00' : soon
+  const cinemas = CINEMAS[week.city] ?? []
+  const order = (id: string) => {
+    const i = cinemas.findIndex((c) => c.id === id)
+    return i < 0 ? 99 : i
+  }
+  const picked = new Set(highlights(week).flatMap((h) => (h.kind === 'lastDays' ? [] : [h.film.id])))
+  const options = week.films.flatMap((film) => film.sessions.filter((s) => s.day === today && s.time >= from).slice(0, 1).map((s) => ({ film, s })))
+  options.sort((a, b) => Number(picked.has(b.film.id)) - Number(picked.has(a.film.id)) || order(a.film.cinema) - order(b.film.cinema) || a.s.time.localeCompare(b.s.time))
+  const o = options[0]
+  if (!o) return null
+  return { kind: 'film', time: o.s.time, title: o.film.title, place: cinemas.find((c) => c.id === o.film.cinema)?.name }
 }

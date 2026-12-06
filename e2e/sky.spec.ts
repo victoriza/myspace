@@ -39,7 +39,7 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }
       // The same sky on another screen, as a strip.
-      await page.goto('/en/#/customize')
+      await page.goto('/en/#/you')
       await expect(page.locator('.sky-strip h1')).toBeVisible()
       await page.waitForTimeout(800)
       for (const sel of ['.sky-strip h1', '.sky-strip .strip-sub']) {
@@ -81,7 +81,7 @@ test('switching the weather off in Personalizar: clear sky, no request', async (
   await page.waitForTimeout(1500)
   expect(asked).toBe(0)
   await expect(page.locator('.greeting-place')).not.toContainText('°')
-  await page.goto('/en/#/customize')
+  await page.goto('/en/#/you/sky')
   await expect(page.getByRole('switch', { name: 'Weather in the sky' })).toHaveAttribute('aria-checked', 'false')
 })
 
@@ -162,8 +162,8 @@ test('the weather’s icon in the city line', async ({ page }) => {
   await expect(page.locator('.greeting-place svg')).toHaveAttribute('width', '17')
 })
 
-test('Personalizar → Your sky: switching the sun off hides the day’s arc', async ({ page }) => {
-  await open(page, at(13), 'clear', { path: '/en/#/customize' })
+test('You → Your sky: switching the sun off hides the day’s arc', async ({ page }) => {
+  await open(page, at(13), 'clear', { path: '/en/#/you/sky' })
   await expect(page.locator('.bottom-nav .day-arc')).toBeVisible({ timeout: 20_000 })
   await page.getByRole('switch', { name: 'The sun that keeps you company' }).click()
   await expect(page.locator('.bottom-nav .day-arc')).toHaveCount(0)

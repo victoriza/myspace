@@ -13,7 +13,8 @@ const bcn = cityById('barcelona')!
 describe('reading the weather', () => {
   it('reads Open-Meteo: now and tomorrow', () => {
     const w = parseWeather(ANSWER, 'barcelona', 1000)
-    expect(w).toEqual({ city: 'barcelona', at: 1000, code: 3, cloud: 93, temp: 15, wind: 11.4, tomorrow: { code: 0, max: 15 } })
+    expect(w).toMatchObject({ city: 'barcelona', at: 1000, code: 3, cloud: 93, temp: 15, wind: 11.4, tomorrow: { code: 0, max: 15 } })
+    expect(w.days).toEqual([{ day: '2026-12-06', code: 3, max: 15, rain: -1 }, { day: '2026-12-07', code: 0, max: 15, rain: -1 }])
     expect(() => parseWeather('{"error":true}', 'barcelona')).toThrow()
   })
 
@@ -120,5 +121,27 @@ describe('the sky with weather', () => {
     expect(near(moonPhase(new Date(Date.UTC(2026, 11, 24, 0))), 0.5)).toBeLessThan(0.04)
     expect(moonPath(0.25, 15)).toMatch(/^M 15 0 A 15 15 0 0 1 15 30 A 0\.00 15/) // first quarter: the right half lit
     expect(moonPath(0.75, 15)).toMatch(/^M 15 0 A 15 15 0 0 0 15 30/) // last quarter: left half
+  })
+})
+
+describe('v0.17 — the week’s forecast for Ciudad', () => {
+  const week = JSON.stringify({
+    current: { temperature_2m: 15, weather_code: 0, cloud_cover: 5, wind_speed_10m: 4 },
+    daily: { time: ['2026-12-06', '2026-12-07', '2026-12-12', '2026-12-13'], weather_code: [0, 3, 61, 2], temperature_2m_max: [15.4, 14.2, 12.6, 13], precipitation_probability_max: [0, 20, 85, 65] },
+  })
+  it('reads each day, and says when a day looks wet', async () => {
+    const { forecastFor, isWet } = await import('./weather')
+    const w = parseWeather(week, 'barcelona')
+    expect(forecastFor(w, '2026-12-12')).toEqual({ day: '2026-12-12', code: 61, max: 13, rain: 85 })
+    expect(isWet(forecastFor(w, '2026-12-12'))).toBe(true) // rain
+    expect(isWet(forecastFor(w, '2026-12-13'))).toBe(true) // partly cloudy but 65 % chance
+    expect(isWet(forecastFor(w, '2026-12-07'))).toBe(false)
+    expect(forecastFor(null, '2026-12-12')).toBeUndefined()
+    expect(isWet(undefined)).toBe(false)
+  })
+  it('asks Open-Meteo for 8 days with the chance of rain', async () => {
+    const { weatherUrl } = await import('./weather')
+    expect(weatherUrl(bcn)).toContain('forecast_days=8')
+    expect(weatherUrl(bcn)).toContain('precipitation_probability_max')
   })
 })

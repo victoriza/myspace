@@ -40,7 +40,31 @@ export function luminance(c: string): number {
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
+/**
+ * v0.16.1 — golden hour and blue hour: warm amber before sunset, deep blue after it. They tint only the sky
+ * (not the page colour), so the evening theme still starts at the same moment.
+ */
+const GOLDEN_SKY = ['#F0A866', '#F6C27E', '#FADDA8', '#FCEDD3']
+const BLUE_SKY = ['#18204F', '#2D3C7C', '#6A6AA6', '#C9939C']
+/** A soft bump: 1 at `centre`, 0 at ±`half` hours. */
+const bump = (h: number, centre: number, half: number) => {
+  const x = 1 - Math.abs(h - centre) / half
+  return x <= 0 ? 0 : smooth(x)
+}
+export const goldenAt = (hour: number) => 0.7 * bump(hour, 18.3, 1)
+export const blueAt = (hour: number) => 0.65 * bump(hour, 20.85, 0.75)
+
 export function lookAt(hour: number): SkyLook {
+  const base = baseLookAt(hour)
+  const h = ((hour % 24) + 24) % 24
+  const g = goldenAt(h)
+  const b = blueAt(h)
+  if (!g && !b) return base
+  const sky = base.sky.map((c, i) => mix(mix(c, GOLDEN_SKY[i], g), BLUE_SKY[i], b)) as SkyLook['sky']
+  return { ...base, sky }
+}
+
+function baseLookAt(hour: number): SkyLook {
   const h = ((hour % 24) + 24) % 24
   let i = 0
   while (i < KEYS.length - 2 && h >= KEYS[i + 1][0]) i++

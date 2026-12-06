@@ -13,11 +13,14 @@
       // Evening theme before the first paint (no bright flash at night): same hours as the sky, or the phone's dark mode.
       // With a city (Personalizar → Tu ciudad) the night follows its real sunset: today's window is saved in sf.sky.v1.
       try { var d = new Date(), h = d.getHours() + d.getMinutes() / 60, from = 20.38, to = 6.6, w = JSON.parse(localStorage.getItem('sf.sky.v1') || 'null'); if (w && w.day === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()) { from = w.from; to = w.to } if (h >= from || h < to || matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'night' } catch (e) {}
+      // v0.16.1: the last sky (saved by the Feed, if under 3 hours old) is painted before anything else, so a returning visit opens softly.
+      try { var p = JSON.parse(localStorage.getItem('sf.paint.v1') || 'null'); if (p && Date.now() - p.at < 3 * 3600 * 1000 && p.sky && p.ground) document.documentElement.style.setProperty('--prepaint', 'linear-gradient(180deg, ' + p.sky[0] + ' 0, ' + p.sky[1] + ' 110px, ' + p.sky[2] + ' 210px, ' + p.ground + ' 340px) no-repeat, ' + p.ground) } catch (e) {}
       // Returning visitors go straight to the app: hide the landing text until it starts.
       try { if (localStorage.getItem('sf.settings.v1')) document.documentElement.classList.add('returning') } catch (e) {}
     </script>
     <style>
       .returning #prerender { display: none; }
+      body { background: var(--prepaint, #f7f3ea); }
       .pre { font-family: 'Inter Variable', system-ui, sans-serif; color: #172036; background: #f7f3ea; min-height: 100dvh; max-width: 520px; margin: 0 auto; }
       .pre-hero { background: linear-gradient(180deg, #3f4380, #8a5e8a 55%, #e08a6e); color: #fff; padding: 28px 22px 26px; }
       .pre-brand { font: 700 18px 'Space Grotesk Variable', 'Inter Variable', sans-serif; margin: 0 0 18px; }

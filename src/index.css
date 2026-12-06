@@ -229,22 +229,6 @@ h1, h2, h3, p { margin: 0; }
 .dots span:nth-child(3) { animation-delay: .4s; }
 .loading-tap { position: absolute; left: 0; right: 0; bottom: calc(28px + var(--safe-bottom)); border: 0; background: none; color: #fff; font-size: 14px; min-height: 44px; }
 
-/* ---------- done ---------- */
-.done { position: relative; min-height: 100dvh; background: linear-gradient(180deg, #0f1530 0%, #1e2952 50%, #3b3f63 78%, #6b4e5e 100%); }
-.done-text { position: relative; z-index: 2; padding: 64px 28px 0; display: flex; flex-direction: column; gap: 12px; }
-.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--sun); }
-.done-text h1 { font-family: 'Space Grotesk Variable', sans-serif; font-size: 36px; line-height: 1.08; letter-spacing: -0.6px; white-space: pre-line; }
-.done-text p:last-child { font-size: 16px; line-height: 1.5; color: #dce1ee; }
-.done-sun { position: absolute; left: 50%; top: 340px; width: 130px; height: 130px; margin-left: -65px; border-radius: 50%; background: radial-gradient(circle at 45% 35%, #f7d98c 0%, #e9b949 55%, #d2803a 100%); box-shadow: 0 0 80px rgba(233,150,73,0.45); animation: sf-set 6s cubic-bezier(.35,.1,.25,1) both; }
-.done-sea { position: absolute; left: 0; right: 0; top: 420px; bottom: 0; background: linear-gradient(#232d4c 60px, #232d4c); overflow: hidden; }
-.done-sea .w1 { top: -30px; animation: sf-wave 14s linear infinite; }
-.done-sea .w2 { top: -6px; animation: sf-wave 19s linear infinite reverse; }
-.done-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px calc(28px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.done-bottom h2 { align-self: flex-start; font-size: 13px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: #c9d0e3; }
-.ideas { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ideas div { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; font-weight: 500; }
-.opens { margin-top: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; padding: 8px 16px; font-size: 14px; }
-
 /* ---------- motion ---------- */
 @keyframes sf-rise { 0% { transform: translateY(70px); opacity: 0 } 60% { opacity: 1 } 100% { transform: translateY(0); opacity: 1 } }
 @keyframes sf-set { 0% { transform: translateY(-60px); filter: saturate(1.15) brightness(1.08) } 100% { transform: translateY(30px); filter: saturate(1) brightness(.95) } }
@@ -883,31 +867,28 @@ a.more-row { color: inherit; text-decoration: none; }
 .sun-progress-track { position: absolute; inset: 2px 0 0 0; }
 .sun-progress-track .sun-progress-sun { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .6s ease; will-change: transform; }
 .sun-progress-sun::before { content: ''; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #F2B84B; box-shadow: 0 0 10px 4px rgba(246, 195, 90, 0.4); }
-/* v0.16 — Buenos días: a short sunrise in place of the loading screen, once each morning. */
-.morning { background: none; cursor: pointer; }
-.morning-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #27305E 0%, #4A4880 22%, #6E5A8E 40%, #D9919A 56%, #F8CD95 68%, #F6E9D4 100%); animation: sf-morning-sky 2.6s ease-out both; }
-@keyframes sf-morning-sky { from { filter: brightness(.55) saturate(.8) } to { filter: none } }
-.morning-stars span { animation: sf-twinkle 5s ease-in-out infinite, sf-dusk 2.4s ease-out forwards; }
-.morning-sun { position: absolute; left: 50%; top: 62%; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #FFE3A2 0%, #FAD083 55%, #F2B36A 100%); box-shadow: 0 0 90px 30px rgba(249, 200, 122, 0.45); animation: sf-morning-rise 2.6s cubic-bezier(.25,.1,.25,1) both; }
-@keyframes sf-morning-rise { from { transform: translateY(90px); opacity: .6 } to { transform: translateY(0); opacity: 1 } }
+/* v0.16.1 — Buenos días: a slow sunrise in place of the loading screen, once each morning. */
+.morning { background: none; }
+.morning.is-ready { cursor: pointer; }
+.morning-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #27305E 0%, #4A4880 22%, #6E5A8E 40%, #D9919A 56%, #F8CD95 68%, #F6E9D4 100%); animation: sf-morning-sky 4.4s ease-out both; }
+@keyframes sf-morning-sky { from { filter: brightness(.5) saturate(.75) } to { filter: none } }
+.morning-stars span { animation: sf-twinkle 5s ease-in-out infinite, sf-dusk 4s ease-out forwards; }
+.morning-glow { position: absolute; left: 50%; top: 62%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: radial-gradient(circle, rgba(252, 214, 150, 0.55) 0%, rgba(252, 214, 150, 0) 65%); animation: sf-morning-glow 4.4s ease-out both; }
+@keyframes sf-morning-glow { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: none } }
+.morning-sun { position: absolute; left: 50%; top: 62%; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #FFE3A2 0%, #FAD083 55%, #F2B36A 100%); box-shadow: 0 0 90px 30px rgba(249, 200, 122, 0.4); animation: sf-morning-rise 4.4s cubic-bezier(.22,.08,.2,1) both; }
+@keyframes sf-morning-rise { from { transform: translateY(110px); opacity: .5 } to { transform: translateY(0); opacity: 1 } }
+.morning-skyline { bottom: auto; top: calc(66% - 66px); }
 .morning-waves { top: 66%; }
 .morning-sea { top: 36px; background: linear-gradient(180deg, #B48A94, #7E6A8E); }
-.morning-text { position: absolute; left: 0; right: 0; top: 9%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 30px; text-align: center; color: #fff; animation: sf-fadein 1.2s .4s ease both; }
-.morning-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.3px; text-shadow: 0 1px 12px rgba(40, 30, 80, 0.35); }
-.morning-text p { font-size: 16px; line-height: 1.5; max-width: 320px; text-shadow: 0 1px 8px rgba(40, 30, 80, 0.4); }
+.morning-text { position: absolute; left: 0; right: 0; top: 9%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 30px; text-align: center; color: #fff; animation: sf-fadein 1.6s .6s ease both; }
+.morning-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.3px; }
+.morning-text p { font-size: 16px; line-height: 1.5; max-width: 320px; }
 .morning-date { font-size: 13px !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.morning-tap { color: #fff; font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .morning-sky, .morning-sun, .morning-text, .morning-stars span { animation: none; } }
-/* v0.16 — Hecho por hoy: the sun's reflection on the sea, and tomorrow. */
-.done-reflection { position: absolute; left: 0; right: 0; top: 50px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; }
-.done-reflection span { height: 3px; border-radius: 2px; background: #F2B36A; opacity: 0; animation: sf-reflect 2.4s ease-out forwards; }
-@keyframes sf-reflect { from { opacity: 0; transform: scaleX(.4) } to { opacity: .55; transform: scaleX(1) } }
-.done-reflection span:nth-child(n+4) { animation-name: sf-reflect-soft; }
-@keyframes sf-reflect-soft { from { opacity: 0; transform: scaleX(.4) } to { opacity: .3; transform: scaleX(1) } }
-.done-tomorrow { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 2px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); }
-.done-tomorrow-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #E8DDEA; }
-.done-tomorrow-line { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 600; color: #fff; }
-@media (prefers-reduced-motion: reduce) { .done-reflection span { animation: none; opacity: .45; } }
+.morning-status { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; min-height: 52px; }
+.morning-dots span { background: #F8CD95; }
+.morning-start { position: absolute; left: 50%; bottom: calc(64px + var(--safe-bottom)); transform: translateX(-50%); min-height: 50px; padding: 0 30px; border: 0; border-radius: 25px; background: rgba(255, 255, 255, 0.94); color: #3A2F5C; font-weight: 700; font-size: 15px; box-shadow: 0 10px 30px -14px rgba(40, 30, 80, 0.6); animation: sf-fadein 1.2s ease both; }
+@media (prefers-reduced-motion: reduce) { .morning-sky, .morning-sun, .morning-glow, .morning-text, .morning-stars span, .morning-start { animation: none; } }
+
 .reader-header.on-strip { padding: 30px 10px 30px; }
 .sky-strip-content .reader-header .icon-btn { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
 .sky-strip.on-dark .sky-strip-content .reader-header .icon-btn { background: rgba(255, 255, 255, 0.14); }
@@ -916,3 +897,45 @@ a.more-row { color: inherit; text-decoration: none; }
 .sky-home.sky-light .greeting-place { background: rgba(10, 14, 34, 0.24); }
 .sky-strip-veil { position: absolute; left: 0; right: 0; top: 35%; bottom: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.38)); transition: background 2.6s ease; }
 .sky-strip.on-dark .sky-strip-veil { background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, 0.32)); }
+/* v0.16.1 — City's skyline: windows light up one by one at dusk and night, once. */
+.sky-skyline { position: absolute; left: 0; bottom: 6px; width: 100%; height: 72px; overflow: visible; }
+.sky-window { opacity: 0; animation: sf-window-on 1.6s ease-out forwards; }
+@keyframes sf-window-on { to { opacity: .9 } }
+.with-skyline .city-hero.on-strip { padding-bottom: 92px; }
+@media (prefers-reduced-motion: reduce) { .sky-window { animation: none; opacity: .9; } }
+.read-pill { flex: 1; min-width: 0; margin: 0 6px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, #ffffff 62%, transparent); color: #22304A; font-size: 12.5px; font-weight: 600; }
+.sky-strip.on-dark .read-pill { background: rgba(255, 255, 255, 0.14); color: #ECEEF6; }
+.read-pill:empty { visibility: hidden; }
+
+/* v0.16.1 — Hecho por hoy: a slow sunset into the sea, its reflection, the stars, and tomorrow. */
+.done { position: fixed; inset: 0; overflow: hidden; color: #fff; z-index: 50; background: #1E2550; }
+.done-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #232B5C 0%, #3D3F78 24%, #8A5D8E 44%, #E58B6E 54%, #F7B567 58%, #5A4F7E 58.2%, #2A2F5E 80%, #1E2550 100%); animation: sf-done-dusk 8s ease-out both; }
+@keyframes sf-done-dusk { from { filter: brightness(1.18) saturate(1.1) } to { filter: none } }
+.done-stars span { opacity: 0; animation: sf-appear 3s ease forwards, sf-twinkle 6s ease-in-out infinite; }
+.done-horizon { position: absolute; left: 0; right: 0; top: 0; height: 58%; overflow: hidden; }
+.done-glow { position: absolute; left: 50%; bottom: -150px; width: 360px; height: 300px; margin-left: -180px; border-radius: 50%; background: radial-gradient(circle, rgba(247, 181, 103, 0.5) 0%, rgba(247, 181, 103, 0) 65%); animation: sf-done-glow 8s ease-out both; }
+@keyframes sf-done-glow { from { opacity: 1 } to { opacity: .55 } }
+.done-sun { position: absolute; left: 50%; bottom: -50px; width: 112px; height: 112px; margin-left: -56px; border-radius: 50%; background: radial-gradient(circle at 45% 35%, #FBD98F 0%, #F7B567 60%, #E8894E 100%); box-shadow: 0 0 70px 18px rgba(247, 181, 103, 0.45); animation: sf-done-set 8s cubic-bezier(.35,.1,.25,1) both; }
+@keyframes sf-done-set { from { transform: translateY(-120px) } to { transform: translateY(0) } }
+.done-sea { position: absolute; left: 0; right: 0; top: 58%; bottom: 0; overflow: hidden; }
+.done-sea .wave { position: absolute; left: 0; width: 200%; height: 40px; }
+.done-sea .w1 { top: -22px; animation: sf-wave 22s linear infinite; }
+.done-sea .w2 { top: -10px; animation: sf-wave 30s linear infinite reverse; }
+.done-reflection { position: absolute; left: 0; right: 0; top: 26px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.done-reflection span { height: 3px; border-radius: 2px; background: #F7B567; opacity: 0; animation: sf-reflect 2.8s ease-out forwards; }
+.done-reflection span:nth-child(n+4) { animation-name: sf-reflect-soft; }
+@keyframes sf-reflect { from { opacity: 0; transform: scaleX(.4) } to { opacity: .55; transform: scaleX(1) } }
+@keyframes sf-reflect-soft { from { opacity: 0; transform: scaleX(.4) } to { opacity: .28; transform: scaleX(1) } }
+.done-text { position: absolute; left: 0; right: 0; top: 10%; z-index: 2; padding: 0 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; animation: sf-fadein 2s .8s ease both; }
+.done-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.3px; }
+.done-text p { max-width: 320px; font-size: 16px; line-height: 1.55; color: #F1E7F0; white-space: pre-line; }
+.done-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; align-items: center; animation: sf-fadein 1.6s 3s ease both; }
+.done-tomorrow { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.done-tomorrow-label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #E8DDEA; }
+.done-tomorrow-line { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #fff; }
+.done-opens { font-size: 14px; color: #E2DAEA; }
+@media (prefers-reduced-motion: reduce) {
+  .done-sky, .done-glow, .done-sun, .done-text, .done-bottom, .done-stars span, .done-reflection span { animation: none; }
+  .done-stars span { opacity: .8; }
+  .done-reflection span { opacity: .45; }
+}

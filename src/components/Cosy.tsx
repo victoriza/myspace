@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dayPart, sunY, themeAt } from '../lib/daytime'
 
@@ -30,7 +30,20 @@ export function LivingLogo() {
 }
 
 /** "Good morning ☀️" + a short line, by time of day. */
-export function Greeting({ place }: { place?: string }) {
+/** Small line icons for the city line: the weather when we know it, else the pin. */
+const PLACE_ICONS: Record<string, ReactNode> = {
+  pin: <><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  partly: <><path d="M8 4.5v1.5M3.5 9H5M4.8 5.8l1 1" /><path d="M6.5 11.5a3.5 3.5 0 0 1 6.3-2.2" /><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 8 19z" /></>,
+  cloud: <path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 18z" />,
+  rain: <><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 15z" /><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2" /></>,
+  fog: <path d="M4 9h16M6 13h12M4 17h16" />,
+  snow: <><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 14z" /><path d="M9 18h.01M13 19h.01M17 18h.01" strokeWidth="2.6" /></>,
+}
+export type PlaceIcon = keyof typeof PLACE_ICONS
+
+export function Greeting({ place, icon = 'pin' }: { place?: string; icon?: PlaceIcon }) {
   const { t } = useTranslation()
   const part = dayPart()
   return (
@@ -42,7 +55,7 @@ export function Greeting({ place }: { place?: string }) {
       <p className="greeting-line muted small">{t(`greeting.${part}Line`)}</p>
       {place ? (
         <p className="greeting-line greeting-place muted small">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+          <svg aria-hidden="true" width={icon === 'pin' ? 14 : 17} height={icon === 'pin' ? 14 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
           {place}
         </p>
       ) : null}

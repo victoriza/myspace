@@ -59,7 +59,7 @@ export function BottomNav({ active }: { active: 'feed' | 'city' | 'customize' | 
   ]
   return (
     <nav className={`bottom-nav${tabs.length > 3 ? ' four' : ''}`} aria-label="Main">
-      <DayArc />
+      {settings.sunCompanion !== false ? <DayArc /> : null}
       {tabs.map((tab) => (
         <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => go(...tab.path)}>
           {tab.icon}

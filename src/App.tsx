@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { go, useRoute } from './router'
 import { loadClosedDay } from './lib/storage'
 import { About } from './screens/About'
@@ -23,7 +23,7 @@ import { useApp } from './state'
 
 const SPLASH_MIN_MS = 1800
 /** Long enough for the sun to clear the waves; a tap skips it. */
-const MORNING_MIN_MS = 2600
+const MORNING_MIN_MS = 4400
 
 export default function App() {
   const route = useRoute()
@@ -35,6 +35,9 @@ export default function App() {
   useEffect(() => {
     if (morning) markMorningShown()
   }, [morning])
+  // The morning stays until the feed is ready and the sun is up; then "Empezar" (or a moment later, by itself).
+  const [morningHold, setMorningHold] = useState(morning)
+  const endMorning = useCallback(() => setMorningHold(false), [])
 
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
@@ -67,7 +70,8 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [refresh, settings.onboarded])
 
-  if (splash || (loading && !today)) return morning ? <Morning onContinue={() => setSplash(false)} /> : <Loading />
+  if (morningHold) return <Morning ready={!splash && !(loading && !today)} onContinue={endMorning} />
+  if (splash || (loading && !today)) return <Loading />
 
   const [page, arg] = route
   const content = (() => {

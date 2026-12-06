@@ -123,7 +123,42 @@ export function SkyBackdrop({ scene, horizon }: { scene: SkyScene; horizon: numb
  * same hour, same weather, waves at its foot. The content sits on it with ink picked for contrast
  * (`--strip-ink`, `--strip-sub`), and the page continues below.
  */
-export function SkyStrip({ height, children, className = '' }: { height: number; children?: ReactNode; className?: string }) {
+/** A tiny seeded random, so the skyline's windows are always the same. */
+function seeded(n: number) {
+  let h = n
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    return ((h ^= h >>> 16) >>> 0) / 4294967296
+  }
+}
+const BLOCKS: [number, number, number][] = [[118, 22, 24], [142, 16, 38], [160, 26, 28], [190, 14, 32], [206, 20, 22], [296, 18, 28], [316, 26, 20], [344, 22, 34], [368, 22, 18]]
+const WINDOWS = (() => {
+  const rnd = seeded(7)
+  const out: [number, number, number][] = []
+  for (const [x, w, h] of [...BLOCKS, [262, 24, 58] as [number, number, number]])
+    for (let y = 70 - h + 6; y < 66; y += 7) for (let xx = x + 3; xx < x + w - 3; xx += 6) if (rnd() < 0.4) out.push([xx, y, rnd()])
+  return out
+})()
+
+/**
+ * v0.16.1 — Barcelona's skyline at the foot of the City strip: Montjuïc and Collserola, a bullet tower, spires and
+ * flat blocks. By day a soft silhouette; at dusk and night its windows light up one by one (once, then still).
+ */
+export function Skyline({ ink, windows = false, className = '' }: { ink: string; windows?: boolean; className?: string }) {
+  return (
+    <svg className={`sky-skyline ${className}`} viewBox="0 0 390 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 70 L0 44 Q 40 20 90 36 Q 120 42 140 40 L140 70 Z" fill={ink} opacity="0.7" />
+      <path d="M230 70 Q 300 4 390 24 L390 70 Z" fill={ink} opacity="0.55" />
+      {BLOCKS.map(([x, w, h], i) => <rect key={i} x={x} y={70 - h} width={w} height={h} fill={ink} />)}
+      <path d="M262 70 L262 12 Q 262 -14 274 -18 Q 286 -14 286 12 L286 70 Z" fill={ink} />
+      {[[236, 50], [244, 60], [252, 54]].map(([x, h]) => <path key={x} d={`M${x - 4} 70 L${x - 4} ${70 - h + 14} Q ${x} ${70 - h} ${x + 4} ${70 - h + 14} L${x + 4} 70 Z`} fill={ink} />)}
+      {windows ? WINDOWS.map(([x, y, d], i) => <rect key={i} className="sky-window" x={x} y={y} width="2.4" height="3" fill="#F6D28A" style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
+    </svg>
+  )
+}
+
+export function SkyStrip({ height, children, className = '', skyline = false }: { height: number; children?: ReactNode; className?: string; skyline?: boolean }) {
   const now = useNow()
   const scene = useSkyScene(height - 18, now)
   const ink = skyText(scene, height - 18)
@@ -135,6 +170,7 @@ export function SkyStrip({ height, children, className = '' }: { height: number;
         <SkyLayers scene={scene} height={height} />
         {/* A soft veil behind the lines lower in the strip, where clouds, rain or dusk can lighten the sky. */}
         <div className="sky-strip-veil" />
+        {skyline ? <Skyline ink={ink.light ? mix(scene.look.sky[0], '#000000', 0.35) : mix(scene.look.sky[3], '#4A5A70', 0.35)} windows={ink.light} /> : null}
         <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>
       </div>
       <div className="sky-strip-content">{children}</div>

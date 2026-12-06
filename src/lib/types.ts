@@ -121,6 +121,8 @@ export interface Settings {
   cityTab?: boolean
   /** With a city: the real weather on the sky (Open-Meteo, no keys). Default on. */
   cityWeather?: boolean
+  /** v0.16.1: the sun that keeps you company — the day's arc over the bottom bar and the sun as reading progress. Default on. */
+  sunCompanion?: boolean
   /** With a city: the sky and the evening theme follow its real sunrise and sunset. Default on. */
   citySky?: boolean
   /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */

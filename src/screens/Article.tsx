@@ -17,7 +17,8 @@ const SIZES = [16, 18, 21]
 
 export function Article({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
-  const { itemById, markSeen } = useApp()
+  const { itemById, markSeen, settings } = useApp()
+  const pillRef = useRef<HTMLSpanElement | null>(null)
   const item = itemById(id)
   const [size, setSize] = useState(1)
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -49,16 +50,19 @@ export function Article({ id }: { id: string }) {
   const text = html ? html.replace(/<[^>]+>/g, ' ') : ''
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
   const minutes = readingMinutes(html ? text : item.summary)
+  // The sun crosses its arc on anything long enough to scroll (and not when it's switched off in Personalizar).
+  const showSun = settings.sunCompanion !== false && words >= 180
   // "In short" only helps on longer articles; on short ones (or summary-only feeds) it would repeat the text.
   const showInShort = !!item.summary && item.type !== 'picture' && words >= 250
 
   const textLang = itemLang(item.sourceId, i18n.language as 'es')
   return (
     <div className="screen reader">
-      {words >= 400 ? <ReadProgress /> : null}
+      {showSun ? <ReadProgress pillRef={pillRef} minutes={minutes} /> : null}
       <SkyStrip height={86} className="reader-strip">
         <header className="reader-header on-strip">
           <button className="icon-btn" aria-label={t('nav.back')} onClick={back}>{Icon.back}</button>
+          {showSun ? <span ref={pillRef} className="read-pill" aria-hidden="true" /> : null}
           <button className="icon-btn aa" aria-label={t('article.textSize')} onClick={() => setSize((s) => (s + 1) % SIZES.length)}>Aa</button>
         </header>
       </SkyStrip>
@@ -117,7 +121,8 @@ export function Article({ id }: { id: string }) {
  * v0.16 — reading progress as the sun crossing its arc: it rises as you start and sets into the line at the end.
  * Fixed at the top, drawn with transforms only (smooth on the phone); decorative for screen readers.
  */
-function ReadProgress() {
+function ReadProgress({ pillRef, minutes }: { pillRef: React.RefObject<HTMLSpanElement | null>; minutes: number }) {
+  const { t } = useTranslation()
   const sunRef = useRef<HTMLSpanElement | null>(null)
   const trail = useRef<SVGPathElement | null>(null)
   useEffect(() => {
@@ -136,6 +141,12 @@ function ReadProgress() {
         sunRef.current.style.opacity = p > 0.995 ? '0' : '1'
       }
       if (trail.current) trail.current.style.strokeDashoffset = String(1 - p)
+      // "Read until midday · 2 min left": where the sun is on its day, and what's left.
+      if (pillRef.current) {
+        const phase = p < 0.06 ? 'dawn' : p < 0.4 ? 'morning' : p < 0.62 ? 'noon' : p < 0.9 ? 'afternoon' : p < 0.985 ? 'sunset' : 'done'
+        const left = Math.max(0, Math.ceil(minutes * (1 - p)))
+        pillRef.current.textContent = phase === 'done' ? t('reader.sun.done') : `${t(`reader.sun.${phase}`)} · ${t('reader.left', { count: left || 1 })}`
+      }
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -148,7 +159,7 @@ function ReadProgress() {
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [pillRef, minutes, t])
   return (
     <div className="read-progress sun-progress" aria-hidden="true">
       <svg viewBox="0 0 100 26" preserveAspectRatio="none">

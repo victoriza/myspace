@@ -73,6 +73,17 @@ export function Customize() {
 
         <CitySection change={change} />
 
+        <h2 className="section-label" id="sky-title">{t('skySettings.title')}</h2>
+        <section className="card pad-card" aria-labelledby="sky-title">
+          <div className="row">
+            <span className="row-text">
+              <span className="row-title">{t('skySettings.sun')}</span>
+              <span className="muted small">{t('skySettings.sunHelp')}</span>
+            </span>
+            <Switch label={t('skySettings.sun')} checked={settings.sunCompanion !== false} onChange={(v) => updateSettings({ sunCompanion: v }, { silent: true })} />
+          </div>
+        </section>
+
         <h2 className="section-label">{t('customize.language')}</h2>
         <div className="card pad-card">
           <Segmented<Lang>

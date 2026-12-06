@@ -265,7 +265,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const r = f.range(days[0], days[days.length - 1])
   return (
     <div className="screen with-nav city">
-      <SkyStrip height={196}>
+      <SkyStrip height={236} skyline className="with-skyline">
       <header className="city-hero on-strip">
         <button className="city-place" onClick={() => go('customize')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
         <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>

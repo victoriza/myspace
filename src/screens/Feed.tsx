@@ -7,7 +7,7 @@ import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
-import { Greeting, LivingLogo, MiniLoader, Preparing } from '../components/Cosy'
+import { Greeting, LivingLogo, MiniLoader, Preparing, type PlaceIcon } from '../components/Cosy'
 import { SkyBackdrop, useSkyScene } from '../components/Sky'
 import { skyColorAt, skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
@@ -64,6 +64,14 @@ export function Feed() {
     return () => clearInterval(id)
   }, [])
   const scene = useSkyScene(horizon, now)
+  // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
+  useEffect(() => {
+    try {
+      localStorage.setItem('sf.paint.v1', JSON.stringify({ at: Date.now(), sky: scene.look.sky, ground: scene.look.ground }))
+    } catch {
+      /* storage can be unavailable */
+    }
+  }, [scene.look])
   const L = scene.look
   // Text colours are picked for contrast at this exact time (tested every 15 min of the day).
   const ink = skyText(scene, horizon)
@@ -86,7 +94,7 @@ export function Feed() {
         </div>
       </div>
 
-      <Greeting place={placeLine(settings.city, now, t, weather)} />
+      <Greeting place={placeLine(settings.city, now, t, weather)} icon={placeIcon(weather, !scene.sun)} />
       <UpdateBar />
       </header>
 
@@ -298,6 +306,18 @@ function Card({ item, isSeen, arriveIndex, seenBefore }: { item: FeedItem; isSee
 }
 
 /** "Barcelona · sol hasta las 17:25" under the greeting, when a city is picked and the sky follows it. */
+/** The weather's icon for the city line (the pin when we don't know the weather). */
+function placeIcon(weather: Weather | null, night: boolean): PlaceIcon {
+  if (!weather) return 'pin'
+  const k = kindOf(weather.code, weather.cloud)
+  if (k === 'clear' || k === 'mostlyClear') return night ? 'moon' : 'sun'
+  if (k === 'partly') return night ? 'cloud' : 'partly'
+  if (k === 'overcast') return 'cloud'
+  if (k === 'fog') return 'fog'
+  if (k === 'snow') return 'snow'
+  return 'rain'
+}
+
 function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null): string | undefined {
   const c = cityById(cityId)
   if (!c) return undefined

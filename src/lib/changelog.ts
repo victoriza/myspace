@@ -6,6 +6,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.16.1',
+    notes: {
+      es: ['Más calma al abrir y al cerrar: Buenos días con un amanecer lento sobre Barcelona («Preparando tu día…») y Hecho por hoy con el sol hundiéndose en el mar y el tiempo de mañana.', 'Hora dorada y hora azul en el cielo; en Ciudad, el perfil de Barcelona enciende sus ventanas al anochecer; y el icono del tiempo junto a tu ciudad.', 'Al leer, «Leído hasta el mediodía»; y en Personalizar → Tu cielo puedes apagar el sol que te acompaña.'],
+      en: ['Calmer opening and closing: Good morning with a slow sunrise over Barcelona (“Getting your day ready…”) and Done for today with the sun sinking into the sea and tomorrow’s weather.', 'Golden hour and blue hour in the sky; in City, Barcelona’s skyline lights its windows at dusk; and the weather’s icon next to your city.', 'While reading, “Read to midday”; and in Customize → Your sky you can switch off the sun that keeps you company.'],
+      ca: ['Més calma en obrir i en tancar: Bon dia amb una sortida de sol lenta sobre Barcelona («Preparant el teu dia…») i Fet per avui amb el sol enfonsant-se al mar i el temps de demà.', 'Hora daurada i hora blava al cel; a Ciutat, el perfil de Barcelona encén les finestres al vespre; i la icona del temps al costat de la teva ciutat.', 'En llegir, «Llegit fins al migdia»; i a Personalitzar → El teu cel pots apagar el sol que t’acompanya.'],
+    },
+  },
+  {
     version: '0.16.0',
     notes: {
       es: ['Un cielo vivo en toda la app: cada pantalla tiene su franja de cielo y la barra de abajo, el arco del día con el sol (o la luna) donde está ahora.', 'Con tu ciudad, el cielo trae el tiempo de verdad: nubes, lluvia o niebla, y la luna en su fase real. Si no hay respuesta, cielo despejado.', 'Buenos días con un amanecer la primera vez de cada mañana; al leer, el sol cruza su arco; y al terminar, se pone en el mar con el tiempo de mañana.'],

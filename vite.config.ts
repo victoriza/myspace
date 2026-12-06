@@ -29,7 +29,7 @@ export default defineConfig({
     seoLanding(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon-dusk.svg', 'favicon-night.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Space Feed',
         short_name: 'Space Feed',

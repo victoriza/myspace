@@ -6,6 +6,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]> }[] = [
   {
+    version: '0.16.2',
+    notes: {
+      es: ['El icono de la pestaña sigue al cielo: el sol sobre el mar de día, un sol bajo y dorado al amanecer y al atardecer, y la luna de noche.'],
+      en: ['The tab’s icon follows the sky: the sun over the sea by day, a low golden sun at dawn and dusk, and the moon at night.'],
+      ca: ['La icona de la pestanya segueix el cel: el sol sobre el mar de dia, un sol baix i daurat a l’alba i al capvespre, i la lluna de nit.'],
+    },
+  },
+  {
     version: '0.16.1',
     notes: {
       es: ['Más calma al abrir y al cerrar: Buenos días con un amanecer lento sobre Barcelona («Preparando tu día…») y Hecho por hoy con el sol hundiéndose en el mar y el tiempo de mañana.', 'Hora dorada y hora azul en el cielo; en Ciudad, el perfil de Barcelona enciende sus ventanas al anochecer; y el icono del tiempo junto a tu ciudad.', 'Al leer, «Leído hasta el mediodía»; y en Personalizar → Tu cielo puedes apagar el sol que te acompaña.'],

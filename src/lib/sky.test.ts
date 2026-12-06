@@ -60,3 +60,15 @@ describe('home sky contrast, every 15 minutes of the day', () => {
     expect(fails).toEqual([])
   })
 })
+
+describe('v0.16.2 — the tab icon follows the sky', () => {
+  it('sun by day, a low sun at dawn and dusk, the moon at night', async () => {
+    const { tabIconAt } = await import('./daytime')
+    const at = (h: number, m = 0) => new Date(2026, 11, 6, h, m)
+    expect(tabIconAt(at(13))).toBe('day')
+    expect(tabIconAt(at(7, 15))).toBe('dusk')
+    expect(tabIconAt(at(18))).toBe('dusk')
+    expect(tabIconAt(at(23))).toBe('night')
+    expect(tabIconAt(at(3))).toBe('night')
+  })
+})

@@ -170,3 +170,14 @@ test('Personalizar → Your sky: switching the sun off hides the day’s arc', a
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 })
+
+test('the browser tab’s icon follows the sky: sun by day, moon at night', async ({ page }) => {
+  await open(page, at(13), 'clear')
+  await feedReady(page)
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg')
+  await page.clock.setFixedTime(new Date(at(23)))
+  await page.reload()
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon-night.svg')
+  const svg = await page.request.get('/favicon-night.svg')
+  expect(svg.ok()).toBe(true)
+})

@@ -21,6 +21,18 @@ const darkMode = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers
 /** The evening theme is on at night, or all day when the phone is in dark mode. */
 export const themeAt = (date = new Date()): 'day' | 'night' => (isNightAt(date) || darkMode() ? 'night' : 'day')
 
+/**
+ * v0.16.2 — the browser tab's icon follows the same sky: the sun over the waves by day, a low golden sun at dawn
+ * and dusk, a crescent moon at night (with a city, its real sunrise and sunset). The installed app icon stays the sun.
+ */
+export type TabIcon = 'day' | 'dusk' | 'night'
+export function tabIconAt(date = new Date()): TabIcon {
+  if (isNightAt(date)) return 'night'
+  const h = skyHour(date)
+  return h < 8.3 || h >= 17.6 ? 'dusk' : 'day'
+}
+const TAB_ICON_FILE: Record<TabIcon, string> = { day: '/favicon.svg', dusk: '/favicon-dusk.svg', night: '/favicon-night.svg' }
+
 let lastDay = ''
 /** Sets <html data-daypart/data-theme> and the status-bar colour for now (also right after the city changes). */
 export function applyDayPart() {
@@ -34,6 +46,9 @@ export function applyDayPart() {
   const theme = themeAt()
   if (root.dataset.theme !== theme) root.dataset.theme = theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'night' ? '#0C1129' : '#1E2952')
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+  const file = TAB_ICON_FILE[tabIconAt()]
+  if (icon && icon.getAttribute('href') !== file) icon.setAttribute('href', file)
 }
 
 /**

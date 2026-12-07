@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.19.1',
+    quiet: true,
+    notes: {
+      es: ['«Escuchar los titulares de hoy»: el botón del feed dice lo que hace. Lee el título y la primera frase de cada noticia; dentro de cada una, «Escuchar» la lee entera.'],
+      en: ['“Listen to today’s headlines”: the feed’s button now says what it does. It reads each story’s title and first sentence; inside a story, “Listen” reads all of it.'],
+      ca: ['«Escoltar els titulars d’avui»: el botó del feed diu el que fa. Llegeix el títol i la primera frase de cada notícia; dins de cadascuna, «Escoltar» la llegeix sencera.'],
+    },
+  },
+  {
     version: '0.19.0',
     notes: {
       es: ['Ciudad → Música en directo: salas pequeñas, jams y bandas de aquí. «Esta noche» arriba y filtros por estilo, gratis y sala pequeña.', 'Salas: diez sitios elegidos a mano, cada uno con su página, sus noches habituales (confírmalas en su web) y cómo llegar. Marca con ☆ las tuyas y sus conciertos saldrán primero.', 'Solo lo que traen betevé y la agenda abierta de Barcelona; para más, enlaces a agendas de fuera.'],

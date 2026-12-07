@@ -160,7 +160,7 @@ const endsWithStop = (s: string) => /[.!?…:»"”]$/.test(s.trim())
 const sentenceOf = (s: string) => (endsWithStop(s) ? s.trim() : `${s.trim()}.`)
 
 /**
- * "Escuchar el feed de hoy": a calm briefing of what's left today, read by the phone.
+ * "Escuchar los titulares de hoy": a calm briefing (title + first sentence) of what's left today, read by the phone.
  * Per item: what it is and who wrote it (in your language), then the title and one line (in the item's language).
  * Videos are announced, not played. An item heard to the end counts as seen, so the day still ends.
  */

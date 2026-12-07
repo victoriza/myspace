@@ -59,13 +59,17 @@ for (const scheme of ['light', 'dark'] as const) {
       // Music: free filter.
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Music' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
+      // v0.20: small rooms first by default; switch it off to see every concert.
+      await expect(page.getByRole('button', { name: 'Small room', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await page.getByRole('button', { name: 'Small room', exact: true }).click()
       await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(1)
       await page.getByRole('button', { name: 'Free', exact: true }).click()
       await expect(page.locator('.city-row').filter({ hasText: 'Xiula' })).toHaveCount(1)
       await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(0)
       await axe(page)
 
-      // Food: never more than two.
+      // Food: never more than two. (v0.20: Música has no kind chips, as designed — back to the week first.)
+      await page.locator('header').getByRole('button').first().click()
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Food' }).click()
       await expect(page.locator('.city-food')).toHaveCount(2)
       await axe(page)

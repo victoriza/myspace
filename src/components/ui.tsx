@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { tabTarget, type Tab } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
-import { back, go } from '../router'
+import { back } from '../router'
 import { hasCityTab } from '../lib/cityweek'
 import { useApp } from '../state'
 import { SkyStrip, useNow } from './Sky'
@@ -67,7 +68,13 @@ export function BottomNav({ active }: { active: 'feed' | 'city' | 'you' }) {
       {settings.sunCompanion !== false ? <DayArc /> : null}
       <span className={`tab-dot${from !== null && from < tabs.length ? ' travel' : ''}`} aria-hidden="true" style={{ left: at(index), ['--from' as string]: at(from ?? index) }} />
       {tabs.map((tab) => (
-        <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => go(...tab.path)}>
+        <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => {
+          // v0.20: another tab → where you left it today; the tab you're on → its first page, at the top.
+          const root = '#/' + tab.path.join('/')
+          const target = tabTarget(tab.id as Tab, tab.id === active, root)
+          if ((window.location.hash || '#/') === target) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+          else window.location.hash = target.slice(1)
+        }}>
           {tab.icon}
           {t(`nav.${tab.id}`)}
         </button>

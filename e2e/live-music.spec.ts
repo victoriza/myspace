@@ -35,7 +35,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(tonight).toContainText('via Barcelona agenda')
     // Weekly nights are labelled as such, on their weekday (Thursday 10: Soda Jam Session).
     const thu = page.locator('.city-day').filter({ hasText: 'Soda Jam Session' }).first()
-    await expect(thu).toContainText('Regular night · check their website')
+    await expect(thu).toContainText('Regular night')
+    // v0.20: the full hint once (on the first weekly night), then just "Regular night".
+    await expect(page.getByText('Regular night · check their website')).toHaveCount(1)
     await axe(page)
     // Rock and metal: Ceferino's gig only.
     await page.getByRole('radio', { name: 'Rock and metal' }).click()

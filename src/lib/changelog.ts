@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.20.0',
+    notes: {
+      es: ['Cada pestaña se queda como la dejaste hasta el final del día: el chip del Feed, la página de Ciudad, el día del cine, los filtros de música y dónde ibas. Toca la pestaña en la que estás para volver a su inicio.', 'Música en directo, más clara: «Esta noche» siempre arriba, luego «Mañana» y los próximos días; salas pequeñas primero.', 'Solo cuenta como visto lo que abres (escuchar los titulares ya no lo marca). «Terminar por hoy» queda lejos de las pestañas, y en «Hecho por hoy» puedes «Seguir leyendo hoy».'],
+      en: ['Each tab stays as you left it until the end of the day: the Feed’s chip, City’s page, the cinema’s day, the music filters and where you were. Tap the tab you’re on to go back to its start.', 'Live music, clearer: “Tonight” always on top, then “Tomorrow” and the next few days; small rooms first.', 'Only what you open counts as seen (listening to the headlines no longer marks it). “Finish for today” sits away from the tabs, and “Done for today” lets you “Keep reading today”.'],
+      ca: ['Cada pestanya es queda com la vas deixar fins al final del dia: el xip del Feed, la pàgina de Ciutat, el dia del cinema, els filtres de música i on eres. Toca la pestanya on ets per tornar al seu inici.', 'Música en directe, més clara: «Aquesta nit» sempre a dalt, després «Demà» i els propers dies; sales petites primer.', 'Només compta com a vist el que obres (escoltar els titulars ja no ho marca). «Acabar per avui» queda lluny de les pestanyes, i a «Fet per avui» pots «Continuar llegint avui».'],
+    },
+  },
+  {
     version: '0.19.1',
     quiet: true,
     notes: {

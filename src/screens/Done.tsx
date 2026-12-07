@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { clearClosedDay } from '../lib/storage'
 import { Icon } from '../components/ui'
 import { cityById, clock, sunTimes } from '../lib/sun'
 import { kindOf } from '../lib/weather'
@@ -73,7 +74,7 @@ export function Done() {
           ) : null}
           <p className="done-opens">{t('done.opens', { hour: settings.openHour })}</p>
         </section>
-        <button className="btn-link light look-back" onClick={() => go()}>
+        <button className="btn-link light look-back" onClick={() => { clearClosedDay(); go() }}>
           {Icon.back}
           {t('done.lookBack')}
         </button>

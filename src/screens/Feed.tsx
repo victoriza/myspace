@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useDayState, useRestoreScroll } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { BottomNav, Icon, TypeTag } from '../components/ui'
@@ -23,18 +24,18 @@ import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motio
 
 export function Feed() {
   const { t, i18n } = useTranslation()
-  const { today, seen, loading, feedChanged, clearFeedChanged, markSeen, settings, weather } = useApp()
+  const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather } = useApp()
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
   // It also takes this open's one moment, so the Novedades card waits (v0.17).
   const [preparing, setPreparing] = useState(() => feedChanged() && claimMoment('preparing'))
   const [revealed, setRevealed] = useState(false)
   useEffect(() => clearFeedChanged(), [clearFeedChanged])
-  const [filter, setFilter] = useState<ContentType | 'all'>('all')
+  const [filter, setFilter] = useDayState<ContentType | 'all'>('feed.filter', 'all', (v) => typeof v === 'string') // v0.20: kept until the end of the day
   // "Already seen" starts folded into one quiet line.
   const [showOld, setShowOld] = useState(false)
   const online = useOnline()
   // Grouping (new vs "seen earlier") uses what was seen when the feed opened,
-  // so cards don't jump around while you scroll and they get marked as seen.
+  // so cards don't jump around while you come back from reading (only opening an item marks it seen).
   // v0.18: the card you just read stays in place for this visit and softens as you come back.
   const [justRead] = useState(() => takeJustOpened())
   const [seenAtOpen] = useState(() => {
@@ -57,6 +58,7 @@ export function Feed() {
   })
 
   const arrive = arriveDay || revealed
+  useRestoreScroll(!!today && !preparing, 'feed')
   const items = useMemo(() => today?.items ?? [], [today])
   const presentTypes = useMemo(() => [...new Set(items.map((i) => i.type))], [items])
   const inFilter = items.filter((i) => filter === 'all' || i.type === filter)
@@ -132,7 +134,7 @@ export function Feed() {
 
       {fresh.length && !preparing ? (
         <div className="feed-listen-row">
-          <FeedListen items={fresh} appLang={i18n.language as 'es'} onHeard={markSeen} />
+          <FeedListen items={fresh} appLang={i18n.language as 'es'} />
         </div>
       ) : null}
 

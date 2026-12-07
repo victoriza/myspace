@@ -162,9 +162,9 @@ const sentenceOf = (s: string) => (endsWithStop(s) ? s.trim() : `${s.trim()}.`)
 /**
  * "Escuchar los titulares de hoy": a calm briefing (title + first sentence) of what's left today, read by the phone.
  * Per item: what it is and who wrote it (in your language), then the title and one line (in the item's language).
- * Videos are announced, not played. An item heard to the end counts as seen, so the day still ends.
+ * Videos are announced, not played. v0.20: hearing a headline doesn't mark it seen — only opening an item does.
  */
-export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; appLang: Lang; onHeard: (id: string) => void }) {
+export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void }) {
   const { t } = useTranslation()
   const [speaker, setSpeaker] = useState<Speaker | null>(null)
   const [state, setState] = useState<SpeakerState | null>(null)
@@ -243,7 +243,7 @@ export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; app
     const sp = new Speaker(parts, pickVoice(all, appLang), loadRate(), all)
     sp.onPartDone = (part) => {
       const item = queue.current[part - 1]
-      if (item) heard.current(item.id)
+      if (item) heard.current?.(item.id)
     }
     sp.subscribe(setState)
     setSpeaker(sp)

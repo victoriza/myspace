@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useDayState, useRestoreScroll } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import { Glyph, MiniLoader, weatherIconFor } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
@@ -17,6 +18,9 @@ import { forecastFor, isWet, kindOf, type DayForecast } from '../lib/weather'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../lib/venues'
 import { go } from '../router'
 import { useApp } from '../state'
+
+/** The day after a YYYY-MM-DD day. */
+const tomorrowOf = (d: string) => { const x = dateOf(d); x.setDate(x.getDate() + 1); return ymd(x) }
 
 const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 
@@ -255,6 +259,8 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     return first
   })
 
+  useRestoreScroll(!!data.week, `${v}/${arg ?? ''}`) // v0.20: back where you were on this page today
+
   if (!hasCityTab(data.city)) {
     return (
       <div className="screen with-nav">
@@ -301,7 +307,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
       <div className="screen with-nav city">
         <Header title={v === 'sala' ? venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas') : t(`cityTab.views.${v}`)} onBack={() => (v === 'sala' ? go('city', 'salas') : v === 'salas' ? go('city', 'musica') : go('city'))} />
         {v !== 'sala' ? <p className="city-sub">{t(`cityTab.viewsIntro.${v}`)}</p> : null}
-        {v !== 'comer' && v !== 'salas' && v !== 'sala' ? <Chips view={v} /> : null}
+        {v !== 'comer' && v !== 'musica' && v !== 'salas' && v !== 'sala' ? <Chips view={v} /> : null}
         <main className="city-main">{body}</main>
         <BottomNav active="city" />
       </div>
@@ -340,7 +346,8 @@ type Fmt = ReturnType<typeof useFormats>
 
 function TodayBadge({ day, today }: { day: string; today: string }) {
   const { t } = useTranslation()
-  return day === today ? <span className="city-badge today">{t('cityTab.today')}</span> : null
+  if (day === today) return <span className="city-badge today">{t('cityTab.today')}</span>
+  return day === tomorrowOf(today) ? <span className="city-badge">{t('cityTab.tomorrow')}</span> : null // v0.20
 }
 
 function Failed({ week }: { week: CityWeek }) {
@@ -582,7 +589,7 @@ function FilmMeta({ film }: { film: Film }) {
 
 function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
-  const [day, setDay] = useState(days[0])
+  const [day, setDay] = useDayState('city.cine.day', days[0], (x) => days.includes(x as string)) // v0.20
   const cinemas = CINEMAS[data.city!] ?? []
   const cycles = useMemo(() => {
     const m = new Map<string, { name: string; first: string; last: string; film: Film }>()
@@ -799,27 +806,36 @@ function liveRows(week: CityWeek, days: string[], city: string, lang: Lang): Liv
   return rows
 }
 
-function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean }) {
+function LiveRowView({ r, data, starred, toSource, compact, longHint = true }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean; compact?: boolean; longHint?: boolean }) {
   const { t } = useTranslation()
-  const extra = (
+  // v0.20: the place line says where it is ("Soda Acústic · Gràcia"); Tonight's rows stay short (place · price).
+  const where = [r.place, r.venue && !r.venue.pending ? r.venue.barrio : ''].filter(Boolean).join(' · ')
+  const note = r.regular ? t(longHint ? 'cityTab.live.regularHint' : 'cityTab.live.regularShort') : (r.sources ?? []).map((s) => t('cityTab.live.via', { source: t(`cityTab.live.sources.${s}`) })).join(' · ')
+  const extra = compact ? (
+    <span className="live-meta">
+      {starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : null}
+      <span>{[r.free ? t('cityTab.free') : r.price, r.regular ? t('cityTab.live.regularShort') : note].filter(Boolean).join(' · ')}</span>
+    </span>
+  ) : (
     <span className="live-meta">
       {r.genres.slice(0, 1).map((g) => <span key={g} className="live-tag">{t(`cityTab.live.genres.${g}`)}</span>)}
       {r.venue?.small ? <span className="live-tag small">{t('cityTab.live.small')}</span> : null}
       {r.free ? <span className="live-tag free">{t('cityTab.free')}</span> : null}
       {starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : null}
-      <span>{r.regular ? t('cityTab.live.regularHint') : (r.sources ?? []).map((s) => t('cityTab.live.via', { source: t(`cityTab.live.sources.${s}`) })).join(' · ')}{r.price ? ` · ${r.price}` : ''}</span>
+      <span>{note}{r.price ? ` · ${r.price}` : ''}</span>
     </span>
   )
   // In the lists a row opens its room; on the room's own page it opens the source's page.
   const href = !toSource && r.venue ? `#/city/sala/${r.venue.id}` : r.url
-  return <Row kind="musica" when={r.time ?? ''} title={r.title} place={r.place} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
+  return <Row kind="musica" when={r.time ?? ''} title={r.title} place={where} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
 }
 
 function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
-  const [genre, setGenre] = useState<Genre | 'all'>('all')
-  const [freeOnly, setFreeOnly] = useState(false)
-  const [smallOnly, setSmallOnly] = useState(false)
+  // v0.20: the chips stay as you left them until the end of the day; small rooms first by default (the page's point).
+  const [genre, setGenre] = useDayState<Genre | 'all'>('city.music.genre', 'all', (x) => x === 'all' || GENRES.includes(x as Genre))
+  const [freeOnly, setFreeOnly] = useDayState('city.music.free', false, (x) => typeof x === 'boolean')
+  const [smallOnly, setSmallOnly] = useDayState('city.music.small', true, (x) => typeof x === 'boolean')
   const { starred } = useStarred()
   const all = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
   const rows = all
@@ -829,6 +845,7 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
     .sort((a, b) => a.day.localeCompare(b.day) || Number(starred.includes(b.venue?.id ?? '')) - Number(starred.includes(a.venue?.id ?? '')) || (a.time ?? '99').localeCompare(b.time ?? '99'))
   const tonight = rows.filter((r) => r.day === data.today && (!r.time || r.time >= '18:00'))
   const rest = rows.filter((r) => !tonight.includes(r))
+  const firstRegular = rest.find((r) => r.regular)
   const genreVenues = genre === 'all' ? [] : venuesFor(data.city).filter((v) => v.genres.includes(genre) && !v.pending)
   return (
     <div className="city-stack">
@@ -847,24 +864,25 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
       {freeOnly ? <p className="city-note">{t('cityTab.freeHelp')}</p> : null}
       {week.failed.includes('concerts') ? <p className="city-note">{t('cityTab.partly', { list: t('cityTab.sources.concerts') })}</p> : null}
 
-      {tonight.length ? (
-        <section className="live-tonight" aria-labelledby="live-tonight">
-          <h2 id="live-tonight"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>{t('cityTab.live.tonight')}</h2>
-          <p className="live-tonight-sub">{t('cityTab.live.tonightSub', { day: f.dayLong(data.today), count: tonight.length })}</p>
-          <ul className="city-rows-list">{tonight.map((r) => <LiveRowView key={r.key} r={r} data={data} starred={starred.includes(r.venue?.id ?? '')} />)}</ul>
-        </section>
-      ) : null}
+      {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
+      <section className="live-tonight" aria-labelledby="live-tonight">
+        <h2 id="live-tonight"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>{t('cityTab.live.tonight')}</h2>
+        <p className="live-tonight-sub">{tonight.length ? t('cityTab.live.tonightSub', { day: f.dayLong(data.today), count: tonight.length }) : t('cityTab.live.tonightNone', { day: f.dayLong(data.today) })}</p>
+        {tonight.length ? <ul className="city-rows-list">{tonight.map((r) => <LiveRowView key={r.key} r={r} data={data} compact starred={starred.includes(r.venue?.id ?? '')} />)}</ul> : null}
+      </section>
 
+      {rest.length ? <h2 className="city-h3 live-week-title">{t('cityTab.live.weekTitle')}</h2> : null}
       {days.map((day) => {
         const list = rest.filter((r) => r.day === day)
+        const label = day === data.today ? t('cityTab.live.todayDay', { day: f.day(day) }) : day === tomorrowOf(data.today) ? t('cityTab.live.tomorrowDay', { day: f.day(day) }) : f.day(day)
         return list.length ? (
-          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)}>
-            {list.map((r) => <LiveRowView key={r.key} r={r} data={data} starred={starred.includes(r.venue?.id ?? '')} />)}
+          <DayBlock key={day} label={label} fc={forecastFor(data.weather, day)}>
+            {list.map((r) => <LiveRowView key={r.key} r={r} data={data} longHint={r === firstRegular} starred={starred.includes(r.venue?.id ?? '')} />)}
           </DayBlock>
         ) : null
       })}
 
-      {!rows.length ? (
+      {!rest.length ? (
         genre !== 'all' ? (
           <p className="city-empty">
             {t('cityTab.live.emptyGenre', { genre: t(`cityTab.live.genres.${genre}`) })}{' '}
@@ -919,7 +937,7 @@ function StarButton({ venue, on, onToggle }: { venue: Venue; on: boolean; onTogg
 function VenuesView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
   const { starred, toggle } = useStarred()
-  const [genre, setGenre] = useState<'all' | 'jazz' | 'rock'>('all')
+  const [genre, setGenre] = useDayState<'all' | 'jazz' | 'rock'>('city.salas.group', 'all', (x) => x === 'all' || x === 'jazz' || x === 'rock')
   const rows = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
   const venues = venuesFor(data.city).filter((v) => genre === 'all' || v.group === genre)
   const next = (v: Venue) => rows.filter((r) => r.venue?.id === v.id && !r.regular).sort((a, b) => (a.day + (a.time ?? '99')).localeCompare(b.day + (b.time ?? '99')))[0]

@@ -624,6 +624,8 @@ h1[tabindex='-1']:focus { outline: none; }
 .share-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .share-note:empty { display: none; }
 .feed-end { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 8px; }
+/* v0.20: "Terminar por hoy" sits well clear of the tab bar, so a tab tap can't land on it. */
+.feed-end { margin-bottom: 88px; }
 .finish-link { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); color: var(--ink-2); }
 .sky-home.sky-dark .finish-link { color: #c9d1ea; text-decoration-color: rgba(255,255,255,.3); }
 a.more-row { color: inherit; text-decoration: none; }
@@ -1121,3 +1123,7 @@ button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-
 .live-regular li:first-child { border-top: 0; }
 .live-regular strong { color: var(--navy); font-variant-numeric: tabular-nums; }
 :root[data-theme='night'] .live-regular strong { color: #f4c860; }
+
+/* v0.20 — Música: "Los próximos días" under Tonight; Tonight's rows are short (no tags). */
+.live-week-title { margin: 14px 4px 0; font-family: "Source Serif 4 Variable", Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.live-tonight .live-meta { gap: 6px; }

@@ -1127,3 +1127,8 @@ button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-
 /* v0.20 — Música: "Los próximos días" under Tonight; Tonight's rows are short (no tags). */
 .live-week-title { margin: 14px 4px 0; font-family: "Source Serif 4 Variable", Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .live-tonight .live-meta { gap: 6px; }
+
+/* v0.20.1 — the 12 px slide-in of sub-pages must never make the page wider than the screen: on Android, Chrome
+   widened the layout once and the tab bar's labels ended up below the screen (seen on Ciudad's sub-pages). */
+html, body { overflow-x: clip; }
+.page { overflow-x: clip; }

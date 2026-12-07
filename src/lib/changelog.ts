@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.20.1',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: en algunos Android, en las páginas de Ciudad (y de Tú) la barra de pestañas quedaba medio cortada abajo.'],
+      en: ['Fixed: on some Android phones, the tab bar was half cut off at the bottom on City’s (and You’s) pages.'],
+      ca: ['Arreglat: en alguns Android, a les pàgines de Ciutat (i de Tu) la barra de pestanyes quedava mig tallada a baix.'],
+    },
+  },
+  {
     version: '0.20.0',
     notes: {
       es: ['Cada pestaña se queda como la dejaste hasta el final del día: el chip del Feed, la página de Ciudad, el día del cine, los filtros de música y dónde ibas. Toca la pestaña en la que estás para volver a su inicio.', 'Música en directo, más clara: «Esta noche» siempre arriba, luego «Mañana» y los próximos días; salas pequeñas primero.', 'Solo cuenta como visto lo que abres (escuchar los titulares ya no lo marca). «Terminar por hoy» queda lejos de las pestañas, y en «Hecho por hoy» puedes «Seguir leyendo hoy».'],

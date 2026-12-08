@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.23.0',
+    notes: {
+      es: ['Más acogedor: las pantallas se asientan con calma, los días de Ciudad se abren en su sitio y lo guardado se vuelve dorado.', 'Al bajar, el título queda en una barra fina y las nubes van más despacio que la página. Pájaros al amanecer, una estrella fugaz de noche y luces en el mar al terminar el día.', 'Un papel cálido de fondo, tarjetas más suaves y esperas con calma en vez de un círculo que gira.'],
+      en: ['Cosier: screens settle in calmly, City’s days open in place and what you save turns gold.', 'As you scroll, the title stays in a slim bar and the clouds move slower than the page. Birds at dawn, a shooting star at night and lights on the sea when the day is done.', 'A warm paper background, softer cards and calm waiting instead of a spinning circle.'],
+      ca: ['Més acollidor: les pantalles s’assenten amb calma, els dies de Ciutat s’obren al seu lloc i el que guardes es torna daurat.', 'En baixar, el títol queda en una barra fina i els núvols van més a poc a poc que la pàgina. Ocells a l’alba, una estrella fugaç de nit i llums al mar en acabar el dia.', 'Un paper càlid de fons, targetes més suaus i esperes amb calma en lloc d’un cercle que gira.'],
+    },
+  },
+  {
     version: '0.22.0',
     notes: {
       es: ['Ciudad, con más calma: tres planes hoy y dos mañana; el resto de días es una línea que se abre al tocarla.', 'En Música en directo, «Esta noche» enseña tres como mucho, y las agendas de fuera son tres para empezar (cambian con el estilo que elijas).', 'Primero va lo que has guardado y tus salas, luego lo que solo pasa una vez; todo lo demás sigue ahí con «Ver más».'],

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { firstInVisit, reducedMotion } from '../lib/motion'
 import { useDayState, useRestoreScroll } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -9,7 +10,7 @@ import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
 import { Greeting, LivingLogo, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
-import { SkyBackdrop, useSkyScene } from '../components/Sky'
+import { SkyBackdrop, pickSkyMoment, useSkyScene } from '../components/Sky'
 import { skyColorAt, skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
 import { estimateMinutes, totalMinutes } from '../lib/feed'
@@ -43,19 +44,8 @@ export function Feed() {
     if (justRead) delete s[justRead]
     return s
   })
-  // Cards rise in gently on the first open of the day (and after the "preparing" scene).
-  const [arriveDay] = useState(() => {
-    const day = today?.day
-    if (!day) return false
-    let last: string | null = null
-    try {
-      last = localStorage.getItem('sf.arrived.v1')
-      localStorage.setItem('sf.arrived.v1', day)
-    } catch {
-      /* private mode */
-    }
-    return last !== day
-  })
+  // v0.23: cards rise in gently on the first open of the Feed in each visit (and after the "preparing" scene).
+  const [arriveDay] = useState(() => !!today?.day && firstInVisit('feed'))
 
   const arrive = arriveDay || revealed
   useRestoreScroll(!!today && !preparing, 'feed')
@@ -75,6 +65,8 @@ export function Feed() {
     return () => clearInterval(id)
   }, [])
   const scene = useSkyScene(horizon, now)
+  // v0.23: birds at dawn or a shooting star at night, at most once a day each.
+  const [moment] = useState(() => pickSkyMoment(scene, new Date(), reducedMotion()))
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
   useEffect(() => {
     try {
@@ -96,7 +88,7 @@ export function Feed() {
 
   return (
     <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${scene.darkGround ? ' sky-dark' : ''}`} style={skyVars}>
-      <SkyBackdrop scene={scene} horizon={horizon} />
+      <SkyBackdrop scene={scene} horizon={horizon} moment={moment} />
       <header ref={heroRef} className="sky-hero">
       <div className="feed-header">
         <div className="brand">

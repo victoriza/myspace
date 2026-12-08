@@ -51,6 +51,8 @@ export function Done() {
       <div className="done-sea" aria-hidden="true">
         <svg className="wave w1" viewBox="0 0 780 60" preserveAspectRatio="none"><path d="M0 30 Q 48.75 14 97.5 30 T 195 30 T 292.5 30 T 390 30 T 487.5 30 T 585 30 T 682.5 30 T 780 30 V60 H0 Z" fill="#5A4F7E" /></svg>
         <svg className="wave w2" viewBox="0 0 780 60" preserveAspectRatio="none"><path d="M0 30 Q 65 16 130 30 T 260 30 T 390 30 T 520 30 T 650 30 T 780 30 V60 H0 Z" fill="#433F6E" /></svg>
+        {/* v0.23: once the sun is down, a few city lights reflect in the sea. */}
+        <div className="done-lights">{[18, 41, 63, 82].map((x, i) => <span key={x} style={{ left: `${x}%`, animationDelay: `${8.4 + i * 0.6}s` }} />)}</div>
         <div className="done-reflection">{REFLECTION.map((w, i) => <span key={i} style={{ width: w, animationDelay: `${4.2 + i * 0.3}s` }} />)}</div>
       </div>
       <main className="done-text">

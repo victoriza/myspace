@@ -44,12 +44,12 @@ function backUp() {
 export function Header({ title, onBack = backUp, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <SkyStrip height={100}>
+    <SkyStrip height={100} bar={{ title, onBack, backLabel: t('nav.back') }}>
       <header className="sub-header on-strip">
         <button className="icon-btn" aria-label={t('nav.back')} onClick={onBack}>
           {Icon.back}
         </button>
-        <h1>{title}</h1>
+        <h1 className="vt-title">{title}</h1>
         {right ? <div className="sub-header-right">{right}</div> : null}
       </header>
     </SkyStrip>

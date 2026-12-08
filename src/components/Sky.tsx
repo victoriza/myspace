@@ -104,13 +104,63 @@ function Waves({ top, scene }: { top: number; scene: SkyScene }) {
  * Gradient sky, sun or moon (in its real phase), stars at night, slow clouds by day, the city's weather,
  * drifting waves on the horizon, and a "sea" that fades into the page colour.
  */
-export function SkyBackdrop({ scene, horizon }: { scene: SkyScene; horizon: number }) {
+/**
+ * v0.23 — a small moment on the home sky, at most once a day each: two birds crossing the dawn sky, or one
+ * shooting star at night (only when the stars show). Saved on the phone (`sf.skymoment.v1`).
+ */
+export type SkyMoment = 'birds' | 'star' | null
+export function pickSkyMoment(scene: SkyScene, now: Date, reduce: boolean): SkyMoment {
+  if (reduce) return null
+  const day = now.toDateString()
+  const h = now.getHours() + now.getMinutes() / 60
+  let seen: { birds?: string; star?: string } = {}
+  try {
+    seen = JSON.parse(localStorage.getItem('sf.skymoment.v1') ?? '{}') ?? {}
+  } catch {
+    seen = {}
+  }
+  let m: SkyMoment = null
+  if (scene.sun && h >= 6 && h < 10.5 && scene.weather.rain < 0.3 && seen.birds !== day) m = 'birds'
+  else if (scene.stars > 0.4 && seen.star !== day) m = 'star'
+  if (m) {
+    try {
+      localStorage.setItem('sf.skymoment.v1', JSON.stringify({ ...seen, [m]: day }))
+    } catch {
+      /* private mode */
+    }
+  }
+  return m
+}
+
+function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) {
+  if (moment === 'birds')
+    return (
+      <svg className="sky-birds" width="60" height="26" viewBox="0 0 60 26" aria-hidden="true">
+        <g fill="none" stroke={dark ? '#E8ECF6' : '#3B4A6B'} strokeWidth="1.6" strokeLinecap="round">
+          <path className="sky-bird a" d="M4 10 q6 -6 12 0 q6 -6 12 0" />
+          <path className="sky-bird b" d="M30 20 q5 -5 10 0 q5 -5 10 0" />
+        </g>
+      </svg>
+    )
+  if (moment === 'star')
+    return (
+      <svg className="sky-shoot" width="90" height="40" viewBox="0 0 90 40" aria-hidden="true">
+        <defs><linearGradient id="sf-tail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+        <path d="M86 4 L20 32" stroke="url(#sf-tail)" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="86" cy="4" r="1.8" fill="#fff" />
+      </svg>
+    )
+  return null
+}
+
+export function SkyBackdrop({ scene, horizon, moment = null }: { scene: SkyScene; horizon: number; moment?: SkyMoment }) {
   const L = scene.look
   const skyH = horizon + 20
   return (
     <div className="sky-backdrop" aria-hidden="true">
       <div className="sky-top" style={{ height: skyH }}>
         <SkyLayers scene={scene} height={skyH} />
+        <SkyMomentLayer moment={moment} dark={scene.lightText} />
       </div>
       <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${L.sea} 0px, ${mix(L.sea, L.ground, 0.5)} 90px, ${L.ground} 260px)` }} />
       <Waves top={horizon} scene={scene} />
@@ -158,7 +208,11 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
   )
 }
 
-export function SkyStrip({ height, children, className = '', skyline = false }: { height: number; children?: ReactNode; className?: string; skyline?: boolean }) {
+/**
+ * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
+ * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
+ */
+export function SkyStrip({ height, children, className = '', skyline = false, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; skyline?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
   const now = useNow()
   const scene = useSkyScene(height - 18, now)
   const ink = skyText(scene, height - 18)
@@ -170,10 +224,20 @@ export function SkyStrip({ height, children, className = '', skyline = false }: 
         <SkyLayers scene={scene} height={height} />
         {/* A soft veil behind the lines lower in the strip, where clouds, rain or dusk can lighten the sky. */}
         <div className="sky-strip-veil" />
-        {skyline ? <Skyline ink={ink.light ? mix(scene.look.sky[0], '#000000', 0.35) : mix(scene.look.sky[3], '#4A5A70', 0.35)} windows={ink.light} /> : null}
+        {skyline ? <Skyline ink={ink.light ? mix(scene.look.sky[0], '#000000', 0.35) : mix(scene.look.sky[3], '#4A5A70', 0.35)} windows={ink.light || windowsOn} /> : null}
         <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>
       </div>
       <div className="sky-strip-content">{children}</div>
+      {bar ? (
+        <div className="strip-bar">
+          {bar.onBack ? (
+            <button className="icon-btn strip-bar-back" aria-label={bar.backLabel} onClick={bar.onBack}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+          ) : null}
+          <span className="strip-bar-title">{bar.title}</span>
+        </div>
+      ) : null}
     </div>
   )
 }

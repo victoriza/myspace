@@ -198,6 +198,7 @@ export const ca: typeof es = {
       sourcesLine: 'Concerts de',
     },
     title: 'Què fer',
+    waiting: 'Mirant què hi ha aquesta setmana…',
     noCity: 'Tria la teva ciutat a Tu → La teva ciutat per veure què fer a prop. De moment, Barcelona.',
     pickCity: 'Triar ciutat',
     changeCity: 'canviar de ciutat',

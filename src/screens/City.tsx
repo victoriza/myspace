@@ -1,8 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { firstInVisit, navigateToTitle } from '../lib/motion'
 import { useDayState, useRestoreScroll } from '../lib/remember'
 import { CAP_TONIGHT, capFor, pickCalm, rank, type Candidate } from '../lib/calm'
 import { useTranslation } from 'react-i18next'
-import { Glyph, MiniLoader, weatherIconFor } from '../components/Cosy'
+import { Glyph, MiniLoader, WaitCards, weatherIconFor } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
 import { useOnline } from '../components/bits'
 import { BottomNav, Header, Icon, Segmented } from '../components/ui'
@@ -141,7 +142,6 @@ function SaveButton({ saved, title, onClick }: { saved: boolean; title: string; 
 }
 
 /** v0.18: the week's day blocks come in one by one only the first time Ciudad opens in a visit. */
-let cityShown = false
 
 function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string }) {
   const { t } = useTranslation()
@@ -206,7 +206,13 @@ function Chips({ view }: { view: View }) {
   return (
     <nav className="chips city-chips" aria-label={t('cityTab.chips.label')}>
       {chips.map((c) => (
-        <a key={c.id} href={c.id ? `#/city/${c.id}` : '#/city'} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}>{c.label}</a>
+        <a key={c.id} href={c.id ? `#/city/${c.id}` : '#/city'} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
+          onClick={(e) => {
+            // v0.23: the chip grows into the page's title.
+            if (!c.id || view === c.id || e.metaKey || e.ctrlKey) return
+            e.preventDefault()
+            navigateToTitle(`#/city/${c.id}`, e.currentTarget)
+          }}>{c.label}</a>
       ))}
     </nav>
   )
@@ -254,11 +260,8 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const cityName = cityById(data.city)?.name ?? ''
   const v = (['', 'finde', 'cine', 'musica', 'expos', 'comer', 'film', 'salas', 'sala'].includes(view) ? view : '') as View
   const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
-  const [firstOpen] = useState(() => {
-    const first = !cityShown && !!data.week
-    if (data.week) cityShown = true
-    return first
-  })
+  // v0.23: each Ciudad page settles in once per visit.
+  const [firstOpen] = useState(() => !!data.week && firstInVisit(`city/${v}`))
 
   useRestoreScroll(!!data.week, `${v}/${arg ?? ''}`) // v0.20: back where you were on this page today
 
@@ -278,7 +281,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const week = data.week
   const days = windowDays(week?.from ?? data.today)
   const body = (() => {
-    if (!week) return data.loading || !data.failed ? <MiniLoader /> : <p className="muted city-empty">{t('cityTab.failed')}</p>
+    if (!week) return data.loading || !data.failed ? <WaitCards text={t('cityTab.waiting')} /> : <p className="muted city-empty">{t('cityTab.failed')}</p>
     switch (v) {
       case 'cine':
         return <CinemaView week={week} data={data} f={f} days={days} />
@@ -317,7 +320,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const r = f.range(days[0], days[days.length - 1])
   return (
     <div className="screen with-nav city">
-      <SkyStrip height={236} skyline className="with-skyline">
+      <SkyStrip height={236} skyline windowsOn={!data.week} className="with-skyline" bar={{ title: t('cityTab.title') }}>
       <header className="city-hero on-strip">
         <button className="city-place" onClick={() => go('you', 'city')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
         <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
@@ -423,8 +426,10 @@ function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle }: { label
   const showAll = open || items.length <= cap
   const shown = showAll ? all : pickCalm(items, cap)
   const hidden = items.length - shown.length
+  // v0.23: a folded day unfolds in place; "Ver más" lets its rows come in one by one.
+  const motion = open ? (cap === 0 ? ' calm-unfold' : ' calm-more-open') : ''
   return (
-    <section className="card city-day">
+    <section className={`card city-day${motion}`}>
       <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
       <ul className="city-rows-list">{shown.map((i) => items[i].node)}</ul>
       {hidden > 0 ? (
@@ -925,6 +930,9 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
 
       {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
       <section className="live-tonight" aria-labelledby="live-tonight">
+        {new Date().getHours() >= 18 ? (
+          <svg className="tonight-stars" width="80" height="30" viewBox="0 0 80 30" aria-hidden="true"><g fill="#F4C860"><circle cx="10" cy="20" r="1.8" /><circle cx="30" cy="8" r="1.4" /><circle cx="52" cy="18" r="2" /><circle cx="72" cy="6" r="1.4" /></g></svg>
+        ) : null}
         <h2 id="live-tonight"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>{t('cityTab.live.tonight')}</h2>
         <p className="live-tonight-sub">{tonight.length ? t('cityTab.live.tonightSub', { day: f.dayLong(data.today), count: tonight.length }) : t('cityTab.live.tonightNone', { day: f.dayLong(data.today) })}</p>
         {tonight.length ? <ul className="city-rows-list">{(tonightOpen ? pickCalm(tonightItems, tonightItems.length) : pickCalm(tonightItems, CAP_TONIGHT)).map((i) => tonightItems[i].node)}</ul> : null}

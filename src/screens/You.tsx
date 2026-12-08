@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { firstInVisit } from '../lib/motion'
 import { useTranslation } from 'react-i18next'
 import { SkyStrip } from '../components/Sky'
 import { BottomNav, Icon, Segmented } from '../components/ui'
@@ -85,15 +86,16 @@ export function You() {
   const city = cityById(settings.city)
   const interests = INTERESTS.filter((i) => !(settings.topicsOff ?? []).includes(i)).length
 
+  const [settle] = useState(() => firstInVisit('you'))
   return (
     <div className="screen with-nav">
-      <SkyStrip height={136}>
+      <SkyStrip height={136} bar={{ title: t('you.title') }}>
         <header className="top-header on-strip">
           <h1>{t('you.title')}</h1>
           <p className="small strip-sub">{t('you.subtitle')}</p>
         </header>
       </SkyStrip>
-      <main className="stack">
+      <main className={`stack${settle ? ' settle' : ''}`}>
         <h2 className="section-label">{t('you.yours')}</h2>
         <div className="card list">
           <Row icon={G.feed} title={t('you.feed')} hint={t('you.feedHint', { minutes: settings.minutesPerDay, interests, sources: settings.enabledSources.length })} onClick={() => go('you', 'feed')} />

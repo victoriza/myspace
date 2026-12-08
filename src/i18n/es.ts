@@ -196,6 +196,7 @@ export const es = {
       sourcesLine: 'Conciertos de',
     },
     title: 'Qué hacer',
+    waiting: 'Mirando qué hay esta semana…',
     noCity: 'Elige tu ciudad en Tú → Tu ciudad para ver qué hacer cerca. Por ahora, Barcelona.',
     pickCity: 'Elegir ciudad',
     changeCity: 'cambiar de ciudad',

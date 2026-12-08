@@ -85,6 +85,24 @@ export function Greeting({ place, icon = 'pin' }: { place?: string; icon?: Place
 }
 
 /** Small sun-over-waves strip shown while the feed refreshes in the background. */
+/** v0.23 — waiting that feels like waiting: placeholder cards with one slow, warm light passing over them. */
+export function WaitCards({ text, count = 3 }: { text: string; count?: number }) {
+  return (
+    <div role="status" aria-live="polite">
+      <p className="wait-text">{text}</p>
+      <div className="wait-cards" aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="wait-card">
+            <div className="wait-bar" style={{ width: '30%' }} />
+            <div className="wait-bar big" style={{ width: `${[72, 58, 80][i % 3]}%` }} />
+            <div className="wait-bar big" style={{ width: `${[52, 40, 62][i % 3]}%` }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function MiniLoader() {
   const { t } = useTranslation()
   const messages = t('loading.messages', { returnObjects: true }) as string[]

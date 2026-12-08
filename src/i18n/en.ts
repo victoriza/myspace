@@ -198,6 +198,7 @@ export const en: typeof es = {
       sourcesLine: 'Gigs from',
     },
     title: 'What’s on',
+    waiting: 'Looking at what’s on this week…',
     noCity: 'Pick your city in You → Your city to see what’s on nearby. For now, Barcelona.',
     pickCity: 'Pick a city',
     changeCity: 'change city',

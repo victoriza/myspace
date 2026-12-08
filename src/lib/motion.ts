@@ -62,3 +62,42 @@ export function tabFrom(current: number): number | null {
   lastTab = current
   return from === current ? null : from
 }
+
+/* ------------------------------------------------------------------ v0.23: screens settle in, once per visit */
+
+const settled = new Set<string>()
+
+/** True the first time a screen is shown in this visit (the app being opened); later visits to it show it at once. */
+export function firstInVisit(screen: string): boolean {
+  if (settled.has(screen)) return false
+  settled.add(screen)
+  return true
+}
+
+/**
+ * v0.23: a chip that opens a page grows into that page's title (View Transitions, where the browser has them).
+ * The chip gets `sf-title`, the new page's h1 `.vt-title`.
+ */
+export function navigateToTitle(href: string, chip: HTMLElement | null) {
+  const d = document as VTDocument
+  if (!d.startViewTransition || reducedMotion() || !chip) {
+    window.location.hash = href.replace(/^#/, '')
+    return
+  }
+  chip.style.setProperty('view-transition-name', 'sf-title')
+  const vt = d.startViewTransition(
+    () =>
+      new Promise<void>((resolve) => {
+        let done = false
+        const finish = () => {
+          if (done) return
+          done = true
+          resolve()
+        }
+        window.addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(finish)), { once: true })
+        window.location.hash = href.replace(/^#/, '')
+        setTimeout(finish, 350)
+      }),
+  )
+  vt.finished.finally(() => chip.style.removeProperty('view-transition-name')).catch(() => {})
+}

@@ -3,6 +3,8 @@ import type { SkyScene } from '../lib/sky'
 import { luminance, mix, sceneAt, skyText } from '../lib/sky'
 import { layersOf, moonPath } from '../lib/weather'
 import { useApp } from '../state'
+import { festaAt, hasFireworks, type Festa } from '../lib/festes'
+import { meteorsTonight } from '../lib/skyevents-light'
 
 const STARS: [number, number, number, number][] = [
   [9, 40, 3, 0], [24, 96, 2, 1.2], [38, 28, 3, 2.1], [54, 70, 2, 0.6], [67, 22, 3, 1.8], [12, 150, 2, 2.6], [31, 170, 2, 0.9], [59, 140, 2.5, 1.5], [94, 120, 2, 0.3], [90, 180, 2, 2.2], [46, 118, 2, 3], [72, 96, 2, 1.1],
@@ -108,19 +110,23 @@ function Waves({ top, scene }: { top: number; scene: SkyScene }) {
  * v0.23 — a small moment on the home sky, at most once a day each: two birds crossing the dawn sky, or one
  * shooting star at night (only when the stars show). Saved on the phone (`sf.skymoment.v1`).
  */
-export type SkyMoment = 'birds' | 'star' | null
-export function pickSkyMoment(scene: SkyScene, now: Date, reduce: boolean): SkyMoment {
+export type SkyMoment = 'birds' | 'star' | 'meteors' | 'fireworks' | null
+export function pickSkyMoment(scene: SkyScene, now: Date, reduce: boolean, city?: string): SkyMoment {
   if (reduce) return null
   const day = now.toDateString()
   const h = now.getHours() + now.getMinutes() / 60
-  let seen: { birds?: string; star?: string } = {}
+  let seen: { birds?: string; star?: string; meteors?: string; fireworks?: string } = {}
   try {
     seen = JSON.parse(localStorage.getItem('sf.skymoment.v1') ?? '{}') ?? {}
   } catch {
     seen = {}
   }
   let m: SkyMoment = null
-  if (scene.sun && h >= 6 && h < 10.5 && scene.weather.rain < 0.3 && seen.birds !== day) m = 'birds'
+  const dark = scene.stars > 0.4 || (scene.lightText && !scene.sun)
+  // v0.24: a festa's fireworks (Sant Joan, La Mercè, Cap d'Any) and a meteor shower's peak night come first.
+  if (dark && hasFireworks(festaAt(now, city)) && seen.fireworks !== day) m = 'fireworks'
+  else if (scene.stars > 0.4 && meteorsTonight(now) && seen.meteors !== day) m = 'meteors'
+  else if (scene.sun && h >= 6 && h < 10.5 && scene.weather.rain < 0.3 && seen.birds !== day) m = 'birds'
   else if (scene.stars > 0.4 && seen.star !== day) m = 'star'
   if (m) {
     try {
@@ -132,6 +138,41 @@ export function pickSkyMoment(scene: SkyScene, now: Date, reduce: boolean): SkyM
   return m
 }
 
+/** v0.24 — fireworks: [left %, top px, colour, delay s]; each bursts once and fades. */
+// Over the sea side of the sky (right), away from the greeting's text.
+const FIREWORKS: [number, number, string, number][] = [[66, 30, '#F6C35A', 0.4], [80, 64, '#F4A3B8', 1.6], [58, 86, '#A8D8F0', 2.8], [76, 14, '#F6C35A', 4], [64, 58, '#F4A3B8', 5.2], [82, 100, '#FFF1C9', 6.4]]
+
+/**
+ * v0.24 — what a festa leaves on the sky (static, it settles once): Nadal's string of warm lights across the evening
+ * sky, Reis' three stars in the east, Sant Joan's bonfire glow on the horizon. Only with Barcelona as the city.
+ */
+export function FestaLayer({ festa, scene, height }: { festa: Festa | null; scene: SkyScene; height: number }) {
+  const dark = scene.lightText || !scene.sun
+  if (festa === 'nadal' && dark)
+    return (
+      <svg className="festa-lights" viewBox="0 0 390 26" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-5 2 Q 97 20 195 6 T 395 4" fill="none" stroke="rgba(243,230,190,0.28)" strokeWidth="1" />
+        {LIGHTS.map(([x, y, c], i) => <circle key={i} className="festa-bulb" cx={x} cy={y} r="2.6" fill={c} style={{ animationDelay: `${0.5 + i * 0.18}s` }} />)}
+      </svg>
+    )
+  if (festa === 'reis' && dark)
+    return (
+      <div className="festa-kings" aria-hidden="true">
+        {[[20, 0.6], [34, 1.4], [48, 2.2]].map(([x, d], i) => <span key={i} style={{ left: `${x}%`, top: Math.min(54 + i * 8, height - 40), animationDelay: `${d}s` }} />)}
+      </div>
+    )
+  if (festa === 'santjoan') return <div className="festa-bonfire" aria-hidden="true" style={{ top: height - 90 }} />
+  return null
+}
+/** Bulbs along the garland: [x, y, colour]. */
+const LIGHTS: [number, number, string][] = Array.from({ length: 16 }, (_, i) => {
+  const x = 6 + i * 25
+  const q = (p0: number, c: number, p1: number, t: number) => (1 - t) ** 2 * p0 + 2 * (1 - t) * t * c + t * t * p1
+  // The garland, high above the title: M-5 2 Q 97 20 195 6 T 395 4 (the second control point mirrors the first: 293, -8).
+  const y = x <= 195 ? q(2, 20, 6, (x + 5) / 200) : q(6, -8, 4, (x - 195) / 200)
+  return [x, Math.round(y + 2.5), ['#F6C35A', '#F4A3B8', '#FFF1C9', '#A8D8F0'][i % 4]]
+})
+
 function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) {
   if (moment === 'birds')
     return (
@@ -141,6 +182,31 @@ function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) 
           <path className="sky-bird b" d="M30 20 q5 -5 10 0 q5 -5 10 0" />
         </g>
       </svg>
+    )
+  if (moment === 'meteors')
+    return (
+      <>
+        {[[0, 0, 0], [1, 22, 3.4], [2, -18, 7.2]].map(([k, dx, delay]) => (
+          <svg key={k} className="sky-shoot meteor" style={{ right: 70 + dx * 3, animationDelay: `${delay}s`, top: 30 + k * 26 }} width="90" height="40" viewBox="0 0 90 40" aria-hidden="true">
+            <path d="M86 4 L20 32" stroke="url(#sf-tail)" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="86" cy="4" r="1.6" fill="#fff" />
+          </svg>
+        ))}
+        <svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="sf-tail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs></svg>
+      </>
+    )
+  if (moment === 'fireworks')
+    return (
+      <div className="sky-fireworks" aria-hidden="true">
+        {FIREWORKS.map(([x, y, c, d], i) => (
+          <svg key={i} className="firework" style={{ left: `${x}%`, top: y, animationDelay: `${d}s` }} width="70" height="70" viewBox="-35 -35 70 70">
+            {Array.from({ length: 12 }, (_, k) => {
+              const a = (k / 12) * Math.PI * 2
+              return <line key={k} x1={Math.cos(a) * 8} y1={Math.sin(a) * 8} x2={Math.cos(a) * 30} y2={Math.sin(a) * 30} stroke={c} strokeWidth="1.6" strokeLinecap="round" />
+            })}
+          </svg>
+        ))}
+      </div>
     )
   if (moment === 'star')
     return (
@@ -153,13 +219,14 @@ function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) 
   return null
 }
 
-export function SkyBackdrop({ scene, horizon, moment = null }: { scene: SkyScene; horizon: number; moment?: SkyMoment }) {
+export function SkyBackdrop({ scene, horizon, moment = null, festa = null }: { scene: SkyScene; horizon: number; moment?: SkyMoment; festa?: Festa | null }) {
   const L = scene.look
   const skyH = horizon + 20
   return (
     <div className="sky-backdrop" aria-hidden="true">
       <div className="sky-top" style={{ height: skyH }}>
         <SkyLayers scene={scene} height={skyH} />
+        <FestaLayer festa={festa} scene={scene} height={skyH} />
         <SkyMomentLayer moment={moment} dark={scene.lightText} />
       </div>
       <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${L.sea} 0px, ${mix(L.sea, L.ground, 0.5)} 90px, ${L.ground} 260px)` }} />

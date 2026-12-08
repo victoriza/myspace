@@ -112,13 +112,26 @@ function beteve(now: number): string {
 }
 
 /** Open-Meteo answers (v0.16 sky weather). 'fail' = an error, 'hang' = never answers. */
-export type WeatherMock = 'clear' | 'overcast' | 'rain' | 'fog' | 'fail' | 'hang'
+export type WeatherMock = 'clear' | 'overcast' | 'rain' | 'fog' | 'fail' | 'hang' | 'sunny'
 const WMO: Record<string, [number, number, number]> = { clear: [0, 5, 6], overcast: [3, 93, 11], rain: [63, 100, 28], fog: [45, 70, 3] }
-export async function mockWeather(page: Page, kind: WeatherMock) {
+/** 'sunny' (v0.24): a clear sky and eight dry, mild days from `now` (Ciudad's sunset spot and weekend walk). */
+export async function mockWeather(page: Page, kind: WeatherMock, now = Date.now()) {
   await page.unroute(/api\.open-meteo\.com/).catch(() => {})
   await page.route(/api\.open-meteo\.com/, async (route) => {
     if (kind === 'fail') return route.fulfill({ status: 500, body: 'error' })
     if (kind === 'hang') return // never answers: the app gives up after 3 s
+    if (kind === 'sunny') {
+      const time = Array.from({ length: 8 }, (_, i) => {
+        const x = new Date(now + i * 86_400_000)
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+      })
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ current: { temperature_2m: 17, weather_code: 0, cloud_cover: 4, wind_speed_10m: 5 }, daily: { time, weather_code: time.map(() => 0), temperature_2m_max: time.map(() => 18), precipitation_probability_max: time.map(() => 0) } }),
+      })
+    }
     const [code, cloud, wind] = WMO[kind]
     return route.fulfill({
       status: 200,

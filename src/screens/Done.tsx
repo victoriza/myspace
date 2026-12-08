@@ -8,6 +8,11 @@ import { hasCityTab, ymd } from '../lib/cityweek'
 import { loadCityPlan, loadCityWeek } from '../lib/storage'
 import { go } from '../router'
 import { useApp } from '../state'
+import { festaDay } from '../lib/festes'
+import { sayingFor } from '../lib/sayings'
+import { Rose } from '../components/Cosy'
+import { SeaSound } from '../components/Sea'
+import { eventText, hhmm, useTonightSky } from '../components/SkySheet'
 
 const STARS: [number, number][] = [[13, 70], [41, 44], [72, 96], [87, 150], [25, 138], [58, 22], [93, 84], [6, 190], [34, 210], [79, 230]]
 const REFLECTION = [124, 96, 140, 72, 110, 58, 86, 44]
@@ -18,8 +23,20 @@ const REFLECTION = [124, 96, 140, 72, 110, 58, 86, 44]
  * the feed opens again. Play-once; "reduce motion" shows the finished scene.
  */
 export function Done() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { settings, weather } = useApp()
+  // v0.24: one line from tonight's sky (an event, else the moon), a saying for the season, the festa of the day.
+  const sky = useTonightSky()
+  const skyLine = (() => {
+    if (!sky) return null
+    if (sky.tonight.length) return eventText(sky.tonight[0], t)
+    const moon = t(`tonight.moon.${sky.moon.name}`)
+    const now = new Date()
+    const rise = sky.moon.rise && sky.moon.rise > now && sky.moon.rise.getDate() === now.getDate() ? sky.moon.rise : null
+    return rise ? `${moon} · ${t('tonight.moonRise', { time: hhmm(rise), context: rise.getHours() === 1 ? 'h1' : undefined })}` : `${moon} · ${t('tonight.lit', { n: sky.moon.lit })}`
+  })()
+  const saying = sayingFor(new Date(), i18n.language as 'es')
+  const festa = festaDay(new Date(), settings.city)
   const city = cityById(settings.city)
   const tomorrow = new Date(Date.now() + 86400000)
   const rise = city ? sunTimes(tomorrow, city.lat, city.lon)?.rise : undefined
@@ -55,15 +72,29 @@ export function Done() {
         <div className="done-lights">{[18, 41, 63, 82].map((x, i) => <span key={x} style={{ left: `${x}%`, animationDelay: `${8.4 + i * 0.6}s` }} />)}</div>
         <div className="done-reflection">{REFLECTION.map((w, i) => <span key={i} style={{ width: w, animationDelay: `${4.2 + i * 0.3}s` }} />)}</div>
       </div>
+      <SeaSound enabled={settings.seaDone === true} className="done-sea-btn" />
       <main className="done-text">
         <h1>{t('done.title')}</h1>
         <p>{t('done.text')}</p>
+        {festa ? <p className="done-festa">{festa === 'santjordi' ? <Rose size={22} /> : null}{t(`festa.${festa}`)}</p> : null}
+        {saying ? (
+          <figure className="done-saying">
+            <blockquote lang={saying.lang}>{saying.text}</blockquote>
+            <figcaption>{saying.translated ? t('done.sayingTranslated') : t('done.saying')}</figcaption>
+          </figure>
+        ) : null}
       </main>
       <div className="done-bottom">
         {tonight ? (
           <p className="done-tonight">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
             <span><strong>{t(`done.tonight.${tonight.kind}`, { context: ctx })}</strong> {[tonight.time, tonight.title].filter(Boolean).join(' · ')}{tonight.place ? ` — ${tonight.place}` : ''}</span>
+          </p>
+        ) : null}
+        {skyLine ? (
+          <p className="done-tonight done-skyline">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 8l-3.6 3.1 1.1 4.8L12 13.4 8 15.9l1.1-4.8L5.5 8l4.7-.4z" /></svg>
+            <span>{skyLine}</span>
           </p>
         ) : null}
         <section className="done-tomorrow" aria-labelledby="done-tomorrow">

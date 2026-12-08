@@ -12,6 +12,8 @@ import { RemoveSource } from '../components/RemoveSource'
 import { back, go } from '../router'
 import { useApp } from '../state'
 import { itemLang } from '../lib/sources'
+import { withPullQuote } from '../lib/pullquote'
+import { SeaSound } from '../components/Sea'
 
 const SIZES = [16, 18, 21]
 
@@ -64,6 +66,7 @@ export function Article({ id }: { id: string }) {
   const text = html ? html.replace(/<[^>]+>/g, ' ') : ''
   const words = text.trim() ? text.trim().split(/\s+/).length : 0
   const minutes = readingMinutes(html ? text : item.summary)
+  const paper = withPullQuote(html, words)
   // The sun crosses its arc on anything long enough to scroll (and not when it's switched off in Personalizar).
   const showSun = settings.sunCompanion !== false && words >= 180
   // "In short" only helps on longer articles; on short ones (or summary-only feeds) it would repeat the text.
@@ -77,6 +80,7 @@ export function Article({ id }: { id: string }) {
         <header className="reader-header on-strip">
           <button className="icon-btn" aria-label={t('nav.back')} onClick={back}>{Icon.back}</button>
           {showSun ? <span ref={pillRef} className="read-pill" aria-hidden="true" /> : null}
+          <SeaSound enabled={settings.seaReading === true} className="reader-sea" />
           <button className="icon-btn aa" aria-label={t('article.textSize')} onClick={() => setSize((s) => (s + 1) % SIZES.length)}>Aa</button>
         </header>
       </SkyStrip>
@@ -105,7 +109,7 @@ export function Article({ id }: { id: string }) {
         ) : null}
 
         {html ? (
-          <div className="reader-content" lang={textLang} ref={contentRef} style={{ fontSize: SIZES[size] }} dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="reader-content" lang={textLang} ref={contentRef} style={{ fontSize: SIZES[size] }} dangerouslySetInnerHTML={{ __html: paper }} />
         ) : (
           <div className="stack-tight">
             {item.summary ? <p className="reader-content" lang={textLang} ref={contentRef} style={{ fontSize: SIZES[size] }}>{item.summary}</p> : null}

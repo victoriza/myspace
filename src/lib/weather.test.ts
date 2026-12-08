@@ -94,9 +94,11 @@ describe('the sky with weather', () => {
     expect(weatherLook(clear, CLEAR)).toBe(clear)
     // Every 15 minutes of the day, in every kind of weather: text on the sky meets 4.5:1.
     const kinds = [CLEAR, layersOf({ city: 'b', at: 0, code: 3, cloud: 95, temp: 9, wind: 5 }), layersOf({ city: 'b', at: 0, code: 63, cloud: 100, temp: 9, wind: 30 }), layersOf({ city: 'b', at: 0, code: 45, cloud: 60, temp: 9, wind: 0 })]
+    // v0.24: the sky's colours shift with the season, so check deep winter and high summer.
+    for (const [mo, dd] of [[11, 6], [0, 15], [6, 15]])
     for (const w of kinds)
       for (let m = 0; m < 24 * 60; m += 15) {
-        const d = new Date(2026, 11, 6, Math.floor(m / 60), m % 60)
+        const d = new Date(2026, mo, dd, Math.floor(m / 60), m % 60)
         const scene = sceneAt(d, 240, w)
         const ink = skyText(scene, 240)
         // Same spots the app checks: the title at 60 px, the greeting at 100 px.

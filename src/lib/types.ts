@@ -127,4 +127,8 @@ export interface Settings {
   citySky?: boolean
   /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */
   cityCompany?: 'solo' | 'pair' | 'friends'
+  /** v0.24: the sound of the sea (made on the phone) in Hecho por hoy. Default off. */
+  seaDone?: boolean
+  /** v0.24: the sound of the sea while reading. Default off. */
+  seaReading?: boolean
 }

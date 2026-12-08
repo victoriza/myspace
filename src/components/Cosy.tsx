@@ -59,7 +59,7 @@ export function Glyph({ icon, size = 16 }: { icon: PlaceIcon; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
 }
 
-export function Greeting({ place, icon = 'pin' }: { place?: string; icon?: PlaceIcon }) {
+export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel }: { place?: string; icon?: PlaceIcon; festa?: string; rose?: boolean; onPlace?: () => void; placeLabel?: string }) {
   const { t } = useTranslation()
   const part = dayPart()
   return (
@@ -73,12 +73,27 @@ export function Greeting({ place, icon = 'pin' }: { place?: string; icon?: Place
           <svg className="greeting-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="greeting-rise" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
         ) : null}
       </p>
-      <p className="greeting-line muted small">{t(`greeting.${part}Line`)}</p>
+      {/* v0.24: on a festa day the line under the greeting wishes it (Sant Jordi gets a rose). */}
+      <p className="greeting-line muted small">
+        {festa ?? t(`greeting.${part}Line`)}
+        {rose ? <Rose size={18} /> : null}
+      </p>
       {place ? (
-        <p className="greeting-line greeting-place muted small">
-          <svg aria-hidden="true" width={icon === 'pin' ? 14 : 17} height={icon === 'pin' ? 14 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
-          {place}
-        </p>
+        // v0.24: the city line opens tonight's sky.
+        onPlace ? (
+          <p className="greeting-line muted small greeting-place-row">
+            <button className="greeting-place" onClick={onPlace} aria-haspopup="dialog">
+              <svg aria-hidden="true" width={icon === 'pin' ? 14 : 17} height={icon === 'pin' ? 14 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
+              {place}
+              {placeLabel ? <span className="sr-only"> · {placeLabel}</span> : null}
+            </button>
+          </p>
+        ) : (
+          <p className="greeting-line greeting-place muted small">
+            <svg aria-hidden="true" width={icon === 'pin' ? 14 : 17} height={icon === 'pin' ? 14 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
+            {place}
+          </p>
+        )
       ) : null}
     </div>
   )
@@ -180,5 +195,17 @@ export function Preparing({ busy, onDone }: { busy: boolean; onDone: () => void 
       </div>
       <p key={step} className="prep-msg" role="status" aria-live="polite">{messages[Math.min(step, messages.length - 1)]}</p>
     </div>
+  )
+}
+
+/** v0.24 — Sant Jordi's rose, drawn in the app's line style. */
+export function Rose({ size = 20, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg className={`rose ${className}`} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 13c-3.2 0-5-2.2-5-5 1.6.6 2.6.2 3.4-.8.8 1 2.4 1.2 3.4.2.6 1 1.8 1.2 3.2.6 0 2.8-1.8 5-5 5z" fill="#C8455A" stroke="#9E2E44" strokeWidth="1.2" />
+      <path d="M10.4 7.2c.6 1 1.8 1.4 3 .8" stroke="#9E2E44" strokeWidth="1" />
+      <path d="M12 13v8" stroke="#4E8A55" strokeWidth="1.6" />
+      <path d="M12 17c-1.6-.2-2.8-1-3.4-2.4 1.6-.2 2.8.4 3.4 1.6zM12 18.6c1.4-.4 2.4-1.4 2.8-2.8-1.4.1-2.4.9-2.8 2z" fill="#4E8A55" />
+    </svg>
   )
 }

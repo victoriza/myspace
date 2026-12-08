@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.24.0',
+    notes: {
+      es: ['El cielo de esta noche: toca tu ciudad (o el sol, o la luna) y verás la luna, los planetas que se ven y lo que viene, como las Gemínidas del 13 de diciembre.', 'Barcelona de fiesta en el cielo: luces de Navidad, los Reyes, Sant Jordi, Sant Joan y la Mercè. Con buen tiempo, Ciudad te propone un atardecer y, el finde, un paseo.', 'Desliza el feed hacia abajo y sube la marea; de noche la luz se vuelve de vela, y si quieres, el sonido del mar al terminar el día.'],
+      en: ['Tonight’s sky: tap your city (or the sun, or the moon) to see the moon, the planets you can see and what’s coming, like the Geminids on 13 December.', 'Barcelona celebrating on the sky: Christmas lights, the Three Kings, Sant Jordi, Sant Joan and La Mercè. On a good day City suggests a sunset spot and, at the weekend, a walk.', 'Pull the feed down and the tide rises; late at night the light turns to candlelight, and if you like, the sound of the sea when the day is done.'],
+      ca: ['El cel d’aquesta nit: toca la teva ciutat (o el sol, o la lluna) i veuràs la lluna, els planetes que es veuen i el que ve, com les Gemínides del 13 de desembre.', 'Barcelona de festa al cel: llums de Nadal, els Reis, Sant Jordi, Sant Joan i la Mercè. Amb bon temps, Ciutat et proposa una posta de sol i, el cap de setmana, una passejada.', 'Llisca el feed cap avall i puja la marea; de nit la llum es torna d’espelma, i si vols, el so del mar en acabar el dia.'],
+    },
+  },
+  {
     version: '0.23.1',
     quiet: true,
     notes: {

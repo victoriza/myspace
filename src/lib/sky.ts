@@ -103,6 +103,27 @@ export interface SkyScene {
   clouds: number
 }
 
+/**
+ * v0.24 — seasonal light: through the year the daytime sky shifts a little, paler and cooler in winter (mid-January),
+ * warmer near the horizon in summer (mid-July). Only the sky; text colours are still picked against it.
+ */
+export function seasonOf(date: Date): { cool: number; warm: number } {
+  const start = new Date(date.getFullYear(), 0, 1).getTime()
+  const day = (date.getTime() - start) / 86400000
+  const c = Math.cos((2 * Math.PI * (day - 15)) / 365.25) // 1 mid-January, -1 mid-July
+  return { cool: Math.max(0, c), warm: Math.max(0, -c) }
+}
+const WINTER_SKY = ['#9DB6CF', '#C2D3E2', '#DDE6EC', '#EEF0EE']
+const SUMMER_SKY = ['#7DB8E8', '#AED6F0', '#F0E6C8', '#FBE7BE']
+export function seasonLook(look: SkyLook, date: Date): SkyLook {
+  const { cool, warm } = seasonOf(date)
+  // Only where the sky is light (day): night and dusk keep their colours.
+  const dayness = Math.min(1, Math.max(0, (luminance(look.sky[1]) - 0.3) / 0.3))
+  if (!dayness) return look
+  const sky = look.sky.map((c, i) => mix(mix(c, WINTER_SKY[i], 0.35 * cool * dayness), SUMMER_SKY[i], 0.3 * warm * dayness)) as SkyLook['sky']
+  return { ...look, sky }
+}
+
 const SUNRISE = 6.5
 const SUNSET_H = 20.5
 
@@ -134,7 +155,7 @@ export function weatherLook(look: SkyLook, w: WeatherLayers): SkyLook {
 export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CLEAR): SkyScene {
   // With a city, the clock is stretched so sunrise and sunset fall where the real ones do (see sun.ts).
   const hour = skyHour(date)
-  const clearLook = lookAt(hour)
+  const clearLook = seasonLook(lookAt(hour), date)
   const look = weatherLook(clearLook, weather)
   const elevation = Math.sin((Math.PI * (hour - SUNRISE)) / (SUNSET_H - SUNRISE)) // 1 at midday, <0 at night
   const up = hour >= SUNRISE - 0.3 && hour <= SUNSET_H + 0.3

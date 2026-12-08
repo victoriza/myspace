@@ -124,6 +124,15 @@ export function YouSky() {
             </span>
             <Switch label={t('skySettings.sun')} checked={settings.sunCompanion !== false} onChange={(v) => updateSettings({ sunCompanion: v }, { silent: true })} />
           </div>
+          {/* v0.24: the sound of the sea, made on the phone. Off by default. */}
+          <div className="row">
+            <span className="row-text"><span className="row-title">{t('skySettings.seaDone')}</span></span>
+            <Switch label={t('skySettings.seaDone')} checked={settings.seaDone === true} onChange={(v) => updateSettings({ seaDone: v }, { silent: true })} />
+          </div>
+          <div className="row">
+            <span className="row-text"><span className="row-title">{t('skySettings.seaReading')}</span></span>
+            <Switch label={t('skySettings.seaReading')} checked={settings.seaReading === true} onChange={(v) => updateSettings({ seaReading: v }, { silent: true })} />
+          </div>
           {city ? (
             <>
               <div className="row">

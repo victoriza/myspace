@@ -11,6 +11,9 @@ import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
 import { Greeting, LivingLogo, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
 import { SkyBackdrop, pickSkyMoment, useSkyScene } from '../components/Sky'
+import { TonightSheet } from '../components/SkySheet'
+import { festaAt, festaDay } from '../lib/festes'
+import { useTidePull } from '../lib/tide'
 import { skyColorAt, skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
 import { estimateMinutes, totalMinutes } from '../lib/feed'
@@ -25,7 +28,9 @@ import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motio
 
 export function Feed() {
   const { t, i18n } = useTranslation()
-  const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather } = useApp()
+  const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather, refresh } = useApp()
+  // v0.24: tonight's sky (the city line, or the sun/moon on the sky, opens it).
+  const [skyOpen, setSkyOpen] = useState(false)
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
   // It also takes this open's one moment, so the Novedades card waits (v0.17).
   const [preparing, setPreparing] = useState(() => feedChanged() && claimMoment('preparing'))
@@ -66,7 +71,12 @@ export function Feed() {
   }, [])
   const scene = useSkyScene(horizon, now)
   // v0.23: birds at dawn or a shooting star at night, at most once a day each.
-  const [moment] = useState(() => pickSkyMoment(scene, new Date(), reducedMotion()))
+  const [moment] = useState(() => pickSkyMoment(scene, new Date(), reducedMotion(), settings.city))
+  const festa = festaAt(now, settings.city)
+  const festaToday = festaDay(now, settings.city)
+  const hasCity = !!cityById(settings.city)
+  // v0.24: pull the Feed down at the top and the sea rises; let go and it settles while the feed refreshes.
+  const tide = useTidePull(() => refresh({ force: true }), !preparing)
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
   useEffect(() => {
     try {
@@ -87,8 +97,10 @@ export function Feed() {
   } as CSSProperties
 
   return (
-    <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${scene.darkGround ? ' sky-dark' : ''}`} style={skyVars}>
-      <SkyBackdrop scene={scene} horizon={horizon} moment={moment} />
+    <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${scene.darkGround ? ' sky-dark' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
+      <SkyBackdrop scene={scene} horizon={horizon} moment={moment} festa={festa} />
+      {hasCity ? <SunMoonButton scene={scene} onOpen={() => setSkyOpen(true)} maxBottom={horizon - (presentTypes.length > 1 ? chipsH : 0) - 6} /> : null}
+      <TonightSheet open={skyOpen} onClose={() => setSkyOpen(false)} />
       <header ref={heroRef} className="sky-hero">
       <div className="feed-header">
         <div className="brand">
@@ -97,7 +109,14 @@ export function Feed() {
         </div>
       </div>
 
-      <Greeting place={placeLine(settings.city, now, t, weather)} icon={placeIcon(weather, !scene.sun)} />
+      <Greeting
+        place={placeLine(settings.city, now, t, weather)}
+        icon={placeIcon(weather, !scene.sun)}
+        festa={festaToday ? t(`festa.${festaToday}`) : undefined}
+        rose={festaToday === 'santjordi'}
+        onPlace={hasCity ? () => setSkyOpen(true) : undefined}
+        placeLabel={t('tonight.open')}
+      />
       <UpdateBar />
       </header>
 
@@ -181,6 +200,21 @@ export function Feed() {
       <BottomNav active="feed" />
     </div>
   )
+}
+
+/**
+ * v0.24 — a quiet tap target over the sun or the moon on the home sky (the city line does the same and is the
+ * one screen readers get, so this one stays out of the tab order).
+ */
+function SunMoonButton({ scene, onOpen, maxBottom }: { scene: ReturnType<typeof useSkyScene>; onOpen: () => void; maxBottom: number }) {
+  const box = scene.sun
+    ? { top: scene.sun.y - Math.max(22, scene.sun.r), right: 78 - Math.max(22, scene.sun.r), size: Math.max(44, scene.sun.r * 2) }
+    : scene.moon
+      ? { top: 33, right: 49, size: 44 }
+      : null
+  // Never over the chips (a low sun sits on the horizon, behind them).
+  if (!box || box.top + box.size > maxBottom) return null
+  return <button className="sky-tap" tabIndex={-1} aria-hidden="true" onClick={onOpen} style={{ top: box.top, right: box.right, width: box.size, height: box.size }} />
 }
 
 /**

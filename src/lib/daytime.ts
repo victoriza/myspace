@@ -45,6 +45,11 @@ export function applyDayPart() {
   root.dataset.daypart = dayPart()
   const theme = themeAt()
   if (root.dataset.theme !== theme) root.dataset.theme = theme
+  // v0.24: "modo vela" — late at night (23:00–5:00) the evening theme turns warmer and dimmer.
+  const h = new Date().getHours()
+  const candle = theme === 'night' && (h >= 23 || h < 5)
+  if (candle) root.dataset.candle = ''
+  else delete root.dataset.candle
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'night' ? '#0C1129' : '#1E2952')
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
   const file = TAB_ICON_FILE[tabIconAt()]

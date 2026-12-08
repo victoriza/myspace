@@ -15,9 +15,10 @@ import { toast } from '../components/Toast'
 import { shareUrl } from '../lib/familyshare'
 import { moreLinks } from '../lib/plans'
 import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/storage'
-import { cityById } from '../lib/sun'
+import { cityById, clock, sunTimes } from '../lib/sun'
 import type { Lang } from '../lib/types'
 import { forecastFor, isWet, kindOf, type DayForecast } from '../lib/weather'
+import { sunsetSpot, weekendWalk, type Outdoor } from '../lib/outdoors'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, type MoreGroup, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../lib/venues'
 import { go } from '../router'
 import { useApp } from '../state'
@@ -459,6 +460,7 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
   const [openDay, setOpenDay] = useState<string | null>(null)
   return (
     <div className="city-stack">
+      <SunsetCard data={data} />
       {picks.length ? (
         <section aria-labelledby="city-picks" className="city-stack">
           <h2 id="city-picks" className="city-h2">{t('cityTab.dontMiss', { context: ctx })}</h2>
@@ -516,6 +518,46 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
       <p className="city-source">{t('cityTab.sourcesLine')}</p>
     </div>
   )
+}
+
+/**
+ * v0.24 — outdoors, only when the weather is good: on a clear day, one place to watch the sunset (until half an
+ * hour before it); on a good weekend, one walk. Hand-picked (outdoors.ts), at most one each, no hours claimed.
+ */
+function OutdoorCard({ o, label, kind }: { o: Outdoor; label: string; kind: 'sunset' | 'walk' }) {
+  const { t, i18n } = useTranslation()
+  return (
+    <section className={`card city-outdoor k-${kind}`} aria-labelledby={`out-${o.id}`}>
+      <span className="city-outdoor-label">
+        {kind === 'sunset' ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M12 8v2M5.6 11.6l1.4 1.4M18.4 11.6 17 13M8 22h8" /></svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 20l6-10 4 6 3-4 5 8z" /><circle cx="17" cy="6" r="2" /></svg>
+        )}
+        {label}
+      </span>
+      <h2 id={`out-${o.id}`} className="city-outdoor-name">{o.name} <span className="city-outdoor-area">· {o.area}</span></h2>
+      <p>{o.text[i18n.language as Lang]}</p>
+      <a className="city-outdoor-map" href={o.map} target="_blank" rel="noopener noreferrer">{t('cityTab.map')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+    </section>
+  )
+}
+
+function SunsetCard({ data }: { data: Data }) {
+  const { t } = useTranslation()
+  const city = cityById(data.city)
+  const now = new Date()
+  const sun = city ? sunTimes(now, city.lat, city.lon) : null
+  const spot = sunsetSpot(data.city, data.weather, data.today, now.getHours() + now.getMinutes() / 60, sun?.set)
+  if (!spot || !sun) return null
+  return <OutdoorCard o={spot} kind="sunset" label={t('cityTab.sunsetAt', { time: clock(sun.set) })} />
+}
+
+function WalkCard({ data, days, f }: { data: Data; days: string[]; f: Fmt }) {
+  const { t } = useTranslation()
+  const pick = weekendWalk(data.city, data.weather, days.filter((d) => d >= data.today))
+  if (!pick) return null
+  return <OutdoorCard o={pick.walk} kind="walk" label={t('cityTab.goodDay', { day: f.dayLong(pick.day) })} />
 }
 
 /** A quiet way to look further: other sites, never feeds (they have none, or need keys). */
@@ -607,6 +649,7 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
       ) : (
         <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
       )}
+      <WalkCard data={data} days={[sat, sun]} f={f} />
       <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
       {[sat, sun].map((day) => {
         const rows = dayRows(week, day, data, f, { films: 2, gigs: 3 }, false)

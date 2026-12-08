@@ -68,7 +68,8 @@ test('Música: Tonight on top (even when empty), then Tomorrow, then the other d
   await expect(tonight.locator('.live-tag')).toHaveCount(0) // short rows
   await expect(page.getByRole('heading', { name: 'The next few days' })).toBeVisible()
   await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · / })).toHaveCount(0)
-  await expect(page.locator('.city-day-label').first()).toContainText('Tue 8')
+  // v0.22: Tuesday is not today or tomorrow → one folded line.
+  await expect(page.locator('.calm-line').first()).toContainText('Tue 8')
   // No kind chips on this page (as designed): only the genre chips.
   await expect(page.getByRole('navigation', { name: 'Kind of plan' })).toHaveCount(0)
   // A genre with nothing tonight still shows Tonight, saying so.

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { revealRow, mockNetwork, seedReturningUser } from './fixtures'
 
 /**
  * v0.15 — Ciudad: with Barcelona picked, a "City" tab shows the week (films at Phenomena and Glòries,
@@ -62,9 +62,9 @@ for (const scheme of ['light', 'dark'] as const) {
       // v0.20: small rooms first by default; switch it off to see every concert.
       await expect(page.getByRole('button', { name: 'Small room', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await page.getByRole('button', { name: 'Small room', exact: true }).click()
-      await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(1)
+      await expect(await revealRow(page, 'Love of Lesbian')).toHaveCount(1)
       await page.getByRole('button', { name: 'Free', exact: true }).click()
-      await expect(page.locator('.city-row').filter({ hasText: 'Xiula' })).toHaveCount(1)
+      await expect(await revealRow(page, 'Xiula')).toHaveCount(1)
       await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(0)
       await axe(page)
 
@@ -80,6 +80,7 @@ for (const scheme of ['light', 'dark'] as const) {
 test('saved things make the weekend plan; "for two" changes the words', async ({ page }) => {
   await open(page, 11, 'light', '/en/#/city', { cityCompany: 'pair' })
   await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+  await revealRow(page, 'Love of Lesbian')
   await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()
   await page.getByRole('radio', { name: 'Weekend' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Our weekend' })).toBeVisible()

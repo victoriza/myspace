@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.22.0',
+    notes: {
+      es: ['Ciudad, con más calma: tres planes hoy y dos mañana; el resto de días es una línea que se abre al tocarla.', 'En Música en directo, «Esta noche» enseña tres como mucho, y las agendas de fuera son tres para empezar (cambian con el estilo que elijas).', 'Primero va lo que has guardado y tus salas, luego lo que solo pasa una vez; todo lo demás sigue ahí con «Ver más».'],
+      en: ['City, calmer: three plans today and two tomorrow; the other days are one line that opens when you tap it.', 'In Live music, “Tonight” shows three at most, and the outside listings start with three (they follow the style you pick).', 'What you saved and your venues come first, then what happens only once; everything else is still there under “See more”.'],
+      ca: ['Ciutat, amb més calma: tres plans avui i dos demà; la resta de dies és una línia que s’obre en tocar-la.', 'A Música en directe, «Aquesta nit» n’ensenya tres com a molt, i les agendes de fora són tres per començar (canvien amb l’estil que triïs).', 'Primer va el que has guardat i les teves sales, després el que només passa un cop; tota la resta continua aquí amb «Veure’n més».'],
+    },
+  },
+  {
     version: '0.21.1',
     quiet: true,
     notes: {

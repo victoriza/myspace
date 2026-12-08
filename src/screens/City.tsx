@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useDayState, useRestoreScroll } from '../lib/remember'
+import { CAP_TONIGHT, capFor, pickCalm, rank, type Candidate } from '../lib/calm'
 import { useTranslation } from 'react-i18next'
 import { Glyph, MiniLoader, weatherIconFor } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
@@ -368,29 +369,71 @@ function EndMark({ title, text }: { title: string; text: string }) {
 
 /* ---------- week overview */
 
-function dayRows(week: CityWeek, day: string, data: Data, f: Fmt, caps = { films: 2, gigs: 3 }, onlyFirst = true) {
+type CalmItem = Candidate & { key: string; node: ReactNode }
+
+/** A day's plans with what the calm caps need (kind, rank, time). */
+function dayItems(week: CityWeek, day: string, data: Data, caps = { films: 2, gigs: 3 }, onlyFirst = true): CalmItem[] {
   const { city, plan, toggle } = data
-  const rows: { at: string; node: ReactNode }[] = []
+  const out: CalmItem[] = []
   // In the overview each film shows once, on its first day in the window (the Cine page has every session).
   const firstDay = (film: Film) => film.sessions.find((s) => s.day >= data.today)?.day
   const fresh = onlyFirst ? week.films.filter((film) => firstDay(film) === day) : week.films
   for (const { film, session } of filmsForDay(fresh, day, caps.films)) {
     const item = filmItem(film, session, cinemaName(city!, film.cinema))
-    rows.push({ at: session.time, node: (
+    const once = /preestreno|preestrena|preview/i.test(film.label ?? '') || film.tags.some((tg) => /mm$/.test(tg)) || film.sessions.length === 1
+    out.push({ key: item.id, kind: 'cine', at: session.time, rank: rank({ saved: isSaved(plan, item.id), once }), node: (
       <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={`#/city/film/${encodeURIComponent(film.id)}`} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
     ) })
   }
   for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {
     const item = gigItem(g)
-    rows.push({ at: g.time ?? '99', node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+    const small = !!VENUES.find((v) => v.id === g.venueId)?.small
+    out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   for (const a of week.agenda.filter((x) => !x.until && x.day === day)) {
     const item = agendaItem(a, day)
-    rows.push({ at: a.time ?? '98', node: <Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+    out.push({ key: item.id, kind: a.kind, at: a.time ?? '', rank: rank({ saved: isSaved(plan, item.id) }), node: <Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
-  void f
-  // In time order; things with no time ("all day", evening concerts) after.
-  return rows.sort((a, b) => a.at.localeCompare(b.at)).map((r) => r.node)
+  return out
+}
+
+/** Every plan of a day, in time order (things with no time after). */
+function dayRows(week: CityWeek, day: string, data: Data, _f: Fmt, caps = { films: 2, gigs: 3 }, onlyFirst = true) {
+  return dayItems(week, day, data, caps, onlyFirst).sort((a, b) => (a.at || '99').localeCompare(b.at || '99')).map((r) => r.node)
+}
+
+/**
+ * v0.22 — a day with a cap: the picked few (in time order) and "Ver N más", which opens the whole day in place.
+ * With cap 0 the day is one quiet line ("Jue 11 · 6 planes ›") that opens it.
+ */
+function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs'; open: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
+  if (!items.length) return null
+  const all = pickCalm(items, items.length)
+  if (cap === 0 && !open) {
+    return (
+      <button className="card calm-line" aria-expanded={false} onClick={onToggle}>
+        <span className="calm-line-day">{label}</span>
+        <span className="calm-line-count"> · {t(`cityTab.calm.${unit}`, { count: items.length })}</span>
+        <DayWeather fc={fc} />
+        <span className="calm-line-chev" aria-hidden="true">{Icon.chevron}</span>
+      </button>
+    )
+  }
+  const showAll = open || items.length <= cap
+  const shown = showAll ? all : pickCalm(items, cap)
+  const hidden = items.length - shown.length
+  return (
+    <section className="card city-day">
+      <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
+      <ul className="city-rows-list">{shown.map((i) => items[i].node)}</ul>
+      {hidden > 0 ? (
+        <button className="calm-more" aria-expanded={false} onClick={onToggle}>{t('cityTab.calm.more', { count: hidden })} <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span></button>
+      ) : open ? (
+        <button className="calm-more" aria-expanded={true} onClick={onToggle}>{cap === 0 ? t('cityTab.calm.fold') : t('cityTab.calm.less')}</button>
+      ) : null}
+    </section>
+  )
 }
 
 function GigFlags({ g }: { g: Gig }) {
@@ -404,6 +447,8 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
   const picks = highlights(week)
   const running = week.agenda.filter((a) => a.until).slice(0, 3)
   const food = pickRestaurants(data.city!, data.plan)
+  // v0.22: one day open at a time (a folded day, or "Ver más" on today/tomorrow).
+  const [openDay, setOpenDay] = useState<string | null>(null)
   return (
     <div className="city-stack">
       {picks.length ? (
@@ -436,11 +481,16 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
           })}
         </DayBlock>
       ) : null}
-      {days.map((day) => {
-        const rows = dayRows(week, day, data, f)
-        return rows.length ? (
-          <DayBlock key={day} label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)}>{rows}</DayBlock>
-        ) : null
+      {days.map((day, i) => {
+        const items = dayItems(week, day, data)
+        const cap = capFor(day, data.today, tomorrowOf(data.today))
+        const firstFolded = cap === 0 && items.length > 0 && !days.slice(0, i).some((d) => capFor(d, data.today, tomorrowOf(data.today)) === 0 && dayItems(week, d, data).length > 0)
+        return (
+          <Fragment key={day}>
+            {firstFolded ? <h3 className="calm-rest">{t('cityTab.calm.restTitle')}</h3> : null}
+            <CalmDay label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)} items={items} cap={cap} unit="plans" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
+          </Fragment>
+        )
       })}
 
       <section className="card city-day city-food-mini" aria-labelledby="city-food-mini">
@@ -845,7 +895,17 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
     .sort((a, b) => a.day.localeCompare(b.day) || Number(starred.includes(b.venue?.id ?? '')) - Number(starred.includes(a.venue?.id ?? '')) || (a.time ?? '99').localeCompare(b.time ?? '99'))
   const tonight = rows.filter((r) => r.day === data.today && (!r.time || r.time >= '18:00'))
   const rest = rows.filter((r) => !tonight.includes(r))
-  const firstRegular = rest.find((r) => r.regular)
+  const [openDay, setOpenDay] = useState<string | null>(null)
+  const [tonightOpen, setTonightOpen] = useState(false)
+  const liveItem = (r: LiveRow, compact = false): CalmItem => ({
+    key: r.key,
+    kind: r.genres[0] ?? 'other',
+    at: r.time ?? '',
+    rank: rank({ saved: isSaved(data.plan, r.item.id), starred: starred.includes(r.venue?.id ?? ''), once: !r.regular, small: r.venue?.small, free: r.free, regular: r.regular }),
+    // v0.22: days open one at a time, so the full "Habitual · confírmalo…" goes on each day's first weekly night.
+    node: <LiveRowView key={r.key} r={r} data={data} compact={compact} longHint={!compact && r === rest.find((x) => x.regular && x.day === r.day)} starred={starred.includes(r.venue?.id ?? '')} />,
+  })
+  const tonightItems = tonight.map((r) => liveItem(r, true))
   const genreVenues = genre === 'all' ? [] : venuesFor(data.city).filter((v) => v.genres.includes(genre) && !v.pending)
   return (
     <div className="city-stack">
@@ -867,18 +927,21 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
       <section className="live-tonight" aria-labelledby="live-tonight">
         <h2 id="live-tonight"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>{t('cityTab.live.tonight')}</h2>
         <p className="live-tonight-sub">{tonight.length ? t('cityTab.live.tonightSub', { day: f.dayLong(data.today), count: tonight.length }) : t('cityTab.live.tonightNone', { day: f.dayLong(data.today) })}</p>
-        {tonight.length ? <ul className="city-rows-list">{tonight.map((r) => <LiveRowView key={r.key} r={r} data={data} compact starred={starred.includes(r.venue?.id ?? '')} />)}</ul> : null}
+        {tonight.length ? <ul className="city-rows-list">{(tonightOpen ? pickCalm(tonightItems, tonightItems.length) : pickCalm(tonightItems, CAP_TONIGHT)).map((i) => tonightItems[i].node)}</ul> : null}
+        {tonight.length > CAP_TONIGHT ? (
+          <button className="calm-more on-dark" aria-expanded={tonightOpen} onClick={() => setTonightOpen((v) => !v)}>
+            {tonightOpen ? t('cityTab.calm.less') : t('cityTab.calm.tonightMore', { count: tonight.length - CAP_TONIGHT })} {tonightOpen ? null : <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span>}
+          </button>
+        ) : null}
       </section>
 
       {rest.length ? <h2 className="city-h3 live-week-title">{t('cityTab.live.weekTitle')}</h2> : null}
       {days.map((day) => {
         const list = rest.filter((r) => r.day === day)
         const label = day === data.today ? t('cityTab.live.todayDay', { day: f.day(day) }) : day === tomorrowOf(data.today) ? t('cityTab.live.tomorrowDay', { day: f.day(day) }) : f.day(day)
-        return list.length ? (
-          <DayBlock key={day} label={label} fc={forecastFor(data.weather, day)}>
-            {list.map((r) => <LiveRowView key={r.key} r={r} data={data} longHint={r === firstRegular} starred={starred.includes(r.venue?.id ?? '')} />)}
-          </DayBlock>
-        ) : null
+        // v0.22: today's daytime and tomorrow get 2; the other days one line.
+        const cap = day === data.today || day === tomorrowOf(data.today) ? 2 : 0
+        return <CalmDay key={day} label={label} fc={forecastFor(data.weather, day)} items={list.map((r) => liveItem(r))} cap={cap} unit="gigs" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
       })}
 
       {!rest.length ? (
@@ -893,33 +956,51 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
       ) : null}
 
       <EndMark title={t('cityTab.endTitle')} text={t('cityTab.live.updated', { time: new Date(week.at).toLocaleTimeString(f.lang === 'en' ? 'en-GB' : f.lang === 'ca' ? 'ca-ES' : 'es-ES', { hour: '2-digit', minute: '2-digit' }) })} />
-      <MoreMusic />
+      <MoreMusic genre={genre} />
       <p className="city-source">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a> · <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a> · <a href="https://www.lasgafasdemike.com/agenda" target="_blank" rel="noopener noreferrer">Las Gafas de Mike</a></p>
     </div>
   )
 }
 
 /** Agendas outside Space Feed: links only (no feeds, keys or permission to copy their lists). */
-function MoreMusic() {
+/** v0.22: three agendas that fit the genre chip; the whole list only if you ask. */
+const FEW_AGENDAS: Record<string, string[]> = {
+  all: ['gafas', 'gigguide', 'lavibra'],
+  rock: ['gafas', 'rockeando', 'metalastra'],
+  punk: ['gafas', 'rockeando', 'lavibra'],
+  jazz: ['gafas', 'gre2', 'lavibra'],
+  soul: ['gafas', 'gre2', 'gigguide'],
+  indie: ['gafas', 'lavibra', 'gigguide'],
+  other: ['gafas', 'gigguide', 'lavibra'],
+}
+
+function MoreMusic({ genre }: { genre: Genre | 'all' }) {
   const { t } = useTranslation()
-  // v0.21: three short groups, ticket sites last — a few doors, not an endless list.
+  const [open, setOpen] = useState(false)
   const groups: MoreGroup[] = ['all', 'rock', 'jazz', 'tickets']
+  const link = (l: (typeof MORE_MUSIC_LINKS)[number]) => (
+    <li key={l.id}>
+      <a href={l.url} target="_blank" rel="noopener noreferrer">{t(`cityTab.live.more.${l.id}`)} <span className="city-outside-site">· {l.name}</span> {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+    </li>
+  )
+  const few = (FEW_AGENDAS[genre] ?? FEW_AGENDAS.all).map((id) => MORE_MUSIC_LINKS.find((l) => l.id === id)!).filter(Boolean)
   return (
     <nav className="city-outside" aria-labelledby="live-more">
       <h2 id="live-more" className="city-h3">{t('cityTab.live.moreTitle')}</h2>
       <p className="city-note">{t('cityTab.live.moreNote')}</p>
-      {groups.map((g) => (
-        <section key={g} className="live-more-group" aria-labelledby={`live-more-${g}`}>
-          <h3 id={`live-more-${g}`} className="live-more-title">{t(`cityTab.live.moreGroups.${g}`)}</h3>
-          <ul>
-            {MORE_MUSIC_LINKS.filter((l) => l.group === g).map((l) => (
-              <li key={l.id}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer">{t(`cityTab.live.more.${l.id}`)} <span className="city-outside-site">· {l.name}</span> {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {open ? (
+        groups.map((g) => (
+          <section key={g} className="live-more-group" aria-labelledby={`live-more-${g}`}>
+            <h3 id={`live-more-${g}`} className="live-more-title">{t(`cityTab.live.moreGroups.${g}`)}</h3>
+            <ul>{MORE_MUSIC_LINKS.filter((l) => l.group === g).map(link)}</ul>
+          </section>
+        ))
+      ) : (
+        <ul>{few.map(link)}</ul>
+      )}
+      <button className="calm-more" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {open ? t('cityTab.calm.less') : t('cityTab.calm.allAgendas', { count: MORE_MUSIC_LINKS.length })} {open ? null : <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span>}
+      </button>
     </nav>
   )
 }

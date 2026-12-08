@@ -146,6 +146,16 @@ export const en: typeof es = {
     pickCity: 'Pick a city',
   },
   cityTab: {
+    calm: {
+      more_one: 'See {{count}} more', more_other: 'See {{count}} more',
+      less: 'See less',
+      fold: 'Fold this day',
+      plans_one: '{{count}} plan', plans_other: '{{count}} plans',
+      gigs_one: '{{count}} gig', gigs_other: '{{count}} gigs',
+      restTitle: 'Rest of the week',
+      tonightMore_one: 'See {{count}} more tonight', tonightMore_other: 'See {{count}} more tonight',
+      allAgendas: 'See all {{count}} listings',
+    },
     live: {
       genre: 'Style',
       genres: { rock: 'Rock and metal', punk: 'Punk and hardcore', indie: 'Indie and garage', jazz: 'Jazz and blues', soul: 'Funk and soul', other: 'Experimental and other' },

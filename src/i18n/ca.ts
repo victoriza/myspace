@@ -146,6 +146,16 @@ export const ca: typeof es = {
     pickCity: 'Triar ciutat',
   },
   cityTab: {
+    calm: {
+      more_one: 'Veure’n {{count}} més', more_other: 'Veure’n {{count}} més',
+      less: 'Veure’n menys',
+      fold: 'Plegar aquest dia',
+      plans_one: '{{count}} pla', plans_other: '{{count}} plans',
+      gigs_one: '{{count}} concert', gigs_other: '{{count}} concerts',
+      restTitle: 'Resta de la setmana',
+      tonightMore_one: 'Veure’n {{count}} més aquesta nit', tonightMore_other: 'Veure’n {{count}} més aquesta nit',
+      allAgendas: 'Veure les {{count}} agendes',
+    },
     live: {
       genre: 'Estil',
       genres: { rock: 'Rock i metal', punk: 'Punk i hardcore', indie: 'Indie i garatge', jazz: 'Jazz i blues', soul: 'Funk i soul', other: 'Experimental i altres' },

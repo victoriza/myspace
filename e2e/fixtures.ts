@@ -151,3 +151,23 @@ function gafas(now: number) {
   )
 }
 
+
+/**
+ * v0.22 — Ciudad shows a few plans a day; the rest is behind "Ver más" or a folded day's line. This opens days
+ * one by one until a row with `text` is on screen, and returns it.
+ */
+export async function revealRow(page: Page, text: string) {
+  const row = page.locator('.city-row').filter({ hasText: text })
+  if (await row.count()) return row
+  const more = page.locator('.city-day .calm-more[aria-expanded="false"]')
+  for (let i = 0; i < (await more.count()); i++) {
+    await more.nth(i).click()
+    if (await row.count()) return row
+  }
+  const labels = await page.locator('.calm-line .calm-line-day').allInnerTexts()
+  for (const label of labels) {
+    await page.locator('.calm-line').filter({ hasText: label }).first().click()
+    if (await row.count()) return row
+  }
+  return row
+}

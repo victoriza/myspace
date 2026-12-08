@@ -1,0 +1,73 @@
+/**
+ * v0.22 — a few plans, calmly. Ciudad shows only a handful a day; the rest is one tap away, in place.
+ *
+ * - Today: 3. Tomorrow: 2. The other days: one quiet line ("Jue 11 · 6 planes") that opens that day.
+ * - Música: Tonight 3, tomorrow 2, the other days one line.
+ * - A day with no more than its cap is shown whole (no "Ver 1 más").
+ *
+ * Which ones come first is simple and readable, no scores from elsewhere:
+ *   1. what you saved, 2. your rooms (★), 3. what happens only once (a one-off screening, a concert — before a
+ *   weekly night), 4. small rooms and free, then variety (not three of the same kind on one day), then the earliest.
+ * The picked ones are shown in time order.
+ */
+export const CAP_TODAY = 3
+export const CAP_TOMORROW = 2
+export const CAP_TONIGHT = 3
+
+export interface Candidate {
+  /** For variety: 'cine' | 'musica' | 'expos' | … */
+  kind: string
+  /** Lower comes first (see `rank`). */
+  rank: number
+  /** "21:00"; untimed sort last. */
+  at: string
+}
+
+/** Rank from the plain facts of a plan: lower is first. */
+export function rank(p: { saved?: boolean; starred?: boolean; once?: boolean; small?: boolean; free?: boolean; regular?: boolean }): number {
+  if (p.saved) return 0
+  if (p.starred) return 1
+  let r = 4
+  if (p.once) r -= 1
+  if (p.small || p.free) r -= 0.5
+  if (p.regular) r += 1
+  return r
+}
+
+/** How many to show for a day: 3 today, 2 tomorrow, 0 (one line) for the rest. */
+export function capFor(day: string, today: string, tomorrow: string): number {
+  if (day === today) return CAP_TODAY
+  if (day === tomorrow) return CAP_TOMORROW
+  return 0
+}
+
+/**
+ * The indexes of the `n` to show first, in time order. Variety first: the best of each kind, then the best of
+ * the rest. With n ≥ the count, every one (time order).
+ */
+export function pickCalm<T extends Candidate>(items: T[], n: number): number[] {
+  const byTime = (a: number, b: number) => (items[a].at || '99').localeCompare(items[b].at || '99') || a - b
+  const all = items.map((_, i) => i)
+  if (n >= items.length) return all.sort(byTime)
+  const best = [...all].sort((a, b) => items[a].rank - items[b].rank || byTime(a, b))
+  const picked: number[] = []
+  const kinds = new Set<string>()
+  for (const i of best) {
+    if (picked.length >= n) break
+    if (!kinds.has(items[i].kind)) {
+      picked.push(i)
+      kinds.add(items[i].kind)
+    }
+  }
+  for (const i of best) {
+    if (picked.length >= n) break
+    if (!picked.includes(i)) picked.push(i)
+  }
+  // Saved plans and your rooms always beat variety: swap one in if variety pushed it out.
+  for (const i of best) {
+    if (items[i].rank > 1 || picked.includes(i)) continue
+    const worst = picked.reduce((w, j) => (items[j].rank > items[w].rank ? j : w), picked[0])
+    if (items[worst].rank > items[i].rank) picked[picked.indexOf(worst)] = i
+  }
+  return picked.sort(byTime)
+}

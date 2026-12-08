@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { mockNetwork, revealRow, seedReturningUser } from './fixtures'
 
 /**
  * v0.19 — Música en directo: small rooms, their weekly nights (as "Regular night", never as made-up dates),
@@ -34,6 +34,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(tonight).toContainText('Trío Nocturno')
     await expect(tonight).toContainText('via Barcelona agenda')
     // Weekly nights are labelled as such, on their weekday (Thursday 10: Soda Jam Session).
+    await revealRow(page, 'Soda Jam Session') // v0.22: Thursday is folded into one line until opened
     const thu = page.locator('.city-day').filter({ hasText: 'Soda Jam Session' }).first()
     await expect(thu).toContainText('Regular night')
     // v0.20: the full hint once (on the first weekly night), then just "Regular night".
@@ -41,17 +42,20 @@ for (const scheme of ['light', 'dark'] as const) {
     await axe(page)
     // Rock and metal: Ceferino's gig only.
     await page.getByRole('radio', { name: 'Rock and metal' }).click()
-    await expect(page.locator('.city-row').filter({ hasText: 'Doom de barrio' })).toHaveCount(1)
+    await expect(await revealRow(page, 'Doom de barrio')).toHaveCount(1)
     await expect(page.locator('.city-row').filter({ hasText: 'Soda Jam Session' })).toHaveCount(0)
     // Jazz and blues + free: Big Bang's free weekend jams.
     await page.getByRole('radio', { name: 'Jazz and blues' }).click()
     await page.getByRole('button', { name: 'Free', exact: true }).click()
-    await expect(page.locator('.city-row')).toHaveCount(2) // Big Bang's free Friday and Saturday jams
+    // Big Bang's free Friday and Saturday jams: two folded days, one gig each.
+    await expect(page.locator('.calm-line')).toHaveCount(2)
+    await expect(page.locator('.calm-line').first()).toContainText('1 gig')
     // Punk and hardcore (still free only): nothing → it says so and points to the rooms.
     await page.getByRole('radio', { name: 'Punk and hardcore' }).click()
     await expect(page.locator('.city-empty')).toContainText('nothing in our sources this week')
     await expect(page.locator('.city-empty a').first()).toBeVisible()
     // Links out only.
+    await page.getByRole('button', { name: /See all \d+ listings/ }).click() // v0.22: folded to three
     await expect(page.getByRole('link', { name: /Jackson Live/ })).toHaveAttribute('href', 'https://www.jacksonlive.es/barcelona')
   })
 }
@@ -85,10 +89,11 @@ test('v0.21: Las Gafas de Mike brings gigs at our rooms (merged with the city ag
   await expect(page.locator('.live-tonight')).toContainText('Las Gafas de Mike')
   await expect(page.locator('.live-tonight')).toContainText('Barcelona agenda')
   // Sinestesia, from the calendar only; the cancelled gig and the stadium are not there.
-  await expect(page.locator('.city-row').filter({ hasText: 'Las Olas del Barrio' })).toContainText('Sinestesia')
+  await expect(await revealRow(page, 'Las Olas del Barrio')).toContainText('Sinestesia')
   await expect(page.getByText('Concierto cancelado')).toHaveCount(0)
   await expect(page.getByText('Estrella de estadio')).toHaveCount(0)
-  // Outside listings: four short groups.
+  // Outside listings: three to start (v0.22); all of them in four short groups when asked.
+  await page.getByRole('button', { name: /See all \d+ listings/ }).click()
   await expect(page.locator('.live-more-group')).toHaveCount(4)
   await expect(page.getByRole('heading', { name: 'Rock and metal', level: 3 })).toBeVisible()
   await expect(page.getByRole('link', { name: /Rockeando BCN/ })).toHaveAttribute('href', 'https://rockeandobcn.com/p/agenda.html')

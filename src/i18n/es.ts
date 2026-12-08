@@ -144,6 +144,16 @@ export const es = {
     pickCity: 'Elegir ciudad',
   },
   cityTab: {
+    calm: {
+      more_one: 'Ver {{count}} más', more_other: 'Ver {{count}} más',
+      less: 'Ver menos',
+      fold: 'Plegar este día',
+      plans_one: '{{count}} plan', plans_other: '{{count}} planes',
+      gigs_one: '{{count}} concierto', gigs_other: '{{count}} conciertos',
+      restTitle: 'Resto de la semana',
+      tonightMore_one: 'Ver {{count}} más esta noche', tonightMore_other: 'Ver {{count}} más esta noche',
+      allAgendas: 'Ver las {{count}} agendas',
+    },
     live: {
       genre: 'Estilo',
       genres: { rock: 'Rock y metal', punk: 'Punk y hardcore', indie: 'Indie y garage', jazz: 'Jazz y blues', soul: 'Funk y soul', other: 'Experimental y otros' },

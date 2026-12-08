@@ -1140,3 +1140,15 @@ html, body { overflow-x: clip; }
 /* v0.21: long link names wrap as one line of text, not two columns. */
 .city-outside a { display: block; padding: 11px 0; min-height: 44px; box-sizing: border-box; line-height: 1.35; }
 .city-outside a svg { vertical-align: -2px; }
+
+/* v0.22 — a few plans, calmly: folded days are one quiet line; "Ver más" opens the day in place. */
+.calm-rest { margin: 14px 4px 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.calm-line { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 52px; padding: 0 16px; border: 0; text-align: left; font: inherit; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
+.calm-line-day { font-weight: 600; color: var(--ink); }
+.calm-line .city-day-weather { margin-left: auto; }
+.calm-line-chev { display: inline-flex; color: var(--muted); }
+.calm-line:not(:has(.city-day-weather)) .calm-line-chev { margin-left: auto; }
+.calm-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 2px; border: 0; border-top: 1px dashed var(--line, #e6e1d6); background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--teal); cursor: pointer; }
+.calm-more-chev { display: inline-flex; transform: rotate(90deg); }
+.calm-more.on-dark { color: #f4c860; border-top-color: rgba(255, 255, 255, .18); }
+.city-outside .calm-more { margin-top: 6px; }

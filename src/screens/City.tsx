@@ -8,7 +8,8 @@ import { Glyph, MiniLoader, WaitCards, weatherIconFor } from '../components/Cosy
 import { SkyStrip } from '../components/Sky'
 import { useOnline } from '../components/bits'
 import { BottomNav, Header, Icon, Segmented } from '../components/ui'
-import { isSaved, MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, type Restaurant, type SavedItem, type SavedPlan } from '../lib/cityplan'
+import { isSaved, planIcs, planText, prunePlan, toggleSaved, type SavedItem, type SavedPlan } from '../lib/cityplan'
+import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood, weekStart, type FoodPlace } from '../lib/food'
 import { CINEMAS, dateOf, hasCityTab, fetchCityWeek, highlights, isFresh, weekendOf, windowDays, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type GigSource, type Session } from '../lib/cityweek'
 import { viaRelay } from '../lib/fetchers'
 import { toast } from '../components/Toast'
@@ -22,6 +23,7 @@ import { sunsetSpot, weekendWalk, type Outdoor } from '../lib/outdoors'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, type MoreGroup, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../lib/venues'
 import { go } from '../router'
 import { useApp } from '../state'
+import type { TFunction } from 'i18next'
 
 /** The day after a YYYY-MM-DD day. */
 const tomorrowOf = (d: string) => { const x = dateOf(d); x.setDate(x.getDate() + 1); return ymd(x) }
@@ -236,7 +238,7 @@ const filmItem = (f: Film, s: Session, cinemaName: string): SavedItem => ({
 })
 const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time })
 const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, day: a.until ? day : a.day, time: a.time, url: a.url })
-const foodItem = (r: Restaurant): SavedItem => ({ id: `food-${r.id}`, kind: 'comer', title: r.name, place: r.area, url: r.map })
+const foodItem = (p: FoodPlace): SavedItem => ({ id: `food-${p.id}`, kind: 'comer', title: p.name, place: p.address, url: foodMap(p) })
 
 const cinemaName = (city: string, id: string) => CINEMAS[city]?.find((c) => c.id === id)?.name ?? id
 
@@ -297,7 +299,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
       case 'expos':
         return <AgendaView week={week} data={data} f={f} days={days} />
       case 'comer':
-        return <FoodView data={data} />
+        return arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />
       case 'salas':
         return <VenuesView week={week} data={data} f={f} days={days} />
       case 'sala':
@@ -314,7 +316,10 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   if (v && v !== 'finde') {
     return (
       <div className="screen with-nav city">
-        <Header title={v === 'sala' ? venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas') : t(`cityTab.views.${v}`)} onBack={() => (v === 'sala' ? go('city', 'salas') : v === 'salas' ? go('city', 'musica') : go('city'))} />
+        <Header
+          title={v === 'sala' ? venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas') : v === 'comer' && arg ? FOOD.find((x) => x.id === arg)?.name ?? t('cityTab.views.comer') : t(`cityTab.views.${v}`)}
+          onBack={() => (v === 'sala' ? go('city', 'salas') : v === 'salas' ? go('city', 'musica') : v === 'comer' && arg ? go('city', 'comer') : go('city'))}
+        />
         {v !== 'comer' && v !== 'musica' && v !== 'salas' && v !== 'sala' ? <Chips view={v} /> : null}
         <main className="city-main">{body}</main>
         <BottomNav active="city" />
@@ -455,7 +460,9 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
   const { t } = useTranslation()
   const picks = highlights(week)
   const running = week.agenda.filter((a) => a.until).slice(0, 3)
-  const food = pickRestaurants(data.city!, data.plan)
+  const { settings } = useApp()
+  const food = weekFood(data.today, { from: settings.foodFrom, far: settings.foodFar })
+  const from = fromPoint(settings.foodFrom)
   // v0.22: one day open at a time (a folded day, or "Ver más" on today/tomorrow).
   const [openDay, setOpenDay] = useState<string | null>(null)
   return (
@@ -504,11 +511,11 @@ function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f:
       })}
 
       <section className="card city-day city-food-mini" aria-labelledby="city-food-mini">
-        <h3 className="city-day-label" id="city-food-mini">{t('cityTab.foodMini', { count: MAX_RESTAURANTS })}</h3>
+        <h3 className="city-day-label" id="city-food-mini">{t('cityTab.food.mini')}</h3>
         <ul className="city-rows-list">
-          {food.map((r) => {
-            const item = foodItem(r)
-            return <Row key={r.id} kind="comer" when="" title={r.name} place={r.area} href="#/city/comer" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+          {[...food.near, ...(food.far ? [food.far] : [])].map((p) => {
+            const item = foodItem(p)
+            return <Row key={p.id} kind="comer" when="" title={p.name} place={[t(`cityTab.food.cuisine.${p.cuisine}`), from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : p.barrio].join(' · ')} href={`#/city/comer/${p.id}`} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
           })}
         </ul>
       </section>
@@ -650,6 +657,7 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
         <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
       )}
       <WalkCard data={data} days={[sat, sun]} f={f} />
+      <FoodIdea data={data} />
       <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
       {[sat, sun].map((day) => {
         const rows = dayRows(week, day, data, f, { films: 2, gigs: 3 }, false)
@@ -708,7 +716,7 @@ function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fm
     }
     return [...m.values()].slice(0, 4)
   }, [week.films])
-  const nearFood = pickRestaurants(data.city!, null).filter((r) => r.near?.length)
+  const nearFood = FOOD.filter((r) => r.near?.length)
   return (
     <div className="city-stack">
       <div className="city-days" role="group" aria-label={t('cityTab.pickDay')}>
@@ -768,7 +776,7 @@ function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fm
               <p className="city-note">{t('cityTab.noFilms')}</p>
             )}
             {pair ? (
-              <p className="city-pair">{t('cityTab.pairNear', { name: pair.name })} <a href="#/city/comer">{t('cityTab.seeFood')}</a></p>
+              <p className="city-pair">{t('cityTab.pairNear', { name: pair.name })} <a href={`#/city/comer/${pair.id}`}>{t('cityTab.seeFood')}</a></p>
             ) : null}
           </section>
         )
@@ -1210,32 +1218,150 @@ function AgendaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fm
   )
 }
 
-function FoodView({ data }: { data: Data }) {
+/**
+ * v0.25 — Comer: the week's two places near you and, every other week, one exceptional place further away
+ * (never more than 3), from the guides in food.ts. Each says who recommends it; no ratings, no reviews.
+ */
+function FoodCard({ p, data, far }: { p: FoodPlace; data: Data; far?: boolean }) {
   const { t, i18n } = useTranslation()
-  const lang = i18n.language as Lang
-  const food = pickRestaurants(data.city!, data.plan)
+  const { settings } = useApp()
+  const from = fromPoint(settings.foodFrom)
+  const item = foodItem(p)
+  const saved = isSaved(data.plan, item.id)
+  return (
+    <section className={`card city-food${far ? ' far' : ''}`} aria-labelledby={`food-${p.id}`}>
+      <span className="city-food-kind">
+        {far ? <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.3 5.6 6 .5-4.6 3.9 1.4 5.9L12 15.8 6.9 18.9l1.4-5.9L3.7 9.1l6-.5z" /></svg> : null}
+        {t(`cityTab.food.cuisine.${p.cuisine}`)}
+        {p.price ? <span className="city-food-price"> · {'€'.repeat(p.price)}</span> : null}
+        <SaveButton saved={saved} title={p.name} onClick={() => data.toggle(item)} />
+      </span>
+      <h2 id={`food-${p.id}`} className="city-food-name"><a href={`#/city/comer/${p.id}`}>{p.name}</a></h2>
+      <span className="city-food-area">
+        {FoodIcon.walk}
+        {[p.barrio, from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : null].filter(Boolean).join(' · ')}
+      </span>
+      {p.note ? <p>{p.note[i18n.language as Lang]}</p> : null}
+      <span className="city-food-src">{p.refs.map((r) => <span key={r.guide}>{refLabel(r, t)}</span>)}</span>
+    </section>
+  )
+}
+
+const refLabel = (r: FoodPlace['refs'][number], t: TFunction) =>
+  r.tag === 'star' ? `${GUIDE_NAMES[r.guide]} · ${t('cityTab.food.star')}` : r.tag === 'sol' ? `${GUIDE_NAMES[r.guide]} · ${t('cityTab.food.sol')}` : r.tag === 'top50' && r.rank && r.rank <= 10 ? `${GUIDE_NAMES[r.guide]} · ${t('cityTab.food.top', { n: r.rank })}` : GUIDE_NAMES[r.guide]
+
+const FoodIcon = {
+  walk: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" /><path d="M10 21l2-6-3-3 1-5 4 3 3 1M9 12l-3 2" /></svg>,
+}
+
+function FoodView({ data, f }: { data: Data; f: Fmt }) {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const opts = { from: settings.foodFrom, far: settings.foodFar }
+  const food = weekFood(data.today, opts)
+  const past = pastFood(data.today, opts)
+  const [open, setOpen] = useState(false)
+  const from = fromPoint(settings.foodFrom)
+  const monday = weekStart(data.today)
+  const sunday = (() => {
+    const d = new Date(`${monday}T12:00:00`)
+    d.setDate(d.getDate() + 6)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  })()
   return (
     <div className="city-stack">
-      {food.map((r) => {
-        const item = foodItem(r)
-        const saved = isSaved(data.plan, item.id)
-        return (
-          <section key={r.id} className="card city-food" aria-labelledby={`food-${r.id}`}>
-            <span className="city-pick-tags">
-              <span className="city-tag k-comer">{t('cityTab.kinds.comer')}</span>
-              <span className="city-badge">{r.near?.length ? t('cityTab.nearCinema', { name: cinemaName(data.city!, r.near[0]) }) : t('cityTab.newPlace')}</span>
-              <SaveButton saved={saved} title={r.name} onClick={() => data.toggle(item)} />
-            </span>
-            <h2 id={`food-${r.id}`} className="city-food-name">{r.name}</h2>
-            <span className="city-food-area">{CityIcon.pin}{r.area}</span>
-            <p>{r.text[lang]}</p>
-            {r.price ? <span className="city-food-price">{r.price[lang]}</span> : null}
-            <a className="btn-secondary city-btn" href={r.map} target="_blank" rel="noopener noreferrer">{t('cityTab.map')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
-            <span className="city-source">{t('cityTab.via', { source: r.source })}</span>
+      <h2 className="city-h2 city-food-h2">{t('cityTab.food.week')} <span>{(() => { const r = f.range(monday, sunday); return r.month ? t('cityTab.weekRange', r) : t('cityTab.weekRangeX', r) })()}</span></h2>
+      {food.near.map((p) => <FoodCard key={p.id} p={p} data={data} />)}
+      {food.far ? (
+        <>
+          <h2 className="city-h2">{t('cityTab.food.far')}</h2>
+          <FoodCard p={food.far} data={data} far />
+        </>
+      ) : null}
+      {past.length ? (
+        open ? (
+          <section className="card city-day" aria-labelledby="food-past">
+            <button className="calm-line city-food-past" aria-expanded onClick={() => setOpen(false)} id="food-past">
+              <span className="calm-line-day">{t('cityTab.food.past')}</span>
+              <span className="calm-line-count"> · {t('cityTab.food.places', { count: past.length })}</span>
+              <span className="calm-line-chev open">{Icon.chevron}</span>
+            </button>
+            <ul className="city-rows-list calm-unfold">
+              {past.map((p) => {
+                const item = foodItem(p)
+                return <Row key={p.id} kind="comer" when="" title={p.name} place={[t(`cityTab.food.cuisine.${p.cuisine}`), from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : p.barrio].join(' · ')} href={`#/city/comer/${p.id}`} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+              })}
+            </ul>
           </section>
+        ) : (
+          <button className="card calm-line" aria-expanded={false} onClick={() => setOpen(true)}>
+            <span className="calm-line-day">{t('cityTab.food.past')}</span>
+            <span className="calm-line-count"> · {t('cityTab.food.places', { count: past.length })}</span>
+            <span className="calm-line-chev">{Icon.chevron}</span>
+          </button>
         )
-      })}
-      <EndMark title={t('cityTab.foodEndTitle')} text={t('cityTab.foodEndText', { count: MAX_RESTAURANTS })} />
+      ) : null}
+      <p className="city-source">{t('cityTab.food.foot')}</p>
     </div>
+  )
+}
+
+/** v0.25 — one place: what it is, how far, who recommends it (links), how to get there, save it for the weekend. */
+function FoodPlaceView({ data, id }: { data: Data; id: string }) {
+  const { t, i18n } = useTranslation()
+  const { settings } = useApp()
+  const p = FOOD.find((x) => x.id === id)
+  if (!p) return <p className="city-empty">{t('cityTab.food.gone')}</p>
+  const from = fromPoint(settings.foodFrom)
+  const item = foodItem(p)
+  const saved = isSaved(data.plan, item.id)
+  return (
+    <div className="city-stack city-food-page">
+      <p className="city-food-kind">
+        {t(`cityTab.food.cuisine.${p.cuisine}`)}
+        {p.price ? <span className="city-food-price"> · {'€'.repeat(p.price)}</span> : null}
+        <span className="city-food-price"> · {p.barrio}</span>
+      </p>
+      {p.note ? <p className="city-food-note">{p.note[i18n.language as Lang]}</p> : null}
+      <ul className="card city-food-facts">
+        <li>{FoodIcon.walk}<span className="city-food-where"><span>{p.address}</span>{from ? <span className="muted small">{t('cityTab.food.walkFrom', { min: walkMinutes(from, p), place: from.name })}</span> : null}</span></li>
+      </ul>
+      <h2 className="city-h2">{t('cityTab.food.recommended')}</h2>
+      <ul className="card city-food-refs">
+        {p.refs.map((r) => (
+          <li key={r.guide}>
+            <a href={r.url} target="_blank" rel="noopener noreferrer">
+              <span><strong>{GUIDE_NAMES[r.guide]}</strong><span className="muted small">{t(`cityTab.food.tag.${r.tag ?? 'listed'}`, { n: r.rank })}</span></span>
+              {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="city-food-acts">
+        <a className="btn-secondary city-btn" href={foodMap(p)} target="_blank" rel="noopener noreferrer">{t('cityTab.map')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+        <button className={`btn-primary city-btn${saved ? ' on' : ''}`} aria-pressed={saved} onClick={() => data.toggle(item)}>{saved ? t('cityTab.food.savedForWeekend') : t('cityTab.food.forWeekend')}</button>
+      </div>
+      <p className="city-source">{t('cityTab.food.honest')}</p>
+    </div>
+  )
+}
+
+/** v0.25 — Finde: one of the week's places among the ideas (a saved one first). */
+function FoodIdea({ data }: { data: Data }) {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const food = weekFood(data.today, { from: settings.foodFrom, far: settings.foodFar })
+  const all = [...food.near, ...(food.far ? [food.far] : [])]
+  const p = all.find((x) => isSaved(data.plan, `food-${x.id}`)) ?? all[0]
+  if (!p) return null
+  const from = fromPoint(settings.foodFrom)
+  const item = foodItem(p)
+  return (
+    <section className="card city-day city-food-mini" aria-labelledby="city-food-idea">
+      <h3 className="city-day-label" id="city-food-idea">{t('cityTab.food.weekendIdea')}</h3>
+      <ul className="city-rows-list">
+        <Row kind="comer" when="" title={p.name} place={[t(`cityTab.food.cuisine.${p.cuisine}`), from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : p.barrio].join(' · ')} href={`#/city/comer/${p.id}`} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+      </ul>
+    </section>
   )
 }

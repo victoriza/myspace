@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.25.0',
+    notes: {
+      es: ['Comer, en Ciudad: cada lunes, dos sitios a pie (uno cerca y otro un poco más lejos) de las guías de confianza: Time Out, The Infatuation, Michelin, Repsol…', 'Una semana sí y otra no, un tercero que vale el paseo. Cada sitio dice quién lo recomienda, sin puntuaciones ni reseñas.', 'Los paseos se cuentan desde el metro Arc de Triomf; cámbialo en Tú → Tu ciudad (se queda en tu móvil).'],
+      en: ['Food, in City: every Monday, two places to walk to (one close, one a bit further) from trusted guides: Time Out, The Infatuation, Michelin, Repsol…', 'Every other week, a third that’s worth the walk. Each place says who recommends it, with no ratings or reviews.', 'Walks count from the Arc de Triomf metro; change it in You → Your city (it stays on your phone).'],
+      ca: ['Menjar, a Ciutat: cada dilluns, dos llocs a peu (un a prop i un altre una mica més lluny) de les guies de confiança: Time Out, The Infatuation, Michelin, Repsol…', 'Una setmana sí i una altra no, un tercer que val la passejada. Cada lloc diu qui el recomana, sense puntuacions ni ressenyes.', 'Les passejades es compten des del metro Arc de Triomf; canvia-ho a Tu → La teva ciutat (es queda al teu mòbil).'],
+    },
+  },
+  {
     version: '0.24.1',
     quiet: true,
     notes: {

@@ -37,10 +37,11 @@ for (const scheme of ['light', 'dark'] as const) {
       await open(page, h, scheme)
       await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toHaveAttribute('aria-current', 'page')
-      // Week: highlights (the one-off 70 mm print), today's films and concerts, two restaurants at most.
+      // Week: highlights (the one-off 70 mm print), today's films and concerts, the week's 2 places to eat (+1 every other week).
       await expect(page.locator('.city-pick').first()).toContainText('La Odisea')
       await expect(page.locator('.city-day').filter({ hasText: 'Today' }).first()).toContainText('Dune: Parte dos')
-      await expect(page.locator('.city-food-mini .city-row')).toHaveCount(2)
+      await expect(page.locator('.city-food-mini .city-row').first()).toBeVisible()
+      expect(await page.locator('.city-food-mini .city-row').count()).toBeLessThanOrEqual(3)
       await expect(page.getByRole('radio', { name: 'For two' })).toHaveCount(0) // "plans for" lives in Personalizar
       await expect(page.locator('.city-end')).toBeVisible()
       await axe(page)
@@ -53,7 +54,6 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('.city-cinema').last()).toContainText('Club Kid')
       await page.locator('.city-cinema').last().getByRole('button', { name: '18:40' }).click()
       await expect(page.locator('.city-cinema').last().getByRole('button', { name: '18:40' })).toHaveAttribute('aria-pressed', 'true')
-      await expect(page.locator('.city-pair')).toContainText('Mussol Glòries')
       await axe(page)
 
       // Music: free filter.
@@ -68,10 +68,11 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('.city-row').filter({ hasText: 'Love of Lesbian' })).toHaveCount(0)
       await axe(page)
 
-      // Food: never more than two. (v0.20: Música has no kind chips, as designed — back to the week first.)
+      // Food: two a week, never more than three. (v0.20: Música has no kind chips, as designed — back to the week first.)
       await page.locator('header').getByRole('button').first().click()
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Food' }).click()
-      await expect(page.locator('.city-food')).toHaveCount(2)
+      await expect(page.locator('.city-food').first()).toBeVisible()
+      expect(await page.locator('.city-food').count()).toBeLessThanOrEqual(3)
       await axe(page)
     })
   }

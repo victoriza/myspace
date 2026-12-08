@@ -13,7 +13,7 @@ import {
   weekendOf,
   type CityWeek,
 } from './cityweek'
-import { MAX_RESTAURANTS, pickRestaurants, planIcs, planText, prunePlan, toggleSaved, RESTAURANTS } from './cityplan'
+import { planIcs, planText, prunePlan, toggleSaved } from './cityplan'
 
 // btoa reads each character as one byte: exactly Latin-1 for Spanish text.
 const latin1 = (s: string) => btoa(s)
@@ -171,14 +171,6 @@ describe('the weekend and highlights', () => {
 })
 
 describe('restaurants and the saved plan', () => {
-  it('never shows more than two restaurants, and puts the one next to a saved cinema first', () => {
-    const many = [...RESTAURANTS, { ...RESTAURANTS[0], id: 'x', opened: '2026-12' }, { ...RESTAURANTS[0], id: 'y' }]
-    expect(pickRestaurants('barcelona', null, many)).toHaveLength(MAX_RESTAURANTS)
-    const plan = toggleSaved(null, 'barcelona', { id: 'f1', kind: 'cine', title: 'Club Kid', placeId: 'glories', day: '2026-12-12', time: '18:40' })
-    expect(pickRestaurants('barcelona', plan, many)[0].id).toBe('mussol-glories')
-    expect(pickRestaurants('madrid', plan, many)).toEqual([])
-  })
-
   it('saves and unsaves, clears once its days pass, and becomes a message and a calendar file', () => {
     let plan = toggleSaved(null, 'barcelona', { id: 'g1', kind: 'musica', title: 'Love of Lesbian', place: 'Sala Salamandra', day: '2026-12-12' })
     plan = toggleSaved(plan, 'barcelona', { id: 'f1', kind: 'cine', title: 'La odisea', place: 'Phenomena', day: '2026-12-09', time: '18:00' })

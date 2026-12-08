@@ -131,4 +131,8 @@ export interface Settings {
   seaDone?: boolean
   /** v0.24: the sound of the sea while reading. Default off. */
   seaReading?: boolean
+  /** v0.25: where Comer counts walks from (FOOD_FROM id; 'all' = the whole city). Default the Arc de Triomf metro station. Only on the phone. */
+  foodFrom?: string
+  /** v0.25: a third, exceptional place further away every other week. Default on. */
+  foodFar?: boolean
 }

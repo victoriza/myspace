@@ -1,0 +1,210 @@
+import type { Lang } from './types'
+
+/**
+ * v0.25 — Comer: two places a week (and, when one is exceptional, a third "worth the walk"), hand-picked from
+ * the guides Victor trusts: Time Out Barcelona, The Infatuation, Roam in Barcelona, Gastralia, the Michelin Guide,
+ * Guía Repsol, Barcelona Urbana and Guidavera. None of them has a feed or an open API, so the list lives here and is
+ * re-checked in the source check (`sources-check.md`). Each place says which guide recommends it (`refs`); no ratings,
+ * no reviews, nothing copied.
+ *
+ * Distances: places carry coordinates worked out from their address on the Eixample grid (Cerdà's blocks, 133 m),
+ * so a walk is an estimate ("≈ 15 min a pie", rounded to 5 minutes). The starting point is a public place (by default
+ * the Arc de Triomf metro station); the person can change it in Tú → Tu ciudad, and that stays on the phone.
+ */
+export type Guide = 'timeout' | 'infatuation' | 'michelin' | 'repsol' | 'roam' | 'gastralia' | 'bcnurbana' | 'guidavera'
+export type Cuisine = 'catalan' | 'spanish' | 'tapas' | 'wine' | 'italian' | 'mexican' | 'indian' | 'grill' | 'mediterranean' | 'creative' | 'japanese' | 'modern'
+
+export const GUIDE_NAMES: Record<Guide, string> = {
+  timeout: 'Time Out Barcelona',
+  infatuation: 'The Infatuation',
+  michelin: 'Guía Michelin',
+  repsol: 'Guía Repsol',
+  roam: 'Roam in Barcelona',
+  gastralia: 'Gastralia',
+  bcnurbana: 'Barcelona Urbana',
+  guidavera: 'Guidavera',
+}
+
+export interface FoodRef {
+  guide: Guide
+  url: string
+  /** What the guide says, in one tag: a list rank, a star, a Sol. */
+  tag?: 'top50' | 'eixample' | 'star' | 'sol' | 'bib'
+  rank?: number
+}
+
+export interface FoodPlace {
+  id: string
+  city: 'barcelona'
+  name: string
+  address: string
+  barrio: string
+  lat: number
+  lon: number
+  cuisine: Cuisine
+  /** € to €€€€ as the guide gives it (left out when no guide says). */
+  price?: 1 | 2 | 3 | 4
+  refs: FoodRef[]
+  /** A Michelin star or Time Out's top 10: may come as the week's third, further away. */
+  exceptional?: boolean
+  /** Pairs with a cinema (CINEMAS ids) for the Cine view. */
+  near?: string[]
+  /** One extra line of fact, in our own words. */
+  note?: Record<Lang, string>
+}
+
+/** Checked by hand: see `sources-check.md`. */
+export const FOOD_CHECKED = '2026-12-08'
+
+// The Eixample grid: Passeig de Gràcia × Gran Via as (0, 0); `e` counts streets towards the Besòs (Pau Claris 1,
+// Llúria 2, Bruc 3, Girona 4, Bailèn 5, Pg Sant Joan 6 …; Rambla Catalunya -1, Balmes -2 … Muntaner -5, Casanova -6,
+// Villarroel -7, Urgell -8, Borrell -9), `u` counts streets up from Gran Via (Diputació 1, Consell de Cent 2, Aragó 3,
+// València 4, Mallorca 5, Provença 6, Rosselló 7, Còrsega 8). Calibrated on Casa Batlló and the Sagrada Família.
+const grid = (e: number, u: number) => ({ lat: +(41.3893 + (e + u) * 0.000847).toFixed(5), lon: +(2.1674 + (e - u) * 0.001128).toFixed(5) })
+
+const IFT = 'https://www.theinfatuation.com/barcelona/guides/best-restaurants-eixample'
+const TO50 = 'https://www.timeout.cat/barcelona/ca/menjar-i-beure/els-50-millors-restaurants-de-barcelona'
+
+export const FOOD: FoodPlace[] = [
+  { id: 'betlem', city: 'barcelona', name: 'Betlem', address: 'Girona 70', barrio: 'Dreta de l’Eixample', ...grid(4, 2.5), cuisine: 'spanish', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  {
+    id: 'casa-amalia', city: 'barcelona', name: 'Casa Amàlia', address: 'Passatge del Mercat 4–6', barrio: 'Dreta de l’Eixample', ...grid(3.5, 3.5), cuisine: 'catalan',
+    refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }],
+    note: { es: 'Junto al Mercat de la Concepció.', en: 'Next to the Mercat de la Concepció.', ca: 'Al costat del Mercat de la Concepció.' },
+  },
+  { id: 'bardeni', city: 'barcelona', name: 'Bardeni El Meatbar', address: 'València 454', barrio: 'Sagrada Família', ...grid(9, 4), cuisine: 'grill', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'bar-mut', city: 'barcelona', name: 'Bar Mut', address: 'Pau Claris 192', barrio: 'Dreta de l’Eixample', ...grid(1, 8.5), cuisine: 'wine', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'molino-de-pez', city: 'barcelona', name: 'Molino de Pez', address: 'Còrsega 346', barrio: 'Dreta de l’Eixample', ...grid(-0.5, 8), cuisine: 'spanish', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'mont-bar', city: 'barcelona', name: 'Mont Bar', address: 'Diputació 220', barrio: 'Esquerra de l’Eixample', ...grid(-4.5, 1), cuisine: 'tapas', price: 4, refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }, { guide: 'timeout', url: TO50, tag: 'top50', rank: 32 }] },
+  { id: 'gelida', city: 'barcelona', name: 'Gelida', address: 'Diputació 133', barrio: 'Esquerra de l’Eixample', ...grid(-8, 1), cuisine: 'tapas', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'bodega-borras', city: 'barcelona', name: 'Bodega Borràs', address: 'Casanova 85', barrio: 'Esquerra de l’Eixample', ...grid(-6, 2.5), cuisine: 'tapas', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'albe', city: 'barcelona', name: 'Albé', address: 'Mallorca 196', barrio: 'Esquerra de l’Eixample', ...grid(-4.5, 5), cuisine: 'catalan', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'xuba', city: 'barcelona', name: 'Xuba Tacos', address: 'Mallorca 194', barrio: 'Esquerra de l’Eixample', ...grid(-4.6, 5), cuisine: 'mexican', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'mog', city: 'barcelona', name: 'Mog', address: 'Muntaner 190', barrio: 'Esquerra de l’Eixample', ...grid(-5, 5.5), cuisine: 'indian', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'suru', city: 'barcelona', name: 'Suru', address: 'Casanova 134', barrio: 'Esquerra de l’Eixample', ...grid(-6, 4.5), cuisine: 'catalan', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'mantis', city: 'barcelona', name: 'Mantis', address: 'París 145', barrio: 'Esquerra de l’Eixample', ...grid(-5.5, 9), cuisine: 'catalan', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'bar-alegria', city: 'barcelona', name: 'Bar Alegria', address: 'Comte Borrell 133', barrio: 'Esquerra de l’Eixample', ...grid(-9, 2), cuisine: 'tapas', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'bar-canyi', city: 'barcelona', name: 'Bar Canyí', address: 'Sepúlveda 107', barrio: 'Sant Antoni', ...grid(-8.5, -1), cuisine: 'catalan', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'maleducat', city: 'barcelona', name: 'Maleducat', address: 'Manso 54', barrio: 'Sant Antoni', ...grid(-9.5, -3), cuisine: 'catalan', price: 3, refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }, { guide: 'timeout', url: TO50, tag: 'top50', rank: 19 }] },
+  { id: 'bandinis', city: 'barcelona', name: 'Bandini’s', address: 'Manso 42', barrio: 'Sant Antoni', ...grid(-9.8, -3), cuisine: 'wine', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'benzina', city: 'barcelona', name: 'Benzina', address: 'Passatge de Pere Calders 6', barrio: 'Sant Antoni', ...grid(-10, -2.5), cuisine: 'italian', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  { id: 'la-dama', city: 'barcelona', name: 'La Dama', address: 'Diagonal 423', barrio: 'Esquerra de l’Eixample', ...grid(-6.5, 9.5), cuisine: 'mediterranean', refs: [{ guide: 'infatuation', url: IFT, tag: 'eixample' }] },
+  {
+    id: 'disfrutar', city: 'barcelona', name: 'Disfrutar', address: 'Villarroel 163', barrio: 'Esquerra de l’Eixample', ...grid(-7, 5.5), cuisine: 'creative', price: 4, exceptional: true,
+    refs: [{ guide: 'timeout', url: TO50, tag: 'top50', rank: 2 }, { guide: 'infatuation', url: IFT, tag: 'eixample' }],
+  },
+  {
+    id: 'gresca', city: 'barcelona', name: 'Gresca', address: 'Provença 230', barrio: 'Esquerra de l’Eixample', ...grid(-2.5, 6), cuisine: 'modern', price: 2, exceptional: true,
+    refs: [{ guide: 'timeout', url: TO50, tag: 'top50', rank: 1 }, { guide: 'michelin', url: 'https://guide.michelin.com/es/es/catalunya/barcelona/restaurante/gresca' }],
+  },
+  {
+    id: 'alkimia', city: 'barcelona', name: 'Alkimia', address: 'Ronda de Sant Antoni 41', barrio: 'Sant Antoni', ...grid(-7.5, -1), cuisine: 'modern', price: 4, exceptional: true,
+    refs: [{ guide: 'timeout', url: TO50, tag: 'top50', rank: 4 }, { guide: 'michelin', url: 'https://guide.michelin.com/en/catalunya/barcelona/restaurant/alkimia', tag: 'star' }],
+    note: { es: 'En la antigua fábrica Moritz, en el primer piso.', en: 'On the first floor of the old Moritz brewery.', ca: 'A l’antiga fàbrica Moritz, al primer pis.' },
+  },
+  // Further away: only as the week's third, when it's worth the walk.
+  {
+    id: 'xemei', city: 'barcelona', name: 'Xemei', address: 'Passeig de l’Exposició 85', barrio: 'Poble-sec', lat: 41.3725, lon: 2.162, cuisine: 'italian', price: 3, exceptional: true,
+    refs: [{ guide: 'timeout', url: TO50, tag: 'top50', rank: 3 }, { guide: 'repsol', url: 'https://www.guiarepsol.com/es/fichas/xemei-61180/', tag: 'sol' }],
+    note: { es: 'Cocina veneciana al pie de Montjuïc.', en: 'Venetian cooking at the foot of Montjuïc.', ca: 'Cuina veneciana al peu de Montjuïc.' },
+  },
+  {
+    id: 'suto', city: 'barcelona', name: 'Suto', address: 'Violant d’Hongria Reina d’Aragó 134', barrio: 'Sants', lat: 41.379, lon: 2.137, cuisine: 'japanese', price: 4, exceptional: true,
+    refs: [{ guide: 'michelin', url: 'https://guide.michelin.com/es/es/catalunya/barcelona/restaurante/suto', tag: 'star' }, { guide: 'timeout', url: TO50, tag: 'top50', rank: 9 }],
+    note: { es: 'Un menú omakase para pocos comensales, cerca de la estación de Sants.', en: 'An omakase menu for a few guests, near Sants station.', ca: 'Un menú omakase per a pocs comensals, a prop de l’estació de Sants.' },
+  },
+  {
+    id: 'mae', city: 'barcelona', name: 'MAE Barcelona', address: 'Sant Elíes 22', barrio: 'Sant Gervasi', lat: 41.4005, lon: 2.147, cuisine: 'creative', price: 3, exceptional: true,
+    refs: [{ guide: 'michelin', url: 'https://guide.michelin.com/es/es/catalunya/barcelona/restaurante/mae-barcelona', tag: 'star' }, { guide: 'timeout', url: TO50, tag: 'top50', rank: 12 }],
+  },
+  {
+    id: 'hisop', city: 'barcelona', name: 'Hisop', address: 'Passatge de Marimon 9', barrio: 'Sant Gervasi – Galvany', lat: 41.3945, lon: 2.146, cuisine: 'catalan', price: 3, exceptional: true,
+    refs: [{ guide: 'michelin', url: 'https://guide.michelin.com/gb/en/catalunya/barcelona/restaurant/hisop', tag: 'star' }, { guide: 'timeout', url: TO50, tag: 'top50', rank: 16 }],
+  },
+]
+
+/** Where walks are counted from: public places only (the person's choice stays on the phone). */
+export const FOOD_FROM: { id: string; name: string; lat: number; lon: number }[] = [
+  { id: 'arc', name: 'Arc de Triomf', ...grid(6.5, -3) },
+  { id: 'sagrada', name: 'Sagrada Família', lat: 41.4036, lon: 2.1744 },
+  { id: 'catalunya', name: 'Plaça de Catalunya', lat: 41.387, lon: 2.17 },
+  { id: 'gracia', name: 'Plaça de la Vila de Gràcia', lat: 41.4025, lon: 2.1567 },
+  { id: 'santantoni', name: 'Mercat de Sant Antoni', lat: 41.3786, lon: 2.1617 },
+  { id: 'glories', name: 'Glòries', lat: 41.4036, lon: 2.1875 },
+]
+export const DEFAULT_FROM = 'arc'
+/** Up to this walk a place is "near"; further, only an exceptional one, as the week's third. */
+export const NEAR_MINUTES = 40
+
+const R = 6371000
+/** Walking minutes, rounded to 5: the straight line × 1.3 (streets aren't straight) at 80 m a minute. */
+export function walkMinutes(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const toRad = (x: number) => (x * Math.PI) / 180
+  const dLat = toRad(b.lat - a.lat)
+  const dLon = toRad(b.lon - a.lon)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2
+  const m = 2 * R * Math.asin(Math.sqrt(h)) * 1.3
+  return Math.max(5, Math.round(m / 80 / 5) * 5)
+}
+
+export const fromPoint = (id: string | undefined) => (id === 'all' ? null : FOOD_FROM.find((p) => p.id === (id ?? DEFAULT_FROM)) ?? FOOD_FROM[0])
+
+/** Monday of the week (local), as YYYY-MM-DD. */
+export function weekStart(day: string): string {
+  const d = new Date(`${day}T12:00:00`)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+/** Weeks since Monday 5 Jan 2026. */
+export const weekIndex = (day: string) => Math.round((Date.parse(`${weekStart(day)}T12:00:00Z`) - Date.parse('2026-01-05T12:00:00Z')) / (7 * 86400000))
+
+/** A fixed shuffle (by name), so the order doesn't follow the list and doesn't change between phones. */
+const hash = (s: string) => {
+  let h = 2166136261
+  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  return h >>> 0
+}
+
+export interface WeekFood {
+  near: FoodPlace[]
+  far: FoodPlace | null
+}
+
+/**
+ * The week's picks: 2 near places — one from the closer half of the list, one from the further half, each half
+ * turning one a week, so nothing comes back for ~11 weeks with today's list — and, every other week and when
+ * allowed, 1 exceptional place further away. Never more than 3.
+ */
+export function weekFood(day: string, opts: { from?: string; far?: boolean; city?: string } = {}, list = FOOD): WeekFood {
+  const pool = list.filter((p) => p.city === (opts.city ?? 'barcelona'))
+  const from = fromPoint(opts.from)
+  const isNear = (p: FoodPlace) => !from || walkMinutes(from, p) <= NEAR_MINUTES
+  // One close by and one a bit further each week: the near places split in two halves by distance.
+  const near = pool.filter(isNear).sort((a, b) => (from ? walkMinutes(from, a) - walkMinutes(from, b) : 0) || hash(a.id) - hash(b.id))
+  const half = Math.ceil(near.length / 2)
+  const closer = near.slice(0, half).sort((a, b) => hash(a.id) - hash(b.id))
+  const further = near.slice(half).sort((a, b) => hash(a.id) - hash(b.id))
+  const far = pool.filter((p) => p.exceptional && !isNear(p)).sort((a, b) => hash(a.id) - hash(b.id))
+  const w = weekIndex(day)
+  const at = <T,>(xs: T[], i: number) => xs[((i % xs.length) + xs.length) % xs.length]
+  const picks = [closer.length ? at(closer, w) : null, further.length ? at(further, w) : null].filter((x): x is FoodPlace => !!x)
+  const farPick = opts.far !== false && far.length && w % 2 === 0 ? at(far, w / 2) : null
+  return { near: picks, far: farPick }
+}
+
+/** The places of the last `weeks` weeks (newest first, no repeats, none from this week). */
+export function pastFood(day: string, opts: { from?: string; far?: boolean } = {}, weeks = 3): FoodPlace[] {
+  const now = weekFood(day, opts)
+  const seen = new Set([...now.near, ...(now.far ? [now.far] : [])].map((p) => p.id))
+  const out: FoodPlace[] = []
+  for (let i = 1; i <= weeks; i++) {
+    const d = new Date(`${day}T12:00:00`)
+    d.setDate(d.getDate() - 7 * i)
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const wk = weekFood(k, opts)
+    for (const p of [...wk.near, ...(wk.far ? [wk.far] : [])]) if (!seen.has(p.id)) (seen.add(p.id), out.push(p))
+  }
+  return out
+}
+
+export const foodMap = (p: FoodPlace) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, ${p.address}, Barcelona`)}`

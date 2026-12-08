@@ -8,6 +8,7 @@ import { CONTENT_TYPES, INTEREST_GROUPS, type Topic } from '../lib/types'
 import { go } from '../router'
 import { useApp } from '../state'
 import { TonightSheet } from '../components/SkySheet'
+import { DEFAULT_FROM, FOOD_FROM } from '../lib/food'
 
 /** The settings that shape the feed's change: rebuild today's feed with them (cached sources, no waiting). */
 function useChange() {
@@ -228,6 +229,25 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
                       </span>
                       <Switch label={t('city.tab')} checked={settings.cityTab !== false} onChange={(v) => updateSettings({ cityTab: v }, { silent: true })} />
                     </div>
+                    {settings.cityTab !== false ? (
+                      <>
+                      {/* v0.25: where Comer counts walks from (public places only; stays on the phone). */}
+                      <label className="city-select">
+                        <span className="row-title">{t('city.foodFrom')}</span>
+                        <select value={settings.foodFrom ?? DEFAULT_FROM} onChange={(e) => updateSettings({ foodFrom: e.target.value }, { silent: true })}>
+                          {FOOD_FROM.map((p) => (
+                            <option key={p.id} value={p.id}>{p.name}</option>
+                          ))}
+                          <option value="all">{t('city.foodFromAll')}</option>
+                        </select>
+                        <span className="muted small">{t('city.onPhone')}</span>
+                      </label>
+                      <div className="row">
+                        <span className="row-text"><span className="row-title">{t('city.foodFar')}</span></span>
+                        <Switch label={t('city.foodFar')} checked={settings.foodFar !== false} onChange={(v) => updateSettings({ foodFar: v }, { silent: true })} />
+                      </div>
+                      </>
+                    ) : null}
                     {settings.cityTab !== false ? (
                       <div className="city-company-row">
                         <span className="row-title" id="city-company">{t('city.company')}</span>

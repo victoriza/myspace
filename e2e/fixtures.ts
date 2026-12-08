@@ -171,6 +171,8 @@ function gafas(now: number) {
  */
 export async function revealRow(page: Page, text: string) {
   const row = page.locator('.city-row').filter({ hasText: text })
+  // Wait for the week itself (the heading shows while it's still loading).
+  await page.locator('.calm-line, .city-row').first().waitFor({ timeout: 20_000 })
   if (await row.count()) return row
   const more = page.locator('.city-day .calm-more[aria-expanded="false"]')
   for (let i = 0; i < (await more.count()); i++) {

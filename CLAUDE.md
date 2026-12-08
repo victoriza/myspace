@@ -3,6 +3,7 @@
 ## Working agreement (from Victor)
 - **Propose first, implement after approval.** For any change to the app (features, UI, sources, filters), describe the proposal (what, where it appears, how it behaves, trade-offs) and wait for a go-ahead before writing code. Questions and evaluations: answer only, no changes.
 - Once approved: implement, run tests + build, check on mobile sizes (360×740, 390×844, 412×915), commit and push to `main`.
+- **Testing routine (since 8 Dec 2026):** small fixes → `npm test` + build + only the browser specs for what changed (`npx playwright test e2e/<spec>`), then push. Bigger releases (new features, layout changes) → the full `npm run test:e2e` before pushing too. Every push runs the whole suite on GitHub Actions (`.github/workflows/tests.yml`: unit + build, browser tests in 4 shards, ~3 min); check it with `gh run list -R victoriza/myspace -L 1` and fix a red run in the next change.
 - Keep the project docs (`claude/space-feed-plan.md`, `claude/suggested-sources.md`) in sync with the code.
 - **Re-check the sources by hand at least every 120 days** (checklist: project doc `claude/sources-check.md`). `src/lib/venues.test.ts` fails when `CHECKED` in `venues.ts` is older than `CHECK_EVERY_DAYS`: do the check, then bump `CHECKED`, the `refs` and the doc's log. Never show a gig, address or weekly night that no public source gives.
 

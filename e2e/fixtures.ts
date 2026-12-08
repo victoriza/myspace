@@ -34,6 +34,7 @@ export async function mockNetwork(page: Page, now: number) {
     if (name === 'phenomena-experience.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: phenomena(now) })
     if (name === 'www.sensacine.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: sensacine(target) })
     if (name === 'beteve.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: beteve(now) })
+    if (name === 'www.lasgafasdemike.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: gafas(now) })
     return route.fulfill({ status: 200, contentType: 'text/plain', body: rss(name, now) })
   })
   await page.route(/wikipedia\.org|wikimedia\.org|firebaseio\.com|favicon\.ico/, (route) => route.fulfill({ status: 404, body: '' }))
@@ -127,3 +128,26 @@ export async function mockWeather(page: Page, kind: WeatherMock) {
     })
   })
 }
+
+/**
+ * v0.21 — Las Gafas de Mike's calendar: one gig at Sinestesia (+2 days), the same Harlem gig as the city agenda
+ * (merged into one row with both sources), a cancelled one, and one at a big room we don't follow.
+ */
+function gafas(now: number) {
+  const d = (n: number, hm = '') => {
+    const x = new Date(now + n * 86_400_000)
+    const ymd = `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`
+    return hm ? `${ymd}T${hm.replace(':', '')}00` : ymd
+  }
+  const ev = (uid: string, start: string, summary: string, location: string, extra = '') =>
+    `BEGIN:VEVENT\r\nUID:${uid}\r\nDTSTAMP:20261201T000000Z\r\nDTSTART;TZID=Europe/Madrid:${start}\r\nSUMMARY:${summary}\r\nLOCATION:${location}\r\nURL:https://www.lasgafasdemike.com/concierto/${uid}\r\n${extra}END:VEVENT\r\n`
+  return (
+    'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Conciertos en Barcelona | Las Gafas de Mike\r\n' +
+    ev('g1', d(2, '21:30'), 'Las Olas del Barrio', 'Sinestesia\\, Carrer de Santa Caterina 52\\, Barcelona') +
+    ev('g2', d(0, '21:00'), 'Trío Nocturno en directo', 'Harlem Jazz Club\\, Barcelona') +
+    ev('g3', d(3, '22:00'), 'Concierto cancelado', 'Bar Ceferino\\, Barcelona', 'STATUS:CANCELLED\r\n') +
+    ev('g4', d(1, '20:00'), 'Estrella de estadio', 'Palau Sant Jordi\\, Barcelona') +
+    'END:VCALENDAR\r\n'
+  )
+}
+

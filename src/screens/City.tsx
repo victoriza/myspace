@@ -15,7 +15,7 @@ import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../lib/s
 import { cityById } from '../lib/sun'
 import type { Lang } from '../lib/types'
 import { forecastFor, isWet, kindOf, type DayForecast } from '../lib/weather'
-import { GENRES, matchVenue, MORE_MUSIC_LINKS, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../lib/venues'
+import { GENRES, matchVenue, MORE_MUSIC_LINKS, type MoreGroup, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../lib/venues'
 import { go } from '../router'
 import { useApp } from '../state'
 
@@ -862,7 +862,6 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
         <a className="live-venues-link" href="#/city/salas">{t('cityTab.live.venuesLink')} {Icon.chevron}</a>
       </div>
       {freeOnly ? <p className="city-note">{t('cityTab.freeHelp')}</p> : null}
-      {week.failed.includes('concerts') ? <p className="city-note">{t('cityTab.partly', { list: t('cityTab.sources.concerts') })}</p> : null}
 
       {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
       <section className="live-tonight" aria-labelledby="live-tonight">
@@ -895,7 +894,7 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
 
       <EndMark title={t('cityTab.endTitle')} text={t('cityTab.live.updated', { time: new Date(week.at).toLocaleTimeString(f.lang === 'en' ? 'en-GB' : f.lang === 'ca' ? 'ca-ES' : 'es-ES', { hour: '2-digit', minute: '2-digit' }) })} />
       <MoreMusic />
-      <p className="city-source">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a> · <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a></p>
+      <p className="city-source">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a> · <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a> · <a href="https://www.lasgafasdemike.com/agenda" target="_blank" rel="noopener noreferrer">Las Gafas de Mike</a></p>
     </div>
   )
 }
@@ -903,17 +902,24 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
 /** Agendas outside Space Feed: links only (no feeds, keys or permission to copy their lists). */
 function MoreMusic() {
   const { t } = useTranslation()
+  // v0.21: three short groups, ticket sites last — a few doors, not an endless list.
+  const groups: MoreGroup[] = ['all', 'rock', 'jazz', 'tickets']
   return (
     <nav className="city-outside" aria-labelledby="live-more">
       <h2 id="live-more" className="city-h3">{t('cityTab.live.moreTitle')}</h2>
       <p className="city-note">{t('cityTab.live.moreNote')}</p>
-      <ul>
-        {MORE_MUSIC_LINKS.map((l) => (
-          <li key={l.id}>
-            <a href={l.url} target="_blank" rel="noopener noreferrer">{t(`cityTab.live.more.${l.id}`)} <span className="city-outside-site">· {l.name}</span> {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
-          </li>
-        ))}
-      </ul>
+      {groups.map((g) => (
+        <section key={g} className="live-more-group" aria-labelledby={`live-more-${g}`}>
+          <h3 id={`live-more-${g}`} className="live-more-title">{t(`cityTab.live.moreGroups.${g}`)}</h3>
+          <ul>
+            {MORE_MUSIC_LINKS.filter((l) => l.group === g).map((l) => (
+              <li key={l.id}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer">{t(`cityTab.live.more.${l.id}`)} <span className="city-outside-site">· {l.name}</span> {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </nav>
   )
 }

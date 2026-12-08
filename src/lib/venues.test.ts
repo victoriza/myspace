@@ -67,3 +67,78 @@ describe('v0.19 — concerts at our rooms from the open agenda', () => {
     expect(kk.url).toBe('https://x')
   })
 })
+
+describe('v0.21: Las Gafas de Mike calendar', () => {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'BEGIN:VEVENT',
+    'UID:a1',
+    'DTSTART;TZID=Europe/Madrid:20261210T213000',
+    'SUMMARY:Las Olas del',
+    '  Barrio',
+    'LOCATION:Sinestesia\\, Carrer de Santa Caterina 52\\, Barcelona',
+    'URL:https://www.lasgafasdemike.com/concierto/a1',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:a2',
+    'DTSTART:20261211T200000Z',
+    'SUMMARY:Jam en Freedonia',
+    'LOCATION:Freedonia',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:a3',
+    'DTSTART;TZID=Europe/Madrid:20261212T220000',
+    'SUMMARY:Cancelado',
+    'LOCATION:Bar Ceferino',
+    'STATUS:CANCELLED',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:a4',
+    'DTSTART;VALUE=DATE:20261210',
+    'DTEND;VALUE=DATE:20261214',
+    'SUMMARY:Festival de cuatro días',
+    'LOCATION:Sala Upload',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:a5',
+    'DTSTART;TZID=Europe/Madrid:20261210T200000',
+    'SUMMARY:Gran estadio',
+    'LOCATION:Palau Sant Jordi',
+    'END:VEVENT',
+    'BEGIN:VEVENT',
+    'UID:a6',
+    'DTSTART;TZID=Europe/Madrid:20261230T200000',
+    'SUMMARY:Fuera de la semana',
+    'LOCATION:Meteoro',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+
+  it('keeps single evenings at our rooms in the week, in Madrid time, with its link', async () => {
+    const { parseGafasIcs } = await import('./cityweek')
+    const out = parseGafasIcs(ics, '2026-12-08', '2026-12-14')
+    expect(out.map((g) => [g.day, g.time, g.title, g.venueId])).toEqual([
+      ['2026-12-10', '21:30', 'Las Olas del Barrio', 'sinestesia'],
+      ['2026-12-11', '21:00', 'Jam en Freedonia', 'freedonia'], // 20:00 UTC = 21:00 in Madrid
+    ])
+    expect(out[0].sources).toEqual(['gafas'])
+    expect(out[0].url).toBe('https://www.lasgafasdemike.com/concierto/a1')
+    expect(out[1].url).toBe('https://www.lasgafasdemike.com/agenda')
+  })
+
+  it('merges with the same gig from another source', async () => {
+    const { mergeGigs } = await import('./cityweek')
+    const merged = mergeGigs([
+      [{ id: 'bcn-1', day: '2026-12-10', time: '21:30', title: 'Las Olas del Barrio', venue: 'Sinestesia', venueId: 'sinestesia', sources: ['bcn'] }],
+      [{ id: 'gafas-1', day: '2026-12-10', time: '21:30', title: 'Las Olas del Barrio', venue: 'Sinestesia', venueId: 'sinestesia', sources: ['gafas'] }],
+    ])
+    expect(merged).toHaveLength(1)
+    expect(merged[0].sources).toEqual(['bcn', 'gafas'])
+  })
+
+  it('has the two new rooms and 23 Robadors’ jam at 21:00, from its own site', () => {
+    expect(VENUES.find((v) => v.id === 'freedonia')?.address).toBe('Lleialtat 6')
+    expect(VENUES.find((v) => v.id === 'meteoro')?.address).toBe('Passeig de Montjuïc 72')
+    expect(VENUES.find((v) => v.id === '23-robadors')?.regular?.[0].time).toBe('21:00')
+  })
+})

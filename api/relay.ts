@@ -47,7 +47,7 @@ export function isSameOrigin(request: Request): boolean {
 }
 
 // JSON is for open-data agendas (Barcelona's "Esta semana" plans card) and cinema showtimes (Ciudad).
-const ALLOWED_TYPES = /(xml|rss|atom|html|text\/plain|json)/i
+const ALLOWED_TYPES = /(xml|rss|atom|html|text\/plain|json|text\/calendar)/i
 
 function isBlockedHost(hostname: string): boolean {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, '')
@@ -92,7 +92,7 @@ export async function GET(request: Request): Promise<Response> {
 
   const headers: Record<string, string> = {
     'user-agent': 'Mozilla/5.0 (compatible; SpaceFeedRelay/1.0; +https://github.com/)',
-    accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5',
+    accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/calendar, text/html;q=0.8, */*;q=0.5',
     'accept-language': 'es,en;q=0.8,ca;q=0.7',
   }
   // Skip YouTube's EU cookie-consent page so channel pages can be read.

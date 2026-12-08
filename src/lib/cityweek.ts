@@ -65,7 +65,7 @@ export interface Gig {
   url?: string
 }
 
-export type GigSource = 'beteve' | 'bcn'
+export type GigSource = 'beteve' | 'bcn' | 'gafas'
 
 export interface AgendaItem {
   id: string
@@ -504,6 +504,68 @@ export function pickConcerts(rows: Record<string, unknown>[], from: string, lang
   return out
 }
 
+/* ------------------------------------------------------------------ Las Gafas de Mike (v0.21) */
+
+export const GAFAS_ICS = 'https://www.lasgafasdemike.com/conciertos/barcelona/calendario.ics'
+
+/** Local "YYYY-MM-DD" and "HH:MM" in Madrid for an iCal date ("20261208T213000", "…Z", or "20261208"). */
+function icsWhen(value: string, params: string): { day: string; time?: string } | null {
+  const m = value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/)
+  if (!m) return null
+  const [, y, mo, d, h, mi, , z] = m
+  if (!h || /VALUE=DATE(?!-)/i.test(params)) return { day: `${y}-${mo}-${d}` }
+  if (!z) return { day: `${y}-${mo}-${d}`, time: `${h}:${mi}` } // floating or TZID=Europe/Madrid
+  const t = new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi))
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map((p) => [p.type, p.value]))
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` }
+}
+
+const icsText = (v: string) => v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').replace(/\s+/g, ' ').trim()
+
+/**
+ * Las Gafas de Mike's public calendar of Barcelona concerts (the one they offer to subscribe to). We keep only
+ * single evenings at our rooms, in the week's window, and link to their page. Their listing has no genre:
+ * the room's genres are used.
+ */
+export function parseGafasIcs(ics: string, from: string, to: string, city = 'barcelona'): Gig[] {
+  const lines = ics.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/)
+  const out: Gig[] = []
+  let ev: Record<string, { v: string; p: string }> | null = null
+  for (const line of lines) {
+    if (line === 'BEGIN:VEVENT') ev = {}
+    else if (line === 'END:VEVENT' && ev) {
+      const start = ev.DTSTART ? icsWhen(ev.DTSTART.v, ev.DTSTART.p) : null
+      const end = ev.DTEND ? icsWhen(ev.DTEND.v, ev.DTEND.p) : null
+      const title = icsText(ev.SUMMARY?.v ?? '')
+      const place = icsText(ev.LOCATION?.v ?? '')
+      const venue = matchVenue(place.split(',')[0], city) ?? matchVenue(place, city)
+      const cancelled = /CANCELLED/i.test(ev.STATUS?.v ?? '')
+      // An all-day entry that runs past the next day is a festival or a run: not one evening.
+      const long = !!end && !end.time && end.day > addDays(start?.day ?? end.day, 1)
+      if (start && venue && title && !cancelled && !long && start.day >= from && start.day <= to && title.length <= 140 && !politicalMatch(title, '')) {
+        const uid = icsText(ev.UID?.v ?? `${start.day}-${title}`)
+        out.push({
+          id: `gafas-${slug(uid).slice(0, 60)}`,
+          day: start.day,
+          time: start.time && start.time !== '00:00' ? start.time : undefined,
+          title,
+          venue: venue.name,
+          venueId: venue.id,
+          sources: ['gafas'],
+          url: /^https?:\/\//.test(ev.URL?.v ?? '') ? ev.URL!.v.trim() : 'https://www.lasgafasdemike.com/agenda',
+        })
+      }
+      ev = null
+    } else if (ev) {
+      const i = line.indexOf(':')
+      if (i < 1) continue
+      const [name, ...params] = line.slice(0, i).split(';')
+      ev[name.toUpperCase()] = { v: line.slice(i + 1), p: params.join(';') }
+    }
+  }
+  return out
+}
+
 const words = (s: string) => new Set(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2))
 
 /**
@@ -565,12 +627,13 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
   const to = days[days.length - 1]
   // The open agenda is read once: exhibitions/fairs and (v0.19) concerts at our rooms.
   const rows = fetchAgendaRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), get)
-  const [phen, glor, gigs, agenda, bcnGigs] = await Promise.allSettled([
+  const [phen, glor, gigs, agenda, bcnGigs, gafasGigs] = await Promise.allSettled([
     get(CINEMAS.barcelona[0].url).then((h) => parsePhenomena(h, from, to)),
     fetchSensacine(CINEMAS.barcelona[1], days, get),
     get('https://beteve.cat/agenda/concerts-barcelona-setmana/').then((h) => parseBeteveConcerts(h, from, to)),
     rows.then((r) => pickAgenda(r, from, lang)),
     rows.then((r) => pickConcerts(r, from, lang, city)),
+    get(GAFAS_ICS).then((t) => parseGafasIcs(t, from, to, city)),
   ])
   const failed: string[] = []
   const val = <T,>(r: PromiseSettledResult<T>, name: string, empty: T): T => {
@@ -583,7 +646,8 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
     from,
     at: now.getTime(),
     films: [...val(phen, 'phenomena', [] as Film[]), ...val(glor, 'glories', [] as Film[])],
-    gigs: mergeGigs([val(gigs, 'concerts', [] as Gig[]), bcnGigs.status === 'fulfilled' ? bcnGigs.value : []]),
+    // v0.21: the concert sources fail silently (no note): what's there is shown, the rest is simply not there.
+    gigs: mergeGigs([gigs.status === 'fulfilled' ? gigs.value : [], bcnGigs.status === 'fulfilled' ? bcnGigs.value : [], gafasGigs.status === 'fulfilled' ? gafasGigs.value : []]),
     agenda: val(agenda, 'agenda', [] as AgendaItem[]),
     failed,
   }

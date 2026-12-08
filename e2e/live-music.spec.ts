@@ -59,7 +59,7 @@ for (const scheme of ['light', 'dark'] as const) {
 test('Venues: star a room and it comes first; its page has the weekly nights, the gigs and how to get there', async ({ page }) => {
   await open(page, 11, '/en/#/city/salas')
   await expect(page.getByRole('heading', { level: 1, name: 'Venues' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.live-venue')).toHaveCount(10)
+  await expect(page.locator('.live-venue')).toHaveCount(12) // v0.21: + Freedonia, Meteoro
   await expect(page.locator('.live-venue').filter({ hasText: 'Jokers House' })).toContainText('Details to be confirmed')
   await page.getByRole('button', { name: 'Add Soda Acústic to my venues' }).click()
   await expect(page.getByRole('heading', { name: 'My venues' })).toBeVisible()
@@ -76,3 +76,35 @@ test('Venues: star a room and it comes first; its page has the weekly nights, th
   await page.goto('/en/#/city/salas')
   await expect(page.getByRole('button', { name: 'Remove Soda Acústic from my venues' })).toBeVisible()
 })
+
+test('v0.21: Las Gafas de Mike brings gigs at our rooms (merged with the city agenda), links come in short groups', async ({ page }) => {
+  await open(page, 11, '/en/#/city/musica')
+  await expect(page.locator('.live-tonight')).toContainText('Trío Nocturno', { timeout: 20_000 })
+  // The same Harlem gig from both sources: one row, both labels.
+  await expect(page.locator('.live-tonight .city-row')).toHaveCount(1)
+  await expect(page.locator('.live-tonight')).toContainText('Las Gafas de Mike')
+  await expect(page.locator('.live-tonight')).toContainText('Barcelona agenda')
+  // Sinestesia, from the calendar only; the cancelled gig and the stadium are not there.
+  await expect(page.locator('.city-row').filter({ hasText: 'Las Olas del Barrio' })).toContainText('Sinestesia')
+  await expect(page.getByText('Concierto cancelado')).toHaveCount(0)
+  await expect(page.getByText('Estrella de estadio')).toHaveCount(0)
+  // Outside listings: four short groups.
+  await expect(page.locator('.live-more-group')).toHaveCount(4)
+  await expect(page.getByRole('heading', { name: 'Rock and metal', level: 3 })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Rockeando BCN/ })).toHaveAttribute('href', 'https://rockeandobcn.com/p/agenda.html')
+})
+
+test('v0.21: a concert source that fails is silent', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(at(11)))
+  await mockNetwork(page, at(11))
+  await page.route('**/api/relay**', (route) => {
+    const target = new URL(route.request().url()).searchParams.get('url') ?? ''
+    return /lasgafasdemike|beteve/.test(target) ? route.fulfill({ status: 500, body: '' }) : route.fallback()
+  })
+  await seedReturningUser(page, pkg.version, { city: 'barcelona' })
+  await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at(11)).toDateString())
+  await page.goto('/en/#/city/musica')
+  await expect(page.locator('.live-tonight')).toContainText('Trío Nocturno', { timeout: 20_000 }) // the city agenda still answers
+  await expect(page.locator('.city-note').filter({ hasText: /couldn|didn|not answer|no ha|failed/i })).toHaveCount(0)
+})
+

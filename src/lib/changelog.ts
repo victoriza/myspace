@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.21.0',
+    notes: {
+      es: ['Música en directo trae más conciertos de las salas pequeñas: ahora también del calendario de Las Gafas de Mike.', 'Dos salas nuevas, Freedonia (Raval) y Meteoro (Poble-sec), y la jam de 23 Robadors a su hora de verdad (miércoles, 21:00).', '«Más agendas» va en grupos cortos: agendas, rock y metal, jazz y entradas.'],
+      en: ['Live music brings more gigs from the small rooms: now also from Las Gafas de Mike’s calendar.', 'Two new venues, Freedonia (Raval) and Meteoro (Poble-sec), and 23 Robadors’ jam at its real time (Wednesdays, 21:00).', '“More listings” comes in short groups: listings, rock and metal, jazz and tickets.'],
+      ca: ['Música en directe porta més concerts de les sales petites: ara també del calendari de Las Gafas de Mike.', 'Dues sales noves, Freedonia (Raval) i Meteoro (Poble-sec), i la jam de 23 Robadors a la seva hora de debò (dimecres, 21:00).', '«Més agendes» va en grups curts: agendes, rock i metal, jazz i entrades.'],
+    },
+  },
+  {
     version: '0.20.3',
     quiet: true,
     notes: {

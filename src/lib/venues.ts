@@ -10,7 +10,7 @@
  */
 import type { Lang } from './types'
 
-export const CHECKED = '2026-12-06'
+export const CHECKED = '2026-12-08'
 export const CHECK_EVERY_DAYS = 120
 
 /** Six calm genre groups (not eleven). */
@@ -94,9 +94,10 @@ export const VENUES: Venue[] = [
       en: 'A tiny Raval bar with flamenco almost every night, jazz, and a jam open to anyone who brings an instrument.',
       ca: 'Un bar diminut del Raval amb flamenc gairebé cada nit, jazz i una jam oberta a qui porti instrument.',
     },
-    agenda: 'https://ma.to/venue/robadors23',
-    regular: [{ weekday: 3, time: '20:30', title: 'Jam de jazz', genres: ['jazz'], price: { es: '5 €, gratis si tocas', en: '€5, free if you play', ca: '5 €, gratis si toques' } }],
-    refs: ['timeout.com (23 Robadors, Robador 23)', 'ma.to/venue/robadors23 (weekly Wednesday jazz jam 20:30, 5 € / musicians free)'],
+    website: 'https://www.23robadors.com/',
+    agenda: 'https://www.23robadors.com/',
+    regular: [{ weekday: 3, time: '21:00', title: 'La Jam de Jazz', genres: ['jazz'], price: { es: '5 €', en: '€5', ca: '5 €' } }],
+    refs: ['23robadors.com (own site: C/ d’en Robador 23; "La Jam de Jazz" Wednesdays 21:00, 5 € — checked 2026-12-08, wins over ma.to’s 20:30)', 'timeout.com (23 Robadors, Robador 23)'],
   },
   {
     id: 'harlem',
@@ -173,8 +174,9 @@ export const VENUES: Venue[] = [
       en: 'In Poble Espanyol: psych, garage, punk and touring bands that still fit a mid-sized room.',
       ca: 'Al Poble Espanyol: psicodèlia, garatge, punk i bandes de fora que encara caben en una sala mitjana.',
     },
-    agenda: 'https://dice.fm/venue/sala-upload-qovx',
-    refs: ['songkick.com (address, capacity 500)', 'dice.fm/venue/sala-upload-qovx (genres, programme)'],
+    website: 'https://sala-upload.com/',
+    agenda: 'https://sala-upload.com/agenda/',
+    refs: ['sala-upload.com (own site and agenda, checked 2026-12-08)', 'songkick.com (address, capacity 500)', 'dice.fm/venue/sala-upload-qovx (genres, programme)'],
   },
   {
     id: 'ceferino',
@@ -228,6 +230,43 @@ export const VENUES: Venue[] = [
       ca: 'Bar, galeria i escenari a Sants des del 2012: música en directe gairebé cada dia amb artistes de la ciutat.',
     },
     refs: ['timeout.com / timeout.es (Sinestesia Bar Musical, Santa Caterina 52-54, since 2012)'],
+  },
+  {
+    id: 'freedonia',
+    city: 'barcelona',
+    name: 'Freedonia',
+    aliases: ['freedonia', 'asociacion freedonia', 'associacio freedonia', 'sala freedonia'],
+    barrio: 'Raval',
+    address: 'Lleialtat 6',
+    genres: ['punk', 'indie', 'other'],
+    small: true,
+    group: 'rock',
+    text: {
+      es: 'Asociación cultural del Raval desde 2009: bandas pequeñas, punk, indie y noches que no salen en los circuitos grandes.',
+      en: 'A Raval cultural association since 2009: small bands, punk, indie and nights you won’t find on the big circuits.',
+      ca: 'Associació cultural del Raval des del 2009: bandes petites, punk, indie i nits que no surten als circuits grans.',
+    },
+    agenda: 'https://dice.fm/venue/asociacin-freedonia-3dol',
+    refs: ['timeout.cat (Lleialtat 6, El Raval)', 'ara.cat 2026-08-02 (association since 2005, venue since 2009, underground music)', 'agenda500.barcelona.cat (Sala Freedonia, C Lleialtat 6)', 'dice.fm venue page (programme)'],
+  },
+  {
+    id: 'meteoro',
+    city: 'barcelona',
+    name: 'Meteoro',
+    aliases: ['meteoro', 'sala meteoro', 'la meteoro'],
+    barrio: 'Poble-sec',
+    address: 'Passeig de Montjuïc 72',
+    genres: ['punk', 'other'],
+    small: true,
+    group: 'rock',
+    text: {
+      es: 'Asociación y club pequeño del Poble-sec: punk, música experimental, flamenco queer y sesiones de miércoles a sábado.',
+      en: 'A small Poble-sec association and club: punk, experimental music, queer flamenco and nights from Wednesday to Saturday.',
+      ca: 'Associació i club petit del Poble-sec: punk, música experimental, flamenc queer i sessions de dimecres a dissabte.',
+    },
+    website: 'https://www.instagram.com/meteoro.barcelona/',
+    agenda: 'https://www.instagram.com/meteoro.barcelona/',
+    refs: ['timeout.com (cultural association, Passeig de Montjuïc 72, El Poble-sec; Wednesday–Saturday)', 'agendaconcerts.cat 2025-11-29 (crowdfunding to avoid closure — check it is still open at every review)'],
   },
   {
     id: 'jokers-house',
@@ -287,12 +326,20 @@ export function daysSinceCheck(now = new Date(), checked = CHECKED): number {
 }
 
 /** Agendas outside Space Feed (links only: no feeds, keys or permission to copy). Checked on CHECKED. */
-export const MORE_MUSIC_LINKS: { id: string; name: string; url: string }[] = [
-  { id: 'jackson', name: 'Jackson Live', url: 'https://www.jacksonlive.es/barcelona' },
-  { id: 'gafas', name: 'Las Gafas de Mike', url: 'https://www.lasgafasdemike.com/agenda' },
-  { id: 'rockandblog', name: 'Rockandblog', url: 'https://rockandblog.net/conciertos-rock-barcelona/' },
-  { id: 'metalastra', name: 'Metal Astra', url: 'https://www.metalastra.app/es' },
-  { id: 'gre2', name: 'Club Gre2 Jazz', url: 'https://clubgre2jazz.com/es/agenda/barcelona/' },
-  { id: 'dice', name: 'DICE', url: 'https://dice.fm/' },
-  { id: 'songkick', name: 'Songkick', url: 'https://www.songkick.com/metro-areas/28714-spain-barcelona' },
+/** v0.21: outside listings, in three short groups (links only, they open on their own site). */
+export type MoreGroup = 'all' | 'rock' | 'jazz' | 'tickets'
+export const MORE_MUSIC_LINKS: { id: string; name: string; url: string; group: MoreGroup }[] = [
+  { id: 'gafas', name: 'Las Gafas de Mike', url: 'https://www.lasgafasdemike.com/agenda', group: 'all' },
+  { id: 'gigguide', name: 'Barcelona Gig Guide', url: 'https://www.barcelonagigguide.com/', group: 'all' },
+  { id: 'lavibra', name: 'La Vibra', url: 'https://lavibra.info/es/barcelona/', group: 'all' },
+  { id: 'roam', name: 'Roam in Barcelona', url: 'https://roaminbarcelona.com/es/musica-en-directo/', group: 'all' },
+  { id: 'totalstage', name: 'Total Stage', url: 'https://totalstage.app/eventos/barcelona', group: 'all' },
+  { id: 'jackson', name: 'Jackson Live', url: 'https://www.jacksonlive.es/barcelona', group: 'all' },
+  { id: 'offstage', name: 'Offstage BCN', url: 'https://offstagebcn.es/', group: 'all' },
+  { id: 'rockeando', name: 'Rockeando BCN', url: 'https://rockeandobcn.com/p/agenda.html', group: 'rock' },
+  { id: 'metalastra', name: 'MetalAstra', url: 'https://metalastra.app/es', group: 'rock' },
+  { id: 'rockandblog', name: 'Rockandblog', url: 'https://rockandblog.net/conciertos-rock-barcelona/', group: 'rock' },
+  { id: 'gre2', name: 'Club Gre2 Jazz', url: 'https://clubgre2jazz.com/es/agenda/barcelona/', group: 'jazz' },
+  { id: 'dice', name: 'DICE', url: 'https://dice.fm/', group: 'tickets' },
+  { id: 'songkick', name: 'Songkick', url: 'https://www.songkick.com/metro-areas/28714-spain-barcelona', group: 'tickets' },
 ]

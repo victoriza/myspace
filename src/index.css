@@ -963,8 +963,10 @@ button.greeting-place::after { content: ''; position: absolute; inset: -10px -6p
 .city-rain-note svg { flex: none; color: #6f8fa8; }
 
 /* Hecho por hoy: one line from Ciudad, above the Mañana card. */
-.done-tonight { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f4f1ff; font-size: 14px; line-height: 1.4; width: 100%; box-sizing: border-box; }
-.done-tonight svg { flex: none; margin-top: 1px; }
+.done-tonight, .done-skyline { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: #f4f1ff; font-size: 14px; line-height: 1.4; }
+/* v0.24: one card for tonight's plan and tonight's sky; dark enough that the sun's reflection never shows through the text. */
+.done-lines { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 16px; background: rgba(34, 32, 80, 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.done-tonight svg, .done-skyline svg { flex: none; margin-top: 1px; }
 .done-tonight strong { font-weight: 600; color: #fff; }
 
 /* Tú: language right in the list. */

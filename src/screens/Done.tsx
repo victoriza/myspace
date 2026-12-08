@@ -85,17 +85,22 @@ export function Done() {
         ) : null}
       </main>
       <div className="done-bottom">
-        {tonight ? (
-          <p className="done-tonight">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
-            <span><strong>{t(`done.tonight.${tonight.kind}`, { context: ctx })}</strong> {[tonight.time, tonight.title].filter(Boolean).join(' · ')}{tonight.place ? ` — ${tonight.place}` : ''}</span>
-          </p>
-        ) : null}
-        {skyLine ? (
-          <p className="done-tonight done-skyline">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 8l-3.6 3.1 1.1 4.8L12 13.4 8 15.9l1.1-4.8L5.5 8l4.7-.4z" /></svg>
-            <span>{skyLine}</span>
-          </p>
+        {/* v0.24: tonight's plan and tonight's sky share one quiet card. */}
+        {tonight || skyLine ? (
+          <div className="done-lines">
+            {tonight ? (
+              <p className="done-tonight">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
+                <span><strong>{t(`done.tonight.${tonight.kind}`, { context: ctx })}</strong> {[tonight.time, tonight.title].filter(Boolean).join(' · ')}{tonight.place ? ` — ${tonight.place}` : ''}</span>
+              </p>
+            ) : null}
+            {skyLine ? (
+              <p className="done-skyline">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F3E6BE" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 8l-3.6 3.1 1.1 4.8L12 13.4 8 15.9l1.1-4.8L5.5 8l4.7-.4z" /></svg>
+                <span>{skyLine}</span>
+              </p>
+            ) : null}
+          </div>
         ) : null}
         <section className="done-tomorrow" aria-labelledby="done-tomorrow">
           <h2 id="done-tomorrow" className="done-tomorrow-label">{t('done.tomorrow')}</h2>

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.21.1',
+    quiet: true,
+    notes: {
+      es: ['Dos salas más en Música en directo: Sala Bóveda y Razzmatazz. Y Ceferino dice por dónde se entra (la escalera de Razzmatazz 2 y 3).'],
+      en: ['Two more venues in Live music: Sala Bóveda and Razzmatazz. And Ceferino says how to get in (up the stairs to Razzmatazz 2 and 3).'],
+      ca: ['Dues sales més a Música en directe: Sala Bóveda i Razzmatazz. I Ceferino diu per on s’entra (l’escala de Razzmatazz 2 i 3).'],
+    },
+  },
+  {
     version: '0.21.0',
     notes: {
       es: ['Música en directo trae más conciertos de las salas pequeñas: ahora también del calendario de Las Gafas de Mike.', 'Dos salas nuevas, Freedonia (Raval) y Meteoro (Poble-sec), y la jam de 23 Robadors a su hora de verdad (miércoles, 21:00).', '«Más agendas» va en grupos cortos: agendas, rock y metal, jazz y entradas.'],

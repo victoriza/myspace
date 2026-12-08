@@ -22,7 +22,7 @@ describe('v0.19 — the rooms', () => {
     expect(matchVenue('Soda Acústic')?.id).toBe('soda-acustic')
     expect(matchVenue('Robadors 23')?.id).toBe('23-robadors')
     expect(matchVenue('Volta Club')).toBeUndefined()
-    expect(matchVenue('Sala Razzmatazz')).toBeUndefined()
+    expect(matchVenue('Sala Apolo')).toBeUndefined() // (Razzmatazz is one of ours since v0.21.1)
     expect(matchVenue('')).toBeUndefined()
   })
 
@@ -140,5 +140,15 @@ describe('v0.21: Las Gafas de Mike calendar', () => {
     expect(VENUES.find((v) => v.id === 'freedonia')?.address).toBe('Lleialtat 6')
     expect(VENUES.find((v) => v.id === 'meteoro')?.address).toBe('Passeig de Montjuïc 72')
     expect(VENUES.find((v) => v.id === '23-robadors')?.regular?.[0].time).toBe('21:00')
+  })
+})
+
+describe('v0.21.1: Bóveda and Razzmatazz', () => {
+  it('match their names without taking Ceferino’s gigs (same building as Razzmatazz 2 and 3)', () => {
+    expect(matchVenue('Razzmatazz 2')?.id).toBe('razzmatazz')
+    expect(matchVenue('Sala Razzmatazz')?.id).toBe('razzmatazz')
+    expect(matchVenue('Sala Bóveda')?.id).toBe('boveda')
+    expect(matchVenue('Bar Ceferino')?.id).toBe('ceferino')
+    expect(matchVenue('Ceferino')?.id).toBe('ceferino')
   })
 })

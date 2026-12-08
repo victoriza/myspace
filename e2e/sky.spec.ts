@@ -42,7 +42,15 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       await page.goto('/en/#/you')
       await expect(page.locator('.sky-strip h1')).toBeVisible()
       await page.waitForTimeout(800)
-      for (const sel of ['.sky-strip h1', '.sky-strip .strip-sub']) {
+      {
+        const r = await measure(page.locator('.sky-strip h1').first())
+        expect(r.ratio, `.sky-strip h1 ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
+      }
+      // v0.23.1: Tú has no subtitle any more; the strip's second line is checked on Ciudad (its dates).
+      await page.goto('/en/#/city')
+      await expect(page.locator('.sky-strip .city-sub-hero')).toBeVisible({ timeout: 20_000 })
+      await page.waitForTimeout(800)
+      for (const sel of ['.sky-strip h1', '.sky-strip .city-sub-hero']) {
         const r = await measure(page.locator(sel).first())
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }

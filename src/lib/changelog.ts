@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.20.2',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: la pestaña Tú siempre abre Tú (no la última página de ajustes), y «Atrás» en sus páginas vuelve a Tú, no a Música.'],
+      en: ['Fixed: the You tab always opens You (not the last settings page), and Back on its pages returns to You, not to Live music.'],
+      ca: ['Arreglat: la pestanya Tu sempre obre Tu (no l’última pàgina d’ajustos), i «Enrere» a les seves pàgines torna a Tu, no a Música.'],
+    },
+  },
+  {
     version: '0.20.1',
     quiet: true,
     notes: {
@@ -340,7 +349,9 @@ export function notesSince(lastSeen: string | null): typeof CHANGELOG {
 }
 
 /** v0.17: entries worth the one-time card on the feed (small releases are quiet). */
-export const loudNotesSince = (lastSeen: string | null) => notesSince(lastSeen).filter((e) => !e.quiet)
+// v0.20.2: pick the loud entries first, then the newest two — two quiet patches on top must not hide the release before them.
+export const loudNotesSince = (lastSeen: string | null) =>
+  lastSeen ? CHANGELOG.filter((e) => !e.quiet && compareVersions(e.version, lastSeen) > 0).slice(0, 2) : CHANGELOG.filter((e) => !e.quiet).slice(0, 1)
 
 /** Whether Novedades has something not seen yet that's worth a dot. */
 export function hasUnreadNotes(lastSeen: string | null): boolean {

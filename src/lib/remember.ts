@@ -141,5 +141,8 @@ export function tabTarget(tab: Tab, active: boolean, root: string): string {
     if (tab === 'city') forget('page.city')
     return root
   }
+  // v0.20.2: Tú always opens on its own page — it has settings, not a place to come back to (it used to reopen
+  // "Tu feed", which felt like landing in Personalizar by mistake).
+  if (tab === 'you') return root
   return lastPage(tab) ?? root
 }

@@ -35,7 +35,13 @@ export function TypeTag({ type }: { type: ContentType }) {
   return <span className={`tag tag-${type}`}>{t(`types.${type}`)}</span>
 }
 
-export function Header({ title, onBack = back, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
+/** v0.20.2: on Tú's pages, Back always goes up to Tú (not to whatever screen came before, e.g. Música). */
+function backUp() {
+  if ((window.location.hash || '').startsWith('#/you/')) window.location.hash = '/you'
+  else back()
+}
+
+export function Header({ title, onBack = backUp, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
   const { t } = useTranslation()
   return (
     <SkyStrip height={100}>

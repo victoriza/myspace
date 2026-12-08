@@ -26,3 +26,21 @@ for (const path of ['/en/#/', '/en/#/city', '/en/#/city/musica', '/en/#/city/sal
     expect(r.iw).toBe(412)
     expect(r.labelBottom).toBeLessThanOrEqual(r.vh + 0.5)
   })
+
+test('v0.20.2: from Música, Tú opens Tú itself, and Back on a Tú page goes up to Tú', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(at))
+  await mockNetwork(page, at)
+  await seedReturningUser(page, pkg.version, { city: 'barcelona' })
+  await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
+  await page.goto('/en/#/you/feed')
+  await expect(page.getByRole('heading', { level: 1, name: 'Your feed' })).toBeVisible({ timeout: 20_000 })
+  await page.evaluate(() => (location.hash = '#/city/musica'))
+  await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).tap()
+  await expect(page).toHaveURL(/#\/you$/)
+  // A Tú page reached after Música: Back goes up to Tú, not back to Música.
+  await page.evaluate(() => (location.hash = '#/city/musica'))
+  await page.evaluate(() => (location.hash = '#/you/feed'))
+  await page.getByRole('button', { name: 'Back' }).first().tap()
+  await expect(page).toHaveURL(/#\/you$/)
+})

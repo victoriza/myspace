@@ -32,7 +32,6 @@ export function YouFeed() {
     <div className="screen with-nav">
       <Header title={t('you.feed')} />
       <main className="stack">
-        <p className="muted small pad-x">{t('customize.subtitle')}</p>
         <h2 className="section-label">{t('customize.whatsIn')}</h2>
         <div className="card list">
           {CONTENT_TYPES.map((type) => (
@@ -68,7 +67,6 @@ export function YouFeed() {
               </div>
             </div>
           ))}
-          <p className="muted small">{t('interests.help')}</p>
         </div>
 
         <h2 className="section-label">{t('customize.howMuch')}</h2>
@@ -79,7 +77,6 @@ export function YouFeed() {
             onChange={(minutesPerDay) => change({ minutesPerDay })}
             options={[10, 20, 30].map((n) => ({ value: n as 10 | 20 | 30, label: t('customize.minutes', { count: n }) }))}
           />
-          <p className="muted small">{t('customize.timeHelp')}</p>
         </div>
 
         <div className="card list">
@@ -119,7 +116,6 @@ export function YouSky() {
     <div className="screen with-nav">
       <Header title={t('skySettings.title')} />
       <main className="stack">
-        <p className="muted small pad-x">{t('skySettings.intro')}</p>
         <section className="card list" aria-label={t('skySettings.title')}>
           <div className="row">
             <span className="row-text">
@@ -175,7 +171,6 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
     <>
       <h2 className="section-label" id="city-title">{t('city.title')}</h2>
       <section className="card pad-card stack-tight" aria-labelledby="city-title">
-        <p className="muted small">{t('city.intro')}</p>
         <div className="interest-chips" role="radiogroup" aria-labelledby="city-title">
           <button role="radio" aria-checked={mode === 'none'} className={`chip interest ${mode === 'none' ? 'on' : ''}`} onClick={() => { setOther(false); pick(null) }}>{t('city.none')}</button>
           <button role="radio" aria-checked={mode === 'barcelona'} className={`chip interest ${mode === 'barcelona' ? 'on' : ''}`} onClick={() => { setOther(false); pick('barcelona') }}>Barcelona</button>

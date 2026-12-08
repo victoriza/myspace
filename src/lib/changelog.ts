@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.23.1',
+    quiet: true,
+    notes: {
+      es: ['Más aire en Ciudad: sin textos de instrucciones, títulos en minúsculas y las listas largas de músicos en «A, B y 2 más».', 'Cada plan en dos líneas y los filtros de Música en una sola fila.'],
+      en: ['More room in City: no instruction texts, titles out of capitals and long line-ups as “A, B and 2 more”.', 'Each plan on two lines and Live music’s filters in a single row.'],
+      ca: ['Més aire a Ciutat: sense textos d’instruccions, títols en minúscules i les llistes llargues de músics en «A, B i 2 més».', 'Cada pla en dues línies i els filtres de Música en una sola fila.'],
+    },
+  },
+  {
     version: '0.23.0',
     notes: {
       es: ['Más acogedor: las pantallas se asientan con calma, los días de Ciudad se abren en su sitio y lo guardado se vuelve dorado.', 'Al bajar, el título queda en una barra fina y las nubes van más despacio que la página. Pájaros al amanecer, una estrella fugaz de noche y luces en el mar al terminar el día.', 'Un papel cálido de fondo, tarjetas más suaves y esperas con calma en vez de un círculo que gira.'],

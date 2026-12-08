@@ -92,7 +92,6 @@ export function You() {
       <SkyStrip height={136} bar={{ title: t('you.title') }}>
         <header className="top-header on-strip">
           <h1>{t('you.title')}</h1>
-          <p className="small strip-sub">{t('you.subtitle')}</p>
         </header>
       </SkyStrip>
       <main className={`stack${settle ? ' settle' : ''}`}>

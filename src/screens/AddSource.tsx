@@ -55,7 +55,6 @@ export function AddSource() {
     <div className="screen">
       <Header title={t('add.title')} />
       <main className="stack pad">
-        <p className="muted">{t('add.intro')}</p>
         <form className="stack-tight" onSubmit={(e) => { e.preventDefault(); void check() }}>
           <label htmlFor="link" className="small strong">{t('add.label')}</label>
           <div className="input-row">

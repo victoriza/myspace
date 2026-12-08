@@ -27,7 +27,7 @@ test('City keeps its page, chips and scroll when you come back from the Feed; ta
   await page.mouse.wheel(0, 400)
   await page.waitForTimeout(400)
   const y = await page.evaluate(() => window.scrollY)
-  expect(y).toBeGreaterThan(100)
+  expect(y).toBeGreaterThan(20) // v0.23.1: Música is shorter now
   await nav(page).getByRole('button', { name: 'Feed' }).click()
   await expect(page.locator('.card').first()).toBeVisible()
   await nav(page).getByRole('button', { name: 'City' }).click()

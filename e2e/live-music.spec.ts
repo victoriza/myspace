@@ -32,7 +32,7 @@ for (const scheme of ['light', 'dark'] as const) {
     // Tonight: a gig at Harlem from the city's open agenda (21:00).
     const tonight = page.locator('.live-tonight')
     await expect(tonight).toContainText('Trío Nocturno')
-    await expect(tonight).toContainText('via Barcelona agenda')
+    await expect(tonight).not.toContainText('via ') // v0.23.1: two-line rows; sources are listed at the bottom
     // Weekly nights are labelled as such, on their weekday (Thursday 10: Soda Jam Session).
     await revealRow(page, 'Soda Jam Session') // v0.22: Thursday is folded into one line until opened
     const thu = page.locator('.city-day').filter({ hasText: 'Soda Jam Session' }).first()
@@ -86,8 +86,7 @@ test('v0.21: Las Gafas de Mike brings gigs at our rooms (merged with the city ag
   await expect(page.locator('.live-tonight')).toContainText('Trío Nocturno', { timeout: 20_000 })
   // The same Harlem gig from both sources: one row, both labels.
   await expect(page.locator('.live-tonight .city-row')).toHaveCount(1)
-  await expect(page.locator('.live-tonight')).toContainText('Las Gafas de Mike')
-  await expect(page.locator('.live-tonight')).toContainText('Barcelona agenda')
+  await expect(page.locator('.city-source').filter({ hasText: 'Las Gafas de Mike' })).toBeVisible() // the sources line
   // Sinestesia, from the calendar only; the cancelled gig and the stadium are not there.
   await expect(await revealRow(page, 'Las Olas del Barrio')).toContainText('Sinestesia')
   await expect(page.getByText('Concierto cancelado')).toHaveCount(0)

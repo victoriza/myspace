@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { calmCase, lineup } from '../lib/titles'
 import { firstInVisit, navigateToTitle } from '../lib/motion'
 import { useDayState, useRestoreScroll } from '../lib/remember'
 import { CAP_TONIGHT, capFor, pickCalm, rank, type Candidate } from '../lib/calm'
@@ -145,9 +146,12 @@ function SaveButton({ saved, title, onClick }: { saved: boolean; title: string; 
 
 function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string }) {
   const { t } = useTranslation()
+  // v0.23.1: calmer titles — normal case instead of capitals; a long line-up shows two names and "y N más".
+  const up = lineup(title)
+  const shown = up ? t('cityTab.andMore', { names: up.names.map(calmCase).join(', '), count: up.more }) : calmCase(title)
   const text = (
     <span className="city-row-text">
-      <span className="city-row-title" lang={lang}>{title}</span>
+      <span className="city-row-title" lang={lang}>{shown}</span>
       {place ? <span className="city-row-place">{place}</span> : null}
       {extra}
     </span>
@@ -165,7 +169,7 @@ function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { k
       ) : (
         text
       )}
-      <SaveButton saved={saved} title={title} onClick={onSave} />
+      <SaveButton saved={saved} title={shown} onClick={onSave} />
     </li>
   )
 }
@@ -310,7 +314,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     return (
       <div className="screen with-nav city">
         <Header title={v === 'sala' ? venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas') : t(`cityTab.views.${v}`)} onBack={() => (v === 'sala' ? go('city', 'salas') : v === 'salas' ? go('city', 'musica') : go('city'))} />
-        {v !== 'sala' ? <p className="city-sub">{t(`cityTab.viewsIntro.${v}`)}</p> : null}
         {v !== 'comer' && v !== 'musica' && v !== 'salas' && v !== 'sala' ? <Chips view={v} /> : null}
         <main className="city-main">{body}</main>
         <BottomNav active="city" />
@@ -602,7 +605,7 @@ function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fm
           <p className="city-note" role="status">{msg || t('cityTab.planNote')}</p>
         </>
       ) : (
-        <p className="city-empty">{t('cityTab.planEmptyA', { context: ctx })} <span className="city-inline-icon" role="img" aria-label={t('cityTab.saveIcon')}>{CityIcon.save}</span> {t('cityTab.planEmptyB', { context: ctx })}</p>
+        <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
       )}
       <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
       {[sat, sun].map((day) => {
@@ -763,7 +766,6 @@ function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f: Fmt; i
         </section>
         <section className="card city-film-page" aria-labelledby="film-sessions">
           <h2 id="film-sessions" className="city-h3">{t('cityTab.sessions')}</h2>
-          <p className="city-note">{t('cityTab.tapToSave')}</p>
           {days.map((d) => (
             <div key={d} className="city-session-day">
               <span className="city-session-label">{d === data.today ? t('cityTab.today') : f.dayLong(d)}</span>
@@ -861,25 +863,17 @@ function liveRows(week: CityWeek, days: string[], city: string, lang: Lang): Liv
   return rows
 }
 
-function LiveRowView({ r, data, starred, toSource, compact, longHint = true }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean; compact?: boolean; longHint?: boolean }) {
+function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean; compact?: boolean; longHint?: boolean }) {
   const { t } = useTranslation()
-  // v0.20: the place line says where it is ("Soda Acústic · Gràcia"); Tonight's rows stay short (place · price).
-  const where = [r.place, r.venue && !r.venue.pending ? r.venue.barrio : ''].filter(Boolean).join(' · ')
-  const note = r.regular ? t(longHint ? 'cityTab.live.regularHint' : 'cityTab.live.regularShort') : (r.sources ?? []).map((s) => t('cityTab.live.via', { source: t(`cityTab.live.sources.${s}`) })).join(' · ')
-  const extra = compact ? (
-    <span className="live-meta">
-      {starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : null}
-      <span>{[r.free ? t('cityTab.free') : r.price, r.regular ? t('cityTab.live.regularShort') : note].filter(Boolean).join(' · ')}</span>
-    </span>
-  ) : (
-    <span className="live-meta">
-      {r.genres.slice(0, 1).map((g) => <span key={g} className="live-tag">{t(`cityTab.live.genres.${g}`)}</span>)}
-      {r.venue?.small ? <span className="live-tag small">{t('cityTab.live.small')}</span> : null}
-      {r.free ? <span className="live-tag free">{t('cityTab.free')}</span> : null}
-      {starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : null}
-      <span>{note}{r.price ? ` · ${r.price}` : ''}</span>
-    </span>
-  )
+  // v0.23.1: two lines a row — the title, then "Soda Acústic · Gràcia · Habitual · 5 €". Genres and sources live in
+  // the filters, the venue page and the sources line, not on every row.
+  const where = [
+    r.place,
+    r.venue && !r.venue.pending ? r.venue.barrio : '',
+    r.free ? t('cityTab.free') : r.price,
+    r.regular ? t('cityTab.live.regularShort') : '',
+  ].filter(Boolean).join(' · ')
+  const extra = starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : undefined
   // In the lists a row opens its room; on the room's own page it opens the source's page.
   const href = !toSource && r.venue ? `#/city/sala/${r.venue.id}` : r.url
   return <Row kind="musica" when={r.time ?? ''} title={r.title} place={where} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
@@ -914,19 +908,20 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
   const genreVenues = genre === 'all' ? [] : venuesFor(data.city).filter((v) => v.genres.includes(genre) && !v.pending)
   return (
     <div className="city-stack">
-      <div className="live-chips" role="radiogroup" aria-label={t('cityTab.live.genre')}>
-        {(['all', ...GENRES] as const).map((g) => (
-          <button key={g} role="radio" aria-checked={genre === g} className={`chip${genre === g ? ' on' : ''}`} onClick={() => setGenre(g)}>
-            {g === 'all' ? t('cityTab.chips.all') : t(`cityTab.live.genres.${g}`)}
-          </button>
-        ))}
-      </div>
-      <div className="live-toggles">
+      {/* v0.23.1: one swipeable row: Gratis · Sala pequeña | the genres | Salas. */}
+      <div className="live-filters">
         <button className={`chip${freeOnly ? ' on' : ''}`} aria-pressed={freeOnly} onClick={() => setFreeOnly((v) => !v)}>{t('cityTab.freeFilter')}</button>
         <button className={`chip${smallOnly ? ' on' : ''}`} aria-pressed={smallOnly} onClick={() => setSmallOnly((v) => !v)}>{t('cityTab.live.small')}</button>
-        <a className="live-venues-link" href="#/city/salas">{t('cityTab.live.venuesLink')} {Icon.chevron}</a>
+        <span className="live-filters-sep" aria-hidden="true" />
+        <div className="live-chips" role="radiogroup" aria-label={t('cityTab.live.genre')}>
+          {(['all', ...GENRES] as const).map((g) => (
+            <button key={g} role="radio" aria-checked={genre === g} className={`chip${genre === g ? ' on' : ''}`} onClick={() => setGenre(g)}>
+              {g === 'all' ? t('cityTab.chips.all') : t(`cityTab.live.genres.${g}`)}
+            </button>
+          ))}
+        </div>
+        <a className="chip live-venues-chip" href="#/city/salas">{t('cityTab.live.venuesLink')} {Icon.chevron}</a>
       </div>
-      {freeOnly ? <p className="city-note">{t('cityTab.freeHelp')}</p> : null}
 
       {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
       <section className="live-tonight" aria-labelledby="live-tonight">
@@ -965,6 +960,7 @@ function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt
 
       <EndMark title={t('cityTab.endTitle')} text={t('cityTab.live.updated', { time: new Date(week.at).toLocaleTimeString(f.lang === 'en' ? 'en-GB' : f.lang === 'ca' ? 'ca-ES' : 'es-ES', { hour: '2-digit', minute: '2-digit' }) })} />
       <MoreMusic genre={genre} />
+      <p className="city-source">{t('cityTab.live.regularHint')}</p>
       <p className="city-source">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a> · <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a> · <a href="https://www.lasgafasdemike.com/agenda" target="_blank" rel="noopener noreferrer">Las Gafas de Mike</a></p>
     </div>
   )
@@ -995,7 +991,6 @@ function MoreMusic({ genre }: { genre: Genre | 'all' }) {
   return (
     <nav className="city-outside" aria-labelledby="live-more">
       <h2 id="live-more" className="city-h3">{t('cityTab.live.moreTitle')}</h2>
-      <p className="city-note">{t('cityTab.live.moreNote')}</p>
       {open ? (
         groups.map((g) => (
           <section key={g} className="live-more-group" aria-labelledby={`live-more-${g}`}>
@@ -1082,7 +1077,6 @@ function VenuesView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fm
           </section>
         ) : null
       })}
-      <p className="city-source">{t('cityTab.live.venuesNote')}</p>
     </div>
   )
 }

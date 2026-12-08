@@ -1,0 +1,52 @@
+import { expect, test, type Page } from '@playwright/test'
+import pkg from '../package.json' with { type: 'json' }
+import { mockNetwork, seedReturningUser } from './fixtures'
+
+/** v0.20.3 — pictures are kept on the phone for a day, and a picture already shown appears at once when you come back to a tab. */
+const at = Date.UTC(2026, 11, 8, 10, 0)
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+
+/** NASA's picture of the day gets a real picture (the shared fixtures have none). */
+async function withPicture(page: Page) {
+  const day = new Date(at).toUTCString()
+  const rss = `<?xml version="1.0"?><rss version="2.0"><channel><title>APOD</title><link>https://apod.nasa.gov/</link><item><title>A quiet nebula</title><link>https://apod.nasa.gov/apod/ap261208.html</link><guid>apod-1</guid><pubDate>${day}</pubDate><description>&lt;img src="https://apod.nasa.gov/apod/calm.jpg"&gt; A soft cloud of gas and dust, lit by young stars far away.</description><enclosure url="https://apod.nasa.gov/apod/calm.jpg" type="image/jpeg"/></item></channel></rss>`
+  await page.route('**/api/relay**', (route) => {
+    const target = new URL(route.request().url()).searchParams.get('url') ?? ''
+    return /apod\.nasa\.gov/.test(target) ? route.fulfill({ status: 200, contentType: 'text/plain', body: rss }) : route.fallback()
+  })
+}
+
+test.describe('image cache', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test('the service worker keeps the pictures it showed (a day, any site)', async ({ context, page }) => {
+    await page.clock.setFixedTime(new Date(at))
+    await mockNetwork(page, at)
+    await withPicture(page)
+    // The service worker fetches images itself: answer them at the context level too.
+    await context.route(/\.(png|jpe?g|webp|gif)(\?|$)/i, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: png }))
+    await seedReturningUser(page, pkg.version, {})
+    await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
+    await page.goto('/en/#/')
+    await page.waitForFunction(() => navigator.serviceWorker?.controller || navigator.serviceWorker?.ready.then(() => true), null, { timeout: 30_000 })
+    await page.reload() // now the page is controlled by the service worker
+    await expect(page.locator('.frame.ok img').first()).toBeVisible({ timeout: 30_000 })
+    await expect
+      .poll(async () => page.evaluate(async () => ((await caches.keys()).includes('sf-images-v1') ? (await (await caches.open('sf-images-v1')).keys()).length : 0)), { timeout: 15_000 })
+      .toBeGreaterThan(0)
+  })
+})
+
+test('a picture already shown appears at once when you come back to the Feed (no fade replay)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(at))
+  await mockNetwork(page, at)
+  await withPicture(page)
+  await page.route(/apod\.nasa\.gov\/apod\/calm\.jpg/, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: png }))
+  await seedReturningUser(page, pkg.version, { city: 'barcelona' })
+  await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
+  await page.goto('/en/#/')
+  await expect(page.locator('.frame.ok img').first()).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Feed' }).click()
+  await expect(page.locator('.frame.ok.instant img').first()).toBeVisible()
+})

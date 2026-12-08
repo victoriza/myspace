@@ -57,12 +57,24 @@ export function SourceIcon({ name, host, size = 16 }: { name: string; host?: str
  * A picture that never shows a grey block: a soft sun-coloured frame while it loads,
  * a gentle fade-in when it arrives, and a small sun over the waves if it can't load.
  */
+/** Pictures already shown in this visit: they appear at once when a tab is drawn again (no fade-in replay). */
+const shown = new Set<string>()
+
 export function Picture({ src, title, className = '', children }: { src?: string; title?: string; className?: string; children?: React.ReactNode }) {
-  const [state, setState] = useState<'loading' | 'ok' | 'fail'>(src ? 'loading' : 'fail')
+  const [state, setState] = useState<'loading' | 'ok' | 'fail'>(src ? (shown.has(src) ? 'ok' : 'loading') : 'fail')
+  // v0.20.3: if the phone already has the image (memory or the day's image cache), show it without the fade.
+  const [instant, setInstant] = useState(() => !!src && shown.has(src))
+  const ready = (img: HTMLImageElement | null) => {
+    if (img && src && img.complete && img.naturalWidth > 0 && state === 'loading') {
+      shown.add(src)
+      setInstant(true)
+      setState('ok')
+    }
+  }
   return (
-    <span className={`frame ${state} ${className}`}>
+    <span className={`frame ${state} ${instant ? 'instant' : ''} ${className}`}>
       {src && state !== 'fail' ? (
-        <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setState('ok')} onError={() => setState('fail')} />
+        <img ref={ready} src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => { shown.add(src); setState('ok') }} onError={() => setState('fail')} />
       ) : null}
       {state === 'fail' && title ? (
         <span className="frame-mark" aria-hidden="true">

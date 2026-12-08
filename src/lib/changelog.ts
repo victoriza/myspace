@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.20.3',
+    quiet: true,
+    notes: {
+      es: ['Las imágenes se guardan en tu móvil durante un día: al cambiar de pestaña salen al momento, y las de hoy se ven también sin conexión.'],
+      en: ['Pictures are kept on your phone for a day: switching tabs shows them at once, and today’s pictures show offline too.'],
+      ca: ['Les imatges es guarden al teu mòbil durant un dia: en canviar de pestanya surten a l’instant, i les d’avui es veuen també sense connexió.'],
+    },
+  },
+  {
     version: '0.20.2',
     quiet: true,
     notes: {

@@ -52,6 +52,19 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         // Our own fonts (Latin only) are kept for offline use, so headings never fall back to Georgia.
         globPatterns: ['**/*.{js,css,html,svg}', '**/*-latin-wght-normal-*.woff2'],
+        // v0.20.3: pictures, thumbnails and source icons are kept on the phone for a day (any site, whatever its own
+        // cache headers), so switching tabs doesn't download them again and today's pictures show offline too.
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.destination === 'image',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sf-images-v1',
+              expiration: { maxEntries: 150, maxAgeSeconds: 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

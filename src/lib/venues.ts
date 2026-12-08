@@ -306,23 +306,6 @@ export const VENUES: Venue[] = [
     agenda: 'https://guia.barcelona.cat/es/agenda/detall/razzmatazz_333173100.html',
     refs: ['barcelona.cat (Almogàvers 122; rooms 2 and 3 entered from Pamplona 88)', 'taquilla.com (Razzmatazz 2: 1,000+ people)', 'barcelona.com (electronic, techno, house, rap, pop and rock depending on the night)'],
   },
-  {
-    id: 'jokers-house',
-    city: 'barcelona',
-    name: 'Jokers House',
-    aliases: ['jokers house', 'jokers'],
-    barrio: '',
-    genres: ['rock', 'punk'],
-    small: true,
-    group: 'rock',
-    text: {
-      es: 'En la lista inicial; aún no hemos podido confirmar su dirección ni su programación.',
-      en: 'On the first list; we haven’t been able to confirm its address or programme yet.',
-      ca: 'A la llista inicial; encara no n’hem pogut confirmar l’adreça ni la programació.',
-    },
-    pending: true,
-    refs: ['not found in public listings on 2026-12-06'],
-  },
 ]
 
 export const venuesFor = (city?: string) => VENUES.filter((v) => v.city === city)

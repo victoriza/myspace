@@ -406,6 +406,7 @@ export const es = {
     cloudy: 'Hay nubes: quizá no se vea bien.',
     next: 'Próximamente',
     showers: { quadrantids: 'Cuadrántidas', lyrids: 'Líridas', perseids: 'Perseidas', orionids: 'Oriónidas', leonids: 'Leónidas', geminids: 'Gemínidas' },
+    line: { meteors: '{{name}} esta noche', fullMoon: 'Luna llena esta noche' },
     ev: {
       meteors: '{{name}}: noche de estrellas fugaces. Mira {{dir}} a partir de las {{time}}.', meteors_h1: '{{name}}: noche de estrellas fugaces. Mira {{dir}} a partir de la {{time}}.',
       meteorsShort: '{{name}}, estrellas fugaces',
@@ -422,7 +423,7 @@ export const es = {
   festa: { santjordi: 'Feliz Sant Jordi: un libro y una rosa.', santjoan: 'Feliz verbena de Sant Joan.', merce: 'Feliz Mercè.', reis: 'Esta noche llegan los Reyes.', nadal: 'Feliz Navidad.', capdany: 'Feliz Nochevieja.', nadalLights: 'Luces de Navidad' },
   done: {
     saying: 'Refrán',
-    sayingTranslated: 'Refrán',
+    sayingFrom: { ca: 'Dita catalana', es: 'Refrán' },
     seaOn: 'Escuchar el mar',
     seaOff: 'Silenciar el mar',
     title: 'Hecho por hoy',

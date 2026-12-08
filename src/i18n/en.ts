@@ -408,6 +408,7 @@ export const en: typeof es = {
     cloudy: 'It’s cloudy: it may be hard to see.',
     next: 'Coming up',
     showers: { quadrantids: 'Quadrantids', lyrids: 'Lyrids', perseids: 'Perseids', orionids: 'Orionids', leonids: 'Leonids', geminids: 'Geminids' },
+    line: { meteors: '{{name}} tonight', fullMoon: 'Full moon tonight' },
     ev: {
       meteors: '{{name}}: a night of shooting stars. Look {{dir}} from {{time}}.', meteors_h1: '{{name}}: a night of shooting stars. Look {{dir}} from {{time}}.',
       meteorsShort: '{{name}}, shooting stars',
@@ -424,7 +425,7 @@ export const en: typeof es = {
   festa: { santjordi: 'Happy Sant Jordi: a book and a rose.', santjoan: 'Happy Sant Joan’s Eve.', merce: 'Happy La Mercè.', reis: 'Tonight the Three Kings arrive.', nadal: 'Merry Christmas.', capdany: 'Happy New Year’s Eve.', nadalLights: 'Christmas lights' },
   done: {
     saying: 'Old saying',
-    sayingTranslated: 'Old Spanish or Catalan saying',
+    sayingFrom: { ca: 'Old Catalan saying', es: 'Old Spanish saying' },
     seaOn: 'Listen to the sea',
     seaOff: 'Mute the sea',
     title: 'Done for today',

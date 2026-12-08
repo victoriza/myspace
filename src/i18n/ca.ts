@@ -408,6 +408,7 @@ export const ca: typeof es = {
     cloudy: 'Hi ha núvols: potser no es veurà bé.',
     next: 'Properament',
     showers: { quadrantids: 'Quadràntides', lyrids: 'Lírides', perseids: 'Perseides', orionids: 'Oriònides', leonids: 'Leònides', geminids: 'Gemínides' },
+    line: { meteors: '{{name}} aquesta nit', fullMoon: 'Lluna plena aquesta nit' },
     ev: {
       meteors: '{{name}}: nit d’estels fugaços. Mira {{dir}} a partir de les {{time}}.', meteors_h1: '{{name}}: nit d’estels fugaços. Mira {{dir}} a partir de la {{time}}.',
       meteorsShort: '{{name}}, estels fugaços',
@@ -424,7 +425,7 @@ export const ca: typeof es = {
   festa: { santjordi: 'Bon Sant Jordi: un llibre i una rosa.', santjoan: 'Bona revetlla de Sant Joan.', merce: 'Bona Mercè.', reis: 'Aquesta nit arriben els Reis.', nadal: 'Bon Nadal.', capdany: 'Bona entrada d’any.', nadalLights: 'Llums de Nadal' },
   done: {
     saying: 'Dita',
-    sayingTranslated: 'Dita',
+    sayingFrom: { ca: 'Dita', es: 'Refrany castellà' },
     seaOn: 'Escoltar el mar',
     seaOff: 'Silenciar el mar',
     title: 'Fet per avui',

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.24.1',
+    quiet: true,
+    notes: {
+      es: ['En noches con algo en el cielo, la línea de tu ciudad lo dice («Gemínidas esta noche»); el cielo de esta noche también está en Tú → Tu cielo.', 'La luna nueva ya no se dibuja como si brillara; las tarjetas de Hecho por hoy se leen mejor.'],
+      en: ['On nights with something in the sky, your city line says so (“Geminids tonight”); tonight’s sky is also in You → Your sky.', 'The new moon no longer looks lit; Done for today’s cards are easier to read.'],
+      ca: ['Les nits amb alguna cosa al cel, la línia de la teva ciutat ho diu («Gemínides aquesta nit»); el cel d’aquesta nit també és a Tu → El teu cel.', 'La lluna nova ja no es dibuixa com si brillés; les targetes de Fet per avui es llegeixen millor.'],
+    },
+  },
+  {
     version: '0.24.0',
     notes: {
       es: ['El cielo de esta noche: toca tu ciudad (o el sol, o la luna) y verás la luna, los planetas que se ven y lo que viene, como las Gemínidas del 13 de diciembre.', 'Barcelona de fiesta en el cielo: luces de Navidad, los Reyes, Sant Jordi, Sant Joan y la Mercè. Con buen tiempo, Ciudad te propone un atardecer y, el finde, un paseo.', 'Desliza el feed hacia abajo y sube la marea; de noche la luz se vuelve de vela, y si quieres, el sonido del mar al terminar el día.'],

@@ -11,7 +11,8 @@ import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
 import { Greeting, LivingLogo, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
 import { SkyBackdrop, pickSkyMoment, useSkyScene } from '../components/Sky'
-import { TonightSheet } from '../components/SkySheet'
+import { TonightSheet, useTonightSky } from '../components/SkySheet'
+import type { SkyEvent } from '../lib/skyevents'
 import { festaAt, festaDay } from '../lib/festes'
 import { useTidePull } from '../lib/tide'
 import { skyColorAt, skyText } from '../lib/sky'
@@ -75,6 +76,14 @@ export function Feed() {
   const festa = festaAt(now, settings.city)
   const festaToday = festaDay(now, settings.city)
   const hasCity = !!cityById(settings.city)
+  // v0.24.1: on a night with something in the sky, the city line says so (the sky's maths loads a moment after the Feed).
+  const [skyReady, setSkyReady] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setSkyReady(true), 1200)
+    return () => clearTimeout(id)
+  }, [])
+  const tonight = useTonightSky(hasCity && skyReady)
+  const skyEvent = tonight?.tonight[0]
   // v0.24: pull the Feed down at the top and the sea rises; let go and it settles while the feed refreshes.
   const tide = useTidePull(() => refresh({ force: true }), !preparing)
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
@@ -110,7 +119,7 @@ export function Feed() {
       </div>
 
       <Greeting
-        place={placeLine(settings.city, now, t, weather)}
+        place={placeLine(settings.city, now, t, weather, skyEvent)}
         icon={placeIcon(weather, !scene.sun)}
         festa={festaToday ? t(`festa.${festaToday}`) : undefined}
         rose={festaToday === 'santjordi'}
@@ -360,11 +369,28 @@ function placeIcon(weather: Weather | null, night: boolean): PlaceIcon {
   return weatherIconFor(kindOf(weather.code, weather.cloud), night)
 }
 
-function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null): string | undefined {
+/** v0.24.1: tonight's event, said short ("Gemínidas esta noche"); it takes the place of the sun's time in the city line. */
+function eventLine(e: SkyEvent, t: TFunction): string {
+  switch (e.kind) {
+    case 'meteors':
+      return t('tonight.line.meteors', { name: t(`tonight.showers.${e.id}`) })
+    case 'fullMoon':
+      return t('tonight.line.fullMoon')
+    case 'season':
+      return t(`tonight.ev.seasonShort.${e.id}`)
+    case 'solarEclipse':
+      return t(`tonight.ev.solarShort.${e.eclipse}`, { percent: e.percent })
+    case 'lunarEclipse':
+      return t(`tonight.ev.lunarShort.${e.eclipse}`)
+  }
+}
+
+function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null, event?: SkyEvent): string | undefined {
   const c = cityById(cityId)
   if (!c) return undefined
   // With a real answer: "Barcelona · 15° · nublado · …". Without one the sky is clear, but the line says nothing about the weather.
   const city = { ...c, name: weather ? `${c.name} · ${t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) })}` : c.name }
+  if (event) return `${city.name} · ${eventLine(event, t)}`
   const sun = skyPlace() ? sunTimes(now, city.lat, city.lon) : null
   if (!sun) return city.name
   const h = now.getHours() + now.getMinutes() / 60

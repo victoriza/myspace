@@ -63,8 +63,7 @@ for (const scheme of ['light', 'dark'] as const) {
 test('Venues: star a room and it comes first; its page has the weekly nights, the gigs and how to get there', async ({ page }) => {
   await open(page, 11, '/en/#/city/salas')
   await expect(page.getByRole('heading', { level: 1, name: 'Venues' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.live-venue')).toHaveCount(14) // v0.21: + Freedonia, Meteoro; v0.21.1: + Bóveda, Razzmatazz
-  await expect(page.locator('.live-venue').filter({ hasText: 'Jokers House' })).toContainText('Details to be confirmed')
+  await expect(page.locator('.live-venue')).toHaveCount(13) // v0.21: + Freedonia, Meteoro; v0.21.1: + Bóveda, Razzmatazz; v0.24.1: − Jokers House (never confirmed)
   await page.getByRole('button', { name: 'Add Soda Acústic to my venues' }).click()
   await expect(page.getByRole('heading', { name: 'My venues' })).toBeVisible()
   await expect(page.locator('section').filter({ has: page.getByRole('heading', { name: 'My venues' }) }).locator('.live-venue')).toHaveCount(1)

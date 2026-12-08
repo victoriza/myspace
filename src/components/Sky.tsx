@@ -67,7 +67,8 @@ function SkyLayers({ scene, height }: { scene: SkyScene; height: number }) {
       {scene.moon && scene.stars + (1 - w.cover) > 0.4 ? (
         <svg className="sky-moon" width="30" height="30" viewBox="0 0 30 30" style={{ top: Math.min(40, height * 0.25), right: 56, opacity: 1 - w.cover * 0.8 }}>
           <circle cx="15" cy="15" r="15" fill="rgba(243,230,190,0.12)" />
-          <path d={moonPath(scene.moonPhase, 15)} fill="#F3E6BE" />
+          {/* v0.24.1: around new moon (under 5% lit) only the faint disc shows, like the real sky. */}
+          {(1 - Math.cos(2 * Math.PI * scene.moonPhase)) / 2 >= 0.05 ? <path d={moonPath(scene.moonPhase, 15)} fill="#F3E6BE" /> : <circle cx="15" cy="15" r="14.4" fill="none" stroke="rgba(243,230,190,0.22)" strokeWidth="1" />}
         </svg>
       ) : null}
       <div className="sky-clouds" style={{ opacity: scene.clouds, ...windStyle }}>

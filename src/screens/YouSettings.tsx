@@ -7,6 +7,7 @@ import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
 import { CONTENT_TYPES, INTEREST_GROUPS, type Topic } from '../lib/types'
 import { go } from '../router'
 import { useApp } from '../state'
+import { TonightSheet } from '../components/SkySheet'
 
 /** The settings that shape the feed's change: rebuild today's feed with them (cached sources, no waiting). */
 function useChange() {
@@ -112,10 +113,21 @@ export function YouSky() {
   const change = useChange()
   const city = cityById(settings.city)
   const sun = city ? sunTimes(new Date(), city.lat, city.lon) : null
+  const [skyOpen, setSkyOpen] = useState(false)
   return (
     <div className="screen with-nav">
       <Header title={t('skySettings.title')} />
       <main className="stack">
+        {/* v0.24.1: a second way into tonight's sky (the Feed's city line is the first). */}
+        {city ? (
+          <section className="card list">
+            <button className="row link-row more-row" onClick={() => setSkyOpen(true)} aria-haspopup="dialog">
+              <span className="row-text"><span className="more-title">{t('tonight.title')}</span></span>
+              {Icon.chevron}
+            </button>
+            <TonightSheet open={skyOpen} onClose={() => setSkyOpen(false)} />
+          </section>
+        ) : null}
         <section className="card list" aria-label={t('skySettings.title')}>
           <div className="row">
             <span className="row-text">

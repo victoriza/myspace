@@ -29,11 +29,11 @@ export const SAYINGS: Saying[] = [
 const key = (m: number, d: number) => m * 100 + d
 
 /** Today's saying in the best language for the app ({ text, lang, translated }), or null when the season has none. */
-export function sayingFor(date: Date, lang: 'es' | 'en' | 'ca'): { text: string; lang: 'es' | 'en' | 'ca'; translated: boolean } | null {
+export function sayingFor(date: Date, lang: 'es' | 'en' | 'ca'): { text: string; lang: 'es' | 'en' | 'ca'; translated: boolean; from?: 'es' | 'ca' } | null {
   const k = key(date.getMonth() + 1, date.getDate())
   const s = SAYINGS.find((x) => key(...x.from) <= k && k <= key(...x.to))
   if (!s) return null
-  if (lang === 'en') return { text: s.en, lang: 'en', translated: true }
+  if (lang === 'en') return { text: s.en, lang: 'en', translated: true, from: s.ca ? 'ca' : 'es' }
   if (lang === 'ca' && s.ca) return { text: s.ca, lang: 'ca', translated: false }
   if (s.es) return { text: s.es, lang: 'es', translated: false }
   return { text: s.ca!, lang: 'ca', translated: false }

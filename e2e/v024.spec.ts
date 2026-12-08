@@ -48,6 +48,8 @@ test('the city line opens tonight’s sky: sun, moon, planets and what’s comin
 test('the Geminids night: the sheet tells it and Hecho por hoy has its line', async ({ page }) => {
   await open(page, madrid(2026, 12, 13, 21, 0), '/en/', { weather: 'clear' })
   await expect(page.locator('.festa-lights')).toHaveCount(1, { timeout: 20_000 })
+  // v0.24.1: the city line says what's in the sky tonight.
+  await expect(page.locator('button.greeting-place')).toContainText('Geminids tonight', { timeout: 10_000 })
   if (SHOTS) await page.waitForTimeout(2500)
   await shot(page, 'feed-geminids-nadal')
   await page.getByRole('button', { name: /See tonight’s sky/ }).click()
@@ -155,4 +157,17 @@ test.describe('the tide', () => {
     await expect.poll(() => fetched).toBeGreaterThan(0)
     await expect(page.locator('.sky-home')).not.toHaveClass(/tide-/, { timeout: 15_000 })
   })
+})
+
+test('v0.24.1: Tu cielo opens tonight’s sky too', async ({ page }) => {
+  await open(page, madrid(2026, 12, 8, 21, 0), '/en/#/you/sky')
+  await page.getByRole('button', { name: 'Tonight’s sky' }).click()
+  await expect(page.getByRole('dialog', { name: 'Tonight’s sky' }).getByText('Saturn')).toBeVisible({ timeout: 10_000 })
+  await axe(page)
+})
+
+test('v0.24.1: around new moon only the moon’s faint disc is drawn', async ({ page }) => {
+  await open(page, madrid(2026, 12, 9, 21, 0), '/en/', { weather: 'clear' })
+  await expect(page.locator('.sky-moon')).toHaveCount(1, { timeout: 20_000 })
+  await expect(page.locator('.sky-moon path')).toHaveCount(0)
 })

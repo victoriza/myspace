@@ -80,7 +80,7 @@ export function Done() {
         {saying ? (
           <figure className="done-saying">
             <blockquote lang={saying.lang}>{saying.text}</blockquote>
-            <figcaption>{saying.translated ? t('done.sayingTranslated') : t('done.saying')}</figcaption>
+            <figcaption>{saying.translated ? t(`done.sayingFrom.${saying.from}`) : saying.lang !== i18n.language ? t(`done.sayingFrom.${saying.lang}`) : t('done.saying')}</figcaption>
           </figure>
         ) : null}
       </main>

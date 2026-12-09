@@ -27,6 +27,10 @@ import { useApp } from '../state'
 import { claimMoment, momentTakenBy } from '../lib/moments'
 import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motion'
 
+/** v0.27.2: how long the card you just read stays in place, and how long it takes to fold away. */
+const FOLD_AFTER_MS = 2600
+const FOLD_MS = 900
+
 export function Feed() {
   const { t, i18n } = useTranslation()
   const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather, refresh } = useApp()
@@ -43,8 +47,27 @@ export function Feed() {
   const online = useOnline()
   // Grouping (new vs "seen earlier") uses what was seen when the feed opened,
   // so cards don't jump around while you come back from reading (only opening an item marks it seen).
-  // v0.18: the card you just read stays in place for this visit and softens as you come back.
-  const [justRead] = useState(() => takeJustOpened())
+  // v0.18: the card you just read stays in place as you come back and softens;
+  // v0.27.2: after a moment it folds gently into "already seen" (at once with reduce motion).
+  const [justRead] = useState(() => {
+    const id = takeJustOpened()
+    return id && !reducedMotion() ? id : null
+  })
+  const [readFolded, setReadFolded] = useState(false)
+  useEffect(() => {
+    if (!justRead) return
+    let end: ReturnType<typeof setTimeout> | undefined
+    const start = setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`.stack > [data-item="${CSS.escape(justRead)}"]`)
+      if (!el) return setReadFolded(true)
+      // Fix the height first, so it can ease down to nothing.
+      el.style.height = `${el.offsetHeight}px`
+      void el.offsetHeight
+      el.classList.add('folding')
+      end = setTimeout(() => setReadFolded(true), FOLD_MS)
+    }, FOLD_AFTER_MS)
+    return () => { clearTimeout(start); clearTimeout(end) }
+  }, [justRead])
   const [seenAtOpen] = useState(() => {
     const s = { ...seen }
     if (justRead) delete s[justRead]
@@ -58,8 +81,9 @@ export function Feed() {
   const items = useMemo(() => today?.items ?? [], [today])
   const presentTypes = useMemo(() => [...new Set(items.map((i) => i.type))], [items])
   const inFilter = items.filter((i) => filter === 'all' || i.type === filter)
-  const fresh = inFilter.filter((i) => !seenAtOpen[i.id])
-  const old = inFilter.filter((i) => seenAtOpen[i.id])
+  const foldedAway = (id: string) => readFolded && id === justRead
+  const fresh = inFilter.filter((i) => !seenAtOpen[i.id] && !foldedAway(i.id))
+  const old = inFilter.filter((i) => seenAtOpen[i.id] || foldedAway(i.id))
   const newCount = inFilter.filter((i) => !seen[i.id]).length
   const allFresh = items.filter((i) => !seen[i.id])
   const allDone = items.length > 0 && allFresh.length === 0
@@ -165,7 +189,7 @@ export function Feed() {
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
         {fresh.map((item, i) => (
-          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} />
+          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead && !readFolded} />
         ))}
         {old.length ? (
           <>

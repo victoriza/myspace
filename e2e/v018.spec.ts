@@ -42,9 +42,9 @@ test('Feed: the chip glides, the tide rises, and the card you read stays and sof
   await expect(again).toHaveClass(/just-read/, { timeout: 20_000 })
   await expect(again.locator('.seen-mark')).toBeVisible()
   await expect(page.locator('.tide > span')).not.toHaveAttribute('style', /scaleX\(0\)/)
-  // Next visit it folds into "already seen" as before.
-  await page.reload()
-  await expect(page.locator(`.stack > [data-item="${id}"]`)).toHaveCount(0, { timeout: 20_000 })
+  // v0.27.2: after a moment it folds gently into "already seen".
+  await expect(page.locator(`.stack > [data-item="${id}"]`)).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.locator('.seen-toggle')).toBeVisible()
 })
 
 test('Tabs: one sun dot under the active tab; it travels from the tab you came from', async ({ page }) => {

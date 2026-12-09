@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.27.3',
+    quiet: true,
+    notes: {
+      es: ['Más aire en Ciudad: las películas respiran, los filtros se separan del cielo y los ciclos ya no gritan en mayúsculas.', 'Arreglado: «Baron Münchausen» con su mayúscula.'],
+      en: ['More room in City: films breathe, the filters sit away from the sky and series no longer shout in capitals.', 'Fixed: “Baron Münchausen” keeps its capital.'],
+      ca: ['Més aire a Ciutat: les pel·lícules respiren, els filtres se separen del cel i els cicles ja no criden en majúscules.', 'Arreglat: «Baron Münchausen» amb la seva majúscula.'],
+    },
+  },
+  {
     version: '0.27.2',
     quiet: true,
     notes: {

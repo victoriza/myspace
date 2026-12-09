@@ -9,6 +9,7 @@
  * - Concerts: betevé's weekly "concerts a Barcelona" list (one line per day, "Artist. Venue | …").
  * - Exhibitions and fairs: the city's open agenda (Open Data BCN), as the plans card already does.
  */
+import { isShouting as shouting } from './titles'
 import { politicalMatch, scoreText, threshold } from './filters'
 import { fetchAgendaRows, slug } from './plans'
 import type { Lang } from './types'
@@ -146,11 +147,13 @@ const PROPER = ['odisea', 'navidad', 'nadal', 'mesías', 'dios', 'déu', 'parís
 
 /** "EL QUIMÉRICO INQUILINO" → "El quimérico inquilino", keeping words the original title capitalises ("Brian") and proper names ("La Odisea"). */
 export function sentenceCase(upper: string, original = ''): string {
-  if (/[a-zà-ÿ]/.test(upper)) return upper // already mixed case
-  const keep = new Set([...PROPER, ...original.split(/[^\p{L}\p{N}']+/u).filter((w) => /^\p{Lu}/u.test(w) && w.length > 1).map((w) => w.toLowerCase())])
+  if (/\p{Ll}/u.test(upper) && !shouting(upper)) return upper // already mixed case ("35/70mm: LA MAGIA…" still counts as shouting)
+  // Compared without accents, so "Munchausen" in the original keeps "Münchausen" capitalised (v0.27.3).
+  const bare = (w: string) => w.normalize('NFD').replace(/\p{M}/gu, '')
+  const keep = new Set([...PROPER, ...original.split(/[^\p{L}\p{N}']+/u).filter((w) => /^\p{Lu}/u.test(w) && w.length > 1).map((w) => w.toLowerCase())].map(bare))
   const lower = upper.toLowerCase()
-  let out = lower.replace(/[\p{L}\p{N}']+/gu, (w) => (keep.has(w) ? w[0].toUpperCase() + w.slice(1) : w))
-  out = out.replace(/^(\P{L}*)(\p{L})/u, (_, a, b) => a + b.toUpperCase())
+  let out = lower.replace(/[\p{L}\p{N}']+/gu, (w) => (keep.has(bare(w)) ? w[0].toUpperCase() + w.slice(1) : w))
+  out = out.replace(/^([^\p{L}\p{N}]*)(\p{L})/u, (_, a, b) => a + b.toUpperCase()) // not after a number ("35/70mm")
   out = out.replace(/([:.!?] +)(\p{L})/gu, (_, a, b) => a + b.toUpperCase())
   // Roman numerals and well-known all-caps bits.
   return out.replace(/\b(ii|iii|iv|vi|vii|viii|ix|xi|xii)\b/g, (m) => m.toUpperCase())

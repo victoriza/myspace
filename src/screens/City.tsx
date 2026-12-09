@@ -13,11 +13,11 @@ import { CityIcon, type View, useCity, useFormats } from './city/shared'
 import { WeekView, WeekendView } from './city/Week'
 import { SECTIONS, sectionOf } from './city/sections'
 
-function Chips({ view }: { view: View }) {
+function Chips({ view, onPage }: { view: View; onPage?: boolean }) {
   const { t } = useTranslation()
   const chips: { id: View; label: string }[] = [{ id: '', label: t('cityTab.chips.all') }, ...SECTIONS.filter((x) => x.chip).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`) }))]
   return (
-    <nav className="chips city-chips" aria-label={t('cityTab.chips.label')}>
+    <nav className={`chips city-chips${onPage ? ' on-page' : ''}`} aria-label={t('cityTab.chips.label')}>
       {chips.map((c) => (
         <a key={c.id} href={c.id ? `#/city/${c.id}` : '#/city'} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
           onClick={(e) => {
@@ -72,7 +72,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     return (
       <div className="screen with-nav city">
         <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} />
-        {section.chipsOnPage ? <Chips view={v} /> : null}
+        {section.chipsOnPage ? <Chips view={v} onPage /> : null}
         <main className="city-main">{body}</main>
         <BottomNav active="city" />
       </div>

@@ -150,6 +150,8 @@ export const es = {
     pickCity: 'Elegir ciudad',
   },
   cityTab: {
+    synopsisMore: 'Leer más',
+    synopsisLess: 'Leer menos',
     food: {
       mini: 'Para comer esta semana',
       week: 'Esta semana',

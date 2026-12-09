@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Glide } from '../components/Glide'
 import { firstInVisit, reducedMotion } from '../lib/motion'
 import { useDayState, useRestoreScroll } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
@@ -157,9 +158,9 @@ export function Feed() {
       <div ref={sentinelRef} className="chips-sentinel" aria-hidden="true" />
       {presentTypes.length > 1 ? (
         <div ref={chipsRef} className={`chips sky-chips has-glide${stuck ? ' stuck' : ''}`} role="radiogroup" aria-label={t('feed.show')}>
-          <ChipGlide active={filter} />
+          <Glide active={filter} />
           {(['all', ...presentTypes] as const).map((type) => (
-            <button key={type} data-chip={type} role="radio" aria-checked={filter === type} className={`chip ${filter === type ? 'on' : ''}`} onClick={() => setFilter(type)}>
+            <button key={type} data-chip={type} data-glide={type} role="radio" aria-checked={filter === type} className={`chip ${filter === type ? 'on' : ''}`} onClick={() => setFilter(type)}>
               {t(`types.${type}`)}
             </button>
           ))}
@@ -423,38 +424,3 @@ function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather:
   return t('city.lineNight', { city: city.name, time: clock(sun.set) })
 }
 
-/**
- * v0.18 — the selected chip's background glides to the chip you tap (420 ms, one soft curve).
- * It is drawn as a chip itself, so it takes the exact colours each sky gives a selected chip.
- */
-function ChipGlide({ active }: { active: string }) {
-  const ref = useRef<HTMLSpanElement | null>(null)
-  const first = useRef(true)
-  useLayoutEffect(() => {
-    const place = () => {
-      const el = ref.current?.parentElement?.querySelector<HTMLElement>(`[data-chip="${active}"]`)
-      const glide = ref.current
-      if (!el || !glide) return
-      glide.style.width = `${el.offsetWidth}px`
-      glide.style.height = `${el.offsetHeight}px`
-      glide.style.top = `${el.offsetTop}px`
-      glide.style.transform = `translateX(${el.offsetLeft}px)`
-    }
-    const glide = ref.current
-    if (glide && first.current) glide.style.transition = 'none'
-    place()
-    if (glide && first.current) {
-      void glide.offsetWidth
-      glide.style.transition = ''
-      first.current = false
-    }
-    // Fonts arriving or the screen turning change the chips' widths: follow them.
-    const box = ref.current?.parentElement
-    if (typeof ResizeObserver === 'undefined' || !box) return
-    const ro = new ResizeObserver(place)
-    ro.observe(box)
-    box.querySelectorAll('[data-chip]').forEach((c) => ro.observe(c))
-    return () => ro.disconnect()
-  }, [active])
-  return <span ref={ref} className="chip on chip-glide" aria-hidden="true" />
-}

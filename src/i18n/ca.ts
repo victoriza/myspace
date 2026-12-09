@@ -152,6 +152,8 @@ export const ca: typeof es = {
     pickCity: 'Triar ciutat',
   },
   cityTab: {
+    synopsisMore: 'Llegir més',
+    synopsisLess: 'Llegir menys',
     food: {
       mini: 'Per menjar aquesta setmana',
       week: 'Aquesta setmana',

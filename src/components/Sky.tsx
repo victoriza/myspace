@@ -280,7 +280,7 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
  */
-export function SkyStrip({ height, children, className = '', skyline = false, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; skyline?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
+export function SkyStrip({ height, children, className = '', skyline = false, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; skyline?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null } }) {
   const now = useNow()
   const scene = useSkyScene(height - 18, now)
   const ink = skyText(scene, height - 18)
@@ -304,6 +304,8 @@ export function SkyStrip({ height, children, className = '', skyline = false, wi
             </button>
           ) : null}
           <span className="strip-bar-title">{bar.title}</span>
+          {/* v0.28: where you are on the page (Cine: the cinema); a new one rises in softly. */}
+          {bar.sub ? <span key={bar.sub} className="strip-bar-sub"><span aria-hidden="true">·</span> {bar.sub}</span> : null}
         </div>
       ) : null}
     </div>

@@ -42,6 +42,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
   // v0.23: each Ciudad page settles in once per visit.
   const [firstOpen] = useState(() => !!data.week && firstInVisit(`city/${v}`))
+  const [barSub, setBarSub] = useState<string | null>(null) // v0.28
 
   useRestoreScroll(!!data.week, `${v}/${arg ?? ''}`) // v0.20: back where you were on this page today
 
@@ -62,7 +63,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const days = windowDays(week?.from ?? data.today)
   const body = (() => {
     if (!week) return data.loading || !data.failed ? <WaitCards text={t('cityTab.waiting')} /> : <p className="muted city-empty">{t('cityTab.failed')}</p>
-    if (section) return <section.Page week={week} data={data} f={f} days={days} arg={arg ?? ''} />
+    if (section) return <section.Page week={week} data={data} f={f} days={days} arg={arg ?? ''} onBarSub={setBarSub} />
     return v === 'finde' ? <WeekendView week={week} data={data} f={f} ctx={ctx} /> : <WeekView week={week} data={data} f={f} days={days} ctx={ctx} />
   })()
 
@@ -71,9 +72,9 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   if (section) {
     return (
       <div className="screen with-nav city">
-        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} />
+        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} />
         {section.chipsOnPage ? <Chips view={v} onPage /> : null}
-        <main className="city-main">{body}</main>
+        <main className={`city-main${firstOpen ? ' first-open' : ''}`}>{body}</main>
         <BottomNav active="city" />
       </div>
     )

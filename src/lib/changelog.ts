@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.0',
+    notes: {
+      es: ['Ciudad en movimiento: el día elegido se desliza y las películas cambian con calma; la barra de arriba dice en qué cine estás; las sinopsis se abren en su sitio.', 'Guardar una sesión la llena como un amanecer. Y por la tarde, la primera vez, el cielo baja la luz como en la sala.', 'Música, con el mismo ritmo: el género se desliza y la luna de «Esta noche» se enciende.'],
+      en: ['City in motion: the chosen day glides and the films change calmly; the top bar tells you which cinema you’re in; synopses open in place.', 'Saving a session fills it like a sunrise. And in the evening, the first time, the sky dims like a cinema.', 'Live music, with the same rhythm: the genre glides and Tonight’s moon glows in.'],
+      ca: ['Ciutat en moviment: el dia triat llisca i les pel·lícules canvien amb calma; la barra de dalt diu a quin cinema ets; les sinopsis s’obren al seu lloc.', 'Desar una sessió l’omple com una sortida de sol. I al vespre, la primera vegada, el cel abaixa la llum com a la sala.', 'Música, amb el mateix ritme: el gènere llisca i la lluna d’«Aquesta nit» s’encén.'],
+    },
+  },
+  {
     version: '0.27.3',
     quiet: true,
     notes: {

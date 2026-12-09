@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
+import { Glide } from '../../components/Glide'
+import { firstInVisit } from '../../lib/motion'
 import { useDayState } from '../../lib/remember'
 import { CAP_TONIGHT, pickCalm, rank } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
@@ -133,6 +135,16 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
   })
   const tonightItems = tonight.map((r) => liveItem(r, true))
   const genreVenues = genre === 'all' ? [] : venuesFor(data.city).filter((v) => v.genres.includes(genre) && !v.pending)
+  // v0.28: changing a filter changes the lists calmly (the same rise as Cine's days); Tonight's moon glows in once a visit.
+  const listKey = `${genre}|${freeOnly}|${smallOnly}`
+  const [lastKey, setLastKey] = useState(listKey)
+  const [changedOnce, setChangedOnce] = useState(false)
+  if (listKey !== lastKey) {
+    setLastKey(listKey)
+    setChangedOnce(true)
+  }
+  const change = changedOnce ? ' list-change' : ''
+  const [moonGlow] = useState(() => firstInVisit('city/musica/moon'))
   return (
     <div className="city-stack">
       {/* v0.23.1: one swipeable row: Gratis · Sala pequeña | the genres | Salas. */}
@@ -140,9 +152,10 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
         <button className={`chip${freeOnly ? ' on' : ''}`} aria-pressed={freeOnly} onClick={() => setFreeOnly((v) => !v)}>{t('cityTab.freeFilter')}</button>
         <button className={`chip${smallOnly ? ' on' : ''}`} aria-pressed={smallOnly} onClick={() => setSmallOnly((v) => !v)}>{t('cityTab.live.small')}</button>
         <span className="live-filters-sep" aria-hidden="true" />
-        <div className="live-chips" role="radiogroup" aria-label={t('cityTab.live.genre')}>
+        <div className="live-chips has-glide" role="radiogroup" aria-label={t('cityTab.live.genre')}>
+          <Glide active={genre} />
           {(['all', ...GENRES] as const).map((g) => (
-            <button key={g} role="radio" aria-checked={genre === g} className={`chip${genre === g ? ' on' : ''}`} onClick={() => setGenre(g)}>
+            <button key={g} data-glide={g} role="radio" aria-checked={genre === g} className={`chip${genre === g ? ' on' : ''}`} onClick={() => setGenre(g)}>
               {g === 'all' ? t('cityTab.chips.all') : t(`cityTab.live.genres.${g}`)}
             </button>
           ))}
@@ -151,7 +164,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
       </div>
 
       {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
-      <section className="live-tonight" aria-labelledby="live-tonight">
+      <section key={`tonight-${listKey}`} className={`live-tonight${change}${moonGlow ? ' moon-glow' : ''}`} aria-labelledby="live-tonight">
         {new Date().getHours() >= 18 ? (
           <svg className="tonight-stars" width="80" height="30" viewBox="0 0 80 30" aria-hidden="true"><g fill="#F4C860"><circle cx="10" cy="20" r="1.8" /><circle cx="30" cy="8" r="1.4" /><circle cx="52" cy="18" r="2" /><circle cx="72" cy="6" r="1.4" /></g></svg>
         ) : null}
@@ -165,6 +178,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
         ) : null}
       </section>
 
+      <div key={`days-${listKey}`} className={`live-days${change}`}>
       {rest.length ? <h2 className="city-h3 live-week-title">{t('cityTab.live.weekTitle')}</h2> : null}
       {days.map((day) => {
         const list = rest.filter((r) => r.day === day)
@@ -184,6 +198,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
           <p className="city-empty">{t('cityTab.noGigs')}</p>
         )
       ) : null}
+      </div>
 
       <EndMark title={t('cityTab.endTitle')} text={t('cityTab.live.updated', { time: new Date(week.at).toLocaleTimeString(f.lang === 'en' ? 'en-GB' : f.lang === 'ca' ? 'ca-ES' : 'es-ES', { hour: '2-digit', minute: '2-digit' }) })} />
       <MoreMusic genre={genre} />

@@ -20,6 +20,8 @@ export interface PageProps {
   f: Fmt
   days: string[]
   arg: string
+  /** v0.28: what the slim bar says after the title as you scroll (Cine: the cinema you're in). */
+  onBarSub?: (sub: string | null) => void
 }
 export interface CitySection {
   view: Exclude<View, '' | 'finde'>
@@ -39,7 +41,7 @@ export interface CitySection {
 }
 
 export const SECTIONS: CitySection[] = [
-  { view: 'cine', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <CinemaView week={week} data={data} f={f} days={days} /> },
+  { view: 'cine', chip: true, chipsOnPage: true, Page: ({ week, data, f, days, onBarSub }) => <CinemaView week={week} data={data} f={f} days={days} onBarSub={onBarSub} /> },
   { view: 'film', bare: true, Page: ({ week, data, f, arg }) => <FilmView week={week} data={data} f={f} id={arg} /> },
   { view: 'musica', chip: true, Page: ({ week, data, f, days }) => <MusicView week={week} data={data} f={f} days={days} /> },
   { view: 'salas', back: () => ['city', 'musica'], Page: ({ week, data, f, days }) => <VenuesView week={week} data={data} f={f} days={days} /> },

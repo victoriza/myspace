@@ -36,6 +36,8 @@ for (const scheme of SCHEMES) {
       await expect(page.locator('.reader-title')).toBeVisible() // v0.18: it opens through a view transition
       await page.goBack()
       await expect(page.locator('.card').first()).toBeVisible()
+      // v0.27.2: the card just read folds into "already seen" after a moment; measure once the page is still.
+      await expect(page.locator('.stack > .card.just-read, .stack > .card.folding')).toHaveCount(0, { timeout: 8000 })
       await page.waitForTimeout(800)
 
       const problems: string[] = []

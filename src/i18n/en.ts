@@ -152,6 +152,8 @@ export const en: typeof es = {
     pickCity: 'Pick a city',
   },
   cityTab: {
+    synopsisMore: 'Read more',
+    synopsisLess: 'Read less',
     food: {
       mini: 'To eat this week',
       week: 'This week',

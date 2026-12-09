@@ -1,0 +1,69 @@
+/* v0.28 · Ciudad in motion. Slow and soft, plays once, nothing loops; "reduce motion" stills all of it (00-base). */
+
+/* 1 · The chosen day glides (Glide, like the Feed's chips); the films change calmly. */
+.city-days.has-glide { position: relative; }
+.city-days.has-glide > .city-dayBtn:not(.day-glide) { position: relative; z-index: 1; transition: color var(--t-tap) ease; }
+:root:root .city-days.has-glide > .city-dayBtn.on:not(.day-glide) { background: transparent; box-shadow: none; }
+.day-glide { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; transition: transform var(--t-ui) var(--ease-soft), width var(--t-ui) var(--ease-soft); }
+.city-cinema.day-leaving { opacity: 0; transform: translateY(4px); transition: opacity .16s ease, transform .16s ease; }
+.city-cinema.day-arriving .city-film,
+.city-cinema.day-arriving > .city-note { animation: sf-arrive .5s var(--ease-soft) backwards; }
+.city-cinema.day-arriving .city-film:nth-child(2) { animation-delay: .08s; }
+.city-cinema.day-arriving .city-film:nth-child(3) { animation-delay: .16s; }
+.city-cinema.day-arriving .city-film:nth-child(n+4) { animation-delay: .24s; }
+
+/* 2 · First open in a visit: the cinemas settle one after another, their films inside one by one. */
+.city-main.first-open .city-cinema { animation: sf-arrive .6s var(--ease-soft) backwards; }
+.city-main.first-open .city-cinema:nth-of-type(2) { animation-delay: .12s; }
+.city-main.first-open .city-cinema:nth-of-type(3) { animation-delay: .24s; }
+.city-main.first-open .city-cinema .city-film { animation: sf-arrive .55s var(--ease-soft) backwards; animation-delay: .18s; }
+.city-main.first-open .city-cinema .city-film:nth-child(2) { animation-delay: .26s; }
+.city-main.first-open .city-cinema .city-film:nth-child(n+3) { animation-delay: .34s; }
+.city-main.first-open .city-cycle { animation: sf-arrive .55s var(--ease-soft) backwards; }
+.city-main.first-open .city-cycle:nth-child(2) { animation-delay: .06s; }
+.city-main.first-open .city-cycle:nth-child(n+3) { animation-delay: .12s; }
+
+/* 3 · The slim bar says which cinema you're in; the next one rises in softly. */
+.strip-bar-sub { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: sf-bar-sub .42s var(--ease-soft) both; }
+@keyframes sf-bar-sub { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 4 · Saving a session fills it from the bottom, like a sunrise (no layout change, colour only). */
+.city-time { --fill: linear-gradient(0deg, var(--navy), #34437e); background-image: var(--fill); background-repeat: no-repeat; background-position: bottom; background-size: 100% 0%;
+  transition: background-size .5s var(--ease-soft), color .2s ease .12s; }
+:root:root .city-time.on { background-color: var(--kbg); background-image: var(--fill); background-repeat: no-repeat; background-position: bottom; background-size: 100% 100%; color: #fff; }
+:root[data-theme='night'] .city-time { --fill: linear-gradient(0deg, #f1d27a, #f6dfa0); }
+:root:root[data-theme='night'] .city-time.on { color: #141c3d; }
+
+/* 5 · Lights down (evenings): the strip's sky dims like a cinema; a warm beam crosses the 35/70 mm tags once. */
+.screen.city:has(.city-stack.lights-down) .sky-strip.on-dark .sky-strip-sky { animation: sf-lights-down 1.6s ease .2s both; }
+@keyframes sf-lights-down { from { filter: brightness(1); } to { filter: brightness(.62) saturate(.85); } }
+.city-fmt.print { position: relative; overflow: hidden; }
+.lights-down .city-fmt.print::after { content: ''; position: absolute; inset: -2px auto -2px 0; width: 45%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 226, 160, .8), transparent); transform: translateX(-140%) skewX(-18deg); animation: sf-beam 1.1s ease-out 1.7s both; }
+@keyframes sf-beam { from { transform: translateX(-140%) skewX(-18deg); opacity: 1; } 90% { opacity: 1; } to { transform: translateX(280%) skewX(-18deg); opacity: 0; } }
+
+/* 6 · A synopsis opens in place (height animated in JS); the whole card stays calm. */
+.city-synopsis-btn { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.city-synopsis.open { display: block; -webkit-line-clamp: unset; overflow: hidden; }
+
+/* 7 · Series cards settle where you leave them; the row's edges melt into the page. */
+.city-cycles { scroll-snap-type: x mandatory; scroll-padding-inline: 4px; scroll-behavior: smooth;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent); }
+.city-cycle { scroll-snap-align: start; }
+
+/* 8 · Música: the genre glides, the lists change the same way, Tonight's moon glows in once a visit. */
+.live-chips.has-glide { position: relative; display: flex; gap: 8px; }
+.live-chips.has-glide > .chip:not(.chip-glide) { position: relative; z-index: 1; }
+:root:root:root .live-chips.has-glide > .chip.on:not(.chip-glide) { background: transparent; border-color: transparent; box-shadow: none; }
+.live-chips .chip-glide { height: 44px; }
+.list-change .city-row, .list-change .calm-line, .list-change .city-day, .list-change > .city-empty, .list-change .live-tonight-sub { animation: sf-arrive .5s var(--ease-soft) backwards; }
+.list-change li:nth-child(2), .list-change .city-day:nth-of-type(2) { animation-delay: .08s; }
+.list-change li:nth-child(n+3), .list-change .city-day:nth-of-type(n+3) { animation-delay: .16s; }
+.moon-glow h2 svg { animation: sf-moon-glow 1.6s ease .3s both; }
+@keyframes sf-moon-glow { from { opacity: .2; filter: drop-shadow(0 0 0 rgba(244, 200, 96, 0)); } 60% { opacity: 1; filter: drop-shadow(0 0 7px rgba(244, 200, 96, .85)); } to { opacity: 1; filter: drop-shadow(0 0 3px rgba(244, 200, 96, .45)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .city-cycles { scroll-behavior: auto; }
+  .city-time { transition: none; }
+}

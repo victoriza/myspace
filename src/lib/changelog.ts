@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.26.0',
+    quiet: true,
+    notes: {
+      es: ['Si dejas la app abierta y vuelves al día siguiente, empieza de nuevo: Buenos días por la mañana (o «preparando tu día» por la tarde) y el feed de hoy desde arriba.'],
+      en: ['If you leave the app open and come back the next day, it starts afresh: Good morning in the morning (or “getting your day ready” later) and today’s feed from the top.'],
+      ca: ['Si deixes l’app oberta i hi tornes l’endemà, comença de nou: Bon dia al matí (o «preparant el teu dia» a la tarda) i el feed d’avui des de dalt.'],
+    },
+  },
+  {
     version: '0.25.0',
     notes: {
       es: ['Comer, en Ciudad: cada lunes, dos sitios a pie (uno cerca y otro un poco más lejos) de las guías de confianza: Time Out, The Infatuation, Michelin, Repsol…', 'Una semana sí y otra no, un tercero que vale el paseo. Cada sitio dice quién lo recomienda, sin puntuaciones ni reseñas.', 'Los paseos se cuentan desde el metro Arc de Triomf; cámbialo en Tú → Tu ciudad (se queda en tu móvil).'],

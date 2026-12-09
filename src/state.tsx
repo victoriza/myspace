@@ -44,6 +44,7 @@ interface AppState {
   /** Something that shapes the feed changed since the feed was last on screen (→ the calm "preparing your feed" scene). */
   feedChanged: () => boolean
   clearFeedChanged: () => void
+  markFeedChanged: () => void
   markSeen: (id: string) => void
   refresh: (opts?: { force?: boolean }) => Promise<void>
   itemById: (id: string) => FeedItem | undefined
@@ -118,6 +119,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const feedChanged = useCallback(() => changedRef.current, [])
   const clearFeedChanged = useCallback(() => {
     changedRef.current = false
+  }, [])
+  /** v0.26: a new day after coming back: the Feed plays its "preparing" scene while today's feed builds. */
+  const markFeedChanged = useCallback(() => {
+    changedRef.current = true
   }, [])
 
   const updateSettings = useCallback((patch: Partial<Settings>, opts: { silent?: boolean } = {}) => {
@@ -239,8 +244,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<AppState>(
-    () => ({ settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, weather }),
-    [settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, weather],
+    () => ({ settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, weather }),
+    [settings, seen, today, loading, failedSources, sources, updateSettings, feedChanged, clearFeedChanged, markFeedChanged, markSeen, refresh, itemById, removeSource, showFiltered, resetAll, weather],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -73,6 +73,8 @@ export function firstInVisit(screen: string): boolean {
   settled.add(screen)
   return true
 }
+/** v0.26: a new day after coming back counts as a new visit (screens settle in again). */
+export const newVisit = () => settled.clear()
 
 /**
  * v0.23: a chip that opens a page grows into that page's title (View Transitions, where the browser has them).

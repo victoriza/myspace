@@ -16,7 +16,7 @@ export function claimMoment(name: string): boolean {
 /** Whether a moment other than `name` already has this open. */
 export const momentTakenBy = () => taken
 
-/** Tests only. */
+/** A new open: tests, and (v0.26) coming back to the app on a new day. */
 export function resetMoments() {
   taken = null
 }

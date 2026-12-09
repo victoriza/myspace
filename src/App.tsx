@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { go, useRoute } from './router'
-import { loadClosedDay } from './lib/storage'
+import { loadClosedDay, loadToday } from './lib/storage'
+import { dayKey } from './lib/feed'
 import { About } from './screens/About'
 import { AddSource } from './screens/AddSource'
 import { Changelog } from './screens/Changelog'
@@ -13,11 +14,12 @@ import { Filters } from './screens/Filters'
 import { Loading } from './screens/Loading'
 import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
+import { newVisit } from './lib/motion'
 import { You } from './screens/You'
 import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
 import { Join } from './screens/Join'
 import { ToastHost } from './components/Toast'
-import { claimMoment } from './lib/moments'
+import { claimMoment, resetMoments } from './lib/moments'
 import { Sources } from './screens/Sources'
 import { Suggested } from './screens/Suggested'
 import { Video } from './screens/Video'
@@ -30,7 +32,7 @@ const MORNING_MIN_MS = 4400
 
 export default function App() {
   const route = useRoute()
-  const { settings, refresh, loading, today, seen } = useApp()
+  const { settings, refresh, loading, today, seen, markFeedChanged } = useApp()
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
   // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
@@ -44,6 +46,10 @@ export default function App() {
   // The morning stays until the feed is ready and the sun is up; then "Empezar" (or a moment later, by itself).
   const [morningHold, setMorningHold] = useState(morning)
   const endMorning = useCallback(() => setMorningHold(false), [])
+  // v0.26: coming back to an app left open since yesterday is a new open: today's feed, from the top.
+  // `renewing` holds the morning until today's feed is built and the sun has had time to rise.
+  const [renewing, setRenewing] = useState(false)
+  const [dayEpoch, setDayEpoch] = useState(0)
 
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
@@ -67,17 +73,34 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [splash])
 
-  // Back to the app (maybe a new day): refresh.
+  // Back to the app: the same day just refreshes; a new day (the app was left open since yesterday) starts like a
+  // fresh open — Buenos días in the morning, else the Feed's "preparing" scene — on today's Feed, at the top.
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState !== 'visible') return
-      if (settings.onboarded) void refresh()
+      if (document.visibilityState !== 'visible' || !settings.onboarded) return
+      const shown = loadToday()
+      if (!shown || shown.day === dayKey(Date.now(), settings.openHour)) {
+        void refresh()
+        return
+      }
+      resetMoments()
+      newVisit()
+      const started = Date.now()
+      if (morningDue()) {
+        markMorningShown()
+        claimMoment('morning')
+        setRenewing(true)
+        setMorningHold(true)
+      } else markFeedChanged()
+      if (window.location.hash !== '#/' && window.location.hash !== '') go()
+      setDayEpoch((n) => n + 1)
+      void refresh().then(() => setTimeout(() => setRenewing(false), Math.max(0, MORNING_MIN_MS - (Date.now() - started))))
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [refresh, settings.onboarded])
+  }, [refresh, settings.onboarded, settings.openHour, markFeedChanged])
 
-  if (morningHold) return <Morning ready={!splash && !(loading && !today)} onContinue={endMorning} />
+  if (morningHold) return <Morning ready={!splash && !renewing && !(loading && !today)} onContinue={endMorning} />
   if (splash || (loading && !today)) return <Loading />
 
   const [page, arg] = route
@@ -127,7 +150,7 @@ export default function App() {
   const sub = !slide && ((page === 'you' && !!arg) || (page === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(page))
   return (
     <>
-      <div key={route.join('/') || 'feed'} ref={announceScreen} className={`page${slide ? ' page-slide' : ''}${sub ? ' page-sub' : ''}`}>
+      <div key={`${dayEpoch}:${route.join('/') || 'feed'}`} ref={announceScreen} className={`page${slide ? ' page-slide' : ''}${sub ? ' page-sub' : ''}`}>
         {content}
       </div>
       <ToastHost />

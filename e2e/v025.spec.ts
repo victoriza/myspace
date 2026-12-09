@@ -80,3 +80,13 @@ test('the week and the weekend carry the week’s places', async ({ page }) => {
   await page.getByRole('radio', { name: 'Weekend' }).click()
   await expect(page.locator('.city-food-mini').filter({ hasText: 'To eat' }).locator('.city-row')).toHaveCount(1)
 })
+
+test('v0.27.1: a saved restaurant stays saved after the app reloads', async ({ page }) => {
+  await open(page, madrid(2026, 12, 8, 12), '/en/#/city/comer/alkimia')
+  await page.getByRole('button', { name: 'For the weekend' }).click()
+  await expect(page.getByRole('button', { name: 'In your weekend' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'In your weekend' })).toBeVisible({ timeout: 20_000 })
+  await page.goto('/en/#/city/finde')
+  await expect(page.locator('.city-day').filter({ hasText: 'Alkimia' }).first()).toBeVisible({ timeout: 20_000 })
+})

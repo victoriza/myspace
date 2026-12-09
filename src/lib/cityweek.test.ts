@@ -188,6 +188,8 @@ describe('restaurants and the saved plan', () => {
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2) // the restaurant has no day
 
     expect(prunePlan(plan, '2026-12-10')?.items.map((i) => i.id)).toEqual(['g1', 'r1'])
-    expect(prunePlan(plan, '2026-12-14')).toBeNull()
+    // v0.27.1: a saved restaurant has no day, so it stays after the dated plans have gone.
+    expect(prunePlan(plan, '2026-12-14')?.items.map((i) => i.id)).toEqual(['r1'])
+    expect(prunePlan({ city: 'barcelona', items: [{ id: 'g2', kind: 'musica', title: 'x', day: '2026-12-01' }] }, '2026-12-14')).toBeNull()
   })
 })

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.27.1',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: un restaurante guardado ya no se pierde al volver a abrir la app.'],
+      en: ['Fixed: a saved restaurant no longer disappears when you reopen the app.'],
+      ca: ['Arreglat: un restaurant desat ja no es perd en tornar a obrir l’app.'],
+    },
+  },
+  {
     version: '0.27.0',
     quiet: true,
     notes: {

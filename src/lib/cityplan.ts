@@ -33,9 +33,9 @@ export interface SavedPlan {
 /** Drops what has already happened (the plan clears itself after the weekend). */
 export function prunePlan(plan: SavedPlan | null, today: string): SavedPlan | null {
   if (!plan) return null
+  // Dated things leave once their day has passed; places to eat (no day) stay until you unsave them (v0.27.1).
   const items = plan.items.filter((i) => !i.day || i.day >= today)
-  // Restaurants alone don't make a plan: once every dated thing has passed, start fresh.
-  if (!items.some((i) => i.day)) return null
+  if (!items.length) return null
   return { ...plan, items }
 }
 

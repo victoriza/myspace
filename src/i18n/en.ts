@@ -586,8 +586,6 @@ export const en: typeof es = {
     installHint: 'Open it like an app, no store needed.',
     installIos: 'On iPhone: tap Share, then “Add to Home Screen”.',
     installOther: 'In your browser’s menu, choose “Install app” or “Add to Home screen”.',
-    youtube: 'Videos without ads',
-    youtubeHint: 'With YouTube Premium: sign in to YouTube in this browser.',
     aboutSection: 'About Space Feed',
     why: 'Why it exists',
     whyHint: 'The good in the world and plans nearby. And it ends.',

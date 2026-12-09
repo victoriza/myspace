@@ -1,0 +1,32 @@
+/* Comer (v0.25). Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
+/* ===================================================================== v0.25 — Comer: two a week */
+.city-food-h2 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.city-food-h2 span { font-family: 'Inter Variable', system-ui, sans-serif; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.city-food { gap: 6px; }
+.city-food.far { box-shadow: inset 0 0 0 1.5px #E2B860, var(--shadow); }
+:root[data-theme='night'] .city-food.far { box-shadow: inset 0 0 0 1.5px rgba(244, 200, 96, .6), var(--shadow); }
+.city-food-kind { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: #8A4B26; }
+.city-food-kind svg { color: #C9962B; }
+.city-food-kind .city-save { margin: -10px -10px -10px auto; }
+:root[data-theme='night'] .city-food-kind { color: #F0B98A; }
+.city-food-price { color: var(--muted); font-weight: 500; }
+.city-food-name { margin: -4px 0 0; }
+.city-food-name a { color: inherit; text-decoration: none; }
+.city-food-area { color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.city-food p { margin: 2px 0 0; }
+.city-food-src { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.city-food-src span { padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, #F4EEE2 80%, var(--surface)); color: #6B5532; font-size: 12px; font-weight: 600; }
+:root[data-theme='night'] .city-food-src span { background: rgba(240, 205, 130, .12); color: #EBD3A4; }
+.city-food-page .city-food-kind { font-size: 14px; }
+.city-food-note { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); }
+.city-food-facts, .city-food-refs { list-style: none; margin: 0; padding: 4px 16px; }
+.city-food-facts li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 52px; font-size: 14.5px; color: var(--ink); }
+.city-food-where { display: flex; flex-direction: column; gap: 1px; padding: 8px 0; }
+.city-food-page .city-food-kind:first-child { margin-top: 8px; }
+.city-food-refs li + li { border-top: 1px solid var(--line-2); }
+.city-food-refs a { display: flex; align-items: center; gap: 10px; min-height: 56px; color: var(--ink); text-decoration: none; }
+.city-food-refs a > span { flex: 1; display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; }
+.city-food-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.city-food-acts .city-btn { justify-content: center; }
+.city-food-past { padding: 0; }
+.calm-line-chev.open svg { transform: rotate(90deg); }

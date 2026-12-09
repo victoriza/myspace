@@ -1,0 +1,64 @@
+import type { ComponentType } from 'react'
+import type { TFunction } from 'i18next'
+import type { CityWeek } from '../../lib/cityweek'
+import { FOOD } from '../../lib/food'
+import { venuesFor } from '../../lib/venues'
+import { AgendaView } from './Agenda'
+import { CinemaView, FilmView } from './Cinema'
+import { FoodIdea, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
+import { MusicView, VenueView, VenuesView } from './Music'
+import type { Data, Fmt, View } from './shared'
+
+/**
+ * v0.27 — Ciudad's sections in one place. A section is a page under `#/city/<view>` (and maybe `/<arg>`), maybe a chip
+ * on the week, maybe a few rows in the week (`WeekExtra`) and an idea in Finde (`WeekendIdea`). A new kind of plan
+ * (books, more culture…) is one entry here plus its page — and, for a hand-picked list, curated.ts + rotation.ts.
+ */
+export interface PageProps {
+  week: CityWeek
+  data: Data
+  f: Fmt
+  days: string[]
+  arg: string
+}
+export interface CitySection {
+  view: Exclude<View, '' | 'finde'>
+  /** Shown as a chip on the week (label `cityTab.chips.<view>`), in this order. */
+  chip?: boolean
+  /** The sub-page shows the chips row under its header. */
+  chipsOnPage?: boolean
+  /** No header at all (the film page has its own). */
+  bare?: boolean
+  /** The header's title (default `cityTab.views.<view>`). */
+  title?: (arg: string, data: Data, t: TFunction) => string
+  /** Where Back goes (default the week). */
+  back?: (arg: string) => string[]
+  Page: ComponentType<PageProps>
+  WeekExtra?: ComponentType<{ data: Data }>
+  WeekendIdea?: ComponentType<{ data: Data }>
+}
+
+export const SECTIONS: CitySection[] = [
+  { view: 'cine', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <CinemaView week={week} data={data} f={f} days={days} /> },
+  { view: 'film', bare: true, Page: ({ week, data, f, arg }) => <FilmView week={week} data={data} f={f} id={arg} /> },
+  { view: 'musica', chip: true, Page: ({ week, data, f, days }) => <MusicView week={week} data={data} f={f} days={days} /> },
+  { view: 'salas', back: () => ['city', 'musica'], Page: ({ week, data, f, days }) => <VenuesView week={week} data={data} f={f} days={days} /> },
+  {
+    view: 'sala',
+    back: () => ['city', 'salas'],
+    title: (arg, data, t) => venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas'),
+    Page: ({ week, data, f, days, arg }) => <VenueView week={week} data={data} f={f} days={days} id={arg} />,
+  },
+  { view: 'expos', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
+  {
+    view: 'comer',
+    chip: true,
+    title: (arg, _data, t) => (arg ? FOOD.find((x) => x.id === arg)?.name ?? t('cityTab.views.comer') : t('cityTab.views.comer')),
+    back: (arg) => (arg ? ['city', 'comer'] : ['city']),
+    Page: ({ data, f, arg }) => (arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />),
+    WeekExtra: FoodWeekMini,
+    WeekendIdea: FoodIdea,
+  },
+]
+
+export const sectionOf = (view: string) => SECTIONS.find((s) => s.view === view)

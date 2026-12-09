@@ -22,7 +22,6 @@ const glyph = (d: ReactNode) => (
 )
 const G = {
   install: glyph(<><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M12 7v7m-3-3 3 3 3-3" /></>),
-  play: glyph(<><rect x="3" y="5" width="18" height="14" rx="3.5" /><path d="m10.5 9.5 4 2.5-4 2.5z" /></>),
   sun: glyph(<><circle cx="12" cy="13" r="4" /><path d="M3 18c2-1.3 4 1.3 6 0s4 1.3 6 0 4 1.3 6 0M12 4v2M5.6 6.6l1.4 1.4M18.4 6.6 17 8" /></>),
   rules: glyph(<><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth="2.6" /></>),
   spark: glyph(<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z" />),
@@ -119,18 +118,20 @@ export function You() {
           <Row icon={G.share} title={t('share.app')} hint={t('share.appHint')} onClick={shareApp} />
         </div>
 
-        <h2 className="section-label">{t('more.onPhone')}</h2>
-        <div className="card list">
-          {!install.installed ? (
-            <Row
-              icon={G.install}
-              title={t('more.install')}
-              hint={showSteps ? (install.ios ? t('more.installIos') : t('more.installOther')) : t('more.installHint')}
-              onClick={() => (install.canPrompt ? void install.install() : setShowSteps((v) => !v))}
-            />
-          ) : null}
-          <Row icon={G.play} title={t('more.youtube')} hint={t('more.youtubeHint')} />
-        </div>
+        {/* v0.27: only the install row lives here (the YouTube Premium note is gone: obvious), so the section shows only when there's something to install. */}
+        {!install.installed ? (
+          <>
+            <h2 className="section-label">{t('more.onPhone')}</h2>
+            <div className="card list">
+              <Row
+                icon={G.install}
+                title={t('more.install')}
+                hint={showSteps ? (install.ios ? t('more.installIos') : t('more.installOther')) : t('more.installHint')}
+                onClick={() => (install.canPrompt ? void install.install() : setShowSteps((v) => !v))}
+              />
+            </div>
+          </>
+        ) : null}
 
         <h2 className="section-label">{t('more.aboutSection')}</h2>
         <div className="card list">

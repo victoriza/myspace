@@ -1,0 +1,244 @@
+/* The cosy layer, the home sky, accessibility and the v0.9 polish. Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
+/* ---------- cosy layer (v0.5) ---------- */
+/* Warmer colours as the day goes on — set by <html data-daypart>. */
+:root[data-daypart='morning'] { --ground: #f7f3ea; --paper: #fcfaf5; }
+:root[data-daypart='afternoon'] { --ground: #f8efe6; --paper: #fdf8f3; }
+:root[data-daypart='evening'] { --ground: #efebf1; --paper: #f8f6fa; --surface: #fffdfc; }
+
+/* Greeting */
+.greeting { padding: 0 20px 12px; display: flex; flex-direction: column; gap: 2px; animation: sf-fadein .8s ease both; }
+.greeting-hello { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
+
+/* Living logo */
+.living-logo { flex: none; border-radius: 7px; }
+.logo-glow { transform-box: fill-box; transform-origin: center; animation: sf-breathe 7s ease-in-out infinite; }
+@keyframes sf-breathe { 0%, 100% { opacity: .5; transform: scale(.85) } 50% { opacity: 1; transform: scale(1.15) } }
+
+/* Cards rise in gently (first open of the day) */
+.card.arrive { animation: sf-arrive .6s cubic-bezier(.2,.7,.2,1) backwards; }
+@keyframes sf-arrive { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+
+/* Seen: the gold dot softly becomes a ✓ */
+.seen-mark.just-seen { animation: sf-seen .5s cubic-bezier(.3,1.4,.5,1) both; }
+.seen-mark.just-seen svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: sf-draw .45s .12s ease-out forwards; }
+@keyframes sf-seen { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: none } }
+@keyframes sf-draw { to { stroke-dashoffset: 0 } }
+.card { transition: opacity .6s ease, box-shadow .3s ease; }
+
+/* Soft page changes */
+.page { animation: sf-fadein .28s ease both; }
+.page.page-slide { animation: sf-slidein .32s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes sf-fadein { from { opacity: 0 } to { opacity: 1 } }
+@keyframes sf-slidein { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
+
+/* Mini loader while refreshing */
+.mini-loader { margin: 0 12px 10px; padding: 8px 14px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-2); overflow: hidden; }
+.mini-loader svg { flex: none; }
+.mini-sun { animation: sf-mini-rise 2.4s ease-in-out infinite alternate; transform-box: fill-box; }
+.mini-waves { animation: sf-mini-wave 3s linear infinite; }
+.mini-msg { animation: sf-fade 2.6s ease-in-out both; }
+@keyframes sf-mini-rise { from { transform: translateY(5px) } to { transform: translateY(-3px) } }
+@keyframes sf-mini-wave { from { transform: translateX(0) } to { transform: translateX(22px) } }
+
+/* End of day: the sun sets into the waves, the sky turns to dusk, stars come out */
+.done-sky-warm { position: absolute; inset: 0; background: linear-gradient(180deg, #3b4a7a 0%, #8a6a86 45%, #e0956a 75%, #f2b77a 100%); animation: sf-dusk 6.5s ease-in both; pointer-events: none; }
+@keyframes sf-dusk { 0%, 15% { opacity: 1 } 100% { opacity: 0 } }
+.done-sea { z-index: 1; }
+.done-text, .done-bottom { animation: sf-fadein 1.4s .4s ease both; }
+.done-stars span { animation-name: sf-appear, sf-twinkle; animation-duration: 1.5s, 4s; animation-timing-function: ease, ease-in-out; animation-iteration-count: 1, infinite; animation-fill-mode: both, none; }
+@keyframes sf-appear { from { opacity: 0 } to { opacity: .8 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .done-sky-warm { display: none; }
+  .done-stars span { opacity: .8; }
+}
+
+/* Customize → Interests */
+.interest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.interest { display: inline-flex; align-items: center; gap: 6px; }
+.chip.interest svg { width: 13px; height: 13px; }
+
+/* ---------- home sky (v0.7) ---------- */
+.sky-home { position: relative; background: transparent; }
+/* v0.24: the sun or the moon opens tonight's sky (scrolls with the page, so it never sits over the cards). */
+.sky-tap { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sky-home > :is(.sky-hero, .feed-main) { position: relative; z-index: 1; }
+.sky-backdrop { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; z-index: 0; overflow: hidden; pointer-events: none; }
+.sky-top { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; transition: background 2s ease; }
+.sky-sea { position: absolute; left: 0; right: 0; bottom: 0; }
+.sky-sun { position: absolute; border-radius: 50%; animation: sf-sun 8s ease-in-out infinite; }
+@keyframes sf-sun { 0%, 100% { filter: brightness(1) } 50% { filter: brightness(1.07) } }
+.sky-moon { position: absolute; filter: drop-shadow(0 0 12px rgba(241, 210, 122, 0.25)); transition: opacity 2.5s ease; }
+.sky-stars span { position: absolute; border-radius: 50%; background: #fff; animation: sf-twinkle 5s ease-in-out infinite; }
+.sky-clouds .cloud { position: absolute; height: 18px; border-radius: 999px; filter: blur(1px); animation: sf-drift 30s ease-in-out infinite alternate; }
+.sky-clouds .cloud::after { content: ''; position: absolute; border-radius: 999px; background: inherit; }
+.sky-clouds .c1 { left: 12%; width: 96px; }
+.sky-clouds .c1::after { width: 52px; height: 22px; left: 30px; top: -9px; }
+.sky-clouds .c2 { left: 52%; width: 76px; height: 14px; animation-duration: 44s; }
+.sky-clouds .c2::after { width: 40px; height: 16px; left: 24px; top: -7px; }
+@keyframes sf-drift { from { transform: translateX(0) } to { transform: translateX(28px) } }
+.sky-waves { position: absolute; left: 0; right: 0; height: 40px; overflow: hidden; }
+.sky-wave { position: absolute; left: 0; width: 200%; height: 30px; }
+.sky-wave.a { top: 0; animation: sf-wave 24s linear infinite; }
+.sky-wave.b { top: 10px; animation: sf-wave 34s linear infinite reverse; }
+
+/* Text on the sky */
+.sky-home .feed-header h1, .sky-home .greeting-hello { color: var(--hero-ink); }
+.sky-home .greeting-line { color: var(--hero-sub); }
+.sky-home .greeting { padding-bottom: 14px; }
+.sky-home .greeting-hello { font-size: 26px; }
+
+/* Chips on the sky; when they stick to the top they take the sky's colour */
+.chips-sentinel { height: 1px; margin-bottom: -1px; }
+.sky-chips { position: sticky; top: 0; z-index: 4; padding-top: 6px; transition: background .25s ease; }
+.sky-chips.stuck { background: var(--stuck-bg); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
+.sky-home .chip { border: 0; background: rgba(255, 255, 255, 0.72); color: #172036; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sky-home .chip.on { background: var(--navy); color: #fff; }
+.sky-home.sky-light .chip { background: rgba(20, 24, 60, 0.32); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.sky-home.sky-light .chip.on { background: #fff; color: #3f4380; }
+.sky-home.sky-dark .chip.on { background: #f1d27a; color: #141c3d; }
+
+/* The line just under the horizon, on the "sea" */
+.sky-home .status-row { padding-top: 22px; }
+.sky-home .status-row .muted, .sky-home .status-row .inline-switch, .feed-main > p.muted { color: var(--sea-ink); }
+.sky-home .status-row .ink { color: var(--sea-strong); }
+
+/* Cards stay solid on top of the sky */
+.sky-home .card { background: var(--surface); box-shadow: 0 1px 2px rgba(23, 32, 54, 0.06), 0 10px 26px -14px rgba(23, 32, 54, 0.3); }
+
+/* Night: the page under the horizon is dark */
+.sky-home.sky-dark .stack > .muted, .sky-home.sky-dark .feed-main > .muted, .sky-home.sky-dark .divider { color: #b9c2dc; }
+.sky-home.sky-dark .divider span { background: rgba(255, 255, 255, 0.14); }
+.sky-home.sky-dark .done-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.sky-home.sky-dark .bottom-nav { background: rgba(19, 26, 53, 0.94); border-top-color: rgba(255, 255, 255, 0.08); }
+.sky-home.sky-dark .bottom-nav button { color: #9ea8c7; }
+.sky-home.sky-dark .bottom-nav button.active { color: #fff; }
+.sky-home .bottom-nav { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.sky-home:not(.sky-dark) .bottom-nav { background: rgba(252, 250, 246, 0.92); }
+
+@media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
+
+/* ---------- accessibility (v0.8) ---------- */
+.stack > .screen-intro { padding: 0 8px 4px; }
+h1[tabindex='-1']:focus { outline: none; }
+/* Chips: 44 px touch targets */
+.chip { height: 44px; padding: 0 16px; border-radius: 22px; }
+/* More contrast asked for: solid chips and status on the sky */
+@media (prefers-contrast: more) {
+  .sky-home .chip, .sky-home.sky-light .chip { background: #fff; color: #172036; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sky-home .chip.on, .sky-home.sky-light .chip.on, .sky-home.sky-dark .chip.on { background: #172036; color: #fff; }
+  .sky-home .greeting-line { color: var(--hero-ink); }
+  .is-seen { opacity: 1; }
+}
+/* Large text (phone font size up to 200%): let rows wrap instead of overflowing */
+.bottom-nav button { min-width: 0; flex: 1; }
+.row-between, .status-row { flex-wrap: wrap; }
+.row { flex-wrap: wrap; }
+.row > .grow { min-width: 0; flex: 1 1 8em; }
+.row > .switch { margin-left: auto; }
+.feed-header .brand { min-width: 0; }
+.meta { flex-wrap: wrap; row-gap: 4px; }
+.meta > .muted { flex: 1 1 6em; min-width: 0; }
+.video-card { flex-wrap: wrap; }
+.video-card .video-text { flex: 1 1 9em; min-width: 0; }
+
+/* ---------- v0.9 polish: easier to read, cosier ---------- */
+.ink-2 { color: var(--ink-2); }
+:root { --reader-ink: #23293b; --frame: linear-gradient(155deg, #f9dfb2 0%, #f4c0a2 48%, #cdbbdc 100%); --frame-ink: #3b2c45; --ok: #2f6b4f; }
+
+/* Cards: one label on top, a serif title, the source underneath */
+.text-card { gap: 6px; padding: 14px 16px 12px; }
+.card .title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; text-wrap: pretty; }
+.video-text .title { font-size: 15.5px; }
+.summary { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); opacity: .85; }
+.card-top { display: flex; align-items: center; gap: 6px; min-height: 20px; }
+.byline { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; color: var(--muted); }
+.byline-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card:active { transform: scale(0.995); }
+.card { transition: opacity .6s ease, box-shadow .3s ease, transform .15s ease; }
+
+/* Source icons (the site's favicon, or a soft letter) */
+.src-icon { flex: none; border-radius: 4px; object-fit: contain; display: inline-block; }
+.src-icon.letter { display: inline-grid; place-items: center; border-radius: 50%; background: hsl(var(--h) 45% 88%); color: hsl(var(--h) 35% 28%); font-size: 10px; font-weight: 700; line-height: 1; }
+.channel-row .src-icon.letter, .suggest-row .src-icon.letter { font-size: 14px; }
+
+/* Pictures: a sun-coloured frame instead of a grey block, soft fade-in */
+.frame { position: relative; display: block; overflow: hidden; background: var(--frame); }
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+.frame.ok img { opacity: 1; }
+.frame.instant img { transition: none; } /* v0.20.3: already on the phone → no fade-in replay */
+.frame-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.frame.thumb { display: flex; align-items: center; justify-content: center; }
+.picture { height: auto; aspect-ratio: 16 / 9; background: var(--frame); }
+.picture-text { gap: 6px; }
+.thumb { background: var(--frame); }
+.thumb .play { position: relative; z-index: 1; width: 28px; height: 28px; background: rgba(15, 20, 40, 0.72); }
+.duration { position: absolute; right: 5px; bottom: 5px; z-index: 1; padding: 1px 5px; border-radius: 5px; background: rgba(10, 14, 30, 0.8); color: #fff; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* "Already seen" folded into one quiet line */
+.seen-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 4px; }
+.seen-toggle-line { flex: 1; height: 1px; background: var(--line-2); opacity: .7; }
+.seen-toggle-chev { display: inline-flex; transition: transform .25s ease; }
+.seen-toggle-chev.open { transform: rotate(90deg); }
+.sky-home.sky-dark .seen-toggle { color: #b9c2dc; }
+.sky-home.sky-dark .seen-toggle-line { background: rgba(255, 255, 255, 0.18); }
+
+/* Quiet lines (offline) */
+.quiet-line { margin: 0; padding: 0 20px 10px; color: var(--muted); }
+.sky-home .quiet-line { color: var(--sea-ink); }
+.install-card { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Reader */
+.reader-body { padding: 8px 22px 28px; gap: 14px; }
+.reader-title { font-size: 28px; line-height: 1.22; letter-spacing: -0.2px; text-wrap: balance; }
+.reader-meta { gap: 7px; }
+.reader-content { color: var(--reader-ink); line-height: 1.7; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
+.reader-content h2, .reader-content h3, .reader-content h4 { font-size: 1.15em; line-height: 1.3; margin: 1.5em 0 .5em; color: var(--ink); text-wrap: balance; }
+.reader-content a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.reader-content ul, .reader-content ol { padding-left: 1.25em; }
+.reader-content li { margin-bottom: .35em; }
+.reader-content figcaption { font-family: 'Inter Variable', system-ui, sans-serif; font-size: 13px; line-height: 1.4; color: var(--muted); margin-top: 6px; }
+.reader-content strong, .reader-content b { color: var(--ink); }
+.in-short { background: color-mix(in srgb, var(--sun) 12%, var(--surface)); border: 0; }
+.reader-end { display: flex; justify-content: center; color: var(--muted); opacity: .7; margin: 4px 0 2px; }
+.read-progress { position: fixed; top: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; height: 3px; z-index: 20; pointer-events: none; }
+.read-progress span { display: block; height: 100%; background: linear-gradient(90deg, #e9b949, #e8913a); transform-origin: left center; transform: scaleX(0); border-radius: 0 2px 2px 0; }
+
+/* Video page */
+.video-main { flex: 1; gap: 12px; }
+.video-title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+.channel-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.channel-text { flex: 1 1 10em; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 15px; }
+.watched-status { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ok); }
+.video-desc { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+
+/* Interests */
+.interest-group + .interest-group { margin-top: 10px; }
+.group-label { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.chip-count { font-size: 12px; font-weight: 500; opacity: .65; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.interest-chips.big .chip { font-size: 15px; }
+.source-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.suggest-row, .source-row { align-items: center; padding: 10px 0; }
+.suggest-row .row-text { gap: 3px; }
+.source-row.is-off strong { color: var(--muted); font-weight: 600; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; height: auto; }
+.search-row input { width: 100%; height: 48px; border: 1px solid var(--line-2); border-radius: 14px; padding: 0 14px; font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); }
+
+/* Blocked words and examples: calm sand chips, not alarm red */
+.word-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #efe6d4; color: var(--ink); font-weight: 500; }
+.word-chip .x { display: inline-flex; opacity: .55; }
+.word-chip .x svg { width: 12px; height: 12px; }
+.word-chip.example { background: transparent; border: 1px dashed var(--line-2); color: var(--ink-2); }
+.check-list { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.check-list li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.check-list svg { flex: none; margin-top: 3px; color: var(--ok); }
+
+/* About: rules · What's new */
+.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.changelog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.changelog ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.changelog .latest { box-shadow: inset 3px 0 0 var(--sun), var(--shadow); }
+
+/* Done: a quiet way back to today's feed */
+.look-back { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(220, 225, 238, 0.35); }
+.look-back svg { width: 18px; height: 18px; }

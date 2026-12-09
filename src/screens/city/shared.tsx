@@ -1,0 +1,329 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { calmCase, lineup } from '../../lib/titles'
+import { pickCalm, rank, type Candidate } from '../../lib/calm'
+import { useTranslation } from 'react-i18next'
+import { Glyph, weatherIconFor } from '../../components/Cosy'
+import { useOnline } from '../../components/bits'
+import { Icon } from '../../components/ui'
+import { isSaved, prunePlan, toggleSaved, type SavedItem, type SavedPlan } from '../../lib/cityplan'
+import { foodMap, type FoodPlace } from '../../lib/food'
+import { CINEMAS, dateOf, fetchCityWeek, isFresh, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Session } from '../../lib/cityweek'
+import { viaRelay } from '../../lib/fetchers'
+import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../../lib/storage'
+import type { Lang } from '../../lib/types'
+import { isWet, kindOf, type DayForecast } from '../../lib/weather'
+import { VENUES } from '../../lib/venues'
+import { useApp } from '../../state'
+
+
+/** The day after a YYYY-MM-DD day. */
+export const tomorrowOf = (d: string) => { const x = dateOf(d); x.setDate(x.getDate() + 1); return ymd(x) }
+
+export const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
+
+export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'film' | 'salas' | 'sala'
+
+export const G = (d: ReactNode, size = 20) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+)
+export const CityIcon = {
+  pin: G(<><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>, 15),
+  save: G(<path d="M7 4h10v17l-5-4-5 4z" />),
+  saved: G(<path d="M7 4h10v17l-5-4-5 4z" fill="currentColor" />),
+  share: G(<><path d="M12 4v11" /><path d="M8 8l4-4 4 4" /><path d="M5 13v6h14v-6" /></>, 18),
+  cal: G(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>, 18),
+}
+
+/* ------------------------------------------------------------------ data */
+
+export function useCity() {
+  const { settings } = useApp()
+  const { i18n } = useTranslation()
+  const online = useOnline()
+  const city = settings.city
+  const [week, setWeek] = useState<CityWeek | null>(() => {
+    const w = loadCityWeek()
+    return w && w.city === city ? w : null
+  })
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const today = ymd(new Date())
+  const [plan, setPlan] = useState<SavedPlan | null>(() => prunePlan(loadCityPlan(), today))
+
+  useEffect(() => {
+    if (!city || isFresh(week, city) || !online) return
+    let alive = true
+    setLoading(true)
+    fetchCityWeek(city, i18n.language as Lang, viaRelay)
+      .then((w) => {
+        if (!alive) return
+        if (w) {
+          saveCityWeek(w)
+          setWeek(w)
+        } else if (!week) setFailed(true)
+      })
+      .catch(() => alive && !week && setFailed(true))
+      .finally(() => alive && setLoading(false))
+    return () => {
+      alive = false
+    }
+    // Fetch once per mount when what we have is stale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, online])
+
+  const toggle = useCallback(
+    (item: SavedItem) => {
+      if (!city) return
+      setPlan((p) => {
+        const next = toggleSaved(p, city, item)
+        saveCityPlan(next)
+        return next
+      })
+    },
+    [city],
+  )
+  const { weather } = useApp()
+  return { city, week, loading, failed, plan, toggle, today, weather }
+}
+
+/* ------------------------------------------------------------------ small pieces */
+
+export function useFormats() {
+  const { i18n } = useTranslation()
+  const lang = i18n.language as Lang
+  return useMemo(() => {
+    const loc = LOCALE[lang]
+    const dayShort = new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric' })
+    const dayLong = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric' })
+    const dateShort = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' })
+    const wd = new Intl.DateTimeFormat(loc, { weekday: 'short' })
+    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+    return {
+      lang,
+      day: (d: string) => cap(dayShort.format(dateOf(d)).replace('.', '')),
+      dayLong: (d: string) => cap(dayLong.format(dateOf(d))),
+      date: (d: string) => dateShort.format(dateOf(d)).replace('.', ''),
+      weekday: (d: string) => cap(wd.format(dateOf(d)).replace('.', '')),
+      range: (a: string, b: string) => {
+        const A = dateOf(a)
+        const B = dateOf(b)
+        const month = new Intl.DateTimeFormat(loc, { month: 'long' })
+        return A.getMonth() === B.getMonth() ? { from: String(A.getDate()), to: String(B.getDate()), month: month.format(B) } : { from: dateShort.format(A), to: dateShort.format(B), month: '' }
+      },
+    }
+  }, [lang])
+}
+
+/** v0.18: saving fills the bookmark and lets out a small sun, once. */
+export function SaveButton({ saved, title, onClick }: { saved: boolean; title: string; onClick: () => void }) {
+  const { t } = useTranslation()
+  const [justSaved, setJustSaved] = useState(false)
+  return (
+    <button
+      className={`city-save${saved ? ' on' : ''}${justSaved && saved ? ' just-saved' : ''}`}
+      aria-pressed={saved}
+      aria-label={t(saved ? 'cityTab.unsave' : 'cityTab.save', { title })}
+      onClick={() => {
+        setJustSaved(!saved)
+        onClick()
+      }}
+    >
+      {justSaved && saved ? (
+        <svg className="save-rays" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4v5M22 35v5M4 22h5M35 22h5M9 9l3.5 3.5M31.5 31.5 35 35M9 35l3.5-3.5M31.5 12.5 35 9" /></svg>
+      ) : null}
+      {saved ? CityIcon.saved : CityIcon.save}
+    </button>
+  )
+}
+
+/** v0.18: the week's day blocks come in one by one only the first time Ciudad opens in a visit. */
+
+export function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string }) {
+  const { t } = useTranslation()
+  // v0.23.1: calmer titles — normal case instead of capitals; a long line-up shows two names and "y N más".
+  const up = lineup(title)
+  const shown = up ? t('cityTab.andMore', { names: up.names.map(calmCase).join(', '), count: up.more }) : calmCase(title)
+  const text = (
+    <span className="city-row-text">
+      <span className="city-row-title" lang={lang}>{shown}</span>
+      {place ? <span className="city-row-place">{place}</span> : null}
+      {extra}
+    </span>
+  )
+  return (
+    <li className={`city-row k-${kind}`}>
+      <span className="city-row-bar" aria-hidden="true" />
+      {when === '' ? <span className="city-row-when" aria-hidden="true" /> : <span className="city-row-when">{when ?? t('cityTab.anyTime')}</span>}
+      {href ? (
+        href.startsWith('#') ? (
+          <a className="city-row-link" href={href}>{text}</a>
+        ) : (
+          <a className="city-row-link" href={href} target="_blank" rel="noopener noreferrer">{text}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+        )
+      ) : (
+        text
+      )}
+      <SaveButton saved={saved} title={shown} onClick={onSave} />
+    </li>
+  )
+}
+
+/** v0.17 — the day's weather next to its name (only when the sky's weather is on and Open-Meteo answered). */
+export function DayWeather({ fc }: { fc?: DayForecast }) {
+  const { t } = useTranslation()
+  if (!fc) return null
+  const kind = kindOf(fc.code)
+  const wet = isWet(fc) && fc.rain >= 0
+  return (
+    <span className="city-day-weather">
+      <Glyph icon={weatherIconFor(kind)} size={15} />
+      <span aria-hidden="true">{fc.max}°{wet ? ` · ${fc.rain} %` : ''}</span>
+      <span className="sr-only">{t('cityTab.dayWeather', { kind: t(`weather.kinds.${kind}`), max: fc.max })}{wet ? `, ${t('cityTab.rainChance', { n: fc.rain })}` : ''}</span>
+    </span>
+  )
+}
+
+export function DayBlock({ label, badge, fc, children }: { label: string; badge?: ReactNode; fc?: DayForecast; children: ReactNode }) {
+  return (
+    <section className="card city-day">
+      <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
+      <ul className="city-rows-list">{children}</ul>
+    </section>
+  )
+}
+
+/** Film session → saved item. */
+export const filmItem = (f: Film, s: Session, cinemaName: string): SavedItem => ({
+  id: `${f.id}@${s.day}T${s.time}`,
+  kind: 'cine',
+  title: f.title,
+  place: cinemaName,
+  placeId: f.cinema,
+  day: s.day,
+  time: s.time,
+  url: f.url,
+})
+export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time })
+export const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, day: a.until ? day : a.day, time: a.time, url: a.url })
+export const foodItem = (p: FoodPlace): SavedItem => ({ id: `food-${p.id}`, kind: 'comer', title: p.name, place: p.address, url: foodMap(p) })
+
+export const cinemaName = (city: string, id: string) => CINEMAS[city]?.find((c) => c.id === id)?.name ?? id
+
+/** Up to `max` films for a day in the overview: special formats at the small cinema first. */
+export function filmsForDay(films: Film[], day: string, max: number): { film: Film; session: Session }[] {
+  const out: { film: Film; session: Session; score: number }[] = []
+  for (const f of films)
+    for (const s of f.sessions)
+      if (s.day === day) {
+        const score = (f.cinema === 'phenomena' ? 2 : 0) + (f.tags.some((x) => /mm$|Atmos|4K/.test(x)) ? 1 : 0) + (f.label ? 1 : 0)
+        if (!out.some((o) => o.film.id === f.id)) out.push({ film: f, session: s, score })
+      }
+  return out
+    .sort((a, b) => b.score - a.score || a.session.time.localeCompare(b.session.time))
+    .slice(0, max)
+    .sort((a, b) => a.session.time.localeCompare(b.session.time))
+}
+
+/* ------------------------------------------------------------------ screen */
+
+export type Data = ReturnType<typeof useCity>
+export type Fmt = ReturnType<typeof useFormats>
+
+export function TodayBadge({ day, today }: { day: string; today: string }) {
+  const { t } = useTranslation()
+  if (day === today) return <span className="city-badge today">{t('cityTab.today')}</span>
+  return day === tomorrowOf(today) ? <span className="city-badge">{t('cityTab.tomorrow')}</span> : null // v0.20
+}
+
+export function Failed({ week }: { week: CityWeek }) {
+  const { t } = useTranslation()
+  if (!week.failed.length) return null
+  return <p className="city-note">{t('cityTab.partly', { list: week.failed.map((x) => t(`cityTab.sources.${x}`)).join(', ') })}</p>
+}
+
+export function EndMark({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="city-end">
+      <svg width="54" height="22" viewBox="0 0 54 22" aria-hidden="true"><circle cx="27" cy="12" r="7" fill="var(--sun)" /><path d="M0 16 Q 7 12 13 16 T 27 16 T 41 16 T 54 16" fill="none" stroke="#9DBBC8" strokeWidth="2" /></svg>
+      <strong>{title}</strong>
+      <span>{text}</span>
+    </div>
+  )
+}
+
+/* ---------- week overview */
+
+export type CalmItem = Candidate & { key: string; node: ReactNode }
+
+/** A day's plans with what the calm caps need (kind, rank, time). */
+export function dayItems(week: CityWeek, day: string, data: Data, caps = { films: 2, gigs: 3 }, onlyFirst = true): CalmItem[] {
+  const { city, plan, toggle } = data
+  const out: CalmItem[] = []
+  // In the overview each film shows once, on its first day in the window (the Cine page has every session).
+  const firstDay = (film: Film) => film.sessions.find((s) => s.day >= data.today)?.day
+  const fresh = onlyFirst ? week.films.filter((film) => firstDay(film) === day) : week.films
+  for (const { film, session } of filmsForDay(fresh, day, caps.films)) {
+    const item = filmItem(film, session, cinemaName(city!, film.cinema))
+    const once = /preestreno|preestrena|preview/i.test(film.label ?? '') || film.tags.some((tg) => /mm$/.test(tg)) || film.sessions.length === 1
+    out.push({ key: item.id, kind: 'cine', at: session.time, rank: rank({ saved: isSaved(plan, item.id), once }), node: (
+      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={`#/city/film/${encodeURIComponent(film.id)}`} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
+    ) })
+  }
+  for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {
+    const item = gigItem(g)
+    const small = !!VENUES.find((v) => v.id === g.venueId)?.small
+    out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+  }
+  for (const a of week.agenda.filter((x) => !x.until && x.day === day)) {
+    const item = agendaItem(a, day)
+    out.push({ key: item.id, kind: a.kind, at: a.time ?? '', rank: rank({ saved: isSaved(plan, item.id) }), node: <Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+  }
+  return out
+}
+
+/** Every plan of a day, in time order (things with no time after). */
+export function dayRows(week: CityWeek, day: string, data: Data, _f: Fmt, caps = { films: 2, gigs: 3 }, onlyFirst = true) {
+  return dayItems(week, day, data, caps, onlyFirst).sort((a, b) => (a.at || '99').localeCompare(b.at || '99')).map((r) => r.node)
+}
+
+/**
+ * v0.22 — a day with a cap: the picked few (in time order) and "Ver N más", which opens the whole day in place.
+ * With cap 0 the day is one quiet line ("Jue 11 · 6 planes ›") that opens it.
+ */
+export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs'; open: boolean; onToggle: () => void }) {
+  const { t } = useTranslation()
+  if (!items.length) return null
+  const all = pickCalm(items, items.length)
+  if (cap === 0 && !open) {
+    return (
+      <button className="card calm-line" aria-expanded={false} onClick={onToggle}>
+        <span className="calm-line-day">{label}</span>
+        <span className="calm-line-count"> · {t(`cityTab.calm.${unit}`, { count: items.length })}</span>
+        <DayWeather fc={fc} />
+        <span className="calm-line-chev" aria-hidden="true">{Icon.chevron}</span>
+      </button>
+    )
+  }
+  const showAll = open || items.length <= cap
+  const shown = showAll ? all : pickCalm(items, cap)
+  const hidden = items.length - shown.length
+  // v0.23: a folded day unfolds in place; "Ver más" lets its rows come in one by one.
+  const motion = open ? (cap === 0 ? ' calm-unfold' : ' calm-more-open') : ''
+  return (
+    <section className={`card city-day${motion}`}>
+      <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
+      <ul className="city-rows-list">{shown.map((i) => items[i].node)}</ul>
+      {hidden > 0 ? (
+        <button className="calm-more" aria-expanded={false} onClick={onToggle}>{t('cityTab.calm.more', { count: hidden })} <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span></button>
+      ) : open ? (
+        <button className="calm-more" aria-expanded={true} onClick={onToggle}>{cap === 0 ? t('cityTab.calm.fold') : t('cityTab.calm.less')}</button>
+      ) : null}
+    </section>
+  )
+}
+
+export function GigFlags({ g }: { g: Gig }) {
+  const { t } = useTranslation()
+  const flags = [g.free ? t('cityTab.free') : null, g.payWhatYouLike ? t('cityTab.payWhatYouLike') : null, g.note].filter(Boolean)
+  return flags.length ? <span className="city-row-flags" lang={g.note && !g.free && !g.payWhatYouLike ? 'ca' : undefined}>{flags.join(' · ')}</span> : null
+}

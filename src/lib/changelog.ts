@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.27.0',
+    quiet: true,
+    notes: {
+      es: ['Orden por dentro: Ciudad, las listas hechas a mano y los estilos, más fáciles de cuidar y de ampliar. Nada cambia a la vista.', 'Fuera la nota de YouTube en Tú.'],
+      en: ['Tidying inside: City, the hand-picked lists and the styles are easier to look after and to grow. Nothing changes on screen.', 'The YouTube note in You is gone.'],
+      ca: ['Ordre per dins: Ciutat, les llistes fetes a mà i els estils, més fàcils de cuidar i d’ampliar. No canvia res a la vista.', 'Fora la nota de YouTube a Tu.'],
+    },
+  },
+  {
     version: '0.26.1',
     quiet: true,
     notes: {

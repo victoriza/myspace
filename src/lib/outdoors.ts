@@ -1,3 +1,4 @@
+import type { Curated } from './curated'
 import { forecastFor, kindOf, isWet, type Weather } from './weather'
 
 /**
@@ -7,7 +8,7 @@ import { forecastFor, kindOf, isWet, type Weather } from './weather'
  * the year, so they are not here). Part of the 120-day source check.
  */
 type L = { es: string; en: string; ca: string }
-export interface Outdoor {
+export interface Outdoor extends Curated {
   id: string
   city: string
   name: string

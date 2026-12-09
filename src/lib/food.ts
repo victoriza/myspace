@@ -1,4 +1,6 @@
 import type { Lang } from './types'
+import type { Curated } from './curated'
+import { halves, shuffled, turn, weekIndex, weeksFrom } from './rotation'
 
 /**
  * v0.25 — Comer: two places a week (and, when one is exceptional, a third "worth the walk"), hand-picked from
@@ -33,7 +35,7 @@ export interface FoodRef {
   rank?: number
 }
 
-export interface FoodPlace {
+export interface FoodPlace extends Curated {
   id: string
   city: 'barcelona'
   name: string
@@ -53,8 +55,6 @@ export interface FoodPlace {
   note?: Record<Lang, string>
 }
 
-/** Checked by hand: see `sources-check.md`. */
-export const FOOD_CHECKED = '2026-12-08'
 
 // The Eixample grid: Passeig de Gràcia × Gran Via as (0, 0); `e` counts streets towards the Besòs (Pau Claris 1,
 // Llúria 2, Bruc 3, Girona 4, Bailèn 5, Pg Sant Joan 6 …; Rambla Catalunya -1, Balmes -2 … Muntaner -5, Casanova -6,
@@ -149,21 +149,8 @@ export function walkMinutes(a: { lat: number; lon: number }, b: { lat: number; l
 
 export const fromPoint = (id: string | undefined) => (id === 'all' ? null : FOOD_FROM.find((p) => p.id === (id ?? DEFAULT_FROM)) ?? FOOD_FROM[0])
 
-/** Monday of the week (local), as YYYY-MM-DD. */
-export function weekStart(day: string): string {
-  const d = new Date(`${day}T12:00:00`)
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-/** Weeks since Monday 5 Jan 2026. */
-export const weekIndex = (day: string) => Math.round((Date.parse(`${weekStart(day)}T12:00:00Z`) - Date.parse('2026-01-05T12:00:00Z')) / (7 * 86400000))
-
-/** A fixed shuffle (by name), so the order doesn't follow the list and doesn't change between phones. */
-const hash = (s: string) => {
-  let h = 2166136261
-  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
-  return h >>> 0
-}
+// Weeks, the fixed shuffle and the turning live in rotation.ts (v0.27), shared with any future list.
+export { weekIndex, weekStart } from './rotation'
 
 export interface WeekFood {
   near: FoodPlace[]
@@ -180,15 +167,12 @@ export function weekFood(day: string, opts: { from?: string; far?: boolean; city
   const from = fromPoint(opts.from)
   const isNear = (p: FoodPlace) => !from || walkMinutes(from, p) <= NEAR_MINUTES
   // One close by and one a bit further each week: the near places split in two halves by distance.
-  const near = pool.filter(isNear).sort((a, b) => (from ? walkMinutes(from, a) - walkMinutes(from, b) : 0) || hash(a.id) - hash(b.id))
-  const half = Math.ceil(near.length / 2)
-  const closer = near.slice(0, half).sort((a, b) => hash(a.id) - hash(b.id))
-  const further = near.slice(half).sort((a, b) => hash(a.id) - hash(b.id))
-  const far = pool.filter((p) => p.exceptional && !isNear(p)).sort((a, b) => hash(a.id) - hash(b.id))
+  const near = pool.filter(isNear)
+  const [closer, further] = from ? halves(near, (p) => walkMinutes(from, p)) : halves(shuffled(near), () => 0)
+  const far = pool.filter((p) => p.exceptional && !isNear(p))
   const w = weekIndex(day)
-  const at = <T,>(xs: T[], i: number) => xs[((i % xs.length) + xs.length) % xs.length]
-  const picks = [closer.length ? at(closer, w) : null, further.length ? at(further, w) : null].filter((x): x is FoodPlace => !!x)
-  const farPick = opts.far !== false && far.length && w % 2 === 0 ? at(far, w / 2) : null
+  const picks = [turn(closer, w), turn(further, w)].filter((x): x is FoodPlace => !!x)
+  const farPick = opts.far !== false && w % 2 === 0 ? turn(far, w / 2) : null
   return { near: picks, far: farPick }
 }
 
@@ -198,10 +182,7 @@ export function pastFood(day: string, opts: { from?: string; far?: boolean } = {
   const seen = new Set([...now.near, ...(now.far ? [now.far] : [])].map((p) => p.id))
   const out: FoodPlace[] = []
   for (let i = 1; i <= weeks; i++) {
-    const d = new Date(`${day}T12:00:00`)
-    d.setDate(d.getDate() - 7 * i)
-    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    const wk = weekFood(k, opts)
+    const wk = weekFood(weeksFrom(day, -i), opts)
     for (const p of [...wk.near, ...(wk.far ? [wk.far] : [])]) if (!seen.has(p.id)) (seen.add(p.id), out.push(p))
   }
   return out

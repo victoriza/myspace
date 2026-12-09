@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOOD, FOOD_CHECKED, FOOD_FROM, NEAR_MINUTES, pastFood, walkMinutes, weekFood, weekIndex, weekStart } from './food'
+import { FOOD, FOOD_FROM, NEAR_MINUTES, pastFood, walkMinutes, weekFood, weekIndex, weekStart } from './food'
 
 describe('v0.25 — Comer: two a week, from trusted guides', () => {
   it('every place says where it comes from, with an address and a link', () => {
@@ -15,7 +15,6 @@ describe('v0.25 — Comer: two a week, from trusted guides', () => {
       expect(p.lon).toBeGreaterThan(2.1)
       expect(p.lon).toBeLessThan(2.25)
     }
-    expect(Date.parse(FOOD_CHECKED)).not.toBeNaN()
   })
 
   it('walks from the Arc de Triomf metro: the Eixample is near, Sants is far', () => {

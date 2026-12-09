@@ -1,0 +1,158 @@
+/* Evening theme, preparing scene, Tú rows, share, listening, ink on the home sky. Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
+/* ---------- evening theme: every screen goes dark with the sky (and with the phone's dark mode) ---------- */
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --ground: #131a35; --paper: #141c39; --surface: #1d2647; --ink: #eceef6; --ink-2: #c9cfe2; --muted: #a4adc8;
+  --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.2); --teal: #8fd0dc; --reader-ink: #dde1ee;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+  --frame: linear-gradient(155deg, #4a4677 0%, #6a4f73 50%, #2f3b66 100%); --frame-ink: #f4e9f2; --ok: #a8e0c4;
+}
+:root[data-theme='night'] .sky-home .card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 28px -16px rgba(0, 0, 0, 0.6); }
+:root[data-theme='night'] .btn-primary, :root[data-theme='night'] .chip.on, :root[data-theme='night'] .segmented button.on { background: #f1d27a; color: #141c3d; border-color: transparent; }
+:root[data-theme='night'] .switch { background: rgba(255, 255, 255, 0.22); }
+:root[data-theme='night'] .switch.on { background: #f1d27a; }
+:root[data-theme='night'] .switch.on span { background: #141c3d; }
+:root[data-theme='night'] .segmented { background: rgba(255, 255, 255, 0.08); }
+:root[data-theme='night'] .segmented button { color: var(--ink-2); }
+:root[data-theme='night'] .chip { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+:root[data-theme='night'] .pill { background: transparent; border-color: rgba(255, 255, 255, 0.45); color: var(--ink); }
+:root[data-theme='night'] .pill-on, :root[data-theme='night'] .btn-secondary.on { background: rgba(126, 210, 170, 0.16); border-color: transparent; color: #a8e0c4; }
+:root[data-theme='night'] .btn-secondary { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+:root[data-theme='night'] .btn-dashed { border-color: rgba(255, 255, 255, 0.3); color: var(--ink); }
+:root[data-theme='night'] .btn-outline { border-color: var(--teal); color: var(--teal); }
+:root[data-theme='night'] .icon-btn { color: var(--ink); }
+:root[data-theme='night'] .input-row input, :root[data-theme='night'] .search-row input { background: var(--surface); color: var(--ink); border-color: var(--line-2); }
+:root[data-theme='night'] .bottom-nav { background: rgba(19, 26, 53, 0.94); border-top-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme='night'] .bottom-nav button { color: #9ea8c7; }
+:root[data-theme='night'] .bottom-nav button.active { color: #fff; }
+:root[data-theme='night'] .divider span { background: var(--line-2); }
+:root[data-theme='night'] .word-chip { background: rgba(255, 255, 255, 0.09); color: var(--ink); }
+:root[data-theme='night'] .word-chip.example { background: transparent; }
+:root[data-theme='night'] .update-bar { background: rgba(255, 255, 255, 0.08); }
+:root[data-theme='night'] .notice { background: rgba(233, 185, 73, 0.14); color: #f1d9a0; }
+:root[data-theme='night'] .in-short-label { color: #e9c46a; }
+:root[data-theme='night'] .warn { color: #f2b48a; }
+:root[data-theme='night'] .link-btn.strong { color: #f2a090; }
+:root[data-theme='night'] .link-btn { text-decoration-color: rgba(255, 255, 255, 0.3); }
+:root[data-theme='night'] .hidden-row { border-top-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme='night'] .row { border-bottom-color: var(--line); }
+:root[data-theme='night'] .ok-dot { background: rgba(126, 210, 170, 0.16); color: #a8e0c4; }
+:root[data-theme='night'] .src-icon.letter { background: hsl(var(--h) 28% 30%); color: hsl(var(--h) 60% 88%); }
+:root[data-theme='night'] .src-icon:not(.letter) { background: rgba(255, 255, 255, 0.9); border-radius: 4px; padding: 1px; }
+:root[data-theme='night'] .done-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+:root[data-theme='night'] .reader-content blockquote { border-left-color: var(--line-2); }
+:root[data-theme='night'] .reader-content img { opacity: .94; }
+/* Labels at night: same hues, softer */
+:root[data-theme='night'] .tag-news { background: rgba(120, 165, 235, 0.17); color: #bcd3f7; }
+:root[data-theme='night'] .tag-video { background: rgba(240, 150, 120, 0.17); color: #f5c4b1; }
+:root[data-theme='night'] .tag-newsletter { background: rgba(175, 145, 235, 0.19); color: #d8c9f7; }
+:root[data-theme='night'] .tag-tech { background: rgba(240, 190, 110, 0.17); color: #f2d5a3; }
+:root[data-theme='night'] .tag-picture { background: rgba(120, 210, 170, 0.17); color: #b0e4cb; }
+:root[data-theme='night'] .angle { background: rgba(150, 165, 220, 0.19); color: #cbd3f2; }
+:root[data-theme='night'] .angle-progress { background: rgba(120, 210, 170, 0.17); color: #b0e4cb; }
+:root[data-theme='night'] .angle-solutions { background: rgba(240, 190, 110, 0.17); color: #f2d5a3; }
+@media (prefers-contrast: more) {
+  :root[data-theme='night'] { --muted: #c3cadf; --ink-2: #dfe3ef; }
+}
+@media (prefers-reduced-motion: reduce) { .card:active { transform: none; } }
+
+/* ---------- "Preparing your feed" (after Personalizar) — plays once ---------- */
+.preparing { position: fixed; inset: 0; max-width: 520px; margin: 0 auto; z-index: 40; overflow: hidden; background: linear-gradient(180deg, #a9cfec 0%, #cfe3f1 38%, #f6e4cf 62%); animation: sf-fadein .5s ease both; transition: opacity .6s ease; }
+.preparing.night { background: linear-gradient(180deg, #0c1129 0%, #141c3d 40%, #26345f 62%); }
+.preparing.leaving { opacity: 0; }
+.prep-sun, .prep-moon { position: absolute; left: 50%; top: 58%; border-radius: 50%; transform: translate(-50%, -50%); animation: sf-prep-rise 2.6s cubic-bezier(.2,.7,.2,1) both; }
+.prep-sun { width: 112px; height: 112px; background: radial-gradient(circle at 42% 36%, #f9dc92 0%, #eebd4f 58%, #e39a3e 100%); box-shadow: 0 0 70px 18px rgba(240, 190, 80, 0.35); }
+.prep-moon { width: 64px; height: 64px; background: #f3e6be; box-shadow: 0 0 50px 14px rgba(241, 210, 122, 0.18); }
+@keyframes sf-prep-rise { from { transform: translate(-50%, 10%); opacity: 0 } 40% { opacity: 1 } to { transform: translate(-50%, -78%); opacity: 1 } }
+.prep-stars span { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; animation: sf-appear 1.4s ease forwards; }
+.prep-sea { position: absolute; left: 0; right: 0; top: 60%; bottom: 0; background: #d9e7ec; }
+.preparing.night .prep-sea { background: #1a2347; }
+.prep-wave { position: absolute; left: 0; width: 120%; height: 34px; top: -24px; fill: #c4dae4; animation: sf-prep-drift 4s ease-out both; }
+.prep-wave.b { top: -12px; fill: #d9e7ec; animation-duration: 5s; }
+.preparing.night .prep-wave { fill: #1f2a55; }
+.preparing.night .prep-wave.b { fill: #1a2347; }
+@keyframes sf-prep-drift { from { transform: translateX(0) } to { transform: translateX(-12%) } }
+.prep-msg { position: absolute; left: 24px; right: 24px; top: 70%; text-align: center; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 21px; font-weight: 600; color: #172036; animation: sf-fadein .7s ease both; }
+.preparing.night .prep-msg { color: #eceef6; }
+@media (prefers-reduced-motion: reduce) { .prep-sun, .prep-moon { transform: translate(-50%, -78%); } .prep-stars span { opacity: .8; } }
+
+/* ---------- Más (v0.9.3): grouped rows with an icon and a one-line hint ---------- */
+.more-row { gap: 12px; align-items: center; min-height: 60px; padding: 10px 0; }
+.more-row .row-text { gap: 2px; }
+.more-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--sun) 16%, var(--surface)); color: #9a6a12; }
+.more-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.danger-link { color: #b0412e; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.align-start { align-self: flex-start; padding-left: 0; }
+.more-footer { text-align: center; margin: 4px 0 0; }
+:root[data-theme='night'] .more-icon { background: rgba(241, 210, 122, 0.12); color: #f1d27a; }
+:root[data-theme='night'] .danger-link { color: #f2a090; }
+.more-row .row-text .muted { font-weight: 400; }
+
+/* ---------- v0.10: share, finish for today ---------- */
+.btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; }
+.btn-quiet:active { background: var(--line); }
+.share-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.share-note:empty { display: none; }
+.feed-end { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 8px; }
+/* v0.20: "Terminar por hoy" sits well clear of the tab bar, so a tab tap can't land on it. */
+.feed-end { margin-bottom: 88px; }
+.finish-link { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); color: var(--ink-2); }
+.sky-home.sky-dark .finish-link { color: #c9d1ea; text-decoration-color: rgba(255,255,255,.3); }
+a.more-row { color: inherit; text-decoration: none; }
+
+/* ---------- v0.11: listen to an article (phone's own voice) ---------- */
+.listen-pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; border: 1px solid #e3d6b8; background: #fff8e8; color: #5a430e; font: inherit; font-size: 14px; font-weight: 600; }
+.listen-pill-space { display: block; height: 0; }
+.reader-content .speaking, .reader-title.speaking, .reader-content.speaking { --hl: rgba(233, 185, 73, 0.17); background: var(--hl); box-shadow: -10px 0 0 var(--hl), 10px 0 0 var(--hl); border-radius: 6px; transition: background .4s ease; }
+:root[data-theme='night'] .speaking { --hl: rgba(241, 210, 122, 0.13); }
+.listen-player { position: fixed; left: 0; right: 0; max-width: 496px; margin: 0 auto; z-index: 25; width: calc(100% - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 8px; border-radius: 22px; background: #1e2952; color: #fff; box-shadow: 0 14px 30px -14px rgba(10, 14, 30, 0.55); animation: sf-fadein .35s ease both; }
+.listen-progress { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.listen-progress span { display: block; height: 100%; background: #f1d27a; transform-origin: left; transition: transform .4s ease; }
+.listen-top { display: flex; align-items: center; gap: 4px; }
+.listen-label { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.3; }
+.listen-label strong { font-weight: 600; }
+.listen-label span { color: #b9c2dc; overflow: hidden; text-overflow: ellipsis; }
+.listen-speed { min-width: 52px; height: 44px; padding: 0 10px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.3); background: none; color: #fff; font: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.listen-icon { width: 44px; height: 44px; border: 0; background: none; color: #fff; display: grid; place-items: center; border-radius: 22px; }
+.listen-icon:disabled { opacity: .35; }
+.listen-controls { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.listen-main { width: 52px; height: 52px; border: 0; border-radius: 26px; background: #f1d27a; color: #141c3d; display: grid; place-items: center; }
+.listen-hint { margin: 0; text-align: center; font-size: 11.5px; color: #9ea8c7; }
+.listening .reader-body { padding-bottom: 210px; }
+:root[data-theme='night'] .listen-pill { background: rgba(241, 210, 122, 0.12); border-color: rgba(241, 210, 122, 0.3); color: #f1d27a; }
+:root[data-theme='night'] .listen-player { background: #26315c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 30px -14px rgba(0, 0, 0, 0.6); }
+@media (prefers-reduced-motion: reduce) { .listen-player { animation: none; } .listen-progress span, .reader-content .speaking { transition: none; } }
+
+/* ---------- v0.12: listen to today's feed ---------- */
+.feed-listen-row { display: flex; padding: 0 16px 10px; }
+.feed-player { gap: 6px; padding: 8px 8px 10px 10px; }
+.feed-player .listen-top { gap: 2px; }
+.feed-player .listen-label { padding: 0 6px; }
+.feed-player .listen-label strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.listen-main.small { width: 48px; height: 48px; flex: none; }
+.feed-player .listen-speed { min-width: 48px; padding: 0 8px; }
+.card.is-listening { box-shadow: 0 0 0 2px #e9b949, 0 12px 28px -16px rgba(23, 32, 54, 0.35) !important; }
+.card.is-listening .new-dot { display: none; }
+.card.is-listening .card-top::after { content: attr(data-listening); margin-left: auto; font-size: 12px; font-weight: 600; color: #7a520a; }
+:root[data-theme='night'] .card.is-listening .card-top::after { color: #f1d27a; }
+.listening-feed .feed-main { padding-bottom: 110px; }
+/* On the home sky, the listen button follows the sky, not the theme (phone in dark mode + light morning sky). */
+:root[data-theme='night'] .sky-home:not(.sky-dark) .listen-pill { background: #fff8e8; border-color: #e3d6b8; color: #5a430e; }
+
+/* ---------- v0.12.3: on the home sky, what sits on the sky follows the sky, not the theme ----------
+   Phone in dark mode + light day sky: text drawn straight on the sky/sea uses day ink; cards stay in the evening theme. */
+:root[data-theme='night'] .sky-home:not(.sky-dark) {
+  --ink: #172036; --ink-2: #3a4358; --muted: #4d5568; --line: rgba(23, 32, 54, 0.1); --line-2: rgba(23, 32, 54, 0.24); --teal: #2f6f7e;
+}
+:root[data-theme='night'] .sky-home:not(.sky-dark) :is(.card, .done-card, .feed-end, .seen-toggle, .chip) {
+  --ink: #eceef6; --ink-2: #c9cfe2; --muted: #a4adc8; --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.2); --teal: #8fd0dc;
+}
+:root[data-theme='night'] .sky-home:not(.sky-dark) .update-bar { background: #eef0f6; color: #172036; }
+/* The end of the feed sits on whatever part of the sky is behind it (sand, sunset orange, dusk sea, night):
+   give those quiet lines a soft backing of their own so they're always readable. */
+.sky-home .feed-end { align-self: center; padding: 8px 18px 4px; border-radius: 20px; background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 0 0 1px var(--line); }
+.sky-home .feed-end .muted { color: var(--muted); }
+.sky-home .finish-link { color: var(--ink-2); text-decoration-color: var(--line-2); }
+.sky-home .seen-toggle { width: auto; align-self: center; margin: 4px auto; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 0 0 1px var(--line); color: var(--ink-2); }
+.sky-home .seen-toggle-line { display: none; }
+.sky-home.sky-dark .seen-toggle { color: var(--ink-2); }

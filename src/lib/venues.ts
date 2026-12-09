@@ -9,9 +9,10 @@
  * A unit test fails when `CHECKED` is older than `CHECK_EVERY_DAYS`, so a release reminds us.
  */
 import type { Lang } from './types'
+import type { Curated } from './curated'
 
-export const CHECKED = '2026-12-08'
-export const CHECK_EVERY_DAYS = 120
+// v0.27: the check date is shared by every hand-picked list (curated.ts).
+export { CHECKED, CHECK_EVERY_DAYS, daysSinceCheck } from './curated'
 
 /** Six calm genre groups (not eleven). */
 export const GENRES = ['rock', 'punk', 'indie', 'jazz', 'soul', 'other'] as const
@@ -28,7 +29,7 @@ export interface RegularNight {
   genres?: Genre[]
 }
 
-export interface Venue {
+export interface Venue extends Curated {
   id: string
   city: string
   name: string
@@ -338,12 +339,6 @@ export function regularOn(day: string, city = 'barcelona'): { venue: Venue; nigh
   const [y, m, d] = day.split('-').map(Number)
   const weekday = new Date(y, m - 1, d).getDay()
   return venuesFor(city).flatMap((venue) => (venue.pending ? [] : (venue.regular ?? []).filter((n) => n.weekday === weekday).map((night) => ({ venue, night }))))
-}
-
-/** Days since the list was last checked by hand. */
-export function daysSinceCheck(now = new Date(), checked = CHECKED): number {
-  const [y, m, d] = checked.split('-').map(Number)
-  return Math.floor((now.getTime() - new Date(y, m - 1, d).getTime()) / 86400000)
 }
 
 /** Agendas outside Space Feed (links only: no feeds, keys or permission to copy). Checked on CHECKED. */

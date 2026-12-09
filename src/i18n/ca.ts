@@ -586,8 +586,6 @@ export const ca: typeof es = {
     installHint: 'Obre’l com una app, sense botiga.',
     installIos: 'A l’iPhone: toca Compartir i després «Afegir a la pantalla d’inici».',
     installOther: 'Al menú del navegador, tria «Instal·lar aplicació» o «Afegir a la pantalla d’inici».',
-    youtube: 'Vídeos sense anuncis',
-    youtubeHint: 'Amb YouTube Premium: inicia sessió a YouTube en aquest navegador.',
     aboutSection: 'Sobre Space Feed',
     why: 'Per què existeix',
     whyHint: 'El bo del món i plans a prop. I s’acaba.',

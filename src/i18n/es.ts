@@ -584,8 +584,6 @@ export const es = {
     installHint: 'Ábrelo como una app, sin tienda.',
     installIos: 'En el iPhone: toca Compartir y luego «Añadir a pantalla de inicio».',
     installOther: 'En el menú del navegador, elige «Instalar aplicación» o «Añadir a pantalla de inicio».',
-    youtube: 'Vídeos sin anuncios',
-    youtubeHint: 'Con YouTube Premium: inicia sesión en YouTube en este navegador.',
     aboutSection: 'Sobre Space Feed',
     why: 'Por qué existe',
     whyHint: 'Lo bueno del mundo y planes cerca. Y se acaba.',

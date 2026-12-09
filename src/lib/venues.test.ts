@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mergeGigs, pickConcerts, type Gig } from './cityweek'
-import { CHECK_EVERY_DAYS, CHECKED, daysSinceCheck, GENRES, matchVenue, regularOn, VENUES } from './venues'
+import { GENRES, matchVenue, regularOn, VENUES } from './venues'
 
 describe('v0.19 — the rooms', () => {
   it('every room has its texts, genres from the six, and where its facts came from', () => {
@@ -33,9 +33,6 @@ describe('v0.19 — the rooms', () => {
     expect(regularOn('2026-12-06')).toEqual([]) // Sunday
   })
 
-  it(`the list was checked by hand in the last ${CHECK_EVERY_DAYS} days — if this fails, re-check venues.ts (claude/sources-check.md)`, () => {
-    expect(daysSinceCheck(new Date(), CHECKED), `venues.ts last checked on ${CHECKED}`).toBeLessThanOrEqual(CHECK_EVERY_DAYS)
-  })
 })
 
 describe('v0.19 — concerts at our rooms from the open agenda', () => {

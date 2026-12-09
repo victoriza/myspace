@@ -1,0 +1,107 @@
+/* Un poco más mágico: tonight’s sky, festes, sea, tide, vela, paper (v0.24). Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
+/* ===================================================================== v0.24 — un poco más mágico */
+
+/* 1 · Tonight's sky: a sheet that rises slowly from the bottom, always a night sky. */
+.tonight-sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 520px; max-height: 86dvh; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #1a2350 0%, #121a3c 46%, #0c1129 100%); color: #eef0f8; box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, .6); overflow: auto; overscroll-behavior: contain; animation: sf-sheet-up .62s var(--ease-soft) both; }
+.tonight-sheet::backdrop { background: rgba(8, 10, 28, .42); animation: sf-fadein .5s ease both; }
+.tonight-sheet.closing { animation: sf-sheet-down .38s ease both; }
+.tonight-sheet.closing::backdrop { animation: sf-fadeout .38s ease both; }
+@keyframes sf-sheet-up { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sf-sheet-down { to { transform: translateY(24px); opacity: 0; } }
+@keyframes sf-fadeout { to { opacity: 0; } }
+.tonight-sheet::before { content: ''; position: absolute; inset: 0 0 auto; height: 160px; pointer-events: none; background:
+  radial-gradient(1.4px 1.4px at 12% 30%, #fff8 50%, transparent 51%), radial-gradient(1.2px 1.2px at 38% 14%, #fff7 50%, transparent 51%),
+  radial-gradient(1.6px 1.6px at 66% 40%, #fff9 50%, transparent 51%), radial-gradient(1.2px 1.2px at 84% 18%, #fff6 50%, transparent 51%),
+  radial-gradient(1.2px 1.2px at 52% 70%, #fff5 50%, transparent 51%), radial-gradient(1.4px 1.4px at 24% 62%, #fff6 50%, transparent 51%); }
+.tonight-inner { position: relative; padding: 10px 22px calc(26px + var(--safe-bottom)); }
+.tonight-inner > * { animation: sf-rise .7s var(--ease-soft) both; }
+.tonight-inner > :nth-child(2) { animation-delay: .12s; } .tonight-inner > :nth-child(3) { animation-delay: .22s; } .tonight-inner > :nth-child(4) { animation-delay: .32s; } .tonight-inner > :nth-child(n+5) { animation-delay: .42s; }
+@keyframes sf-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tonight-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; }
+.tonight-head h2 { margin: 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 24px; font-weight: 600; color: #fff; }
+.tonight-close { color: #eef0f8; background: rgba(255, 255, 255, .1); }
+.tonight-wait, .tonight-none, .tonight-cloudy { color: #c4cae0; font-size: 14.5px; margin: 6px 0 0; }
+.tonight-event { margin: 14px 0 2px; padding: 12px 14px; border-radius: 16px; background: rgba(246, 195, 90, .14); border: 1px solid rgba(246, 195, 90, .32); }
+.tonight-event p { margin: 0; font-size: 15px; line-height: 1.45; color: #fff3d6; }
+.tonight-event p + p { margin-top: 6px; }
+.tonight-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.tonight-list li { display: flex; align-items: center; gap: 14px; }
+.tonight-icon { flex: none; width: 38px; display: grid; place-items: center; }
+.tonight-text { display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; line-height: 1.35; color: #c4cae0; font-variant-numeric: tabular-nums; }
+.tonight-text strong { font-size: 16px; font-weight: 600; color: #fff; }
+.tonight-bright { font-weight: 500; color: #f4c860; font-size: 14px; }
+.tonight-h3 { margin: 22px 0 0; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #aab2cf; }
+.tonight-planets { gap: 10px; }
+.tonight-dot { flex: none; width: 38px; display: grid; place-items: center; }
+.tonight-dot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #f3e6be; box-shadow: 0 0 10px 2px rgba(243, 230, 190, .5); }
+.tonight-dot.p-mars::before { background: #f0a07a; box-shadow: 0 0 10px 2px rgba(240, 160, 122, .45); }
+.tonight-dot.p-jupiter::before { width: 12px; height: 12px; background: #fbeed2; }
+.tonight-dot.p-venus::before { width: 13px; height: 13px; background: #fff7e2; box-shadow: 0 0 14px 4px rgba(255, 247, 226, .55); }
+.tonight-dot.p-saturn::before { background: #e8d8a8; box-shadow: 0 0 8px 2px rgba(232, 216, 168, .35); }
+.tonight-cloudy { margin-top: 12px; }
+.tonight-next { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; color: #dfe3f1; }
+.tonight-next li { display: flex; gap: 12px; align-items: baseline; }
+.tonight-date { flex: none; min-width: 84px; color: #f4c860; font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+/* 2 · Meteors on their peak night: three shooting stars, a few seconds apart, once. */
+.sky-shoot.meteor { animation-duration: 1.6s; }
+
+/* 4 · Festes on the sky (only with Barcelona). */
+.festa-lights { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 26px; pointer-events: none; }
+.festa-bulb { filter: drop-shadow(0 0 4px currentColor); animation: sf-bulb-on 1.2s ease backwards; }
+@keyframes sf-bulb-on { from { opacity: 0; } to { opacity: 1; } }
+.festa-kings span { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff4d0; box-shadow: 0 0 10px 3px rgba(255, 236, 180, .55); animation: sf-bulb-on 2.4s ease backwards; }
+.festa-bonfire { position: absolute; left: -10%; right: 10%; height: 120px; pointer-events: none; background: radial-gradient(ellipse 50% 60% at 30% 100%, rgba(255, 140, 60, .32), rgba(255, 140, 60, 0) 70%); animation: sf-bulb-on 3s ease backwards; }
+.sky-fireworks { position: absolute; inset: 0; pointer-events: none; }
+.firework { position: absolute; opacity: 0; transform: scale(.2); animation: sf-burst 2.2s var(--ease-soft) both; }
+@keyframes sf-burst { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; } 60% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12) translateY(8px); } }
+.done-festa { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 15px; color: #f8e9d0; }
+
+/* 3 · Done: a saying for the season and a line from tonight's sky. */
+.done-saying { margin: 18px auto 0; max-width: 30ch; }
+.done-saying blockquote { margin: 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-style: italic; font-size: 17px; line-height: 1.45; color: #f6f1ff; text-wrap: balance; }
+.done-saying figcaption { margin-top: 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #cfc8e6; }
+.done-sea-btn { position: absolute; top: calc(14px + var(--safe-top, 0px)); right: 14px; z-index: 3; color: #f4f1ff; background: rgba(255, 255, 255, .1); animation: sf-fadein 1.6s 3s ease both; }
+
+/* 10 · The sea's button (still; it only says whether the sea is on). */
+.reader-header .reader-sea { margin-left: auto; margin-right: 6px; }
+.sky-strip-content .reader-header .reader-sea { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
+
+/* 11 · The tide: pulling the Feed down lifts the sea to meet it; letting go, it settles. */
+html.tide-page { overscroll-behavior-y: contain; }
+.sky-home.tide-pulling > :is(.sky-hero, .feed-main) { transform: translateY(calc(var(--tide) * .55)); }
+.sky-home.tide-pulling :is(.sky-waves, .sky-sea) { transform: translateY(calc(var(--tide) * -.28)); }
+.sky-home.tide-pulling .sky-waves { filter: brightness(calc(1 + var(--tide-k) * .06)); }
+.sky-home.tide-settling > :is(.sky-hero, .feed-main), .sky-home.tide-settling :is(.sky-waves, .sky-sea) { transition: transform 1.2s var(--ease-soft), filter 1.2s ease; }
+.sky-home.tide-ready .sky-waves { filter: brightness(1.1) saturate(1.1); }
+
+/* 12 · Modo vela: after 23:00 the evening theme turns warmer and dimmer (candle light, less blue). */
+:root[data-theme='night'][data-candle] {
+  --ground: #17162a; --paper: #191829; --surface: #232137; --ink: #f1e6d2; --ink-2: #dccfb8; --muted: #b9ac93;
+  --reader-ink: #e9ddc7; --teal: #e2bb8c; --line-2: rgba(255, 236, 205, 0.2);
+}
+:root[data-theme='night'][data-candle] body { transition: background-color 3s ease, color 3s ease; }
+
+/* 14 · The reader as paper: small caps for the source line, hanging punctuation, a pull quote on long reads. */
+.reader-meta .muted { font-variant-caps: all-small-caps; letter-spacing: .03em; font-size: 15px; }
+.reader-content { hanging-punctuation: first last; }
+.reader-content .pull-quote { margin: 1.6em 0 1.8em; padding: .9em 0 .8em; border-top: 1px solid rgba(176, 119, 16, .45); border-bottom: 1px solid rgba(176, 119, 16, .45); text-align: center; }
+.reader-content .pull-quote span { display: block; font-size: 1.28em; line-height: 1.4; font-style: italic; color: var(--ink); text-wrap: balance; }
+:root[data-theme='night'] .reader-content .pull-quote { border-color: rgba(244, 200, 96, .4); }
+
+/* 5, 6 · Outdoors in Ciudad: one sunset spot on a clear day, one walk on a good weekend. */
+.city-outdoor { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: linear-gradient(160deg, color-mix(in srgb, #f6c35a 18%, var(--surface)) 0%, var(--surface) 70%); }
+.city-outdoor.k-walk { background: linear-gradient(160deg, color-mix(in srgb, #7fb48a 16%, var(--surface)) 0%, var(--surface) 70%); }
+.city-outdoor-label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #8a5d08; font-variant-numeric: tabular-nums; }
+.city-outdoor.k-walk .city-outdoor-label { color: #2f6b4f; }
+:root[data-theme='night'] .city-outdoor-label { color: #f4c860; }
+:root[data-theme='night'] .city-outdoor.k-walk .city-outdoor-label { color: #9fd3ae; }
+.city-outdoor-name { margin: 2px 0 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.city-outdoor-area { font-family: 'Inter Variable', system-ui, sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
+.city-outdoor p { margin: 2px 0 4px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.city-outdoor-map { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--teal); text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-home.tide-pulling > :is(.sky-hero, .feed-main), .sky-home.tide-pulling :is(.sky-waves, .sky-sea) { transform: none; }
+  .firework, .sky-shoot.meteor { display: none; }
+}

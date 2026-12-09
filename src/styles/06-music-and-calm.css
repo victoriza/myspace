@@ -1,0 +1,73 @@
+/* Música en directo and calm caps (v0.19–v0.22). Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
+/* ------------------------------------------------------------------ v0.19: Música en directo */
+.live-chips, .live-toggles { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.live-chips::-webkit-scrollbar { display: none; }
+.live-chips .chip, .live-toggles .chip { height: 44px; flex: none; }
+.live-toggles { align-items: center; flex-wrap: wrap; }
+.live-venues-link { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.live-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--ink-2); }
+.live-tag { padding: 1px 7px; border-radius: 7px; background: #f1e7f0; color: #6b3a62; font-weight: 600; }
+.live-tag.small { background: #e8eef6; color: #2c4a7a; }
+.live-tag.free { background: #e3f1e8; color: #1f5a3a; }
+:root[data-theme='night'] .live-tag { background: rgba(241, 210, 122, .14); color: #f3e6be; }
+:root[data-theme='night'] .live-tag.small { background: rgba(159, 176, 216, .18); color: #d7def2; }
+:root[data-theme='night'] .live-tag.free { background: rgba(143, 210, 170, .16); color: #c9eed7; }
+.live-star { color: #b07710; }
+:root[data-theme='night'] .live-star { color: #f4c860; }
+.live-tonight { padding: 14px 14px 6px; border-radius: 18px; background: var(--navy); color: #fff; }
+.live-tonight h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 20px; font-weight: 600; }
+.live-tonight h2 svg { color: #f4c860; }
+.live-tonight-sub { margin: 2px 0 6px; font-size: 13px; color: #c9d0e6; }
+.live-tonight .city-row { border-top-color: rgba(255, 255, 255, .12); }
+.live-tonight .city-row-when { color: #f4c860; }
+.live-tonight .city-row-title, .live-tonight .city-row-link { color: #fff; }
+.live-tonight .city-row-place, .live-tonight .live-meta { color: #c9d0e6; }
+.live-tonight .live-tag { background: rgba(255, 255, 255, .14); color: #fff; }
+.live-tonight .city-save { color: #fff; }
+:root[data-theme='night'] .live-tonight { background: #1b2449; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.live-venues { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.live-venue { padding: 12px 12px 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.live-venue-top { display: flex; align-items: center; gap: 8px; }
+.live-venue-name { flex: 1; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 600; color: var(--ink); text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+.live-venue-area { font-size: 13px; color: var(--ink-2); }
+.live-venue-next { font-size: 13px; color: var(--ink-2); }
+.live-star-btn { width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: none; display: grid; place-items: center; color: var(--ink-2); }
+.live-star-btn svg { fill: none; stroke: currentColor; }
+.live-star-btn.on { color: #b07710; }
+.live-star-btn.on svg { fill: #e9b949; }
+:root[data-theme='night'] .live-star-btn.on { color: #f4c860; }
+.live-venue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.live-venue-text { margin: 0; padding: 0 4px; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 17px; line-height: 1.55; color: var(--ink); }
+.live-regular { list-style: none; margin: 6px 0 0; padding: 4px 14px; }
+.live-regular li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.live-regular li:first-child { border-top: 0; }
+.live-regular strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+:root[data-theme='night'] .live-regular strong { color: #f4c860; }
+
+/* v0.20 — Música: "Los próximos días" under Tonight; Tonight's rows are short (no tags). */
+.live-week-title { margin: 14px 4px 0; font-family: "Source Serif 4 Variable", Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.live-tonight .live-meta { gap: 6px; }
+
+/* v0.20.1 — the 12 px slide-in of sub-pages must never make the page wider than the screen: on Android, Chrome
+   widened the layout once and the tab bar's labels ended up below the screen (seen on Ciudad's sub-pages). */
+html, body { overflow-x: clip; }
+.page { overflow-x: clip; }
+
+/* v0.21 — "Más agendas" in short groups. */
+.live-more-group + .live-more-group { margin-top: 10px; }
+.live-more-title { margin: 12px 0 4px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* v0.21: long link names wrap as one line of text, not two columns. */
+.city-outside a { display: block; padding: 11px 0; min-height: 44px; box-sizing: border-box; line-height: 1.35; }
+.city-outside a svg { vertical-align: -2px; }
+
+/* v0.22 — a few plans, calmly: folded days are one quiet line; "Ver más" opens the day in place. */
+.calm-rest { margin: 14px 4px 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.calm-line { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 52px; padding: 0 16px; border: 0; text-align: left; font: inherit; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
+.calm-line-day { font-weight: 600; color: var(--ink); }
+.calm-line .city-day-weather { margin-left: auto; }
+.calm-line-chev { display: inline-flex; color: var(--muted); }
+.calm-line:not(:has(.city-day-weather)) .calm-line-chev { margin-left: auto; }
+.calm-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 2px; border: 0; border-top: 1px dashed var(--line, #e6e1d6); background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--teal); cursor: pointer; }
+.calm-more-chev { display: inline-flex; transform: rotate(90deg); }
+.calm-more.on-dark { color: #f4c860; border-top-color: rgba(255, 255, 255, .18); }
+.city-outside .calm-more { margin-top: 6px; }

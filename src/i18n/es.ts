@@ -15,7 +15,7 @@ export const es = {
     help: 'Lo que el filtro ha dejado fuera hoy. Si algo no debía ocultarse, muéstralo y aparecerá al final del feed.',
     none: 'Nada ocultado hoy.',
     caps: 'MAYÚSCULAS',
-    kind: { guide: 'Guía de juego', politics: 'Política', blocked: 'Palabra bloqueada', pseudo: 'Pseudociencia', hype: 'Exageración', clickbait: 'Clickbait', style: 'Estilo sensacionalista', thin: 'Muy corto' },
+    kind: { guide: 'Guía de juego', politics: 'Política', blocked: 'Palabra bloqueada', pseudo: 'Pseudociencia', hype: 'Exageración', clickbait: 'Clickbait', style: 'Estilo sensacionalista', thin: 'Muy corto', past: 'Ya pasó' },
   },
   update: {
     available: 'Nueva versión disponible',

@@ -13,14 +13,42 @@ export function parseFeed(xml: string, source: Source): FeedItem[] {
   return items
 }
 
+/**
+ * v0.26.1 — feed dates. Browsers read RFC 822 dates only with UT/GMT or the US zones; many European feeds
+ * (ISGlobal: "Fri, 16 Oct 2026 11:19:00 CEST") use CET/CEST and others, which read as nothing — and the item then
+ * looked published "now" on every fetch. Zone names are turned into offsets first. Null when there's no date.
+ */
+const ZONES: Record<string, string> = {
+  CET: '+0100', CEST: '+0200', MET: '+0100', MEST: '+0200', WET: '+0000', WEST: '+0100', EET: '+0200', EEST: '+0300',
+  BST: '+0100', UTC: '+0000', Z: '+0000', AEST: '+1000', AEDT: '+1100', JST: '+0900', IST: '+0530', HKT: '+0800', SGT: '+0800',
+}
+export function parseFeedDate(s: string | null | undefined): number | null {
+  const t = (s ?? '').trim()
+  if (!t) return null
+  const direct = Date.parse(t)
+  if (Number.isFinite(direct)) return direct
+  const zoned = t.replace(/\s([A-Za-z]{1,4})$/, (m, z: string) => (ZONES[z.toUpperCase()] ? ` ${ZONES[z.toUpperCase()]}` : m))
+  const again = Date.parse(zoned)
+  return Number.isFinite(again) ? again : null
+}
+
+/** v0.26.1: an undated item keeps the time we first saw it (from the last fetch's copy), so it's new only once. */
+export function keepFirstSeen(items: FeedItem[], before: FeedItem[] | undefined): FeedItem[] {
+  if (!before?.length) return items
+  const seen = new Map(before.map((i) => [i.id, i.date]))
+  return items.map((i) => (i.undated && seen.has(i.id) ? { ...i, date: Math.min(i.date, seen.get(i.id)!) } : i))
+}
+
 function parseEntry(el: Element, source: Source): FeedItem | null {
   const title = clean(childText(el, 'title'))
   const link = entryLink(el)
   if (!title || !link) return null
 
   const dateStr = childText(el, 'pubDate') || childText(el, 'published') || childText(el, 'updated') || childText(el, 'date')
-  const parsed = Date.parse(dateStr)
-  const date = Number.isFinite(parsed) ? parsed : Date.now()
+  const parsed = parseFeedDate(dateStr)
+  // v0.26.1: no readable date → "first seen" (the caller keeps the first time across fetches), never "always now".
+  const undated = parsed === null
+  const date = parsed ?? Date.now()
 
   const contentHtml = childText(el, 'encoded') || (child(el, 'content')?.getAttribute('type')?.includes('html') ? childText(el, 'content') : '') || ''
   const descHtml = childText(el, 'description') || childText(el, 'summary') || mediaDescription(el) || ''
@@ -49,6 +77,7 @@ function parseEntry(el: Element, source: Source): FeedItem | null {
     author,
     videoId,
     isShort,
+    ...(undated ? { undated: true } : {}),
   }
 }
 

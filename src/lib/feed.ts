@@ -1,3 +1,4 @@
+import { isPastEvent } from './pastevent'
 import { explain, politicalMatch, scoreText, threshold, type HiddenKind } from './filters'
 import { interestOf, isLocalSource, sourceMeta } from './sources'
 import type { FeedItem, Settings, Topic } from './types'
@@ -57,7 +58,7 @@ export function estimateMinutes(item: FeedItem): number {
 
 export interface FilterOutcome {
   kept: FeedItem[]
-  hidden: { item: FeedItem; reason: 'type' | 'old' | 'seen' | 'politics' | 'calm' | 'short' | 'channel' | 'thin'; kind?: HiddenKind; word?: string }[]
+  hidden: { item: FeedItem; reason: 'type' | 'old' | 'seen' | 'politics' | 'calm' | 'short' | 'channel' | 'thin' | 'past'; kind?: HiddenKind; word?: string }[]
 }
 
 /**
@@ -91,6 +92,8 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
     else if (item.type === 'video' && settings.skipShorts && item.isShort) hidden.push({ item, reason: 'short' })
     else if (settings.blockedChannels.includes(item.sourceId)) hidden.push({ item, reason: 'channel' })
     else if (TEXT_TYPES.has(item.type) && readableWords(item) < MIN_WORDS) hidden.push({ item, reason: 'thin', kind: 'thin' })
+    // v0.26.1: an invitation to an event whose dates have all gone by.
+    else if (TEXT_TYPES.has(item.type) && isPastEvent(item, now)) hidden.push({ item, reason: 'past', kind: 'past' })
     else {
       const politics = settings.hidePolitics ? politicalMatch(item.title, item.summary) : null
       if (politics) {

@@ -87,6 +87,8 @@ export interface FeedItem {
   /** Exact length in seconds (videos), when known. */
   seconds?: number
   isShort?: boolean
+  /** v0.26.1: the feed gave no date we could read; `date` is when we first saw it (kept across fetches). */
+  undated?: boolean
 }
 
 export type Strictness = 'relaxed' | 'balanced' | 'strict'

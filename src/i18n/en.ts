@@ -17,7 +17,7 @@ export const en: typeof es = {
     help: 'What the filter left out today. If something shouldn’t be hidden, show it and it’ll appear at the end of your feed.',
     none: 'Nothing hidden today.',
     caps: 'ALL CAPS',
-    kind: { guide: 'Game guide', politics: 'Politics', blocked: 'Blocked word', pseudo: 'Pseudoscience', hype: 'Hype', clickbait: 'Clickbait', style: 'Sensational style', thin: 'Too short' },
+    kind: { guide: 'Game guide', politics: 'Politics', blocked: 'Blocked word', pseudo: 'Pseudoscience', hype: 'Hype', clickbait: 'Clickbait', style: 'Sensational style', thin: 'Too short', past: 'Already happened' },
   },
   update: {
     available: 'New version available',

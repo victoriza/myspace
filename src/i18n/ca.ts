@@ -17,7 +17,7 @@ export const ca: typeof es = {
     help: 'El que el filtre ha deixat fora avui. Si alguna cosa no s’havia d’amagar, mostra-la i apareixerà al final del feed.',
     none: 'Res amagat avui.',
     caps: 'MAJÚSCULES',
-    kind: { guide: 'Guia de joc', politics: 'Política', blocked: 'Paraula bloquejada', pseudo: 'Pseudociència', hype: 'Exageració', clickbait: 'Clickbait', style: 'Estil sensacionalista', thin: 'Massa curt' },
+    kind: { guide: 'Guia de joc', politics: 'Política', blocked: 'Paraula bloquejada', pseudo: 'Pseudociència', hype: 'Exageració', clickbait: 'Clickbait', style: 'Estil sensacionalista', thin: 'Massa curt', past: 'Ja ha passat' },
   },
   update: {
     available: 'Nova versió disponible',

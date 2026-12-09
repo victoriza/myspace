@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import i18n from './i18n'
 import { buildDailyFeed, dayKey } from './lib/feed'
+import { keepFirstSeen } from './lib/parse'
 import { fetchSource } from './lib/fetchers'
 import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
@@ -169,7 +170,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (cached && (offline || (!cached.error && now - cached.at < CACHE_FRESH_MS))) return cached.items
           if (offline) return []
           try {
-            const items = await fetchSource(src, s.lang)
+            const items = keepFirstSeen(await fetchSource(src, s.lang), cached?.items)
             cache[src.id] = { at: now, items, okAt: now }
             return items
           } catch {

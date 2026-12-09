@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.26.1',
+    quiet: true,
+    notes: {
+      es: ['Las fechas de algunas fuentes (como ISGlobal) se leían mal y sus noticias viejas parecían nuevas; ya no.', 'Las invitaciones a eventos que ya pasaron se quedan fuera, en Filtros → «Ya pasó».'],
+      en: ['Some sources’ dates (like ISGlobal’s) were misread, so old posts looked new; not any more.', 'Invitations to events that already happened stay out, under Filters → “Already happened”.'],
+      ca: ['Les dates d’algunes fonts (com ISGlobal) es llegien malament i les notícies velles semblaven noves; ja no.', 'Les invitacions a esdeveniments que ja han passat queden fora, a Filtres → «Ja ha passat».'],
+    },
+  },
+  {
     version: '0.26.0',
     quiet: true,
     notes: {

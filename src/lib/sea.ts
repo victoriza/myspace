@@ -17,6 +17,9 @@ let gen = 0
 const sources = new Set<AudioBufferSourceNode>()
 /** v0.28.2: you muted the sea on this visit: nothing brings it back on its own (only the button). */
 let mutedByYou = false
+/** v0.28.3: every audio channel and volume knob the sea ever opened on this visit, so a hard stop reaches all of them. */
+const everyChannel = new Set<Ctx>()
+const everyMaster = new Set<GainNode>()
 const listeners = new Set<(on: boolean) => void>()
 
 const LEVEL = 0.22
@@ -80,6 +83,7 @@ export async function startSea(): Promise<boolean> {
     if (!AC) return false
     const c = ctx ?? new AC()
     ctx = c
+    everyChannel.add(c)
     if (c.state === 'suspended') await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 300))])
     // A stop (or another start) came while we waited: this start gives up.
     if (mine !== gen || playing) {
@@ -92,6 +96,7 @@ export async function startSea(): Promise<boolean> {
     }
     master = c.createGain()
     master.gain.value = 0
+    everyMaster.add(master)
     const swell = c.createGain()
     swell.gain.value = 0.3
     const filter = c.createBiquadFilter()
@@ -104,6 +109,11 @@ export async function startSea(): Promise<boolean> {
     src.connect(filter).connect(swell).connect(master).connect(c.destination)
     src.start()
     sources.add(src)
+    // The phone must still say the channel is running; if not, nothing is left half-alive.
+    if (c.state !== 'running' || mine !== gen) {
+      hardStopSea()
+      return false
+    }
     playing = true
     master.gain.linearRampToValueAtTime(LEVEL, c.currentTime + 3)
     scheduleWaves(c, swell, filter)
@@ -135,6 +145,7 @@ function closeChannel() {
   stopAll()
   const c = ctx
   ctx = null
+  everyChannel.delete(c)
   void c.close().catch(() => {})
 }
 
@@ -145,7 +156,7 @@ function closeChannel() {
 let heldForVoice = false
 export function quietSeaForVoice() {
   if (playing) heldForVoice = true
-  stopSea(0) // also cancels a start still waiting for the phone
+  hardStopSea() // also cancels a start still waiting for the phone
 }
 export function seaAfterVoice() {
   if (!heldForVoice) return
@@ -161,7 +172,48 @@ export function playSeaByYou(): Promise<boolean> {
 export function muteSea() {
   mutedByYou = true
   heldForVoice = false
-  stopSea()
+  hardStopSea()
+}
+
+/**
+ * v0.28.3 — the hard stop: silence at once (no fade), every source stopped, every volume knob to zero and
+ * disconnected, and every audio channel the sea opened on this visit suspended and closed. Whatever state the
+ * phone's audio got into, nothing the sea made can keep playing.
+ */
+export function hardStopSea() {
+  gen++
+  playing = false
+  if (timer) clearTimeout(timer)
+  timer = null
+  for (const m of everyMaster) {
+    try {
+      m.gain.cancelScheduledValues(0)
+      m.gain.value = 0
+      m.disconnect()
+    } catch {
+      /* already gone */
+    }
+  }
+  everyMaster.clear()
+  stopAll()
+  for (const c of everyChannel) {
+    // Each on its own: if one throws on some phone, the other still happens.
+    try {
+      void c.suspend().catch(() => {})
+    } catch {
+      /* not supported here */
+    }
+    try {
+      void c.close().catch(() => {})
+    } catch {
+      /* already closed */
+    }
+  }
+  everyChannel.clear()
+  ctx = null
+  master = null
+  src = null
+  notify()
 }
 /** v0.28.2: a screen with the sea switched on starts it, unless you muted it on this visit. */
 export function autoStartSea() {
@@ -207,6 +259,6 @@ if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       heldForVoice = false
-      stopSea(0.3)
+      hardStopSea()
     }
   })

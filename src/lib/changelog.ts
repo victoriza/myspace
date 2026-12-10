@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.3',
+    quiet: true,
+    notes: {
+      es: ['Silenciar el mar ahora lo corta al momento y cierra todo el sonido de la app.'],
+      en: ['Muting the sea now cuts it at once and closes all of the app’s sound.'],
+      ca: ['Silenciar el mar ara el talla al moment i tanca tot el so de l’app.'],
+    },
+  },
+  {
     version: '0.28.2',
     quiet: true,
     notes: {

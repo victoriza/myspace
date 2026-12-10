@@ -141,7 +141,6 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
           </button>
         )
       ) : null}
-      <p className="city-source">{t('cityTab.books.foot')}</p>
     </div>
   )
 }

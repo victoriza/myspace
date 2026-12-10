@@ -193,7 +193,6 @@ export const es = {
       weekendIdea: 'Una tarde de libros',
       gone: 'Este libro ya no está en la lista.',
       none: 'Esta semana no se ha podido leer ninguna librería.',
-      foot: 'Solo enlaces: la ficha del libro en la librería que lo recomienda y el catálogo de las bibliotecas. Nada copiado, sin reseñas ni notas.',
     },
     food: {
       mini: 'Para comer esta semana',

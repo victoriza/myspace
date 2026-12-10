@@ -195,7 +195,6 @@ export const ca: typeof es = {
       weekendIdea: 'Una tarda de llibres',
       gone: 'Aquest llibre ja no és a la llista.',
       none: 'Aquesta setmana no s’ha pogut llegir cap llibreria.',
-      foot: 'Només enllaços: la fitxa del llibre a la llibreria que el recomana i el catàleg de les biblioteques. Res copiat, sense ressenyes ni notes.',
     },
     food: {
       mini: 'Per menjar aquesta setmana',

@@ -195,7 +195,6 @@ export const en: typeof es = {
       weekendIdea: 'An afternoon of books',
       gone: 'This book is no longer on the list.',
       none: 'No bookshop could be read this week.',
-      foot: 'Links only: the book’s page at the shop that recommends it and the library catalogue. Nothing copied, no reviews or ratings.',
     },
     food: {
       mini: 'To eat this week',

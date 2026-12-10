@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.30.1',
+    quiet: true,
+    notes: {
+      es: ['Libros, más limpio: sin la nota al pie.'],
+      en: ['Books, cleaner: no footnote.'],
+      ca: ['Llibres, més net: sense la nota al peu.'],
+    },
+  },
+  {
     version: '0.30.0',
     notes: {
       es: ['Libros en Ciudad: un libro por semana, cada semana de una librería distinta (Gigamesh, La Central, los premios de los libreros).', 'Con enlaces a la librería y a las bibliotecas, y unas pocas presentaciones de la semana.'],

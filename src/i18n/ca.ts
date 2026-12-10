@@ -332,6 +332,7 @@ export const ca: typeof es = {
     endTitle: 'Aquesta és la setmana.',
     sourcesLine: 'Phenomena · SensaCine · betevé · Ajuntament de Barcelona',
     free: 'Gratis',
+    booking: 'amb reserva',
     payWhatYouLike: 'Taquilla inversa',
     dayWeather: '{{kind}}, màxima {{max}}°',
     rainChance: '{{n}} % de probabilitat de pluja',

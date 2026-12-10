@@ -35,6 +35,8 @@ export async function mockNetwork(page: Page, now: number) {
     if (name === 'www.sensacine.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: sensacine(target) })
     if (name === 'beteve.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: beteve(now) })
     if (name === 'www.lasgafasdemike.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: gafas(now) })
+    // v0.31: Barcelona Secreta's feed (free, dated plans for Ciudad).
+    if (name === 'barcelonasecreta.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: secretaFeed(now) })
     // v0.30: Libros — the bookshops' pages and agendas.
     if (name === 'gigamesh.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: GIGAMESH_HOME })
     if (name === 'www.lacentral.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: /\/agenda\//.test(target) ? lacentralAgenda(now) : LACENTRAL_HOME })
@@ -229,4 +231,21 @@ function lacentralAgenda(now: number): string {
 function gigameshIcs(now: number): string {
   const d = new Date(now + 2 * 86_400_000).toISOString().slice(0, 10).replace(/-/g, '')
   return ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:firma-1@google.com', `DTSTART:${d}T170000Z`, 'SUMMARY:Firma de Grady Hendrix', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+}
+
+/** v0.31 — Barcelona Secreta: one free plan tomorrow, one free plan with booking on the coming Saturday, one paid show. */
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const enPalabras = (t: number) => {
+  const d = new Date(t + 3_600_000)
+  return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`
+}
+function secretaFeed(now: number): string {
+  const sat = now + ((6 - new Date(now).getUTCDay() + 7) % 7 || 7) * 86_400_000
+  const it = (slug: string, title: string, cats: string[], body: string) =>
+    `<item><title>${title}</title><link>https://barcelonasecreta.com/${slug}/</link><pubDate>${new Date(now - 86_400_000).toUTCString()}</pubDate>${cats.map((c) => `<category><![CDATA[${c}]]></category>`).join('')}<content:encoded><![CDATA[<p>${body}</p>]]></content:encoded></item>`
+  return `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+${it('mercat-de-llum', 'El mercado de las luces llega al Born', ['Qué hacer'], `Gratis, el ${enPalabras(now + 86_400_000)}, con música y talleres.`)}
+${it('fabrica-reyes', 'La fábrica de juguetes de los Reyes abre sus puertas', ['Navidad'], `Visitas gratuitas el ${enPalabras(sat)}, con reserva previa.`)}
+${it('drones', 'Espectáculo de drones en Montjuïc', ['Qué hacer'], `El ${enPalabras(now + 2 * 86_400_000)}. Preventa: entradas desde 25 €.`)}
+</channel></rss>`
 }

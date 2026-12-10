@@ -332,6 +332,7 @@ export const en: typeof es = {
     endTitle: 'That’s the week.',
     sourcesLine: 'Phenomena · SensaCine · betevé · Ajuntament de Barcelona',
     free: 'Free',
+    booking: 'booking needed',
     payWhatYouLike: 'Pay what you like',
     dayWeather: '{{kind}}, high of {{max}}°',
     rainChance: '{{n}}% chance of rain',

@@ -13,6 +13,9 @@ import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../../li
 import type { Lang } from '../../lib/types'
 import { isWet, kindOf, type DayForecast } from '../../lib/weather'
 import { VENUES } from '../../lib/venues'
+import { SECRETA_NAME, type SecretaPlan } from '../../lib/secreta'
+import i18n from '../../i18n'
+import type { TFunction } from 'i18next'
 import { useApp } from '../../state'
 
 
@@ -204,6 +207,8 @@ export const filmItem = (f: Film, s: Session, cinemaName: string): SavedItem => 
   url: f.url,
 })
 export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time })
+/** v0.31: a Barcelona Secreta plan, saved for the day it's shown on. */
+export const secretaItem = (s: SecretaPlan, day: string, t: TFunction): SavedItem => ({ id: `secreta-${s.id}-${day}`, kind: 'plan', title: s.title, place: [t('cityTab.free'), s.booking ? t('cityTab.booking') : '', SECRETA_NAME].filter(Boolean).join(' · '), day, url: s.url })
 export const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, day: a.until ? day : a.day, time: a.time, url: a.url })
 export const foodItem = (p: FoodPlace): SavedItem => ({ id: `food-${p.id}`, kind: 'comer', title: p.name, place: p.address, url: foodMap(p) })
 
@@ -256,7 +261,7 @@ export function EndMark({ title, text }: { title: string; text?: string }) {
 export type CalmItem = Candidate & { key: string; node: ReactNode }
 
 /** A day's plans with what the calm caps need (kind, rank, time). */
-export function dayItems(week: CityWeek, day: string, data: Data, caps = { films: 2, gigs: 3 }, onlyFirst = true): CalmItem[] {
+export function dayItems(week: CityWeek, day: string, data: Data, caps = { films: 2, gigs: 3 }, onlyFirst = true, t: TFunction = i18n.t.bind(i18n)): CalmItem[] {
   const { city, plan, toggle } = data
   const out: CalmItem[] = []
   // In the overview each film shows once, on its first day in the window (the Cine page has every session).
@@ -273,6 +278,13 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
     const item = gigItem(g)
     const small = !!VENUES.find((v) => v.id === g.venueId)?.small
     out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+  }
+  // v0.31: Barcelona Secreta's free plans — in the week on their first day still ahead, in Finde on each of their days.
+  for (const s of week.secreta ?? []) {
+    const ahead = s.days.filter((d) => d >= data.today)
+    if (!(onlyFirst ? ahead[0] === day : ahead.includes(day))) continue
+    const item = secretaItem(s, day, t)
+    out.push({ key: item.id, kind: 'plan', at: '', rank: rank({ saved: isSaved(plan, item.id), once: s.days.length === 1, free: true }), node: <Row key={item.id} kind="plan" when="" title={s.title} place={item.place} href={s.url} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   for (const a of week.agenda.filter((x) => !x.until && x.day === day)) {
     const item = agendaItem(a, day)

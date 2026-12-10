@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.31.0',
+    quiet: true,
+    notes: {
+      es: ['Ciudad: algunos planes gratis de Barcelona Secreta, en su día, cuando dan la fecha.'],
+      en: ['City: a few free plans from Barcelona Secreta, on their day, when they give the date.'],
+      ca: ['Ciutat: alguns plans gratuïts de Barcelona Secreta, el seu dia, quan donen la data.'],
+    },
+  },
+  {
     version: '0.30.3',
     quiet: true,
     notes: {

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.31.1',
+    quiet: true,
+    notes: {
+      es: ['Una cabecera más tranquila: la ciudad y el almanaque en una sola línea suave, y «Escuchar» al lado del tiempo de hoy.'],
+      en: ['A calmer header: the city and the almanac share one soft line, and Listen sits next to today’s time.'],
+      ca: ['Una capçalera més tranquil·la: la ciutat i l’almanac en una sola línia suau, i «Escoltar» al costat del temps d’avui.'],
+    },
+  },
+  {
     version: '0.31.0',
     quiet: true,
     notes: {

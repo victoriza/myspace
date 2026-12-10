@@ -1,0 +1,16 @@
+/* v0.31.1 — a calmer Feed header: name · greeting · one soft pill · chips, with air between them. */
+.sky-home .greeting-hello { margin-top: 10px; }
+.sky-home .greeting { padding-bottom: 24px; }
+
+/* The city line and the almanac share one pill; the pieces inside lose their own backings. */
+.sky-home .greeting-pill { align-self: flex-start; display: flex; flex-direction: column; gap: 2px; max-width: 100%; margin: 12px 0 0 -10px; padding: 7px 14px 8px 10px; border-radius: 18px; background: rgba(255, 255, 255, 0.42); transition: background-color 2.6s ease; }
+.sky-home.sky-light .greeting-pill { background: rgba(10, 14, 34, 0.24); }
+.sky-home .greeting-pill .greeting-place-row, .sky-home .greeting-pill .greeting-line { margin: 0; }
+.sky-home .greeting-pill .greeting-place, .sky-home .greeting-pill .almanac-line { background: none; padding: 0; margin: 0; border-radius: 0; }
+.sky-home .greeting-pill .greeting-place { color: var(--hero-ink); }
+.sky-home .greeting-pill .almanac-line { font-size: 12.5px; padding-left: 19px; }
+
+/* Listening: a small headphones button at the end of the status line (44 px to tap, quiet to look at). */
+.status-row .feed-listen.compact { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; }
+.status-row .feed-listen.compact::after { content: ''; position: absolute; inset: -6px -4px; }
+:root:root .sky-home .status-row .listen-pill.feed-listen.compact { margin-left: auto; margin-right: -8px; }

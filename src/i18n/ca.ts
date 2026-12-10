@@ -51,9 +51,6 @@ export const ca: typeof es = {
     morning: 'Bon dia',
     afternoon: 'Bona tarda',
     evening: 'Bona nit',
-    morningLine: 'La teva estona tranquil·la d’avui, sense presses.',
-    afternoonLine: 'Una pausa tranquil·la per a la tarda.',
-    eveningLine: 'Alguna cosa bona per tancar el dia.',
   },
   interests: {
     title: 'Interessos',
@@ -691,6 +688,7 @@ export const ca: typeof es = {
   listen: {
     voiceFailed: 'La veu del mòbil no respon.',
     now: 'Escoltant',
+    feedShort: '≈ {{count}} min',
     feedStart_one: 'Escoltar els titulars d’avui · ≈ {{count}} min',
     feedStart_other: 'Escoltar els titulars d’avui · ≈ {{count}} min',
     feedPlayer: 'Escoltant els titulars d’avui',

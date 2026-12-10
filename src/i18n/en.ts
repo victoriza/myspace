@@ -51,9 +51,6 @@ export const en: typeof es = {
     morning: 'Good morning',
     afternoon: 'Good afternoon',
     evening: 'Good evening',
-    morningLine: 'Your calm moment for today, no rush.',
-    afternoonLine: 'A quiet break for the afternoon.',
-    eveningLine: 'Something good to end the day.',
   },
   interests: {
     title: 'Interests',
@@ -691,6 +688,7 @@ export const en: typeof es = {
   listen: {
     voiceFailed: 'The phone’s voice isn’t responding.',
     now: 'Listening',
+    feedShort: '≈ {{count}} min',
     feedStart_one: 'Listen to today’s headlines · ≈ {{count}} min',
     feedStart_other: 'Listen to today’s headlines · ≈ {{count}} min',
     feedPlayer: 'Listening to today’s headlines',

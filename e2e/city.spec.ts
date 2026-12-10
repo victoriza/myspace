@@ -38,7 +38,7 @@ test('at 18:00 in December the sky follows Barcelona’s real sunset (17:23): ev
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day') // the sky's own day: sunset ≈ 20:30
   await pickBarcelona(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
-  await expect(page.locator('.greeting-place')).toContainText(/Barcelona · (15° · cloudy · )?the sun set at 17:2/)
+  await expect(page.locator('.greeting-place')).toContainText(/Barcelona · (15° · cloudy|the sun set at 17:2)/) // v0.31.1: with weather, the sun's time lives in tonight's sky
   // And before the app's code runs on the next visit (no bright flash).
   await page.reload()
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('night')

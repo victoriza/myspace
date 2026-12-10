@@ -183,12 +183,8 @@ export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
           <span className="muted small">
             <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · <span key={newCount} className="count-roll">{t('feed.newCount', { count: newCount })}</span>
           </span>
-        </div>
-      ) : null}
-
-      {fresh.length && !preparing ? (
-        <div className="feed-listen-row">
-          <FeedListen items={fresh} appLang={i18n.language as 'es'} />
+          {/* v0.31.1: listening is a small headphones button at the end of the status line, not a row of its own. */}
+          {fresh.length && !preparing ? <FeedListen items={fresh} appLang={i18n.language as 'es'} compact /> : null}
         </div>
       ) : null}
 
@@ -465,8 +461,11 @@ function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather:
   const c = cityById(cityId)
   if (!c) return undefined
   // With a real answer: "Barcelona · 15° · nublado · …". Without one the sky is clear, but the line says nothing about the weather.
-  const city = { ...c, name: weather ? `${c.name} · ${t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) })}` : c.name }
-  if (event) return `${city.name} · ${eventLine(event, t)}`
+  // v0.31.1: one short line. On event nights the event takes the weather's place; the sun's time lives in tonight's sky
+  // (the pill opens it) and only shows here when there's no weather to say.
+  if (event) return `${c.name} · ${eventLine(event, t)}`
+  if (weather) return `${c.name} · ${t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) })}`
+  const city = c
   const sun = skyPlace() ? sunTimes(now, city.lat, city.lon) : null
   if (!sun) return city.name
   const h = now.getHours() + now.getMinutes() / 60

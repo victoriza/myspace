@@ -168,7 +168,7 @@ const sentenceOf = (s: string) => (endsWithStop(s) ? s.trim() : `${s.trim()}.`)
  * Per item: what it is and who wrote it (in your language), then the title and one line (in the item's language).
  * Videos are announced, not played. v0.20: hearing a headline doesn't mark it seen — only opening an item does.
  */
-export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void }) {
+export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void; compact?: boolean }) {
   const { t } = useTranslation()
   const [speaker, setSpeaker] = useState<Speaker | null>(null)
   const [state, setState] = useState<SpeakerState | null>(null)
@@ -263,9 +263,9 @@ export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; app
   const minutes = Math.max(1, Math.round(words / (165 * loadRate())))
   if (!speaker || !state || state.status === 'idle') {
     return (
-      <button className="listen-pill feed-listen" onClick={start}>
+      <button className={`listen-pill feed-listen${compact ? ' compact' : ''}`} onClick={start} aria-label={compact ? t('listen.feedStart', { count: minutes }) : undefined}>
         {I.phones}
-        {t('listen.feedStart', { count: minutes })}
+        {compact ? t('listen.feedShort', { count: minutes }) : t('listen.feedStart', { count: minutes })}
       </button>
     )
   }

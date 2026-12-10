@@ -49,9 +49,6 @@ export const es = {
     morning: 'Buenos días',
     afternoon: 'Buenas tardes',
     evening: 'Buenas noches',
-    morningLine: 'Tu rato tranquilo de hoy, sin prisa.',
-    afternoonLine: 'Una pausa tranquila para la tarde.',
-    eveningLine: 'Algo bueno para cerrar el día.',
   },
   interests: {
     title: 'Intereses',
@@ -689,6 +686,7 @@ export const es = {
   listen: {
     voiceFailed: 'La voz del móvil no responde.',
     now: 'Escuchando',
+    feedShort: '≈ {{count}} min',
     feedStart_one: 'Escuchar los titulares de hoy · ≈ {{count}} min',
     feedStart_other: 'Escuchar los titulares de hoy · ≈ {{count}} min',
     feedPlayer: 'Escuchando los titulares de hoy',

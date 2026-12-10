@@ -73,12 +73,16 @@ export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel
           <svg className="greeting-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="greeting-rise" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
         ) : null}
       </p>
-      {/* v0.24: on a festa day the line under the greeting wishes it (Sant Jordi gets a rose). */}
-      <p className="greeting-line muted small">
-        {festa ?? t(`greeting.${part}Line`)}
-        {rose ? <Rose size={18} /> : null}
-      </p>
-      {place ? (
+      {/* v0.24: on a festa day the line under the greeting wishes it (Sant Jordi gets a rose). v0.31.1: only then —
+          the everyday subtitle said what the greeting already says. */}
+      {festa ? (
+        <p className="greeting-line muted small">
+          {festa}
+          {rose ? <Rose size={18} /> : null}
+        </p>
+      ) : null}
+      {/* v0.31.1: the city line and the almanac share one soft pill. */}
+      {place ? <div className="greeting-pill">{place ? (
         // v0.24: the city line opens tonight's sky.
         onPlace ? (
           <p className="greeting-line muted small greeting-place-row">
@@ -95,8 +99,9 @@ export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel
           </p>
         )
       ) : null}
-      {/* v0.29: the almanac — daylight, or what's in season — one quiet line on its own soft backing. */}
+      {/* v0.29: the almanac — daylight, or what's in season — a quieter second line in the same pill. */}
       {place && almanac ? <p className="greeting-line almanac-line">{almanac}</p> : null}
+      </div> : null}
     </div>
   )
 }

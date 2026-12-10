@@ -87,6 +87,8 @@ export const SUGGESTED_SOURCES: Source[] = [
   // Barcelona (v0.14) — on when the person picks Barcelona in Personalizar → Tu ciudad. Science and culture made here; no city-hall politics.
   { id: 'isglobal', name: 'ISGlobal', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.isglobal.org/en/feeds/-/rss/all', site: 'https://www.isglobal.org/', topic: 'science', angle: 'progress', city: 'barcelona', often: 'few' },
   { id: 'beteve-cultura', name: 'betevé · Cultura', lang: 'ca', type: 'news', kind: 'rss', url: 'https://beteve.cat/cultura/feed/', site: 'https://beteve.cat/cultura/', topic: 'culture', city: 'barcelona', often: 'daily' },
+  // v0.30.3 — off until turned on in Fuentes: city news, openings and plans; some of it is shops and offers.
+  { id: 'barcelona-secreta', name: 'Barcelona Secreta', lang: 'es', type: 'news', kind: 'rss', url: 'https://barcelonasecreta.com/feed/', site: 'https://barcelonasecreta.com/', topic: 'culture', city: 'barcelona', cityOff: true, often: 'daily' },
   { id: 'ara-bsc', name: 'Ara · Barcelona Supercomputing Center', lang: 'en', type: 'news', kind: 'rss', url: 'https://en.ara.cat/rss/category/tag/1042176/', site: 'https://en.ara.cat/etiquetes/barcelona-supercomputing-center/', topic: 'science', city: 'barcelona', often: 'weekly' },
 
   // YouTube channels
@@ -159,7 +161,7 @@ export function interestPatch(settings: Settings, interest: Topic): Pick<Setting
 }
 
 /** The local sources of a city (empty for cities without any). */
-export const citySourceIds = (city?: string): string[] => (city ? SUGGESTED_SOURCES.filter((s) => s.city === city).map((s) => s.id) : [])
+export const citySourceIds = (city?: string): string[] => (city ? SUGGESTED_SOURCES.filter((s) => s.city === city && !s.cityOff).map((s) => s.id) : [])
 
 /** True for a source that belongs to a city (shown with the city's tag, capped per day). */
 export const isLocalSource = (id: string): boolean => !!sourceMeta(id)?.city
@@ -172,7 +174,9 @@ export function cityPatch(settings: Settings, change: { city?: string | null; ci
   const city = change.city === undefined ? settings.city : change.city ?? undefined
   const news = change.cityNews ?? settings.cityNews ?? true
   const allLocal = new Set(SUGGESTED_SOURCES.filter((s) => s.city).map((s) => s.id))
-  const keep = settings.enabledSources.filter((id) => !allLocal.has(id))
+  // A local source the person turned on by hand (cityOff) stays on while the city stays the same.
+  const chosen = new Set(SUGGESTED_SOURCES.filter((s) => s.city && s.city === city && s.cityOff).map((s) => s.id))
+  const keep = settings.enabledSources.filter((id) => !allLocal.has(id) || chosen.has(id))
   const add = news ? citySourceIds(city) : []
   return { city, cityNews: news, enabledSources: [...new Set([...keep, ...add])] }
 }

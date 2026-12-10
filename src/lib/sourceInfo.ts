@@ -56,6 +56,7 @@ export const SOURCE_INFO: Record<string, Line> = {
   'hubble-potw': l('Una imagen del Hubble cada semana', 'A Hubble image every week', 'Una imatge del Hubble cada setmana'),
   'webb-potm': l('Una imagen del Webb cada mes', 'A Webb image every month', 'Una imatge del Webb cada mes'),
   isglobal: l('Salud global investigada en Barcelona', 'Global health research from Barcelona', 'Salut global investigada a Barcelona'),
+  'barcelona-secreta': l('Qué abre, qué cierra y qué hacer en la ciudad', 'What opens, closes and goes on in the city', 'Què obre, què tanca i què fer a la ciutat'),
   'beteve-cultura': l('La cultura de Barcelona, de la tele local', 'Barcelona culture, from the local TV', 'La cultura de Barcelona, de la tele local'),
   'ara-bsc': l('El superordenador de Barcelona, en el Ara', 'Barcelona’s supercomputer, in the Ara', 'El superordinador de Barcelona, a l’Ara'),
   'wikipedia-potd': l('La imagen del día de Wikipedia', "Wikipedia's picture of the day", 'La imatge del dia de la Viquipèdia'),

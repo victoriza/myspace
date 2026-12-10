@@ -45,6 +45,15 @@ describe('Tu ciudad: sources and plans', () => {
     for (const id of citySourceIds('barcelona')) expect(off.enabledSources).not.toContain(id)
   })
 
+  it('v0.30.3: Barcelona Secreta starts off, stays on once chosen, and leaves with the city', () => {
+    const s = defaultSettings()
+    const bcn = { ...s, ...cityPatch(s, { city: 'barcelona' }) }
+    expect(bcn.enabledSources).not.toContain('barcelona-secreta')
+    const chosen = { ...bcn, enabledSources: [...bcn.enabledSources, 'barcelona-secreta'] }
+    expect(cityPatch(chosen, { city: 'barcelona' }).enabledSources).toContain('barcelona-secreta')
+    expect(cityPatch(chosen, { city: 'madrid' }).enabledSources).not.toContain('barcelona-secreta')
+  })
+
   const rows = [
     { register_id: '1', name: 'Fira de Santa Llúcia', institution_name: 'Pla de la Seu', secondary_filters_name: 'Fires', start_date: '2026-11-27T00:00:00', end_date: '2026-12-23T00:00:00' },
     { register_id: '2', name: 'Concert de Nadal', institution_name: 'Palau de la Música', secondary_filters_name: 'Música', start_date: '2026-12-10T19:00:00', end_date: '2026-12-10T21:00:00' },

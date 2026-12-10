@@ -62,6 +62,8 @@ export interface Source {
   often?: 'daily' | 'few' | 'weekly'
   /** Local source: on when the person picks this city in Personalizar → Tu ciudad (see sun.ts CITIES). */
   city?: string
+  /** v0.30.3: a local source that stays off until the person turns it on in Fuentes (not switched on with the city). */
+  cityOff?: boolean
 }
 
 export interface FeedItem {

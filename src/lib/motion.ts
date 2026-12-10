@@ -103,3 +103,27 @@ export function navigateToTitle(href: string, chip: HTMLElement | null) {
   )
   vt.finished.finally(() => chip.style.removeProperty('view-transition-name')).catch(() => {})
 }
+
+/**
+ * v0.28.5 — while you scroll, the sky's endless slow animations (drifting clouds, twinkling stars, the sun's glow,
+ * the waves) hold still, so the phone spends every frame on the page moving under your finger. They move a few
+ * pixels a minute, so the pause can't be seen. `html.is-scrolling` is on from the first scroll event until 200 ms
+ * after the last one.
+ */
+export function holdSkyWhileScrolling() {
+  if (typeof window === 'undefined') return
+  const root = document.documentElement
+  let timer: ReturnType<typeof setTimeout> | undefined
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!timer) root.classList.add('is-scrolling')
+      else clearTimeout(timer)
+      timer = setTimeout(() => {
+        root.classList.remove('is-scrolling')
+        timer = undefined
+      }, 200)
+    },
+    { passive: true },
+  )
+}

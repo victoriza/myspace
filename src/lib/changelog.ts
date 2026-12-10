@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.5',
+    quiet: true,
+    notes: {
+      es: ['Más suave aún al desplazarse: mientras mueves la página, el cielo se queda quieto un instante.'],
+      en: ['Even smoother scrolling: while you move the page, the sky holds still for a moment.'],
+      ca: ['Encara més suau en desplaçar-se: mentre mous la pàgina, el cel es queda quiet un instant.'],
+    },
+  },
+  {
     version: '0.28.4',
     quiet: true,
     notes: {

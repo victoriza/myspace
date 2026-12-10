@@ -81,7 +81,6 @@
 body::before {
   content: ''; position: fixed; top: 0; left: 0; right: 0; height: 100lvh; z-index: -1; pointer-events: none;
   background-image: var(--grain); background-size: 160px 160px;
-  transform: translateZ(0); /* its own layer */
 }
 :root[data-theme='night'] { --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.6); }
 :root[data-theme='night'] body::before { background-image: var(--grain), radial-gradient(ellipse 120% 90% at 50% 30%, transparent 55%, rgba(4, 7, 20, .45) 100%); background-size: 160px 160px, 100% 100%; }
@@ -113,3 +112,7 @@ body::before {
 .live-filters .live-chips { overflow: visible; padding: 0; flex: none; }
 .live-filters-sep { flex: none; width: 1px; height: 24px; background: var(--line-2, var(--line)); }
 .live-venues-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--teal); font-weight: 600; }
+
+/* v0.28.5 · while scrolling, the sky's endless slow animations hold still (see holdSkyWhileScrolling).
+   Rain keeps falling (its pause would show); the strip's scroll-linked parallax is not touched. */
+html.is-scrolling :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow) { animation-play-state: paused; }

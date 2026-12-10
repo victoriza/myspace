@@ -75,7 +75,7 @@ function SkyLayers({ scene, height }: { scene: SkyScene; height: number }) {
         <span className="cloud c1" style={{ background: c1, top: Math.min(62, height - 70) }} />
         <span className="cloud c2" style={{ background: c2, top: Math.min(118, height - 40) }} />
         {WEATHER_CLOUDS.slice(0, extraClouds).map(([x, y, cw, d], i) => (
-          <span key={i} className="cloud wx" style={{ left: `${x}%`, top: Math.min(y, height - 50), width: cw, background: cloudColor, animationDuration: `calc(${d}s * var(--wind))` }} />
+          <span key={i} className="cloud wx" style={{ left: `${x}%`, top: Math.min(y, height - 50), width: cw, background: cloudColor, animationDuration: `${(d * (1 - w.wind * 0.7)).toFixed(1)}s` }} />
         ))}
       </div>
       {w.fog > 0 ? (

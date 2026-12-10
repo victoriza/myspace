@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.2',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: el botón del mar vuelve a silenciarlo, y una vez silenciado no vuelve solo.'],
+      en: ['Fixed: the sea button mutes it again, and once muted it doesn’t come back on its own.'],
+      ca: ['Arreglat: el botó del mar torna a silenciar-lo, i un cop silenciat no torna sol.'],
+    },
+  },
+  {
     version: '0.28.1',
     quiet: true,
     notes: {

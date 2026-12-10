@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { onSeaChange, seaPlaying, startSea, stopSea } from '../lib/sea'
+import { autoStartSea, muteSea, onSeaChange, playSeaByYou, seaPlaying, stopSea } from '../lib/sea'
 
 /**
  * v0.24 — the sound of the sea while this screen is open (only when its switch is on in Tú → Tu cielo).
@@ -13,12 +13,12 @@ export function SeaSound({ enabled, className = '' }: { enabled: boolean; classN
   useEffect(() => onSeaChange(setOn), [])
   useEffect(() => {
     if (!enabled) return
-    void startSea()
+    autoStartSea()
     return () => stopSea()
   }, [enabled])
   if (!enabled) return null
   return (
-    <button className={`icon-btn sea-btn${on ? ' on' : ''} ${className}`} aria-pressed={on} aria-label={on ? t('done.seaOff') : t('done.seaOn')} onClick={() => (on ? stopSea() : void startSea())}>
+    <button className={`icon-btn sea-btn${on ? ' on' : ''} ${className}`} aria-pressed={on} aria-label={on ? t('done.seaOff') : t('done.seaOn')} onClick={() => (on ? muteSea() : void playSeaByYou())}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path className="sea-w1" d="M2 10c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1" />
         <path className="sea-w2" d="M2 15c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1" />

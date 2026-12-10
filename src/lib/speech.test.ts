@@ -66,33 +66,81 @@ describe('Speaker when the phone refuses to speak', () => {
   })
 })
 
-describe('the sea and the voice', () => {
-  it('listening stops the sea and closes its channel; it comes back after', async () => {
-    const closed: number[] = []
-    let made = 0
-    class AC {
-      state = 'running'; currentTime = 0; sampleRate = 8000; destination = {}
-      constructor() { made++ }
-      createGain() { return { gain: { value: 0, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setValueAtTime() {} }, connect: (x: unknown) => x, disconnect() {} } }
-      createBiquadFilter() { return { type: '', Q: { value: 0 }, frequency: { value: 0, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setValueAtTime() {} }, connect: (x: unknown) => x } }
-      createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) } }
-      createBufferSource() { return { buffer: null, loop: false, connect: (x: unknown) => x, start() {}, stop() {}, disconnect() {} } }
-      resume() { return Promise.resolve() }
-      close() { closed.push(made); this.state = 'closed'; return Promise.resolve() }
+function fakeAudio(opts: { slowResume?: boolean } = {}) {
+  const made: { closed: boolean; playing: Set<object> }[] = []
+  class AC {
+    state = 'suspended'; currentTime = 0; sampleRate = 8000; destination = {}
+    me = { closed: false, playing: new Set<object>() }
+    constructor() { made.push(this.me) }
+    createGain() { return { gain: { value: 0, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setValueAtTime() {} }, connect: (x: unknown) => x, disconnect() {} } }
+    createBiquadFilter() { return { type: '', Q: { value: 0 }, frequency: { value: 0, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setValueAtTime() {} }, connect: (x: unknown) => x } }
+    createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) } }
+    createBufferSource() {
+      const me = this.me
+      const node = { buffer: null, loop: false, connect: (x: unknown) => x, start() { me.playing.add(node) }, stop() { me.playing.delete(node) }, disconnect() {} }
+      return node
     }
-    vi.stubGlobal('AudioContext', AC)
+    resume() {
+      return new Promise<void>((r) => setTimeout(() => { this.state = 'running'; r() }, opts.slowResume ? 200 : 0))
+    }
+    close() { this.me.closed = true; this.me.playing.clear(); this.state = 'closed'; return Promise.resolve() }
+  }
+  vi.stubGlobal('AudioContext', AC)
+  /** Is any sea sound audible anywhere? */
+  const audible = () => made.some((m) => !m.closed && m.playing.size > 0)
+  return { made, audible }
+}
+
+describe('the sea and the voice', () => {
+  it('listening stops the sea and closes its channel; it comes back after; muting closes it too', async () => {
+    const audio = fakeAudio()
     const sea = await import('./sea')
     const { Speaker } = await import('./speech')
-    expect(await sea.startSea()).toBe(true)
+    const started = sea.playSeaByYou()
+    await vi.advanceTimersByTimeAsync(10)
+    expect(await started).toBe(true)
     const sp = new Speaker(['Una.'], voice)
     sp.play()
     expect(sea.seaPlaying()).toBe(false)
-    expect(closed.length).toBe(1)
+    expect(audio.audible()).toBe(false)
     await vi.advanceTimersByTimeAsync(3000)
     expect(sp.state.status).toBe('ended')
     expect(sea.seaPlaying()).toBe(true) // back softly
-    sea.stopSea()
+    sea.muteSea()
     await vi.advanceTimersByTimeAsync(3000)
-    expect(closed.length).toBe(2) // muting closes the channel too
+    expect(audio.audible()).toBe(false)
+    expect(audio.made.every((m) => m.closed)).toBe(true)
+  })
+
+  it('muting always wins: a failed voice does not bring the sea back, nor does a start still waiting', async () => {
+    const audio = fakeAudio({ slowResume: true })
+    const sea = await import('./sea')
+    const { Speaker } = await import('./speech')
+    void sea.playSeaByYou()
+    await vi.advanceTimersByTimeAsync(300)
+    mode = 'fail'
+    const sp = new Speaker(['Una.'], voice)
+    sp.play()
+    sea.muteSea() // muted while the voice is still trying
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(sp.state.error).toBe('synthesis-failed')
+    expect(sea.seaPlaying()).toBe(false)
+    expect(audio.audible()).toBe(false)
+    // A screen opening with the sea switched on doesn't override the mute either.
+    sea.autoStartSea()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(audio.audible()).toBe(false)
+  })
+
+  it('a start still waiting for the phone gives up when listening begins', async () => {
+    const audio = fakeAudio({ slowResume: true })
+    const sea = await import('./sea')
+    const { Speaker } = await import('./speech')
+    sea.autoStartSea() // the reader opens with the sea on…
+    const sp = new Speaker(['Una.'], voice)
+    sp.play() // …and Escoltar is tapped before it's ready
+    await vi.advanceTimersByTimeAsync(150)
+    expect(audio.audible()).toBe(false)
+    expect(sea.seaPlaying()).toBe(false)
   })
 })

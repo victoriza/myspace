@@ -11,6 +11,12 @@ let master: GainNode | null = null
 let src: AudioBufferSourceNode | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 let playing = false
+/** v0.28.2: every start/stop bumps this, so a start still waiting for the phone gives up if a stop came meanwhile. */
+let gen = 0
+/** v0.28.2: every source made since the channel opened; stopping stops all of them, so none is left playing. */
+const sources = new Set<AudioBufferSourceNode>()
+/** v0.28.2: you muted the sea on this visit: nothing brings it back on its own (only the button). */
+let mutedByYou = false
 const listeners = new Set<(on: boolean) => void>()
 
 const LEVEL = 0.22
@@ -68,13 +74,22 @@ function scheduleWaves(c: Ctx, swell: GainNode, filter: BiquadFilterNode) {
 
 export async function startSea(): Promise<boolean> {
   if (playing) return true
+  const mine = ++gen
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AC) return false
-    ctx = ctx ?? new AC()
-    if (ctx.state === 'suspended') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 300))])
-    if (ctx.state !== 'running') return false
-    const c = ctx
+    const c = ctx ?? new AC()
+    ctx = c
+    if (c.state === 'suspended') await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 300))])
+    // A stop (or another start) came while we waited: this start gives up.
+    if (mine !== gen || playing) {
+      if (!playing && ctx === c) closeChannel()
+      return playing
+    }
+    if (c.state !== 'running') {
+      closeChannel()
+      return false
+    }
     master = c.createGain()
     master.gain.value = 0
     const swell = c.createGain()
@@ -88,6 +103,7 @@ export async function startSea(): Promise<boolean> {
     src.loop = true
     src.connect(filter).connect(swell).connect(master).connect(c.destination)
     src.start()
+    sources.add(src)
     playing = true
     master.gain.linearRampToValueAtTime(LEVEL, c.currentTime + 3)
     scheduleWaves(c, swell, filter)
@@ -102,8 +118,21 @@ export async function startSea(): Promise<boolean> {
  * v0.28.1: close the phone's audio channel once the sea is quiet. A running AudioContext (even silent) can keep
  * Android from letting the phone's voice speak, so it is never left open.
  */
+function stopAll() {
+  for (const s of sources) {
+    try {
+      s.stop()
+      s.disconnect()
+    } catch {
+      /* already stopped */
+    }
+  }
+  sources.clear()
+}
+
 function closeChannel() {
   if (playing || !ctx) return
+  stopAll()
   const c = ctx
   ctx = null
   void c.close().catch(() => {})
@@ -115,18 +144,35 @@ function closeChannel() {
  */
 let heldForVoice = false
 export function quietSeaForVoice() {
-  if (!playing) return
-  heldForVoice = true
-  stopSea(0)
+  if (playing) heldForVoice = true
+  stopSea(0) // also cancels a start still waiting for the phone
 }
 export function seaAfterVoice() {
   if (!heldForVoice) return
   heldForVoice = false
-  void startSea()
+  if (!mutedByYou) void startSea()
+}
+/** v0.28.2: the sea button / screen asks for the sea (a tap clears an earlier mute). */
+export function playSeaByYou(): Promise<boolean> {
+  mutedByYou = false
+  return startSea()
+}
+/** v0.28.2: the sea button mutes it: it stays off for this visit, whatever listening does. */
+export function muteSea() {
+  mutedByYou = true
+  heldForVoice = false
+  stopSea()
+}
+/** v0.28.2: a screen with the sea switched on starts it, unless you muted it on this visit. */
+export function autoStartSea() {
+  if (!mutedByYou) void startSea()
 }
 
 export function stopSea(fadeS = 2) {
+  gen++
   if (!playing || !ctx || !master) {
+    playing = false
+    stopAll()
     closeChannel()
     return
   }
@@ -146,6 +192,8 @@ export function stopSea(fadeS = 2) {
     } catch {
       /* already stopped */
     }
+    if (s) sources.delete(s)
+    if (!playing) stopAll()
     closeChannel()
   }
   if (fadeS <= 0) end()

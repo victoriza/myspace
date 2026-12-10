@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.1',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: escuchar un artículo se paraba al momento en algunos Android. El mar y la voz ya no suenan a la vez, y si la voz del móvil no responde, se pausa y lo dice.'],
+      en: ['Fixed: listening to an article stopped at once on some Android phones. The sea and the voice no longer play together, and if the phone’s voice doesn’t respond, it pauses and says so.'],
+      ca: ['Arreglat: escoltar un article s’aturava de seguida en alguns Android. El mar i la veu ja no sonen alhora, i si la veu del mòbil no respon, es pausa i ho diu.'],
+    },
+  },
+  {
     version: '0.28.0',
     notes: {
       es: ['Ciudad en movimiento: el día elegido se desliza y las películas cambian con calma; la barra de arriba dice en qué cine estás; las sinopsis se abren en su sitio.', 'Guardar una sesión la llena como un amanecer. Y por la tarde, la primera vez, el cielo baja la luz como en la sala.', 'Música, con el mismo ritmo: el género se desliza y la luna de «Esta noche» se enciende.'],

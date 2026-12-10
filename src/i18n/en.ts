@@ -676,6 +676,7 @@ export const en: typeof es = {
     note: 'Opens GitHub with the message started (you need an account).',
   },
   listen: {
+    voiceFailed: 'The phone’s voice isn’t responding.',
     now: 'Listening',
     feedStart_one: 'Listen to today’s headlines · ≈ {{count}} min',
     feedStart_other: 'Listen to today’s headlines · ≈ {{count}} min',

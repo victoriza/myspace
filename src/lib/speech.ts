@@ -1,4 +1,5 @@
 import type { Lang } from './types'
+import { quietSeaForVoice, seaAfterVoice } from './sea'
 
 /**
  * Listening, with the phone's own voice (Web Speech API): no server, no cost, works offline.
@@ -117,7 +118,15 @@ export interface SpeakerState {
   status: 'idle' | 'playing' | 'paused' | 'ended'
   part: number
   parts: number
+  /** v0.28.1: the phone's voice refused to speak (its reason, e.g. "synthesis-failed"); playing stopped there. */
+  error?: string
 }
+
+/**
+ * v0.28.1: some Android phones list a voice and then refuse it. After one refusal we let the phone pick its own
+ * voice for the language (no `u.voice`) for the rest of the visit.
+ */
+let plainVoice = false
 
 /**
  * Reads parts (paragraphs) in order, sentence by sentence.
@@ -131,6 +140,9 @@ export class Speaker {
   private part = 0
   private sentence = 0
   private status: SpeakerState['status'] = 'idle'
+  private error: string | undefined
+  private failures = 0
+  private retry: ReturnType<typeof setTimeout> | undefined
   private token = 0
   private awake = new ScreenAwake()
   private listeners = new Set<(s: SpeakerState) => void>()
@@ -152,7 +164,7 @@ export class Speaker {
   }
 
   get state(): SpeakerState {
-    return { status: this.status, part: this.part, parts: this.sentencesOf.length }
+    return { status: this.status, part: this.part, parts: this.sentencesOf.length, error: this.error }
   }
   subscribe(fn: (s: SpeakerState) => void) {
     this.listeners.add(fn)
@@ -169,6 +181,9 @@ export class Speaker {
       this.sentence = 0
     }
     this.status = 'playing'
+    this.error = undefined
+    this.failures = 0
+    quietSeaForVoice() // v0.28.1: never the sea and the voice together
     void this.awake.on()
     this.emit()
     this.speakCurrent()
@@ -178,8 +193,10 @@ export class Speaker {
     if (this.status !== 'playing') return
     this.status = 'paused'
     this.token++
+    clearTimeout(this.retry)
     speechSynthesis.cancel()
     this.awake.off()
+    seaAfterVoice()
     this.emit()
   }
 
@@ -216,6 +233,8 @@ export class Speaker {
 
   stop() {
     this.token++
+    clearTimeout(this.retry)
+    seaAfterVoice()
     this.status = 'idle'
     this.part = 0
     this.sentence = 0
@@ -234,6 +253,7 @@ export class Speaker {
       this.status = 'ended'
       this.part = this.sentencesOf.length - 1
       this.awake.off()
+      seaAfterVoice()
       this.emit()
       return
     }
@@ -241,7 +261,7 @@ export class Speaker {
     const bit = this.sentencesOf[this.part][this.sentence]
     const v = this.voiceFor(bit.lang)
     const u = new SpeechSynthesisUtterance(bit.text)
-    if (v.voice) u.voice = v.voice
+    if (v.voice && !plainVoice) u.voice = v.voice
     u.lang = BCP47[v.lang]
     u.rate = this.rate
     const next = () => {
@@ -255,12 +275,34 @@ export class Speaker {
       }
       this.speakCurrent()
     }
+    u.onstart = () => {
+      if (token === this.token) this.failures = 0
+    }
     u.onend = next
     u.onerror = (e) => {
-      // "interrupted"/"canceled" come from our own cancel(); anything else: move on rather than get stuck.
+      // "interrupted"/"canceled" come from our own cancel().
       const err = (e as SpeechSynthesisErrorEvent).error
-      if (err === 'interrupted' || err === 'canceled') return
-      next()
+      if (err === 'interrupted' || err === 'canceled' || token !== this.token || this.status !== 'playing') return
+      // v0.28.1: never race to the end. The same sentence again: first with the phone's own voice, then once more
+      // a moment later; if it still won't speak, pause there and say so.
+      if (v.voice && !plainVoice) {
+        plainVoice = true
+        this.speakCurrent()
+        return
+      }
+      if (this.failures < 1) {
+        this.failures++
+        this.retry = setTimeout(() => {
+          if (token === this.token && this.status === 'playing') this.speakCurrent()
+        }, 250)
+        return
+      }
+      this.failures = 0
+      this.status = 'paused'
+      this.error = err || 'error'
+      this.awake.off()
+      seaAfterVoice()
+      this.emit()
     }
     speechSynthesis.speak(u)
   }

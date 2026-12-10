@@ -676,6 +676,7 @@ export const ca: typeof es = {
     note: 'S’obre GitHub amb el missatge començat (cal un compte).',
   },
   listen: {
+    voiceFailed: 'La veu del mòbil no respon.',
     now: 'Escoltant',
     feedStart_one: 'Escoltar els titulars d’avui · ≈ {{count}} min',
     feedStart_other: 'Escoltar els titulars d’avui · ≈ {{count}} min',

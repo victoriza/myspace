@@ -148,7 +148,11 @@ export function Listen({ contentRef, titleRef, lang, words }: { contentRef: RefO
           </button>
           <button className="listen-icon" aria-label={t('listen.next')} disabled={state.part >= state.parts - 1} onClick={() => speaker.goTo(state.part + 1)}>{I.next}</button>
         </div>
-        <p className="listen-hint">{t('listen.screenOn')}</p>
+        {state.error ? (
+          <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')} <small>{state.error}</small></p>
+        ) : (
+          <p className="listen-hint">{t('listen.screenOn')}</p>
+        )}
       </section>,
       document.body,
       )}
@@ -294,6 +298,7 @@ export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; app
         <button className="listen-icon" aria-label={t('listen.nextItem')} disabled={state.part >= state.parts - 1} onClick={() => speaker.goTo(state.part + 1)}>{I.next}</button>
         <button className="listen-icon" aria-label={t('listen.stop')} onClick={close}>{I.close}</button>
       </div>
+      {state.error ? <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')} <small>{state.error}</small></p> : null}
     </section>,
     document.body,
   )

@@ -98,8 +98,38 @@ export async function startSea(): Promise<boolean> {
   }
 }
 
+/**
+ * v0.28.1: close the phone's audio channel once the sea is quiet. A running AudioContext (even silent) can keep
+ * Android from letting the phone's voice speak, so it is never left open.
+ */
+function closeChannel() {
+  if (playing || !ctx) return
+  const c = ctx
+  ctx = null
+  void c.close().catch(() => {})
+}
+
+/**
+ * v0.28.1: the sea and the phone's voice never play together. Listening stops the sea at once (and closes the
+ * channel); when listening pauses or ends, the sea comes back softly if it was playing (when the phone allows it).
+ */
+let heldForVoice = false
+export function quietSeaForVoice() {
+  if (!playing) return
+  heldForVoice = true
+  stopSea(0)
+}
+export function seaAfterVoice() {
+  if (!heldForVoice) return
+  heldForVoice = false
+  void startSea()
+}
+
 export function stopSea(fadeS = 2) {
-  if (!playing || !ctx || !master) return
+  if (!playing || !ctx || !master) {
+    closeChannel()
+    return
+  }
   playing = false
   if (timer) clearTimeout(timer)
   const c = ctx
@@ -108,7 +138,7 @@ export function stopSea(fadeS = 2) {
   m.gain.cancelScheduledValues(c.currentTime)
   m.gain.setValueAtTime(m.gain.value, c.currentTime)
   m.gain.linearRampToValueAtTime(0, c.currentTime + fadeS)
-  setTimeout(() => {
+  const end = () => {
     try {
       s?.stop()
       s?.disconnect()
@@ -116,7 +146,10 @@ export function stopSea(fadeS = 2) {
     } catch {
       /* already stopped */
     }
-  }, fadeS * 1000 + 100)
+    closeChannel()
+  }
+  if (fadeS <= 0) end()
+  else setTimeout(end, fadeS * 1000 + 100)
   master = null
   src = null
   notify()
@@ -124,5 +157,8 @@ export function stopSea(fadeS = 2) {
 
 if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopSea(0.3)
+    if (document.hidden) {
+      heldForVoice = false
+      stopSea(0.3)
+    }
   })

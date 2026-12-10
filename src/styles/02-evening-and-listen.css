@@ -156,3 +156,6 @@ a.more-row { color: inherit; text-decoration: none; }
 .sky-home .seen-toggle { width: auto; align-self: center; margin: 4px auto; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 0 0 1px var(--line); color: var(--ink-2); }
 .sky-home .seen-toggle-line { display: none; }
 .sky-home.sky-dark .seen-toggle { color: var(--ink-2); }
+/* v0.28.1 · the phone's voice refused: say so calmly, with its reason in small type. */
+.listen-hint.listen-error { color: #f1d27a; }
+.listen-hint.listen-error small { display: block; margin-top: 2px; font-size: 10.5px; color: #9ea8c7; }

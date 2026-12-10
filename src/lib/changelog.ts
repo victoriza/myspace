@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.29.0',
+    notes: {
+      es: ['Bajo tu ciudad, una línea de almanaque: cuánta luz tiene el día (y si crece o mengua) o qué es de temporada.', 'Mantén pulsado el icono de la app: Feed, Ciudad, Música esta noche y El cielo de esta noche.'],
+      en: ['Under your city, an almanac line: how much daylight there is (and whether it’s growing) or what’s in season.', 'Long-press the app icon: Feed, City, Live music tonight and Tonight’s sky.'],
+      ca: ['Sota la teva ciutat, una línia d’almanac: quanta llum té el dia (i si creix o minva) o què és de temporada.', 'Mantén premuda la icona de l’app: Feed, Ciutat, Música aquesta nit i El cel d’aquesta nit.'],
+    },
+  },
+  {
     version: '0.28.8',
     quiet: true,
     notes: {

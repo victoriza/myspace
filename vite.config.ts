@@ -46,6 +46,13 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // v0.29: long-press the app icon (one language only in a manifest: Spanish, the app's default).
+        shortcuts: [
+          { name: 'Feed', short_name: 'Feed', url: '/#/feed', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Ciudad', short_name: 'Ciudad', url: '/#/city', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Música esta noche', short_name: 'Esta noche', url: '/#/city/musica', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'El cielo de esta noche', short_name: 'El cielo', url: '/#/sky', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
       },
       workbox: {
         navigateFallback: '/index.html',

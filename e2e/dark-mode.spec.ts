@@ -13,7 +13,7 @@ import { mockNetwork, seedReturningUser } from './fixtures'
 const HOURS: [number, number][] = [[7, 30], [11, 0], [15, 0], [19, 40], [22, 30]]
 const SCHEMES = ['light', 'dark'] as const
 /** Everything that sits on the sky or the sea of the home screen (not inside a card). */
-const ON_SKY = ['.feed-main .chip:not(.on)', '.feed-main .chip.on:not(.chip-glide)', '.greeting-hello', '.greeting-line', '.status-row .muted', '.listen-pill', '.feed-end .muted', '.finish-link', '.seen-toggle']
+const ON_SKY = ['.feed-main .chip:not(.on)', '.feed-main .chip.on:not(.chip-glide)', '.greeting-hello', '.greeting-line', '.almanac-line', '.status-row .muted', '.listen-pill', '.feed-end .muted', '.finish-link', '.seen-toggle']
 
 async function openFeed(page: Page, scheme: (typeof SCHEMES)[number], h: number, m: number) {
   await page.emulateMedia({ colorScheme: scheme })

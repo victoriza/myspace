@@ -26,6 +26,28 @@ export const ca: typeof es = {
     whatsNew: 'Novetats de la v{{version}}',
     gotIt: 'Entesos',
   },
+  // v0.29: the almanac line under the Feed's city line.
+  almanac: {
+    season: 'De temporada: {{list}}',
+    light: '{{h}} h {{m}} min de llum',
+    more: '{{n}} min més que ahir',
+    less: '{{n}} min menys que ahir',
+    same: 'com ahir',
+    produce: {
+      calcots: 'calçots',
+      cabbage: 'cols',
+      oranges: 'taronges',
+      mandarins: 'mandarines',
+      broccoli: 'bròquil',
+      pumpkins: 'carbasses',
+      figs: 'figues',
+      cucumbers: 'cogombres',
+      peaches: 'préssecs',
+      onions: 'cebes',
+      cherries: 'cireres',
+      strawberries: 'maduixes',
+    },
+  },
   greeting: {
     morning: 'Bon dia',
     afternoon: 'Bona tarda',

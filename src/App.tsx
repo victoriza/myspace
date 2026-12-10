@@ -118,6 +118,9 @@ export default function App() {
       return <Video id={arg} />
     case 'done':
       return <Done />
+    // v0.29: the home-screen shortcut "El cielo de esta noche" opens the Feed with tonight's sky.
+    case 'sky':
+      return <Feed openSky />
     case 'you':
       return arg === 'feed' ? <YouFeed /> : arg === 'city' ? <YouCity /> : arg === 'sky' ? <YouSky /> : <You />
     // Before v0.17: Personalizar and Más (old links and bookmarks keep working).

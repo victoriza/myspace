@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { Glide } from '../components/Glide'
 import { firstInVisit, reducedMotion } from '../lib/motion'
 import { useDayState, useRestoreScroll } from '../lib/remember'
@@ -32,11 +33,18 @@ import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motio
 const FOLD_AFTER_MS = 2600
 const FOLD_MS = 900
 
-export function Feed() {
+export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
   const { t, i18n } = useTranslation()
   const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather, refresh } = useApp()
   // v0.24: tonight's sky (the city line, or the sun/moon on the sky, opens it).
   const [skyOpen, setSkyOpen] = useState(false)
+  // v0.29: arriving from the home-screen shortcut, tonight's sky opens over the Feed (once there's a city), and the
+  // address becomes the Feed's own so Back and reopening behave as usual.
+  useEffect(() => {
+    if (!openSky) return
+    window.history.replaceState(null, '', '#/feed')
+    if (cityById(settings.city)) setSkyOpen(true)
+  }, [openSky, settings.city])
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
   // It also takes this open's one moment, so the Novedades card waits (v0.17).
   const [preparing, setPreparing] = useState(() => feedChanged() && claimMoment('preparing'))
@@ -145,6 +153,7 @@ export function Feed() {
 
       <Greeting
         place={placeLine(settings.city, now, t, weather, skyEvent)}
+        almanac={almanacText(almanacFor(now, cityById(settings.city)), t, i18n.language)}
         icon={placeIcon(weather, !scene.sun)}
         festa={festaToday ? t(`festa.${festaToday}`) : undefined}
         rose={festaToday === 'santjordi'}
@@ -437,6 +446,19 @@ function eventLine(e: SkyEvent, t: TFunction): string {
     case 'lunarEclipse':
       return t(`tonight.ev.lunarShort.${e.eclipse}`)
   }
+}
+
+/** v0.29: the almanac line in words ("9 h 18 min de llum · 1 min menys que ahir", "De temporada: cols, taronges i bròquil"). */
+function almanacText(line: AlmanacLine | null, t: TFunction, lang: string): string | undefined {
+  if (!line) return undefined
+  if (line.kind === 'season') {
+    const names = line.items.map((id) => t(`almanac.produce.${id}`))
+    const list = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(lang, { type: 'conjunction' }).format(names) : names.join(', ')
+    return t('almanac.season', { list })
+  }
+  const light = t('almanac.light', { h: Math.floor(line.minutes / 60), m: line.minutes % 60 })
+  const change = line.change > 0 ? t('almanac.more', { n: line.change }) : line.change < 0 ? t('almanac.less', { n: -line.change }) : t('almanac.same')
+  return `${light} · ${change}`
 }
 
 function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null, event?: SkyEvent): string | undefined {

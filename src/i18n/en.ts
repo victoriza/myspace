@@ -26,6 +26,28 @@ export const en: typeof es = {
     whatsNew: 'What’s new in v{{version}}',
     gotIt: 'Got it',
   },
+  // v0.29: the almanac line under the Feed's city line.
+  almanac: {
+    season: 'In season: {{list}}',
+    light: '{{h}} h {{m}} min of daylight',
+    more: '{{n}} min more than yesterday',
+    less: '{{n}} min less than yesterday',
+    same: 'same as yesterday',
+    produce: {
+      calcots: 'calçots',
+      cabbage: 'cabbages',
+      oranges: 'oranges',
+      mandarins: 'mandarins',
+      broccoli: 'broccoli',
+      pumpkins: 'pumpkins',
+      figs: 'figs',
+      cucumbers: 'cucumbers',
+      peaches: 'peaches',
+      onions: 'onions',
+      cherries: 'cherries',
+      strawberries: 'strawberries',
+    },
+  },
   greeting: {
     morning: 'Good morning',
     afternoon: 'Good afternoon',

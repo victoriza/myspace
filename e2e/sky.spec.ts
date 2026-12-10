@@ -34,7 +34,7 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       await feedReady(page)
       await expect(page.locator('.sky-weather').first()).toHaveCSS('opacity', '1')
       await expect(page.locator('.greeting-place')).toContainText('°')
-      for (const sel of ['.greeting-hello', '.greeting-place']) {
+      for (const sel of ['.greeting-hello', '.greeting-place', '.almanac-line']) {
         const r = await measure(page.locator(sel).first())
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }

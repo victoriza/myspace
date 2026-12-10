@@ -59,7 +59,7 @@ export function Glyph({ icon, size = 16 }: { icon: PlaceIcon; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
 }
 
-export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel }: { place?: string; icon?: PlaceIcon; festa?: string; rose?: boolean; onPlace?: () => void; placeLabel?: string }) {
+export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel, almanac }: { place?: string; icon?: PlaceIcon; festa?: string; rose?: boolean; onPlace?: () => void; placeLabel?: string; almanac?: string }) {
   const { t } = useTranslation()
   const part = dayPart()
   return (
@@ -95,6 +95,8 @@ export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel
           </p>
         )
       ) : null}
+      {/* v0.29: the almanac — daylight, or what's in season — one quiet line on its own soft backing. */}
+      {place && almanac ? <p className="greeting-line almanac-line">{almanac}</p> : null}
     </div>
   )
 }

@@ -325,7 +325,13 @@ function SeenRow({ item }: { item: FeedItem }) {
   return (
     <li>
       <button data-item={item.id} className="seen-row" onClick={open}>
-        {item.image ? <Picture src={item.image} className="seen-thumb" /> : <span className="seen-thumb seen-thumb-none" aria-hidden="true">{Icon.check}</span>}
+        {/* v0.28.8: a plain lazy thumbnail, never for the full-size pictures of the day (NASA, ESO… would be
+            decoded at full size for 44 px); those get the quiet check instead. */}
+        {item.image && item.type !== 'picture' ? (
+          <span className="seen-thumb frame ok"><img src={item.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /></span>
+        ) : (
+          <span className="seen-thumb seen-thumb-none" aria-hidden="true">{Icon.check}</span>
+        )}
         <span className="seen-row-text">
           <span className="seen-row-title" lang={itemLang(item.sourceId, lang)}>{item.title}</span>
           <span className="seen-row-by">{item.sourceName} · {timeAgo(item.date, lang)}</span>

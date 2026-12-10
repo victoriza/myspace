@@ -142,8 +142,6 @@ export const en: typeof es = {
     left: '{{count}} min left',
   },
   skySettings: {
-    seaDone: 'The sea at the end of the day',
-    seaReading: 'The sea while you read',
     title: 'Your sky',
     sun: 'The sun that keeps you company',
     sunHelp: 'The day’s arc over the bottom bar, and the sun that moves as you read.',
@@ -454,8 +452,6 @@ export const en: typeof es = {
   done: {
     saying: 'Old saying',
     sayingFrom: { ca: 'Old Catalan saying', es: 'Old Spanish saying' },
-    seaOn: 'Listen to the sea',
-    seaOff: 'Mute the sea',
     title: 'Done for today',
     text: 'The sun sinks into the sea with you.\nGo for a walk, read a book, call someone.',
     opens: 'Your feed opens again tomorrow at {{hour}}:00.',

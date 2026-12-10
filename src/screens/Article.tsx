@@ -13,7 +13,6 @@ import { back, go } from '../router'
 import { useApp } from '../state'
 import { itemLang } from '../lib/sources'
 import { withPullQuote } from '../lib/pullquote'
-import { SeaSound } from '../components/Sea'
 
 const SIZES = [16, 18, 21]
 
@@ -80,7 +79,6 @@ export function Article({ id }: { id: string }) {
         <header className="reader-header on-strip">
           <button className="icon-btn" aria-label={t('nav.back')} onClick={back}>{Icon.back}</button>
           {showSun ? <span ref={pillRef} className="read-pill" aria-hidden="true" /> : null}
-          <SeaSound enabled={settings.seaReading === true} className="reader-sea" />
           <button className="icon-btn aa" aria-label={t('article.textSize')} onClick={() => setSize((s) => (s + 1) % SIZES.length)}>Aa</button>
         </header>
       </SkyStrip>

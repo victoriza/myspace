@@ -1,5 +1,4 @@
 import type { Lang } from './types'
-import { quietSeaForVoice, seaAfterVoice } from './sea'
 
 /**
  * Listening, with the phone's own voice (Web Speech API): no server, no cost, works offline.
@@ -183,7 +182,6 @@ export class Speaker {
     this.status = 'playing'
     this.error = undefined
     this.failures = 0
-    quietSeaForVoice() // v0.28.1: never the sea and the voice together
     void this.awake.on()
     this.emit()
     this.speakCurrent()
@@ -196,7 +194,6 @@ export class Speaker {
     clearTimeout(this.retry)
     speechSynthesis.cancel()
     this.awake.off()
-    seaAfterVoice()
     this.emit()
   }
 
@@ -234,7 +231,6 @@ export class Speaker {
   stop() {
     this.token++
     clearTimeout(this.retry)
-    seaAfterVoice()
     this.status = 'idle'
     this.part = 0
     this.sentence = 0
@@ -253,7 +249,6 @@ export class Speaker {
       this.status = 'ended'
       this.part = this.sentencesOf.length - 1
       this.awake.off()
-      seaAfterVoice()
       this.emit()
       return
     }
@@ -301,7 +296,6 @@ export class Speaker {
       this.status = 'paused'
       this.error = err || 'error'
       this.awake.off()
-      seaAfterVoice()
       this.emit()
     }
     speechSynthesis.speak(u)

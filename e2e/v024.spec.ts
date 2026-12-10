@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
 import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock } from './fixtures'
 
-/** v0.24 — un poco más mágico: tonight's sky, sky events, festes, outdoors in Ciudad, the sea, the tide, modo vela. */
+/** v0.24 — un poco más mágico: tonight's sky, sky events, festes, outdoors in Ciudad, the tide, modo vela (the sea sound was removed in v0.28.8). */
 // Madrid time: UTC+1 in winter, UTC+2 from the last Sunday of March to the last Sunday of October (enough for these dates).
 const madrid = (y: number, mo: number, d: number, h: number, m = 0) => Date.UTC(y, mo - 1, d, h - (mo >= 4 && mo <= 10 ? 2 : 1), m)
 const SHOTS = process.env.SHOTS
@@ -102,14 +102,13 @@ test('Ciudad: no sunset spot when it’s cloudy or after sunset', async ({ page 
   await expect(page.locator('.city-outdoor.k-sunset')).toHaveCount(0)
 })
 
-test('the sea’s switches live in Tu cielo, off by default; on, Hecho por hoy has its button', async ({ page }) => {
+test('v0.28.8: the sea sound is gone (no switches in Tu cielo, no button in Hecho por hoy)', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 21, 0), '/en/#/you/sky')
-  const sw = page.getByRole('switch', { name: 'The sea at the end of the day' })
-  await expect(sw).toHaveAttribute('aria-checked', 'false')
-  await sw.click()
-  await expect(sw).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('switch', { name: /sea/i })).toHaveCount(0)
   await page.goto('/en/#/done')
-  await expect(page.getByRole('button', { name: /the sea/ })).toBeVisible({ timeout: 10_000 })
+  await page.waitForTimeout(1500)
+  await expect(page.getByRole('button', { name: /the sea/i })).toHaveCount(0)
 })
 
 test('modo vela after 23:00: the evening theme turns warmer', async ({ page }) => {

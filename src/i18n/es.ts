@@ -140,8 +140,6 @@ export const es = {
     left: 'queda {{count}} min',
   },
   skySettings: {
-    seaDone: 'El mar al terminar el día',
-    seaReading: 'El mar mientras lees',
     title: 'Tu cielo',
     sun: 'El sol que te acompaña',
     sunHelp: 'El arco del día en la barra de abajo y el sol que avanza mientras lees.',
@@ -452,8 +450,6 @@ export const es = {
   done: {
     saying: 'Refrán',
     sayingFrom: { ca: 'Dita catalana', es: 'Refrán' },
-    seaOn: 'Escuchar el mar',
-    seaOff: 'Silenciar el mar',
     title: 'Hecho por hoy',
     text: 'El sol se esconde en el mar contigo.\nSal a dar una vuelta, lee un libro, llama a alguien.',
     opens: 'Tu feed vuelve a abrirse mañana a las {{hour}}:00.',

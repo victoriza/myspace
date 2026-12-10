@@ -101,7 +101,7 @@ button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-
 @keyframes sf-toast { 0% { opacity: 0; transform: translateY(24px) } 15%, 82% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(12px) } }
 
 /* Night · cards get a hairline of light and a deeper shadow so they don't sink into the dark page. */
-:root[data-theme='night'] .card:not(.is-seen), :root[data-theme='night'] .city-day { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 10px 28px -12px rgba(0, 0, 0, .55); }
+:root[data-theme='night'] .card:not(.is-seen), :root[data-theme='night'] .city-day { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 6px 16px -8px rgba(0, 0, 0, .55); }
 
 @media (prefers-reduced-motion: reduce) {
   .page *, .greeting-rise, .chip-glide, .tide > span, .count-roll, .card, .tab-dot, .next-bar, .save-rays, .city-day, .seg-glide, .switch span, .toast, .reader-end .end-sun { animation: none !important; transition: none !important; }

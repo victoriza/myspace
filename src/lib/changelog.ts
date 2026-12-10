@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.8',
+    quiet: true,
+    notes: {
+      es: ['Fuera el sonido del mar. El Feed y «Ya vistos» van más ligeros: sombras más simples, el fondo en su propia capa y fotos pequeñas solo cuando no pesan.'],
+      en: ['The sea sound is gone. The Feed and “Already seen” are lighter: simpler shadows, the background on its own layer and small pictures only where they’re cheap.'],
+      ca: ['Fora el so del mar. El Feed i «Ja vistos» van més lleugers: ombres més simples, el fons en la seva pròpia capa i fotos petites només quan no pesen.'],
+    },
+  },
+  {
     version: '0.28.7',
     quiet: true,
     notes: {

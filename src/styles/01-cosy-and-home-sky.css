@@ -63,7 +63,7 @@
 /* v0.24: the sun or the moon opens tonight's sky (scrolls with the page, so it never sits over the cards). */
 .sky-tap { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sky-home > :is(.sky-hero, .feed-main) { position: relative; z-index: 1; }
-.sky-backdrop { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; z-index: 0; overflow: hidden; pointer-events: none; }
+.sky-backdrop { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; z-index: 0; overflow: hidden; pointer-events: none; will-change: transform; /* v0.28.8: its own layer, so it never drops out during a fast fling */ }
 .sky-top { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; transition: background 2s ease; }
 .sky-sea { position: absolute; left: 0; right: 0; bottom: 0; }
 .sky-sun { position: absolute; border-radius: 50%; animation: sf-sun 8s ease-in-out infinite; }
@@ -110,7 +110,7 @@
 .sky-home.sky-dark .stack > .muted, .sky-home.sky-dark .feed-main > .muted, .sky-home.sky-dark .divider { color: #b9c2dc; }
 .sky-home.sky-dark .divider span { background: rgba(255, 255, 255, 0.14); }
 .sky-home.sky-dark .done-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
-.sky-home.sky-dark .bottom-nav { background: rgba(19, 26, 53, 0.94); border-top-color: rgba(255, 255, 255, 0.08); }
+.sky-home.sky-dark .bottom-nav { background: rgba(19, 26, 53, 0.985); border-top-color: rgba(255, 255, 255, 0.08); }
 .sky-home.sky-dark .bottom-nav button { color: #9ea8c7; }
 .sky-home.sky-dark .bottom-nav button.active { color: #fff; }
 /* v0.28.7: no blur under the Feed's bottom bar (it re-blurred the moving cards on every frame; the bar is
@@ -119,7 +119,7 @@
 @media (pointer: coarse) {
   .sky-home .chip { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 }
-.sky-home:not(.sky-dark) .bottom-nav { background: rgba(252, 250, 246, 0.92); }
+.sky-home:not(.sky-dark) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
 

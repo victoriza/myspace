@@ -11,7 +11,6 @@ import { useApp } from '../state'
 import { festaDay } from '../lib/festes'
 import { sayingFor } from '../lib/sayings'
 import { Rose } from '../components/Cosy'
-import { SeaSound } from '../components/Sea'
 import { eventText, hhmm, useTonightSky } from '../components/SkySheet'
 
 const STARS: [number, number][] = [[13, 70], [41, 44], [72, 96], [87, 150], [25, 138], [58, 22], [93, 84], [6, 190], [34, 210], [79, 230]]
@@ -72,7 +71,6 @@ export function Done() {
         <div className="done-lights">{[18, 41, 63, 82].map((x, i) => <span key={x} style={{ left: `${x}%`, animationDelay: `${8.4 + i * 0.6}s` }} />)}</div>
         <div className="done-reflection">{REFLECTION.map((w, i) => <span key={i} style={{ width: w, animationDelay: `${4.2 + i * 0.3}s` }} />)}</div>
       </div>
-      <SeaSound enabled={settings.seaDone === true} className="done-sea-btn" />
       <main className="done-text">
         <h1>{t('done.title')}</h1>
         <p>{t('done.text')}</p>

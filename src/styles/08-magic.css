@@ -61,11 +61,7 @@
 .done-saying { margin: 18px auto 0; max-width: 30ch; }
 .done-saying blockquote { margin: 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-style: italic; font-size: 17px; line-height: 1.45; color: #f6f1ff; text-wrap: balance; }
 .done-saying figcaption { margin-top: 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #cfc8e6; }
-.done-sea-btn { position: absolute; top: calc(14px + var(--safe-top, 0px)); right: 14px; z-index: 3; color: #f4f1ff; background: rgba(255, 255, 255, .1); animation: sf-fadein 1.6s 3s ease both; }
 
-/* 10 · The sea's button (still; it only says whether the sea is on). */
-.reader-header .reader-sea { margin-left: auto; margin-right: 6px; }
-.sky-strip-content .reader-header .reader-sea { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
 
 /* 11 · The tide: pulling the Feed down lifts the sea to meet it; letting go, it settles. */
 html.tide-page { overscroll-behavior-y: contain; }

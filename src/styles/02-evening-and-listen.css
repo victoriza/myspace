@@ -22,7 +22,7 @@
 :root[data-theme='night'] .btn-outline { border-color: var(--teal); color: var(--teal); }
 :root[data-theme='night'] .icon-btn { color: var(--ink); }
 :root[data-theme='night'] .input-row input, :root[data-theme='night'] .search-row input { background: var(--surface); color: var(--ink); border-color: var(--line-2); }
-:root[data-theme='night'] .bottom-nav { background: rgba(19, 26, 53, 0.94); border-top-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme='night'] .bottom-nav { background: rgba(19, 26, 53, 0.985); border-top-color: rgba(255, 255, 255, 0.08); }
 :root[data-theme='night'] .bottom-nav button { color: #9ea8c7; }
 :root[data-theme='night'] .bottom-nav button.active { color: #fff; }
 :root[data-theme='night'] .divider span { background: var(--line-2); }

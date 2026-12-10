@@ -53,8 +53,11 @@ test('v0.28: the slim bar names the cinema you are in; saving fills the time', a
   await page.locator('.city-time').first().click()
   await expect(page.locator('.city-time').first()).toHaveClass(/\bon\b/)
   await expect.poll(() => page.locator('.city-time.on').first().evaluate((el) => getComputedStyle(el).backgroundSize)).toBe('100% 100%')
-  await page.getByRole('heading', { name: /Glòries/ }).scrollIntoViewIfNeeded()
-  await page.mouse.wheel(0, 400)
+  // Bring Glòries' card just under the bar (the page may be short: then scroll as far as it goes).
+  await page.evaluate(() => {
+    const el = [...document.querySelectorAll<HTMLElement>('.city-cinema')].find((e) => e.dataset.name?.includes('Glòries'))!
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90)
+  })
   await expect(page.locator('.strip-bar-sub')).toHaveText(/Glòries/)
 })
 

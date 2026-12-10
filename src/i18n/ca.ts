@@ -142,8 +142,6 @@ export const ca: typeof es = {
     left: 'en queda {{count}} min',
   },
   skySettings: {
-    seaDone: 'El mar en acabar el dia',
-    seaReading: 'El mar mentre llegeixes',
     title: 'El teu cel',
     sun: 'El sol que t’acompanya',
     sunHelp: 'L’arc del dia a la barra de baix i el sol que avança mentre llegeixes.',
@@ -454,8 +452,6 @@ export const ca: typeof es = {
   done: {
     saying: 'Dita',
     sayingFrom: { ca: 'Dita', es: 'Refrany castellà' },
-    seaOn: 'Escoltar el mar',
-    seaOff: 'Silenciar el mar',
     title: 'Fet per avui',
     text: 'El sol s’amaga al mar amb tu.\nSurt a fer un tomb, llegeix un llibre, truca a algú.',
     opens: 'El teu feed es torna a obrir demà a les {{hour}}:00.',

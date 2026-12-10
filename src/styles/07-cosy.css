@@ -74,16 +74,18 @@
 :root {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --radius: 22px;
-  --shadow: 0 1px 2px rgba(23, 32, 54, 0.04), 0 10px 26px -12px rgba(140, 100, 40, 0.18);
+  --shadow: 0 1px 2px rgba(23, 32, 54, 0.04), 0 6px 16px -8px rgba(140, 100, 40, 0.18); /* v0.28.8: tighter soft shadow, far cheaper to draw on phones */
 }
-/* v0.28.4: grain and night vignette live on their own fixed layer behind the page (drawn once, then only
-   composited), not as body backgrounds: Android Chrome repainted a fixed body background on every scroll frame. */
-body::before {
+/* v0.28.8: the paper grain is a plain tiled background that scrolls with the page (drawn once per tile); the
+   night vignette stays put on its own composited layer (never a fixed body background: Android repainted that on
+   every scroll frame). */
+body { background-image: var(--grain); background-size: 160px 160px; }
+:root[data-theme='night'] { --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.6); }
+:root[data-theme='night'] body::before {
   content: ''; position: fixed; top: 0; left: 0; right: 0; height: 100lvh; z-index: -1; pointer-events: none;
-  background-image: var(--grain); background-size: 160px 160px;
+  background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 55%, rgba(4, 7, 20, .45) 100%);
+  will-change: transform; /* its own layer: composited, never repainted while scrolling */
 }
-:root[data-theme='night'] { --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.6); }
-:root[data-theme='night'] body::before { background-image: var(--grain), radial-gradient(ellipse 120% 90% at 50% 30%, transparent 55%, rgba(4, 7, 20, .45) 100%); background-size: 160px 160px, 100% 100%; }
 /* Reader: a touch more air, old-style numbers, and each paragraph eases in as it reaches you. */
 .reader-content { line-height: 1.75; font-variant-numeric: oldstyle-nums proportional-nums; }
 @supports (animation-timeline: view()) {

@@ -114,6 +114,11 @@
 .sky-home.sky-dark .bottom-nav button { color: #9ea8c7; }
 .sky-home.sky-dark .bottom-nav button.active { color: #fff; }
 .sky-home .bottom-nav { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* v0.28.4: on touch phones a lighter blur over the scrolling Feed (cheaper per frame, same look). */
+@media (pointer: coarse) {
+  .sky-home .bottom-nav { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .sky-home .chip { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+}
 .sky-home:not(.sky-dark) .bottom-nav { background: rgba(252, 250, 246, 0.92); }
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }

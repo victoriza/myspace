@@ -30,6 +30,12 @@
   @keyframes sf-bar-in { from { opacity: 0; visibility: hidden; transform: translateY(-6px); } 1% { visibility: visible; } to { opacity: 1; visibility: visible; transform: none; } }
 }
 @media (prefers-reduced-motion: reduce) { .strip-bar { display: none !important; } }
+/* v0.28.4: on touch phones the frosted bars blur less and are a touch more solid: the same look, far cheaper per frame. */
+@media (pointer: coarse) {
+  @supports (animation-timeline: scroll()) {
+    .strip-bar { background: color-mix(in srgb, var(--surface) 93%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  }
+}
 
 /* 3 · Ciudad, softer: a folded day unfolds in place; its plans come in one by one. Saved = warm gold. */
 .city-day.calm-unfold { animation: sf-unfold .55s var(--ease-soft) both; overflow: hidden; }
@@ -70,13 +76,20 @@
   --radius: 22px;
   --shadow: 0 1px 2px rgba(23, 32, 54, 0.04), 0 10px 26px -12px rgba(140, 100, 40, 0.18);
 }
-body { background-image: var(--grain); background-size: 160px 160px; }
+/* v0.28.4: grain and night vignette live on their own fixed layer behind the page (drawn once, then only
+   composited), not as body backgrounds: Android Chrome repainted a fixed body background on every scroll frame. */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: 100lvh; z-index: -1; pointer-events: none;
+  background-image: var(--grain); background-size: 160px 160px;
+  transform: translateZ(0); /* its own layer */
+}
 :root[data-theme='night'] { --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.6); }
-:root[data-theme='night'] body { background-image: var(--grain), radial-gradient(ellipse 120% 90% at 50% 30%, transparent 55%, rgba(4, 7, 20, .45) 100%); background-size: 160px 160px, 100% 100%; background-attachment: scroll, fixed; }
+:root[data-theme='night'] body::before { background-image: var(--grain), radial-gradient(ellipse 120% 90% at 50% 30%, transparent 55%, rgba(4, 7, 20, .45) 100%); background-size: 160px 160px, 100% 100%; }
 /* Reader: a touch more air, old-style numbers, and each paragraph eases in as it reaches you. */
 .reader-content { line-height: 1.75; font-variant-numeric: oldstyle-nums proportional-nums; }
 @supports (animation-timeline: view()) {
-  .reader-content > p, .reader-content > blockquote, .reader-content > figure { animation: sf-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  /* v0.28.4: only the first few blocks (what you meet first); long articles no longer run dozens of scroll animations. */
+  .reader-content > :is(p, blockquote, figure):nth-child(-n+8) { animation: sf-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
 }
 
 /* 6 · Waiting: placeholder cards with one slow, warm light passing over them. */

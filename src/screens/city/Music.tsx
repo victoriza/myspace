@@ -360,7 +360,7 @@ export function VenueView({ week, data, f, days, id }: { week: CityWeek; data: D
               </li>
             ))}
           </ul>
-          <p className="city-note">{t('cityTab.live.regularNote')}</p>
+          <p className="city-note">{t('cityTab.live.regularHint')}</p>
         </section>
       ) : null}
       <section aria-labelledby="live-upcoming">

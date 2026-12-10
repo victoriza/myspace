@@ -66,7 +66,6 @@ export function Filters() {
 
         <section className="card pad-card stack-tight" aria-labelledby="hidden-today">
           <h2 className="card-title" id="hidden-today">{t('hidden.title')}{filtered.length ? ` · ${filtered.length}` : ''}</h2>
-          <p className="muted small">{t('hidden.help')}</p>
           {filtered.length ? (
             <ul className="hidden-list">
               {filtered.map((h) => (

@@ -85,7 +85,6 @@ function SourcesStep({ firstRun, interestsOn, onTopics, start }: { firstRun: boo
     <div className="screen">
       <Header title={t('onboard.sourcesTitle')} onBack={firstRun ? onTopics : back} />
       <main className="stack">
-        <p className="screen-intro">{t('onboard.sourcesSub')}</p>
         {groups.map((g) => (
           <section key={g.id} className="stack-tight" aria-labelledby={`ss-${g.id}`}>
             <h2 className="section-label" id={`ss-${g.id}`}>{g.label}</h2>
@@ -96,7 +95,6 @@ function SourcesStep({ firstRun, interestsOn, onTopics, start }: { firstRun: boo
             </div>
           </section>
         ))}
-        {!firstRun ? <p className="muted small center pad-x">{t('onboard.browseHint')}</p> : null}
       </main>
       <div className="sticky-bottom">
         {firstRun ? (

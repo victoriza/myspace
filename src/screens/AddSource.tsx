@@ -126,7 +126,6 @@ export function AddSource() {
                 <button className="btn-primary" onClick={add}>{t('add.addToFeed')}</button>
               </>
             ) : null}
-            {type === 'newsletter' ? <p className="muted small">{t('add.tip')}</p> : null}
           </section>
         ) : null}
 

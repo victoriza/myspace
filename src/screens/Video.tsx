@@ -61,7 +61,6 @@ export function Video({ id }: { id: string }) {
         <a className="btn-outline" href={item.link} target="_blank" rel="noopener noreferrer">{t('video.open')} {Icon.external}</a>
         <ShareButton title={item.title} text={`${item.title} · ${t('share.via')}`} url={item.link} />
 
-        <p className="muted small">{t('video.noAutoplay')}</p>
         <RemoveSource item={item} />
       </main>
       <NextBar currentId={item.id} />

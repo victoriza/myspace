@@ -241,12 +241,12 @@ export function Failed({ week }: { week: CityWeek }) {
   return <p className="city-note">{t('cityTab.partly', { list: week.failed.map((x) => t(`cityTab.sources.${x}`)).join(', ') })}</p>
 }
 
-export function EndMark({ title, text }: { title: string; text: string }) {
+export function EndMark({ title, text }: { title: string; text?: string }) {
   return (
     <div className="city-end">
       <svg width="54" height="22" viewBox="0 0 54 22" aria-hidden="true"><circle cx="27" cy="12" r="7" fill="var(--sun)" /><path d="M0 16 Q 7 12 13 16 T 27 16 T 41 16 T 54 16" fill="none" stroke="#9DBBC8" strokeWidth="2" /></svg>
       <strong>{title}</strong>
-      <span>{text}</span>
+      {text ? <span>{text}</span> : null}
     </div>
   )
 }

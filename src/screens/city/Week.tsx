@@ -69,7 +69,7 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
       {/* v0.27: what each section adds to the week (Comer: the week's places), from sections.tsx. */}
       {SECTIONS.map((x) => (x.WeekExtra ? <x.WeekExtra key={x.view} data={data} /> : null))}
       <Failed week={week} />
-      <EndMark title={t('cityTab.endTitle')} text={t('cityTab.endText')} />
+      <EndMark title={t('cityTab.endTitle')} />
       <OutsideLinks />
       <p className="city-source">{t('cityTab.sourcesLine')}</p>
     </div>
@@ -202,7 +202,7 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
             <button className="btn-primary city-btn" onClick={share}>{CityIcon.share}{t('cityTab.share')}</button>
             <button className="btn-secondary city-btn" onClick={calendar}>{CityIcon.cal}{t('cityTab.calendar')}</button>
           </div>
-          <p className="city-note" role="status">{msg || t('cityTab.planNote')}</p>
+          <p className="city-note" role="status">{msg}</p>
         </>
       ) : (
         <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>

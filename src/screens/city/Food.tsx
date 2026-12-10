@@ -91,7 +91,6 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
           </button>
         )
       ) : null}
-      <p className="city-source">{t('cityTab.food.foot')}</p>
     </div>
   )
 }
@@ -131,7 +130,6 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
         <a className="btn-secondary city-btn" href={foodMap(p)} target="_blank" rel="noopener noreferrer">{t('cityTab.map')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
         <button className={`btn-primary city-btn${saved ? ' on' : ''}`} aria-pressed={saved} onClick={() => data.toggle(item)}>{saved ? t('cityTab.food.savedForWeekend') : t('cityTab.food.forWeekend')}</button>
       </div>
-      <p className="city-source">{t('cityTab.food.honest')}</p>
     </div>
   )
 }

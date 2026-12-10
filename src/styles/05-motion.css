@@ -112,3 +112,16 @@ button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-
 
 /* v0.27.2 · the card you just read folds slowly into "already seen" (height fixed in JS, then eased to nothing). */
 .stack > .card.folding { overflow: hidden; pointer-events: none; transition: height .9s var(--ease-soft), opacity .6s ease, margin .9s var(--ease-soft), padding-block .9s var(--ease-soft), border-width .9s var(--ease-soft); height: 0 !important; opacity: 0; margin-bottom: -10px; padding-block: 0; border-block-width: 0; }
+
+/* v0.28.6 · "Already seen" as a light list: one card, a row per item (small picture, title, source · when). */
+.seen-list { list-style: none; margin: 0; padding: 4px 0; }
+.seen-list[hidden] { display: none; }
+.seen-list > li + li { border-top: 1px solid var(--line); }
+.seen-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; border-radius: 14px; transition: background-color var(--t-tap) ease; }
+.seen-row:active { background: color-mix(in srgb, var(--line) 50%, transparent); }
+.seen-thumb { flex: none; width: 44px; height: 44px; border-radius: 10px; }
+.seen-thumb-none { display: grid; place-items: center; background: color-mix(in srgb, var(--line) 60%, transparent); color: var(--muted); }
+.seen-thumb-none svg { width: 16px; height: 16px; }
+.seen-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.seen-row-title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 15.5px; line-height: 1.3; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.seen-row-by { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.6',
+    quiet: true,
+    notes: {
+      es: ['«Ya vistos» es ahora una lista ligera: título, fuente y una foto pequeña. Se abre y se recorre sin huecos.'],
+      en: ['“Already seen” is now a light list: title, source and a small picture. It opens and scrolls without gaps.'],
+      ca: ['«Ja vistos» és ara una llista lleugera: títol, font i una foto petita. S’obre i es recorre sense buits.'],
+    },
+  },
+  {
     version: '0.28.5',
     quiet: true,
     notes: {

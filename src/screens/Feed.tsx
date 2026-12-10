@@ -200,9 +200,11 @@ export function Feed() {
               <span className={`seen-toggle-chev${showOld ? ' open' : ''}`} aria-hidden="true">{Icon.chevron}</span>
               <span className="seen-toggle-line" aria-hidden="true" />
             </button>
-            <div id="seen-earlier" className="stack-tight" hidden={!showOld}>
-              {showOld ? old.map((item) => <Card key={item.id} item={item} isSeen seenBefore />) : null}
-            </div>
+            {/* v0.28.6: already seen = a light list (title, source, small picture), not full cards: opening it no
+                longer drops every big picture of the day onto the page at once. */}
+            <ul id="seen-earlier" className="card seen-list" hidden={!showOld}>
+              {showOld ? old.map((item) => <SeenRow key={item.id} item={item} />) : null}
+            </ul>
           </>
         ) : null}
 
@@ -312,6 +314,27 @@ function InstallCard({ day }: { day?: string }) {
 }
 
 /** A card in the feed. Only opening it marks it as seen (scrolling past doesn't). */
+/** v0.28.6 — one line of the "already seen" list: small picture (if any), title, source · when. Opens like a card. */
+function SeenRow({ item }: { item: FeedItem }) {
+  const { i18n } = useTranslation()
+  const lang = i18n.language as 'es' | 'en' | 'ca'
+  const open = () => {
+    markOpened(item.id)
+    go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
+  }
+  return (
+    <li>
+      <button data-item={item.id} className="seen-row" onClick={open}>
+        {item.image ? <Picture src={item.image} className="seen-thumb" /> : <span className="seen-thumb seen-thumb-none" aria-hidden="true">{Icon.check}</span>}
+        <span className="seen-row-text">
+          <span className="seen-row-title" lang={itemLang(item.sourceId, lang)}>{item.title}</span>
+          <span className="seen-row-by">{item.sourceName} · {timeAgo(item.date, lang)}</span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
 function Card({ item, isSeen, arriveIndex, seenBefore, justRead }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'

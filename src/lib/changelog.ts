@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.28.7',
+    quiet: true,
+    notes: {
+      es: ['El Feed, más ligero al desplazarse: las fotos se preparan antes de llegar y la barra de abajo ya no difumina lo que pasa por debajo.'],
+      en: ['A lighter Feed to scroll: pictures are prepared before they arrive and the bottom bar no longer blurs what slides under it.'],
+      ca: ['El Feed, més lleuger en desplaçar-se: les fotos es preparen abans d’arribar i la barra de baix ja no difumina el que passa per sota.'],
+    },
+  },
+  {
     version: '0.28.6',
     quiet: true,
     notes: {

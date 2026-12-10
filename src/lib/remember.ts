@@ -81,6 +81,7 @@ const currentHash = () => window.location.hash || '#/'
 
 /** Called by the router on every screen change: remember the page, hold scroll saving until the screen restores. */
 export function onScreenChange() {
+  flushScroll() // the page you're leaving keeps where you were
   const hash = currentHash()
   const tab = tabOf(hash)
   if (tab) remember(`page.${tab}`, hash)
@@ -94,20 +95,33 @@ let listening = false
 export function trackScroll() {
   if (listening || typeof window === 'undefined') return
   listening = true
-  let frame = 0
+  // v0.28.7: remember the place on every scroll (in memory, cheap) but write it to the phone's storage only once
+  // you stop (⅓ s later), when you change screens or when the app goes to the background. Writing on every frame
+  // made Android stutter.
   window.addEventListener(
     'scroll',
     () => {
-      if (frame) return
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        if (locked) return
-        load().y[currentHash()] = Math.round(window.scrollY)
-        save()
-      })
+      if (locked) return
+      pending = { hash: currentHash(), y: Math.round(window.scrollY) }
+      window.clearTimeout(saveTimer)
+      saveTimer = window.setTimeout(flushScroll, 350)
     },
     { passive: true },
   )
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushScroll()
+  })
+  window.addEventListener('pagehide', flushScroll)
+}
+
+let pending: { hash: string; y: number } | null = null
+let saveTimer: number | undefined
+function flushScroll() {
+  window.clearTimeout(saveTimer)
+  if (!pending) return
+  load().y[pending.hash] = pending.y
+  pending = null
+  save()
 }
 
 export const savedScroll = (hash = currentHash()) => load().y[hash] ?? 0

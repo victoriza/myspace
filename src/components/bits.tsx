@@ -60,6 +60,30 @@ export function SourceIcon({ name, host, size = 16 }: { name: string; host?: str
 /** Pictures already shown in this visit: they appear at once when a tab is drawn again (no fade-in replay). */
 const shown = new Set<string>()
 
+/**
+ * v0.28.7 — big pictures (NASA, ESO, Wikipedia arrive at full size) are decoded about a screen before they scroll
+ * in, so the phone isn't doing it while your finger moves. One shared observer; each image is prepared once.
+ */
+let ahead: IntersectionObserver | null = null
+const prepared = new WeakSet<HTMLImageElement>()
+function prepareAhead(img: HTMLImageElement) {
+  if (prepared.has(img) || typeof IntersectionObserver === 'undefined') return
+  prepared.add(img)
+  ahead ??= new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const el = e.target as HTMLImageElement
+        ahead?.unobserve(el)
+        el.loading = 'eager' // fetch now if it hasn't started
+        void el.decode?.().catch(() => {})
+      }
+    },
+    { rootMargin: '100% 0px' },
+  )
+  ahead.observe(img)
+}
+
 export function Picture({ src, title, className = '', children }: { src?: string; title?: string; className?: string; children?: React.ReactNode }) {
   const [state, setState] = useState<'loading' | 'ok' | 'fail'>(src ? (shown.has(src) ? 'ok' : 'loading') : 'fail')
   // v0.20.3: if the phone already has the image (memory or the day's image cache), show it without the fade.
@@ -70,6 +94,7 @@ export function Picture({ src, title, className = '', children }: { src?: string
       setInstant(true)
       setState('ok')
     }
+    if (img) prepareAhead(img)
   }
   return (
     <span className={`frame ${state} ${instant ? 'instant' : ''} ${className}`}>

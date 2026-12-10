@@ -113,10 +113,10 @@
 .sky-home.sky-dark .bottom-nav { background: rgba(19, 26, 53, 0.94); border-top-color: rgba(255, 255, 255, 0.08); }
 .sky-home.sky-dark .bottom-nav button { color: #9ea8c7; }
 .sky-home.sky-dark .bottom-nav button.active { color: #fff; }
-.sky-home .bottom-nav { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-/* v0.28.4: on touch phones a lighter blur over the scrolling Feed (cheaper per frame, same look). */
+/* v0.28.7: no blur under the Feed's bottom bar (it re-blurred the moving cards on every frame; the bar is
+   92–94% opaque, so the blur was barely visible). */
+/* v0.28.4: on touch phones a lighter blur on the sky's chips. */
 @media (pointer: coarse) {
-  .sky-home .bottom-nav { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .sky-home .chip { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 }
 .sky-home:not(.sky-dark) .bottom-nav { background: rgba(252, 250, 246, 0.92); }

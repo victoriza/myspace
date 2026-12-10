@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader } from '../components/Cosy'
@@ -77,7 +78,7 @@ function PlanJoin({ plan }: { plan: SavedPlan }) {
       <p className="muted pad-x">{t('join.planIntro', { city: city?.name ?? '' })}</p>
       {days.map((d) => (
         <section key={d || 'food'} className="card city-day">
-          <h2 className="city-day-label">{d ? cap(fmt.format(dateOf(d))) : t('cityTab.foodSaved')}</h2>
+          <h2 className="city-day-label">{d ? cap(fmt.format(dateOf(d))) : undatedLabel(upcoming.items, t)}</h2>
           <ul className="city-rows-list">
             {upcoming.items.filter((i) => (i.day ?? '') === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')).map((i) => (
               <li key={i.id} className={`city-row k-${i.kind}`}>
@@ -142,3 +143,9 @@ function SetupJoin({ setup }: { setup: NonNullable<Extract<Shared, { kind: 'setu
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** v0.30: undated saved things are places to eat, books, or both. */
+function undatedLabel(items: { day?: string; kind: string }[], t: TFunction): string {
+  const kinds = new Set(items.filter((i) => !i.day).map((i) => i.kind))
+  return kinds.size > 1 ? t('cityTab.anyDaySaved') : kinds.has('libro') ? t('cityTab.bookSaved') : t('cityTab.foodSaved')
+}

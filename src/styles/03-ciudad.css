@@ -25,11 +25,13 @@ button.greeting-place::after { content: ''; position: absolute; inset: -10px -6p
 .k-expo { --k: #1F5866; --kbg: #DDEFF2; }
 .k-feria, .k-plan { --k: #86331B; --kbg: #F7E3DC; }
 .k-comer { --k: #6B4A10; --kbg: #F6ECD8; }
+.k-libro { --k: #4F3F7A; --kbg: #ECE7F6; }
 :root[data-theme='night'] .k-cine { --k: #b9c2f4; --kbg: rgba(150, 165, 240, 0.16); }
 :root[data-theme='night'] .k-musica { --k: #efbfe3; --kbg: rgba(230, 150, 210, 0.15); }
 :root[data-theme='night'] .k-expo { --k: #a9dce6; --kbg: rgba(130, 200, 215, 0.15); }
 :root[data-theme='night'] .k-feria, :root[data-theme='night'] .k-plan { --k: #f5c4b1; --kbg: rgba(240, 150, 120, 0.17); }
 :root[data-theme='night'] .k-comer { --k: #f1d9a2; --kbg: rgba(240, 205, 130, 0.15); }
+:root[data-theme='night'] .k-libro { --k: #cfc2f0; --kbg: rgba(185, 165, 240, 0.15); }
 
 .city-hero { padding: 46px 20px 10px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 12%, var(--ground)) 0%, var(--ground) 100%); }
 .city-place { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }

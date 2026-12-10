@@ -142,7 +142,8 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
   const items = data.plan?.items ?? []
   const byDay = (d: string) => items.filter((i) => i.day === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
   const other = items.filter((i) => i.day && i.day !== sat && i.day !== sun)
-  const food = items.filter((i) => !i.day)
+  const food = items.filter((i) => !i.day && i.kind !== 'libro')
+  const books = items.filter((i) => !i.day && i.kind === 'libro')
   const heading = t('cityTab.shareHeading', { context: ctx, city: cityById(data.city)?.name ?? '' })
   // v0.17: the message ends with a link that adds the plan to the other phone's Finde (made ahead of the tap).
   const [link, setLink] = useState('')
@@ -195,6 +196,7 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
         <>
           {[sat, sun].map((d) => (byDay(d).length ? <DayBlock key={d} label={f.dayLong(d)} fc={forecastFor(data.weather, d)}>{byDay(d).map(savedRow)}</DayBlock> : null))}
           {food.length ? <DayBlock label={t('cityTab.foodSaved')}>{food.map(savedRow)}</DayBlock> : null}
+          {books.length ? <DayBlock label={t('cityTab.bookSaved')}>{books.map(savedRow)}</DayBlock> : null}
           {other.length ? <DayBlock label={t('cityTab.alsoSaved')}>{other.sort((a, b) => (a.day! + (a.time ?? '')).localeCompare(b.day! + (b.time ?? ''))).map((i) => savedRow({ ...i, time: `${f.weekday(i.day!)} ${i.time ?? ''}`.trim() }))}</DayBlock> : null}
           <div className="grid-2">
             <button className="btn-primary city-btn" onClick={share}>{CityIcon.share}{t('cityTab.share')}</button>

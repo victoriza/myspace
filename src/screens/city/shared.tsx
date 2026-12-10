@@ -21,7 +21,7 @@ export const tomorrowOf = (d: string) => { const x = dateOf(d); x.setDate(x.getD
 
 export const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 
-export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'film' | 'salas' | 'sala'
+export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'libros' | 'film' | 'salas' | 'sala'
 
 export const G = (d: ReactNode, size = 20) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>

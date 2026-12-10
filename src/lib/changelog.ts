@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.30.0',
+    notes: {
+      es: ['Libros en Ciudad: un libro por semana, cada semana de una librería distinta (Gigamesh, La Central, los premios de los libreros).', 'Con enlaces a la librería y a las bibliotecas, y unas pocas presentaciones de la semana.'],
+      en: ['Books in City: one book a week, each week from a different bookshop (Gigamesh, La Central, the booksellers’ prizes).', 'With links to the shop and to the libraries, and a few readings this week.'],
+      ca: ['Llibres a Ciutat: un llibre per setmana, cada setmana d’una llibreria diferent (Gigamesh, La Central, els premis dels llibreters).', 'Amb enllaços a la llibreria i a les biblioteques, i unes quantes presentacions de la setmana.'],
+    },
+  },
+  {
     version: '0.29.0',
     notes: {
       es: ['Bajo tu ciudad, una línea de almanaque: cuánta luz tiene el día (y si crece o mengua) o qué es de temporada.', 'Mantén pulsado el icono de la app: Feed, Ciudad, Música esta noche y El cielo de esta noche.'],

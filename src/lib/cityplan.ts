@@ -14,7 +14,7 @@ import { addDays, CINEMAS, dateOf, highlights, ymd, type CityWeek } from './city
 export interface SavedItem {
   /** Stable id: film + session, gig id, agenda id or restaurant id. */
   id: string
-  kind: 'cine' | 'musica' | 'expo' | 'feria' | 'plan' | 'comer'
+  kind: 'cine' | 'musica' | 'expo' | 'feria' | 'plan' | 'comer' | 'libro'
   title: string
   place?: string
   /** Cinema or venue id, for pairing restaurants. */

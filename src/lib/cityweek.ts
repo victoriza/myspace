@@ -9,6 +9,7 @@
  * - Concerts: betevé's weekly "concerts a Barcelona" list (one line per day, "Artist. Venue | …").
  * - Exhibitions and fairs: the city's open agenda (Open Data BCN), as the plans card already does.
  */
+import { GIGAMESH_ICS, LACENTRAL_AGENDA, parseGigameshIcs, parseLaCentralAgenda } from './books'
 import { isShouting as shouting } from './titles'
 import { politicalMatch, scoreText, threshold } from './filters'
 import { fetchAgendaRows, slug } from './plans'
@@ -90,6 +91,8 @@ export interface CityWeek {
   films: Film[]
   gigs: Gig[]
   agenda: AgendaItem[]
+  /** v0.30: readings and book presentations from the bookshops' agendas (La Central, Gigamesh); silent when missing. */
+  readings?: Gig[]
   /** Sources that couldn't be read this time (their part is simply missing). */
   failed: string[]
 }
@@ -630,13 +633,15 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
   const to = days[days.length - 1]
   // The open agenda is read once: exhibitions/fairs and (v0.19) concerts at our rooms.
   const rows = fetchAgendaRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), get)
-  const [phen, glor, gigs, agenda, bcnGigs, gafasGigs] = await Promise.allSettled([
+  const [phen, glor, gigs, agenda, bcnGigs, gafasGigs, central, giga] = await Promise.allSettled([
     get(CINEMAS.barcelona[0].url).then((h) => parsePhenomena(h, from, to)),
     fetchSensacine(CINEMAS.barcelona[1], days, get),
     get('https://beteve.cat/agenda/concerts-barcelona-setmana/').then((h) => parseBeteveConcerts(h, from, to)),
     rows.then((r) => pickAgenda(r, from, lang)),
     rows.then((r) => pickConcerts(r, from, lang, city)),
     get(GAFAS_ICS).then((t) => parseGafasIcs(t, from, to, city)),
+    get(LACENTRAL_AGENDA).then((h) => parseLaCentralAgenda(h, from, to)),
+    get(GIGAMESH_ICS).then((t) => parseGigameshIcs(t, from, to)),
   ])
   const failed: string[] = []
   const val = <T,>(r: PromiseSettledResult<T>, name: string, empty: T): T => {
@@ -652,6 +657,7 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
     // v0.21: the concert sources fail silently (no note): what's there is shown, the rest is simply not there.
     gigs: mergeGigs([gigs.status === 'fulfilled' ? gigs.value : [], bcnGigs.status === 'fulfilled' ? bcnGigs.value : [], gafasGigs.status === 'fulfilled' ? gafasGigs.value : []]),
     agenda: val(agenda, 'agenda', [] as AgendaItem[]),
+    readings: [...(central.status === 'fulfilled' ? central.value : []), ...(giga.status === 'fulfilled' ? giga.value : [])].sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '99').localeCompare(b.time ?? '99')),
     failed,
   }
   return week.films.length || week.gigs.length || week.agenda.length ? week : null

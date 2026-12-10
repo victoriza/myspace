@@ -5,6 +5,7 @@ import { FOOD } from '../../lib/food'
 import { venuesFor } from '../../lib/venues'
 import { AgendaView } from './Agenda'
 import { CinemaView, FilmView } from './Cinema'
+import { BookPageView, BooksView, BooksWeekendIdea, BooksWeekMini, findBook } from './Books'
 import { FoodIdea, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
 import { MusicView, VenueView, VenuesView } from './Music'
 import type { Data, Fmt, View } from './shared'
@@ -52,6 +53,16 @@ export const SECTIONS: CitySection[] = [
     Page: ({ week, data, f, days, arg }) => <VenueView week={week} data={data} f={f} days={days} id={arg} />,
   },
   { view: 'expos', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
+  {
+    // v0.30 — Libros: one book a week from a different bookshop, and a few readings.
+    view: 'libros',
+    chip: true,
+    title: (arg, _data, t) => (arg ? findBook(arg)?.title ?? t('cityTab.views.libros') : t('cityTab.views.libros')),
+    back: (arg) => (arg ? ['city', 'libros'] : ['city']),
+    Page: ({ data, f, arg }) => (arg ? <BookPageView data={data} id={arg} /> : <BooksView data={data} f={f} />),
+    WeekExtra: BooksWeekMini,
+    WeekendIdea: BooksWeekendIdea,
+  },
   {
     view: 'comer',
     chip: true,

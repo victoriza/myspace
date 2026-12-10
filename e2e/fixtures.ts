@@ -35,6 +35,10 @@ export async function mockNetwork(page: Page, now: number) {
     if (name === 'www.sensacine.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: sensacine(target) })
     if (name === 'beteve.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: beteve(now) })
     if (name === 'www.lasgafasdemike.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: gafas(now) })
+    // v0.30: Libros — the bookshops' pages and agendas.
+    if (name === 'gigamesh.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: GIGAMESH_HOME })
+    if (name === 'www.lacentral.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: /\/agenda\//.test(target) ? lacentralAgenda(now) : LACENTRAL_HOME })
+    if (name === 'calendar.google.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: gigameshIcs(now) })
     return route.fulfill({ status: 200, contentType: 'text/plain', body: rss(name, now) })
   })
   await page.route(/wikipedia\.org|wikimedia\.org|firebaseio\.com|favicon\.ico/, (route) => route.fulfill({ status: 404, body: '' }))
@@ -185,4 +189,44 @@ export async function revealRow(page: Page, text: string) {
     if (await row.count()) return row
   }
   return row
+}
+
+/** v0.30 — Libros: Gigamesh's home page (its "Recomendaciones" list), La Central's home page and agenda, Gigamesh's calendar. */
+const GIGAMESH_HOME = `<html><body>
+<h2>Los más vendidos</h2><ul><li class="product"><a href="https://gigamesh.com/dune/"><h2>Dune</h2></a><span>Frank Herbert</span></li></ul>
+<h2>Recomendaciones</h2>
+<ul class="products">
+  <li class="product"><a href="https://gigamesh.com/el-zoo-de-papel/"><h2 class="woocommerce-loop-product__title">El zoo de papel</h2></a><span>Ken Liu</span><span>22,90 €</span></li>
+  <li class="product"><a href="https://gigamesh.com/como-vender-una-casa-encantada/"><h2 class="woocommerce-loop-product__title">Cómo vender una casa encantada – Firmado</h2></a><span>Grady Hendrix</span><span>23,90 €</span></li>
+  <li class="product"><a href="https://gigamesh.com/gideon-la-novena/"><h2 class="woocommerce-loop-product__title">Gideon la Novena</h2></a><span>Tamsyn Muir</span><span>21,00 €</span></li>
+</ul>
+<h2>Visto recientemente</h2>
+</body></html>`
+
+const LACENTRAL_HOME = `<html><body>
+<h1>La Central, llibreria online</h1><h2>Novetats destacades</h2>
+<div class="item"><a href="/garces-marina/la-passio-dels-estranys/9788419738110">La passió dels estranys</a><span>Garcés, Marina</span></div>
+<div class="item"><a href="/bullwinkel-rita/cop-de-llum/9788419059550">Cop de llum</a><span>Bullwinkel, Rita</span></div>
+<h2>Temàtiques i Ressenyes</h2>
+</body></html>`
+
+const ddmmyyyy = (t: number) => {
+  const [y, m, d] = new Date(t).toISOString().slice(0, 10).split('-')
+  return `${d}.${m}.${y}`
+}
+/** Readings: one tomorrow at La Central del Raval, one on the coming Saturday. */
+function lacentralAgenda(now: number): string {
+  const sat = now + ((6 - new Date(now).getUTCDay() + 7) % 7 || 7) * 86_400_000
+  const ev = (id: string, t: number, shop: string, title: string) =>
+    `<div class="evento"><a class="evento__enlace" href="/agenda/barcelona/evento/${id}"><div class="evento__caption"><div class="evento__fecha">${ddmmyyyy(t)}</div><div class="evento__ubicacion">${shop}</div></div></a><div class="evento__descripcion"><div class="evento__titulo">${title}</div></div></div>`
+  return [
+    ev('conversa-amb-marina-garces-501', now + 86_400_000, 'La Central del Raval', '<strong>Conversa amb Marina Garcés</strong>'),
+    ev('horaris-especials-de-nadal-502', now + 86_400_000, 'La Central del Raval', 'Horaris especials de Nadal'),
+    ev('club-de-lectura-503', sat, 'La Central (c/ Mallorca)', '<strong>Club de lectura de dissabte</strong>'),
+  ].join('')
+}
+/** A signing at Gigamesh in two days, 18:00 Madrid. */
+function gigameshIcs(now: number): string {
+  const d = new Date(now + 2 * 86_400_000).toISOString().slice(0, 10).replace(/-/g, '')
+  return ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:firma-1@google.com', `DTSTART:${d}T170000Z`, 'SUMMARY:Firma de Grady Hendrix', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
 }

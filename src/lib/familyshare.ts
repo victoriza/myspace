@@ -84,7 +84,7 @@ export function safeUrl(v: unknown): string | undefined {
     return undefined
   }
 }
-const KINDS: SavedItem['kind'][] = ['cine', 'musica', 'expo', 'feria', 'plan', 'comer']
+const KINDS: SavedItem['kind'][] = ['cine', 'musica', 'expo', 'feria', 'plan', 'comer', 'libro']
 
 /** A plan from a link, cleaned; null if there's nothing usable. */
 export function cleanPlan(x: unknown): SavedPlan | null {

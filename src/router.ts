@@ -12,7 +12,7 @@ export function useRoute(): string[] {
     const on = () => {
       onScreenChange() // v0.20: remember this tab's page; hold scroll saving until the screen restores its place
       setRoute(parse())
-      window.scrollTo(0, 0)
+      // v0.32: App puts a new page at the top; an item opening or closing over the page leaves the page where it was.
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)

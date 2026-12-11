@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { Glide } from '../components/Glide'
 import { firstInVisit, reducedMotion } from '../lib/motion'
@@ -33,7 +33,8 @@ import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motio
 const FOLD_AFTER_MS = 2600
 const FOLD_MS = 900
 
-export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
+/** `covered` (v0.32): an item is open in a layer on top; the Feed waits underneath, as it is. */
+export const Feed = memo(function Feed({ openSky = false, covered = false }: { openSky?: boolean; covered?: boolean } = {}) {
   const { t, i18n } = useTranslation()
   const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather, refresh } = useApp()
   // v0.24: tonight's sky (the city line, or the sun/moon on the sky, opens it).
@@ -58,25 +59,40 @@ export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
   // so cards don't jump around while you come back from reading (only opening an item marks it seen).
   // v0.18: the card you just read stays in place as you come back and softens;
   // v0.27.2: after a moment it folds gently into "already seen" (at once with reduce motion).
-  const [justRead] = useState(() => {
+  const [justRead, setJustRead] = useState(() => {
     const id = takeJustOpened()
     return id && !reducedMotion() ? id : null
   })
-  const [readFolded, setReadFolded] = useState(false)
+  // v0.32: cards opened during this visit move to "ya vistos" once you're back and they've folded.
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
+  const fold = useCallback((id: string) => setFolded((s) => new Set(s).add(id)), [])
+  // Back from an item opened from here: that card is the one just read (with reduce motion it goes straight down).
   useEffect(() => {
-    if (!justRead) return
+    if (covered) return
+    const id = takeJustOpened()
+    if (!id) return
+    if (reducedMotion()) fold(id)
+    else setJustRead(id)
+  }, [covered, fold])
+  useEffect(() => {
+    if (!justRead || covered) return
+    const id = justRead
     let end: ReturnType<typeof setTimeout> | undefined
+    const done = () => {
+      fold(id)
+      setJustRead(null)
+    }
     const start = setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(`.stack > [data-item="${CSS.escape(justRead)}"]`)
-      if (!el) return setReadFolded(true)
+      const el = document.querySelector<HTMLElement>(`.stack > [data-item="${CSS.escape(id)}"]`)
+      if (!el) return done()
       // Fix the height first, so it can ease down to nothing.
       el.style.height = `${el.offsetHeight}px`
       void el.offsetHeight
       el.classList.add('folding')
-      end = setTimeout(() => setReadFolded(true), FOLD_MS)
+      end = setTimeout(done, FOLD_MS)
     }, FOLD_AFTER_MS)
     return () => { clearTimeout(start); clearTimeout(end) }
-  }, [justRead])
+  }, [justRead, covered, fold])
   const [seenAtOpen] = useState(() => {
     const s = { ...seen }
     if (justRead) delete s[justRead]
@@ -90,7 +106,7 @@ export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
   const items = useMemo(() => today?.items ?? [], [today])
   const presentTypes = useMemo(() => [...new Set(items.map((i) => i.type))], [items])
   const inFilter = items.filter((i) => filter === 'all' || i.type === filter)
-  const foldedAway = (id: string) => readFolded && id === justRead
+  const foldedAway = (id: string) => folded.has(id)
   const fresh = inFilter.filter((i) => !seenAtOpen[i.id] && !foldedAway(i.id))
   const old = inFilter.filter((i) => seenAtOpen[i.id] || foldedAway(i.id))
   const newCount = inFilter.filter((i) => !seen[i.id]).length
@@ -184,7 +200,7 @@ export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
             <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · <span key={newCount} className="count-roll">{t('feed.newCount', { count: newCount })}</span>
           </span>
           {/* v0.31.1: listening is a small headphones button at the end of the status line, not a row of its own. */}
-          {fresh.length && !preparing ? <FeedListen items={fresh} appLang={i18n.language as 'es'} compact /> : null}
+          {fresh.length && !preparing ? <FeedListen items={fresh} appLang={i18n.language as 'es'} compact paused={covered} /> : null}
         </div>
       ) : null}
 
@@ -195,7 +211,7 @@ export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
         {fresh.map((item, i) => (
-          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead && !readFolded} />
+          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} />
         ))}
         {old.length ? (
           <>
@@ -241,7 +257,7 @@ export function Feed({ openSky = false }: { openSky?: boolean } = {}) {
       <BottomNav active="feed" />
     </div>
   )
-}
+})
 
 /**
  * v0.24 — a quiet tap target over the sun or the moon on the home sky (the city line does the same and is the
@@ -320,7 +336,8 @@ function InstallCard({ day }: { day?: string }) {
 
 /** A card in the feed. Only opening it marks it as seen (scrolling past doesn't). */
 /** v0.28.6 — one line of the "already seen" list: small picture (if any), title, source · when. Opens like a card. */
-function SeenRow({ item }: { item: FeedItem }) {
+// v0.32: memoised, so the Feed re-rendering (an item opening or closing over it) doesn't redraw every card.
+const SeenRow = memo(function SeenRow({ item }: { item: FeedItem }) {
   const { i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'
   const open = () => {
@@ -344,9 +361,9 @@ function SeenRow({ item }: { item: FeedItem }) {
       </button>
     </li>
   )
-}
+})
 
-function Card({ item, isSeen, arriveIndex, seenBefore, justRead }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean }) {
+const Card = memo(function Card({ item, isSeen, arriveIndex, seenBefore, justRead }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'
   const open = (e: React.MouseEvent<HTMLElement>) => {
@@ -419,7 +436,7 @@ function Card({ item, isSeen, arriveIndex, seenBefore, justRead }: { item: FeedI
       {byline}
     </button>
   )
-}
+})
 
 /** "Barcelona · sol hasta las 17:25" under the greeting, when a city is picked and the sky follows it. */
 /** The weather's icon for the city line (the pin when we don't know the weather). */

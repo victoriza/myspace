@@ -80,7 +80,8 @@ export function Listen({ contentRef, titleRef, lang, words }: { contentRef: RefO
     const r = el.getBoundingClientRect()
     if (state.status === 'playing' && (r.top < 60 || r.bottom > window.innerHeight - bottom - 140)) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: window.scrollY + r.top - 90, behavior: reduce ? 'auto' : 'smooth' })
+      // v0.32: the reader scrolls in its own layer; scrollIntoView finds it (scroll-margin keeps the paragraph clear of the bars).
+      el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
     }
   }, [state, bottom])
   useEffect(() => () => targets.current.forEach((el) => el.classList.remove('speaking')), [])
@@ -168,7 +169,7 @@ const sentenceOf = (s: string) => (endsWithStop(s) ? s.trim() : `${s.trim()}.`)
  * Per item: what it is and who wrote it (in your language), then the title and one line (in the item's language).
  * Videos are announced, not played. v0.20: hearing a headline doesn't mark it seen — only opening an item does.
  */
-export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void; compact?: boolean }) {
+export function FeedListen({ items, appLang, onHeard, compact, paused }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void; compact?: boolean; paused?: boolean }) {
   const { t } = useTranslation()
   const [speaker, setSpeaker] = useState<Speaker | null>(null)
   const [state, setState] = useState<SpeakerState | null>(null)
@@ -218,6 +219,14 @@ export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedIt
   }, [current, state?.status, bottom, t])
   useEffect(() => () => document.querySelectorAll('.card.is-listening').forEach((el) => el.classList.remove('is-listening')), [])
 
+  // v0.32: an item opened over the Feed stops the headlines (as leaving the Feed did before).
+  useEffect(() => {
+    if (!paused || !speaker) return
+    speaker.stop()
+    setSpeaker(null)
+    setState(null)
+  }, [paused, speaker])
+
   if (!supported || (!items.length && !speaker)) return null
 
   const partsFor = (list: FeedItem[]): Segment[][] => {
@@ -258,6 +267,7 @@ export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedIt
     setSpeaker(null)
     setState(null)
   }
+
 
   const words = partsFor(items).flat().reduce((n, s) => n + s.text.split(/\s+/).length, 0)
   const minutes = Math.max(1, Math.round(words / (165 * loadRate())))

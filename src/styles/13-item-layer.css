@@ -1,0 +1,18 @@
+/* v0.32 — master/detail: an item opens as a layer over the page it came from and scrolls on its own.
+   The page underneath stays as it was (its place, its pictures), so closing the item is just the layer leaving. */
+.item-layer {
+  position: fixed; inset: 0; z-index: 22;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background-color: var(--ground); background-image: var(--grain); background-size: 160px 160px;
+  animation: sf-slidein .32s cubic-bezier(.2, .7, .2, 1) both;
+}
+.item-layer > * { max-width: 520px; margin: 0 auto; min-height: 100%; }
+.item-layer.closing { pointer-events: none; animation: sf-itemout .3s var(--ease-soft, ease) both; }
+@keyframes sf-itemout { to { opacity: 0; transform: translateY(24px); } }
+/* Keep the paragraph being read clear of the top bar and the player. */
+.item-layer .reader-content > * { scroll-margin-top: 90px; }
+/* The page underneath rests: its sky holds still while it's covered. */
+.page-covered :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .item-layer, .item-layer.closing { animation: none; }
+}

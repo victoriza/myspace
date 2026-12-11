@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify'
+import { scroller, useScrollRoot } from '../lib/scrollRoot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkyStrip } from '../components/Sky'
@@ -141,12 +142,14 @@ function ReadProgress({ pillRef, minutes }: { pillRef: React.RefObject<HTMLSpanE
   const { t } = useTranslation()
   const sunRef = useRef<HTMLSpanElement | null>(null)
   const trail = useRef<SVGPathElement | null>(null)
+  const root = useScrollRoot()
   useEffect(() => {
+    const { el, target } = scroller(root)
     let frame = 0
     const update = () => {
       frame = 0
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      const max = el.scrollHeight - el.clientHeight
+      const p = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0
       // Quadratic arc M2 22 Q 50 -8 98 22 → point at t.
       const x = (1 - p) * (1 - p) * 2 + 2 * (1 - p) * p * 50 + p * p * 98
       const y = (1 - p) * (1 - p) * 22 + 2 * (1 - p) * p * -8 + p * p * 22
@@ -168,10 +171,10 @@ function ReadProgress({ pillRef, minutes }: { pillRef: React.RefObject<HTMLSpanE
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    target.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
-      window.removeEventListener('scroll', onScroll)
+      target.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
       if (frame) cancelAnimationFrame(frame)
     }

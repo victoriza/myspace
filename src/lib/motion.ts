@@ -114,7 +114,8 @@ export function holdSkyWhileScrolling() {
   if (typeof window === 'undefined') return
   const root = document.documentElement
   let timer: ReturnType<typeof setTimeout> | undefined
-  window.addEventListener(
+  // Capture: also the scrolls inside an item's layer (v0.32), which don't reach the window.
+  document.addEventListener(
     'scroll',
     () => {
       if (!timer) root.classList.add('is-scrolling')
@@ -124,6 +125,6 @@ export function holdSkyWhileScrolling() {
         timer = undefined
       }, 200)
     },
-    { passive: true },
+    { passive: true, capture: true },
   )
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { go, useRoute } from './router'
 import { loadClosedDay, loadToday } from './lib/storage'
 import { dayKey } from './lib/feed'
@@ -14,7 +14,8 @@ import { Filters } from './screens/Filters'
 import { Loading } from './screens/Loading'
 import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
-import { newVisit } from './lib/motion'
+import { newVisit, reducedMotion } from './lib/motion'
+import { ScrollRoot } from './lib/scrollRoot'
 import { You } from './screens/You'
 import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
 import { Join } from './screens/Join'
@@ -50,6 +51,38 @@ export default function App() {
   // `renewing` holds the morning until today's feed is built and the sun has had time to rise.
   const [renewing, setRenewing] = useState(false)
   const [dayEpoch, setDayEpoch] = useState(0)
+
+  // v0.32 — master/detail. An item (article or video) opens as a layer over the page it was opened from; that page
+  // stays mounted underneath, untouched, so closing the item shows it exactly as it was. `base` is the last route
+  // that isn't an item (adjusted during render, React's pattern for state that follows a prop).
+  const [base, setBase] = useState(() => (isItem(route) ? [] : route))
+  if (!isItem(route) && route.join('/') !== base.join('/')) setBase(route)
+  // The item stays a moment after it's closed, to ease out; then it's dropped.
+  const [shownItem, setShownItem] = useState(() => (isItem(route) ? route : null))
+  if (isItem(route) && route.join('/') !== shownItem?.join('/')) setShownItem(route)
+  if (!isItem(route) && shownItem && reducedMotion()) setShownItem(null)
+  const closing = !isItem(route) && !!shownItem
+  // A new page starts at the top (an item opening or closing over it doesn't move it).
+  const baseKey = base.join('/')
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [baseKey])
+  const covered = !!shownItem && !closing
+  // The layer scrolls on its own; the reader's scroll-linked parts follow it (ScrollRoot).
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null)
+  const layerRef = useCallback((el: HTMLDivElement | null) => {
+    setLayer(el)
+    if (el) announceScreen(el)
+  }, [])
+  const baseEl = useRef<HTMLDivElement | null>(null)
+  const baseRef = useCallback((el: HTMLDivElement | null) => {
+    baseEl.current = el
+    if (el) announceScreen(el)
+  }, [])
+  // Closing an item: the page underneath is the screen again (its name, its heading).
+  useEffect(() => {
+    if (closing && baseEl.current) announceScreen(baseEl.current)
+  }, [closing])
 
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
@@ -103,7 +136,7 @@ export default function App() {
   if (morningHold) return <Morning ready={!splash && !renewing && !(loading && !today)} onContinue={endMorning} />
   if (splash || (loading && !today)) return <Loading />
 
-  const [page, arg] = route
+  const [page, arg] = base
   const content = (() => {
   switch (page) {
     case 'why':
@@ -112,15 +145,11 @@ export default function App() {
       return <About />
     case 'suggested':
       return <Suggested />
-    case 'article':
-      return <Article id={arg} />
-    case 'video':
-      return <Video id={arg} />
     case 'done':
       return <Done />
     // v0.29: the home-screen shortcut "El cielo de esta noche" opens the Feed with tonight's sky.
     case 'sky':
-      return <Feed openSky />
+      return <Feed openSky covered={covered} />
     case 'you':
       return arg === 'feed' ? <YouFeed /> : arg === 'city' ? <YouCity /> : arg === 'sky' ? <YouSky /> : <You />
     // Before v0.17: Personalizar and Más (old links and bookmarks keep working).
@@ -143,23 +172,36 @@ export default function App() {
     case 'rules':
       return <Rules />
     default:
-      return settings.onboarded ? <Feed /> : <Why />
+      return settings.onboarded ? <Feed covered={covered} /> : <Why />
   }
   })()
   // Soft page change: opening an item cross-fades with a small slide; other screens just fade.
   // (No transform on screens with the fixed bottom bar, so it doesn't jump.)
-  const slide = page === 'article' || page === 'video'
   // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tabs only cross-fade their content.
-  const sub = !slide && ((page === 'you' && !!arg) || (page === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(page))
+  const sub = (page === 'you' && !!arg) || (page === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(page)
   return (
     <>
-      <div key={`${dayEpoch}:${route.join('/') || 'feed'}`} ref={announceScreen} className={`page${slide ? ' page-slide' : ''}${sub ? ' page-sub' : ''}`}>
+      <div key={`${dayEpoch}:${baseKey || 'feed'}`} ref={baseRef} className={`page${sub ? ' page-sub' : ''}${covered ? ' page-covered' : ''}`} inert={covered} aria-hidden={covered || undefined}>
         {content}
       </div>
+      {shownItem ? (
+        <div
+          key={`${dayEpoch}:${shownItem.join('/')}`}
+          ref={layerRef}
+          className={`item-layer${closing ? ' closing' : ''}`}
+          onAnimationEnd={(e) => {
+            if (closing && e.target === e.currentTarget) setShownItem(null)
+          }}
+        >
+          <ScrollRoot.Provider value={layer}>{shownItem[0] === 'video' ? <Video id={shownItem[1]} /> : <Article id={shownItem[1]} />}</ScrollRoot.Provider>
+        </div>
+      ) : null}
       <ToastHost />
     </>
   )
 }
+
+const isItem = (r: string[]) => r[0] === 'article' || r[0] === 'video'
 
 /**
  * When the screen changes: name the browser tab after it and move focus to its heading,

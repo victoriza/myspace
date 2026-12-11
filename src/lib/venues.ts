@@ -3,7 +3,7 @@
  *
  * Everything here was checked by hand on `CHECKED` from public pages (sources in each venue's `refs`).
  * A weekly night is what the room announces as regular — it is shown as "Habitual · confírmalo en su web",
- * never as a dated event. Space Feed never makes up a concert.
+ * never as a dated event. My Space never makes up a concert.
  *
  * ⚠ Re-check this file from time to time (see claude/sources-check.md in the project): rooms close, nights move.
  * A unit test fails when `CHECKED` is older than `CHECK_EVERY_DAYS`, so a release reminds us.
@@ -341,7 +341,7 @@ export function regularOn(day: string, city = 'barcelona'): { venue: Venue; nigh
   return venuesFor(city).flatMap((venue) => (venue.pending ? [] : (venue.regular ?? []).filter((n) => n.weekday === weekday).map((night) => ({ venue, night }))))
 }
 
-/** Agendas outside Space Feed (links only: no feeds, keys or permission to copy). Checked on CHECKED. */
+/** Agendas outside My Space (links only: no feeds, keys or permission to copy). Checked on CHECKED. */
 /** v0.21: outside listings, in three short groups (links only, they open on their own site). */
 export type MoreGroup = 'all' | 'rock' | 'jazz' | 'tickets'
 export const MORE_MUSIC_LINKS: { id: string; name: string; url: string; group: MoreGroup }[] = [

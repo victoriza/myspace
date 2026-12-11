@@ -84,7 +84,7 @@ export function useInstallOffer(day: string | undefined) {
   }
 }
 
-/** For Más → "Instalar Space Feed": hidden once installed; Android gets the real prompt, iPhone the steps. */
+/** For Más → "Instalar My Space": hidden once installed; Android gets the real prompt, iPhone the steps. */
 export function useInstall() {
   const [, bump] = useState(0)
   useEffect(() => {

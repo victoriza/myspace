@@ -68,7 +68,7 @@ test('You: segments glide, switches carry the sun, a copied link says so in a to
   await expect.poll(() => glide.evaluate((el) => getComputedStyle(el).transform)).not.toBe(before)
   await page.getByRole('radio', { name: 'English' }).click()
   await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }))
-  await page.getByRole('button', { name: /Share Space Feed/ }).click()
+  await page.getByRole('button', { name: /Share My Space/ }).click()
   await expect(page.locator('.toast')).toContainText('Link copied')
   await page.waitForTimeout(600)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()

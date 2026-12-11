@@ -31,7 +31,7 @@ export function Loading({ onContinue }: { onContinue?: () => void }) {
         <div className="sea" />
       </div>
       <div className="loading-text">
-        <h1>Space Feed</h1>
+        <h1>My Space</h1>
         <p key={i} className="loading-msg">{messages[i]}</p>
         <div className="dots" aria-hidden="true"><span /><span /><span /></div>
       </div>

@@ -1,4 +1,6 @@
-# Agent notes — Space Feed
+# Agent notes — My Space (called Space Feed until v0.35)
+
+**Name (Victor, 11 Dec 2026):** the app is called **My Space**, like its address (myspace.victoriza.com), until a domain is bought; the icon stays the same. Older notes below still say "Space Feed". Storage keys stay `sf.*`.
 
 ## Working agreement (from Victor)
 - **Propose first, implement after approval.** For any change to the app (features, UI, sources, filters), describe the proposal (what, where it appears, how it behaves, trade-offs) and wait for a go-ahead before writing code. Questions and evaluations: answer only, no changes.

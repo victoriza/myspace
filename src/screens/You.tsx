@@ -76,10 +76,10 @@ export function You() {
     if (r === 'shared') return
     toast(r === 'copied' ? t('share.copied') : t('share.failed'))
   }
-  const shareApp = async () => say('app', await shareLink({ title: 'Space Feed', text: t('share.appText'), url: landingUrl(lang) }))
+  const shareApp = async () => say('app', await shareLink({ title: 'My Space', text: t('share.appText'), url: landingUrl(lang) }))
   const shareSetup = async () => {
     if (!setupLink) return
-    say('setup', await shareLink({ title: 'Space Feed', text: t('you.setupText'), url: setupLink }))
+    say('setup', await shareLink({ title: 'My Space', text: t('you.setupText'), url: setupLink }))
   }
   const unread = hasUnreadNotes(loadLastVersion())
   const city = cityById(settings.city)

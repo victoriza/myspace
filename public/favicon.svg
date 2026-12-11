@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- Space Feed · day: the sun over the waves (same drawing as the app icon). -->
+  <!-- My Space · day: the sun over the waves (same drawing as the app icon). -->
   <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22325F"/><stop offset="1" stop-color="#3C6E86"/></linearGradient></defs>
   <rect width="64" height="64" rx="15" fill="url(#s)"/>
   <circle cx="32" cy="27" r="12" fill="#F4C860"/>

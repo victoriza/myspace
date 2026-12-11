@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.35.0',
+    notes: {
+      es: ['Space Feed ahora se llama My Space. Todo lo demás sigue igual.'],
+      en: ['Space Feed is now called My Space. Everything else stays the same.'],
+      ca: ['Space Feed ara es diu My Space. Tota la resta es queda igual.'],
+    },
+  },
+  {
     version: '0.34.2',
     quiet: true,
     notes: {
@@ -36,9 +44,9 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
     version: '0.33.1',
     quiet: true,
     notes: {
-      es: ['En el ordenador, Space Feed vuelve a su columna centrada.', 'Con el móvil en modo oscuro, la barra de pestañas del Feed se lee bien de día.'],
-      en: ['On a computer, Space Feed sits in its centred column again.', 'With the phone in dark mode, the Feed’s tab bar reads well by day.'],
-      ca: ['A l’ordinador, Space Feed torna a la seva columna centrada.', 'Amb el mòbil en mode fosc, la barra de pestanyes del Feed es llegeix bé de dia.'],
+      es: ['En el ordenador, My Space vuelve a su columna centrada.', 'Con el móvil en modo oscuro, la barra de pestañas del Feed se lee bien de día.'],
+      en: ['On a computer, My Space sits in its centred column again.', 'With the phone in dark mode, the Feed’s tab bar reads well by day.'],
+      ca: ['A l’ordinador, My Space torna a la seva columna centrada.', 'Amb el mòbil en mode fosc, la barra de pestanyes del Feed es llegeix bé de dia.'],
     },
   },
   {
@@ -385,9 +393,9 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
     version: '0.17.1',
     quiet: true,
     notes: {
-      es: ['Textos al día: Space Feed es lo bueno del mundo y, con tu ciudad, planes cerca de ti. Por qué existe tiene un sexto punto, «Y qué hacer cerca».'],
-      en: ['Words brought up to date: Space Feed is the good in the world and, with your city, plans near you. Why it exists has a sixth point, “And what to do nearby”.'],
-      ca: ['Textos al dia: Space Feed és el bo del món i, amb la teva ciutat, plans a prop teu. Per què existeix té un sisè punt, «I què fer a prop».'],
+      es: ['Textos al día: My Space es lo bueno del mundo y, con tu ciudad, planes cerca de ti. Por qué existe tiene un sexto punto, «Y qué hacer cerca».'],
+      en: ['Words brought up to date: My Space is the good in the world and, with your city, plans near you. Why it exists has a sixth point, “And what to do nearby”.'],
+      ca: ['Textos al dia: My Space és el bo del món i, amb la teva ciutat, plans a prop teu. Per què existeix té un sisè punt, «I què fer a prop».'],
     },
   },
   {
@@ -450,9 +458,9 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
   {
     version: '0.13.0',
     notes: {
-      es: ['Contamos visitas a la web de forma anónima y sin cookies (Vercel Analytics), para saber si Space Feed le sirve a alguien. Nunca qué lees: eso sigue solo en tu móvil.'],
-      en: ['We now count visits to the site anonymously and without cookies (Vercel Analytics), to know whether Space Feed helps anyone. Never what you read: that stays on your phone.'],
-      ca: ['Comptem visites al web de manera anònima i sense galetes (Vercel Analytics), per saber si Space Feed serveix a algú. Mai què llegeixes: això continua només al teu mòbil.'],
+      es: ['Contamos visitas a la web de forma anónima y sin cookies (Vercel Analytics), para saber si My Space le sirve a alguien. Nunca qué lees: eso sigue solo en tu móvil.'],
+      en: ['We now count visits to the site anonymously and without cookies (Vercel Analytics), to know whether My Space helps anyone. Never what you read: that stays on your phone.'],
+      ca: ['Comptem visites al web de manera anònima i sense galetes (Vercel Analytics), per saber si My Space serveix a algú. Mai què llegeixes: això continua només al teu mòbil.'],
     },
   },
   {
@@ -498,17 +506,17 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
   {
     version: '0.10.0',
     notes: {
-      es: ['Comparte lo que lees con un toque, o comparte Space Feed desde Más.', '«Terminar por hoy» al final del feed, para cerrar el día sin abrirlo todo.', 'En «Quién lo hace» puedes sugerir una fuente o avisar de un fallo.'],
-      en: ['Share what you read in one tap, or share Space Feed from More.', '“Finish for today” at the end of the feed, to close the day without opening everything.', 'In “Who makes it” you can suggest a source or report a bug.'],
-      ca: ['Comparteix el que llegeixes amb un toc, o comparteix Space Feed des de Més.', '«Acabar per avui» al final del feed, per tancar el dia sense obrir-ho tot.', 'A «Qui el fa» pots suggerir una font o avisar d’un error.'],
+      es: ['Comparte lo que lees con un toque, o comparte My Space desde Más.', '«Terminar por hoy» al final del feed, para cerrar el día sin abrirlo todo.', 'En «Quién lo hace» puedes sugerir una fuente o avisar de un fallo.'],
+      en: ['Share what you read in one tap, or share My Space from More.', '“Finish for today” at the end of the feed, to close the day without opening everything.', 'In “Who makes it” you can suggest a source or report a bug.'],
+      ca: ['Comparteix el que llegeixes amb un toc, o comparteix My Space des de Més.', '«Acabar per avui» al final del feed, per tancar el dia sense obrir-ho tot.', 'A «Qui el fa» pots suggerir una font o avisar d’un error.'],
     },
   },
   {
     version: '0.9.3',
     notes: {
-      es: ['Más, reordenado: tu móvil, sobre Space Feed y tus datos, cada cosa en un solo sitio.', '«Añadir una fuente» ahora está en Personalizar, junto a Fuentes.'],
-      en: ['More, reorganised: your phone, about Space Feed and your data, each thing in one place.', '“Add a source” now lives in Customize, next to Sources.'],
-      ca: ['Més, reordenat: el teu mòbil, sobre Space Feed i les teves dades, cada cosa en un sol lloc.', '«Afegir una font» ara és a Personalitzar, al costat de Fonts.'],
+      es: ['Más, reordenado: tu móvil, sobre My Space y tus datos, cada cosa en un solo sitio.', '«Añadir una fuente» ahora está en Personalizar, junto a Fuentes.'],
+      en: ['More, reorganised: your phone, about My Space and your data, each thing in one place.', '“Add a source” now lives in Customize, next to Sources.'],
+      ca: ['Més, reordenat: el teu mòbil, sobre My Space i les teves dades, cada cosa en un sol lloc.', '«Afegir una font» ara és a Personalitzar, al costat de Fonts.'],
     },
   },
   {
@@ -609,9 +617,9 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
   {
     version: '0.5.1',
     notes: {
-      es: ['Hemos quitado los accesos a Instagram y TikTok: Space Feed es tu rato tranquilo, sin puertas a feeds infinitos.'],
-      en: ['We removed the Instagram and TikTok shortcuts: Space Feed is your calm moment, with no doors to endless feeds.'],
-      ca: ['Hem tret els accessos a Instagram i TikTok: Space Feed és la teva estona tranquil·la, sense portes a feeds infinits.'],
+      es: ['Hemos quitado los accesos a Instagram y TikTok: My Space es tu rato tranquilo, sin puertas a feeds infinitos.'],
+      en: ['We removed the Instagram and TikTok shortcuts: My Space is your calm moment, with no doors to endless feeds.'],
+      ca: ['Hem tret els accessos a Instagram i TikTok: My Space és la teva estona tranquil·la, sense portes a feeds infinits.'],
     },
   },
   {

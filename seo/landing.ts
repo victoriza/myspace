@@ -2,7 +2,7 @@
  * Google-friendly landing pages, written at build time.
  *
  * The app itself is personal (feed, settings, articles live behind hash routes and are never indexed).
- * What search engines and link previews see is the first screen — why Space Feed exists — as real HTML,
+ * What search engines and link previews see is the first screen — why My Space exists — as real HTML,
  * in Spanish (/), English (/en/) and Catalan (/ca/), with titles, descriptions, language alternates,
  * a sharing image and structured data. React replaces it as soon as the app starts.
  */
@@ -20,23 +20,23 @@ const LOCALE: Record<Lang, string> = { es: 'es_ES', en: 'en_GB', ca: 'ca_ES' }
 
 const META: Record<Lang, { title: string; description: string; open: string; whatYouGet: string; items: string[] }> = {
   es: {
-    title: 'Space Feed · Un feed tranquilo que se acaba',
+    title: 'My Space · Un feed tranquilo que se acaba',
     description: 'Buenas noticias, ciencia e imágenes en un feed diario que se termina; y con tu ciudad, planes para la semana. Sin política, sin salseo, sin anuncios. Gratis, en español, catalán e inglés.',
-    open: 'Abrir Space Feed',
+    open: 'Abrir My Space',
     whatYouGet: 'Qué encontrarás',
     items: ['Buenas noticias, progreso y soluciones', 'Ciencia, imágenes del día y vídeos tranquilos', 'Unos 10, 20 o 30 minutos, y se acaba', 'Con tu ciudad: cine, música y planes para la semana (por ahora, Barcelona)'],
   },
   en: {
-    title: 'Space Feed · A calm feed that ends',
+    title: 'My Space · A calm feed that ends',
     description: 'Good news, science and pictures in a daily feed that ends; and with your city, plans for the week. No politics, no gossip, no ads. Free, in English, Spanish and Catalan.',
-    open: 'Open Space Feed',
+    open: 'Open My Space',
     whatYouGet: 'What you’ll find',
     items: ['Good news, progress and solutions', 'Science, pictures of the day and calm videos', 'About 10, 20 or 30 minutes, then it ends', 'With your city: films, music and plans for the week (Barcelona for now)'],
   },
   ca: {
-    title: 'Space Feed · Un feed tranquil que s’acaba',
+    title: 'My Space · Un feed tranquil que s’acaba',
     description: 'Bones notícies, ciència i imatges en un feed diari que s’acaba; i amb la teva ciutat, plans per a la setmana. Sense política, sense xafarderies, sense anuncis. Gratis, en català, castellà i anglès.',
-    open: 'Obre Space Feed',
+    open: 'Obre My Space',
     whatYouGet: 'Què hi trobaràs',
     items: ['Bones notícies, progrés i solucions', 'Ciència, imatges del dia i vídeos tranquils', 'Uns 10, 20 o 30 minuts, i s’acaba', 'Amb la teva ciutat: cinema, música i plans per a la setmana (de moment, Barcelona)'],
   },
@@ -54,7 +54,7 @@ export function headFor(lang: Lang): string {
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Space Feed',
+    name: 'My Space',
     url,
     description: m.description,
     applicationCategory: 'NewsApplication',
@@ -70,7 +70,7 @@ export function headFor(lang: Lang): string {
     <link rel="canonical" href="${url}" />
     ${alternates}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Space Feed" />
+    <meta property="og:site_name" content="My Space" />
     <meta property="og:title" content="${esc(m.title)}" />
     <meta property="og:description" content="${esc(m.description)}" />
     <meta property="og:url" content="${url}" />
@@ -78,7 +78,7 @@ export function headFor(lang: Lang): string {
     <meta property="og:image" content="${SITE}/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Space Feed: un sol que se pone sobre el mar" />
+    <meta property="og:image:alt" content="My Space: un sol que se pone sobre el mar" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(m.title)}" />
     <meta name="twitter:description" content="${esc(m.description)}" />
@@ -95,7 +95,7 @@ export function bodyFor(lang: Lang): string {
     .join(' · ')
   return `<div id="prerender" class="pre">
       <header class="pre-hero">
-        <p class="pre-brand">Space Feed</p>
+        <p class="pre-brand">My Space</p>
         <h1>${esc(t.why.title)}</h1>
         <p class="pre-intro">${esc(t.why.intro)}</p>
         <p><a class="pre-cta" href="${PATH[lang]}">${esc(m.open)}</a></p>

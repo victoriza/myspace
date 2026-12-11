@@ -93,9 +93,9 @@ test('saved things make the weekend plan; "for two" changes the words', async ({
   await expect(page.locator('.city-empty')).toBeVisible()
 })
 
-test('the week ends with quiet links to more plans outside Space Feed', async ({ page }) => {
+test('the week ends with quiet links to more plans outside My Space', async ({ page }) => {
   await open(page, 11, 'light')
-  const out = page.getByRole('navigation', { name: 'More plans outside Space Feed' })
+  const out = page.getByRole('navigation', { name: 'More plans outside My Space' })
   await expect(out).toBeVisible({ timeout: 20_000 })
   await expect(out.getByRole('link', { name: /Concerts · Songkick/ })).toHaveAttribute('href', /songkick\.com/)
 })

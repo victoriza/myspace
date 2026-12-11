@@ -30,6 +30,6 @@ export const landingUrl = (lang: Lang) => (lang === 'es' ? `${SITE}/` : `${SITE}
 
 /** A new GitHub issue with the message already started (no forms, no server). */
 export function issueUrl(title: string, body: string, lang: Lang, screen: string): string {
-  const footer = `\n\n---\nSpace Feed ${APP_VERSION} · ${lang} · ${screen}`
+  const footer = `\n\n---\nMy Space ${APP_VERSION} · ${lang} · ${screen}`
   return `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body + footer)}`
 }

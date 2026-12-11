@@ -48,7 +48,7 @@ test('Música: Tonight shows 3 and "See N more tonight"; the agendas are three l
   const tonight = page.locator('.live-tonight')
   await expect(tonight).toContainText('Tonight', { timeout: 20_000 })
   expect(await tonight.locator('.city-row').count()).toBeLessThanOrEqual(3)
-  const links = page.getByRole('navigation', { name: 'More listings outside Space Feed' })
+  const links = page.getByRole('navigation', { name: 'More listings outside My Space' })
   await expect(links.getByRole('link')).toHaveCount(3)
   await links.getByRole('button', { name: /See all \d+ listings/ }).click()
   await expect(links.getByRole('link')).toHaveCount(13)

@@ -98,8 +98,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.34.1', '0.34.0'])
-    expect(notesSince('0.34.1')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.34.2', '0.34.1'])
+    expect(notesSince('0.34.2')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -252,13 +252,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Space Feed 0.34.1 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Space Feed 0.34.2 · ca · about')
     expect(landingUrl('es')).toBe('https://myspace.victoriza.com/')
     expect(landingUrl('ca')).toBe('https://myspace.victoriza.com/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.34.1', '0.34.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.34.2', '0.34.1'])
   })
 })
 
@@ -339,5 +339,34 @@ describe('v0.20.2: quiet patches never hide the release card', () => {
     const { loudNotesSince } = await import('./changelog')
     expect(loudNotesSince('0.19.1').map((e) => e.version)).toEqual(['0.34.0', '0.30.0'])
     expect(loudNotesSince('0.20.0').map((e) => e.version)).toEqual(['0.34.0', '0.30.0']) // the quiet 0.20.x patches are skipped
+  })
+})
+
+describe('v0.34.2 — pulling the Feed later in the day keeps the day finite', () => {
+  const s = { ...defaultSettings(), minutesPerDay: 10 as const, enabledSources: Array.from({ length: 20 }, (_, k) => 's' + k) }
+  const morning = Array.from({ length: 12 }, (_, i) => item(i + 10, { words: TWO_MIN, sourceId: 's' + i }))
+  const afternoon = Array.from({ length: 6 }, (_, i) => item(i, { words: TWO_MIN, sourceId: 'n' + i, date: now + (i + 1) * H }))
+
+  it('a full day stays exactly as it was, with nothing added', () => {
+    const day = buildDailyFeed(morning, s, {}, now).items
+    expect(totalMinutes(day)).toBe(10)
+    const again = buildDailyFeed([...morning, ...afternoon], s, {}, now + 6 * H, day).items
+    expect(again.map((i) => i.id)).toEqual(day.map((i) => i.id))
+  })
+
+  it('a short day (sources failed in the morning) is topped up only to the budget, at the end', () => {
+    const day = buildDailyFeed(morning.slice(0, 2), s, {}, now).items
+    expect(totalMinutes(day)).toBe(4)
+    const again = buildDailyFeed([...morning, ...afternoon], s, {}, now + 6 * H, day).items
+    expect(again.slice(0, day.length).map((i) => i.id)).toEqual(day.map((i) => i.id))
+    expect(totalMinutes(again)).toBeLessThanOrEqual(10)
+    expect(again.length).toBeGreaterThan(day.length)
+  })
+
+  it('caps count what the day already has (one source, three items at most)', () => {
+    const one = Array.from({ length: 6 }, (_, i) => item(i, { words: 220, sourceId: 's1' }))
+    const day = buildDailyFeed(one.slice(0, 3), { ...s, minutesPerDay: 30 as const }, {}, now).items
+    const again = buildDailyFeed(one, { ...s, minutesPerDay: 30 as const }, {}, now, day).items
+    expect(again.length).toBe(3)
   })
 })

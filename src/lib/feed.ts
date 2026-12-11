@@ -119,21 +119,40 @@ export function pickDaily(
   budgetMinutes: number,
   getTopic: (i: FeedItem) => Topic | undefined = topicOf,
   isLocal: (i: FeedItem) => boolean = (i) => isLocalSource(i.sourceId),
+  /** v0.34.2: items already in today's feed — they count against the budget and every cap, and stay as they are;
+   *  only new items are returned. */
+  already: FeedItem[] = [],
 ): FeedItem[] {
   const topicCap = Math.max(TOPIC_MIN_MINUTES, Math.round(budgetMinutes * TOPIC_SHARE))
   const perTopic = new Map<Topic, number>()
-  const sorted = [...items].sort((a, b) => b.date - a.date)
+  const inDay = new Set(already.map((i) => i.id))
+  const sorted = [...items].filter((i) => !inDay.has(i.id)).sort((a, b) => b.date - a.date)
   const perSource = new Map<string, number>()
   const picked: FeedItem[] = []
   let used = 0
   let videos = 0
+  let local = 0
+  const channelsUsed = new Set<string>()
+  for (const item of already) {
+    const mins = estimateMinutes(item)
+    used += mins
+    perSource.set(item.sourceId, (perSource.get(item.sourceId) || 0) + 1)
+    const topic = getTopic(item)
+    if (topic) perTopic.set(topic, (perTopic.get(topic) || 0) + mins)
+    if (item.type === 'video') {
+      videos++
+      channelsUsed.add(item.sourceId)
+    }
+    if (isLocal(item)) local++
+  }
+  const pictureCount = () => already.filter((i) => i.type === 'picture').length + picked.filter((i) => i.type === 'picture').length
   // Reserve pictures first (newest, one per source before repeating a source) so newer news can't push them out.
   const maxPictures = budgetMinutes <= 10 ? MAX_PICTURES_SHORT_DAY : MAX_PICTURES_PER_DAY
   const pictures = sorted.filter((i) => i.type === 'picture')
   const firstPerSource = pictures.filter((p, i) => pictures.findIndex((q) => q.sourceId === p.sourceId) === i)
   const reserve = [...firstPerSource, ...pictures.filter((p) => !firstPerSource.includes(p))]
   for (const item of reserve) {
-    if (picked.length >= maxPictures) break
+    if (pictureCount() >= maxPictures) break
     const mins = estimateMinutes(item)
     if (used + mins > budgetMinutes) break
     perSource.set(item.sourceId, (perSource.get(item.sourceId) || 0) + 1)
@@ -142,7 +161,6 @@ export function pickDaily(
   }
   // Then videos (they're days older than the news, so newest-first would never reach them):
   // newest first, one per channel, each must fit; the 2nd only if ≥5 min stay for reading.
-  const channelsUsed = new Set<string>()
   for (const item of sorted) {
     if (videos >= RESERVED_VIDEOS) break
     if (item.type !== 'video' || channelsUsed.has(item.sourceId)) continue
@@ -156,7 +174,6 @@ export function pickDaily(
     used += mins
     videos++
   }
-  let local = 0
   for (const item of sorted) {
     if (picked.includes(item)) continue
     // Pictures only come in through the reserve above (so there are never more than maxPictures).
@@ -228,18 +245,33 @@ export function sourceTopics(settings: Pick<Settings, 'customSources'>): (source
 }
 
 /** The whole pipeline: filter → pick → order. */
-export function buildDailyFeed(all: FeedItem[], settings: Settings, seen: Record<string, number>, now: number, reservedMinutes = 0) {
+/**
+ * Today's feed. With `keep` (v0.34.2, pulling the Feed down later in the day) the day's list stays exactly as it is
+ * and only the part of the time budget it doesn't use yet is filled, added at the end — so once you've read the day,
+ * a refresh brings nothing new until tomorrow.
+ */
+export function buildDailyFeed(all: FeedItem[], settings: Settings, seen: Record<string, number>, now: number, keep?: FeedItem[]) {
   const { kept, hidden } = filterItems(all, settings, seen, now)
   const topicFor = sourceTopics(settings)
   const getTopic = (i: FeedItem) => (i.type === 'video' || i.type === 'picture' ? undefined : topicFor(i.sourceId))
   // Local items have their own cap (LOCAL_PER_DAY).
-  const picked = orderMixed(pickDaily(kept, Math.max(5, settings.minutesPerDay - reservedMinutes), getTopic))
+  const picked = keep
+    ? [...keep, ...afterLast(keep, orderMixed(pickDaily(kept, settings.minutesPerDay, getTopic, undefined, keep)))]
+    : orderMixed(pickDaily(kept, settings.minutesPerDay, getTopic))
   const filtered: HiddenItem[] = hidden
     .filter((h) => h.kind)
     .sort((a, b) => b.item.date - a.item.date)
     .slice(0, MAX_HIDDEN_LISTED)
     .map((h) => ({ item: h.item, kind: h.kind!, word: h.word }))
   return { items: picked, hidden, filtered }
+}
+
+/** New items joining the end of the day: never a video after a video or a picture after a picture at the seam. */
+function afterLast(keep: FeedItem[], extra: FeedItem[]): FeedItem[] {
+  const last = keep[keep.length - 1]
+  if (!last || !extra.length || (last.type !== 'video' && last.type !== 'picture') || extra[0].type !== last.type) return extra
+  const i = extra.findIndex((e) => e.type !== last.type)
+  return i < 0 ? extra : [extra[i], ...extra.slice(0, i), ...extra.slice(i + 1)]
 }
 
 /** "Day" key: the feed day starts at settings.openHour local time. */

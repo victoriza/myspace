@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.34.2',
+    quiet: true,
+    notes: {
+      es: ['Deslizar el Feed hacia abajo ya no trae más noticias cuando has terminado: lo nuevo llega mañana.'],
+      en: ['Pulling the Feed down no longer brings more news once you’ve finished: what’s new comes tomorrow.'],
+      ca: ['Estirar el Feed cap avall ja no porta més notícies quan has acabat: el que és nou arriba demà.'],
+    },
+  },
+  {
     version: '0.34.1',
     quiet: true,
     notes: {

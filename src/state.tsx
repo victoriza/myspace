@@ -47,7 +47,8 @@ interface AppState {
   clearFeedChanged: () => void
   markFeedChanged: () => void
   markSeen: (id: string) => void
-  refresh: (opts?: { force?: boolean }) => Promise<void>
+  /** force: build today again (settings changed). topUp (the Feed's pull): keep today's list, only fill its unused time. */
+  refresh: (opts?: { force?: boolean; topUp?: boolean }) => Promise<void>
   itemById: (id: string) => FeedItem | undefined
   /** Turns a source off and drops its other items from today's feed. Returns an undo function. */
   removeSource: (sourceId: string, keepItemId?: string) => () => void
@@ -147,14 +148,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSeen(next)
   }, [])
 
-  const refresh = useCallback(async (opts: { force?: boolean } = {}) => {
+  const refresh = useCallback(async (opts: { force?: boolean; topUp?: boolean } = {}) => {
     if (running.current) return running.current
     const job = (async () => {
       const s = settingsRef.current
       const now = Date.now()
       const day = dayKey(now, s.openHour)
       const current = loadToday()
-      if (!opts.force && current && current.day === day) {
+      const keep = opts.topUp && current && current.day === day ? current.items : undefined
+      if (!opts.force && !keep && current && current.day === day) {
         setToday(current)
         return
       }
@@ -185,7 +187,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Items already seen *today* stay in today's feed (under "Seen earlier").
       const start = dayStart(now, s.openHour)
       const seenBefore = Object.fromEntries(Object.entries(seenRef.current).filter(([, t]) => t < start))
-      const { items, filtered } = buildDailyFeed(results.flat(), s, seenBefore, now)
+      const { items, filtered } = buildDailyFeed(results.flat(), s, seenBefore, now, keep)
       const next = { day, items, filtered }
       saveToday(next)
       setToday(next)

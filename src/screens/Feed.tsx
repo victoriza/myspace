@@ -136,7 +136,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const tonight = useTonightSky(hasCity && skyReady)
   const skyEvent = tonight?.tonight[0]
   // v0.24: pull the Feed down at the top and the sea rises; let go and it settles while the feed refreshes.
-  const tide = useTidePull(() => refresh({ force: true }), !preparing)
+  const tide = useTidePull(() => refresh({ topUp: true }), !preparing)
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
   useEffect(() => {
     try {

@@ -118,6 +118,13 @@ body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button.active { c
   .sky-home .chip { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 }
 body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
+/* v0.33.1: under a light sky the Feed's tab bar is paper, so it takes day ink even when the phone is in dark mode
+   (the evening theme's light labels were white on paper). */
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav { border-top-color: #e6e3da; }
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav button { color: #5b6275; }
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav button.active { color: #172036; }
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav .day-arc path { stroke: rgba(23, 32, 54, 0.24); }
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav .tab-dot { background: #e0a530; }
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
 

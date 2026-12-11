@@ -14,7 +14,7 @@
   -webkit-overflow-scrolling: touch;
 }
 .pane-away { content-visibility: hidden; pointer-events: none; } /* standard for kept tabs: skipped while away, its rendering kept for a quick return */
-.pane > .page { min-height: 100%; }
+.pane > .page { min-height: 100%; max-width: 520px; margin: 0 auto; } /* the app's column on wide windows (Mac); the pane itself scrolls anywhere in the window */
 .pane-away .strip-bar { visibility: hidden !important; } /* its scroll-driven fade sets visibility */
 /* The page's scroll, named so the slim strip bar (position: fixed, so "nearest" would skip the pane) and the strip's
    clouds follow whichever scroller holds them: the window, a tab pane or the item layer. */

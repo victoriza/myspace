@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.33.1',
+    quiet: true,
+    notes: {
+      es: ['En el ordenador, Space Feed vuelve a su columna centrada.', 'Con el móvil en modo oscuro, la barra de pestañas del Feed se lee bien de día.'],
+      en: ['On a computer, Space Feed sits in its centred column again.', 'With the phone in dark mode, the Feed’s tab bar reads well by day.'],
+      ca: ['A l’ordinador, Space Feed torna a la seva columna centrada.', 'Amb el mòbil en mode fosc, la barra de pestanyes del Feed es llegeix bé de dia.'],
+    },
+  },
+  {
     version: '0.33.0',
     quiet: true,
     notes: {

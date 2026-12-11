@@ -5,13 +5,13 @@ import { mockNetwork, mockWeather, paneScroll, seedReturningUser } from './fixtu
 /** v0.33 — tabs stay alive: Feed, Ciudad and Tú each keep their page, their place and their DOM. */
 const now = Date.UTC(2026, 11, 11, 17, 0)
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
-async function open(page: Page) {
+async function open(page: Page, at = now) {
   await page.setViewportSize({ width: 412, height: 915 })
-  await page.clock.setFixedTime(new Date(now))
-  await mockNetwork(page, now)
-  await mockWeather(page, 'sunny', now)
+  await page.clock.setFixedTime(new Date(at))
+  await mockNetwork(page, at)
+  await mockWeather(page, 'sunny', at)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
-  await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(now).toDateString())
+  await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
   await page.goto('/en/#/feed')
   await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(2000)
@@ -79,4 +79,32 @@ test('switching back to the Feed has no frozen frame (phone-speed CPU)', async (
   const frames = await page.evaluate(() => (window as unknown as { __f: number[] }).__f.slice(1))
   console.log(`TABFRAMES ${frames.slice(0, 14).map(Math.round).join(',')}`)
   expect(Math.max(...frames), `frames: ${frames.map(Math.round).join(',')}`).toBeLessThan(160)
+})
+
+test('v0.33.1: phone in dark mode under a day sky, the Feed tab bar keeps readable labels', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await open(page, Date.UTC(2026, 11, 11, 11, 0)) // midday: a light sky
+  const colors = await nav(page).evaluate((el) => ({
+    bg: getComputedStyle(el).backgroundColor,
+    active: getComputedStyle(el.querySelector('button.active')!).color,
+    other: getComputedStyle(el.querySelector('button:not(.active)')!).color,
+  }))
+  expect(colors.bg).toMatch(/^rgba\(252, 250, 246, 0\.98/)
+  expect(colors.active).toBe('rgb(23, 32, 54)')
+  expect(colors.other).toBe('rgb(91, 98, 117)')
+  // Ciudad's own bar follows the evening theme as before.
+  await nav(page).getByRole('button', { name: 'City' }).click()
+  await expect.poll(() => nav(page).evaluate((el) => getComputedStyle(el.querySelector('button.active')!).color)).toBe('rgb(255, 255, 255)')
+})
+
+test('v0.33.1: on a wide window (Mac) every tab stays in the centred 520 px column', async ({ page }) => {
+  await open(page)
+  await page.setViewportSize({ width: 1200, height: 900 })
+  for (const tab of ['Feed', 'City', 'You']) {
+    await nav(page).getByRole('button', { name: tab }).click()
+    await page.waitForTimeout(400)
+    const box = await page.locator('.pane:not(.pane-away) > .page').boundingBox()
+    expect(box!.width, tab).toBeLessThanOrEqual(520)
+    expect(Math.abs(box!.x - (1200 - box!.width) / 2), tab).toBeLessThan(2)
+  }
 })

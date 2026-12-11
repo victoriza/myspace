@@ -133,7 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     settingsRef.current = next
     saveSettings(next)
     setSettings(next)
-    if ('city' in patch || 'citySky' in patch) {
+    if ('city' in patch || 'citySky' in patch || 'appearance' in patch) {
       applySky(next)
       applyDayPart()
     }

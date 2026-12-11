@@ -157,6 +157,8 @@ export const ca: typeof es = {
     left: 'en queda {{count}} min',
   },
   skySettings: {
+    look: 'Aspecte',
+    looks: { sky: 'Amb el cel', light: 'Clara', dark: 'Fosca' },
     title: 'El teu cel',
     sun: 'El sol que t’acompanya',
     sunHelp: 'L’arc del dia a la barra de baix i el sol que avança mentre llegeixes.',

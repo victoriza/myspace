@@ -26,9 +26,10 @@ export function useNow(everyMs = 60_000): Date {
 
 /** This moment's sky with the city's weather on it (clear without a city, a switch or an answer). */
 export function useSkyScene(horizon: number, now: Date): SkyScene {
-  const { weather } = useApp()
+  const { weather, settings } = useApp()
   const layers = useMemo(() => layersOf(weather), [weather])
-  return useMemo(() => sceneAt(now, horizon, layers), [now, horizon, layers])
+  const dim = settings.appearance === 'dark' // v0.34: Aspecto "Oscura"
+  return useMemo(() => sceneAt(now, horizon, layers, dim), [now, horizon, layers, dim])
 }
 
 const grad = (s: string[]) => `linear-gradient(180deg, ${s[0]} 0%, ${s[1]} 40%, ${s[2]} 80%, ${s[3]} 100%)`

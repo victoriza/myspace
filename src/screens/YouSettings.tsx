@@ -128,6 +128,16 @@ export function YouSky() {
           </section>
         ) : null}
         <section className="card list" aria-label={t('skySettings.title')}>
+          {/* v0.34: Aspecto — with the sky (default), always light, or always the evening theme. */}
+          <div className="city-company-row">
+            <span className="row-title">{t('skySettings.look')}</span>
+            <Segmented
+              label={t('skySettings.look')}
+              value={settings.appearance ?? 'sky'}
+              onChange={(a) => updateSettings({ appearance: a }, { silent: true })}
+              options={(['sky', 'light', 'dark'] as const).map((a) => ({ value: a, label: t(`skySettings.looks.${a}`) }))}
+            />
+          </div>
           <div className="row">
             <span className="row-text">
               <span className="row-title">{t('skySettings.sun')}</span>

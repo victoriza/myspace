@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.34.0',
+    notes: {
+      es: ['Aspecto, en Tú → Tu cielo: con el cielo (claro de día, oscuro de noche), clara u oscura.', 'Oscura apaga un poco el cielo de día para que todo vaya a juego.'],
+      en: ['Look, in You → Your sky: with the sky (light by day, dark at night), light or dark.', 'Dark dims the day sky a little so everything matches.'],
+      ca: ['Aspecte, a Tu → El teu cel: amb el cel (clar de dia, fosc de nit), clara o fosca.', 'Fosca apaga una mica el cel de dia perquè tot vagi a joc.'],
+    },
+  },
+  {
     version: '0.33.1',
     quiet: true,
     notes: {

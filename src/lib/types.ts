@@ -95,6 +95,8 @@ export interface FeedItem {
 
 export type Strictness = 'relaxed' | 'balanced' | 'strict'
 
+export type Appearance = 'sky' | 'light' | 'dark'
+
 export interface Settings {
   lang: Lang
   onboarded: boolean
@@ -127,6 +129,9 @@ export interface Settings {
   cityWeather?: boolean
   /** v0.16.1: the sun that keeps you company — the day's arc over the bottom bar and the sun as reading progress. Default on. */
   sunCompanion?: boolean
+  /** v0.34: Aspecto — 'sky' (default): light by day, the evening theme from sunset to sunrise, whatever the phone's
+   *  dark mode; 'light': light pages all day; 'dark': the evening theme all day (the Feed's day sky dimmed to match). */
+  appearance?: Appearance
   /** With a city: the sky and the evening theme follow its real sunrise and sunset. Default on. */
   citySky?: boolean
   /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */

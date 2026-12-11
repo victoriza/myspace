@@ -152,11 +152,31 @@ export function weatherLook(look: SkyLook, w: WeatherLayers): SkyLook {
   }
 }
 
-export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CLEAR): SkyScene {
+/**
+ * v0.34 — Aspecto "Oscura": the day sky dimmed toward the evening's blue (the hour's colours still show through) and
+ * the night's ground and cards, so the Feed matches the evening theme all day. Text inks are picked against it as usual.
+ */
+export function dimLook(look: SkyLook): SkyLook {
+  const evening = lookAt(SUNSET_H + 0.9)
+  const night = lookAt(23.5)
+  const dayness = Math.min(1, Math.max(0, (luminance(look.sky[1]) - 0.06) / 0.3))
+  const d = (c: string, to: string) => mix(c, to, 0.72 * dayness)
+  return {
+    sky: look.sky.map((c, i) => d(c, evening.sky[i])) as SkyLook['sky'],
+    sea: d(look.sea, evening.sea),
+    wave1: d(look.wave1, evening.wave1),
+    wave2: d(look.wave2, evening.wave2),
+    ground: night.ground,
+    card: night.card,
+  }
+}
+
+export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CLEAR, dim = false): SkyScene {
   // With a city, the clock is stretched so sunrise and sunset fall where the real ones do (see sun.ts).
   const hour = skyHour(date)
-  const clearLook = seasonLook(lookAt(hour), date)
-  const look = weatherLook(clearLook, weather)
+  const seasonal = seasonLook(lookAt(hour), date)
+  const clearLook = dim ? dimLook(seasonal) : seasonal
+  const look = dim ? dimLook(weatherLook(seasonal, weather)) : weatherLook(seasonal, weather)
   const elevation = Math.sin((Math.PI * (hour - SUNRISE)) / (SUNSET_H - SUNRISE)) // 1 at midday, <0 at night
   const up = hour >= SUNRISE - 0.3 && hour <= SUNSET_H + 0.3
   const e = Math.max(0, elevation)
@@ -171,7 +191,7 @@ export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CL
         diffuse: weather.cover > 0.65 || weather.fog > 0.5,
       }
     : null
-  const darkness = Math.min(1, Math.max(0, (0.12 - luminance(clearLook.sky[0])) / 0.1))
+  const darkness = Math.min(1, Math.max(0, (0.12 - luminance(seasonal.sky[0])) / 0.1)) // the real hour's dark, not Oscura's dim
   return {
     look,
     clearLook,
@@ -183,7 +203,7 @@ export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CL
     moon: !up,
     // Clouds hide the stars.
     stars: darkness * (1 - Math.min(1, weather.cover * 1.2)),
-    clouds: Math.max(Math.max(0, 1 - darkness * 1.5) * (luminance(clearLook.sky[1]) < 0.3 ? 0.5 : 0.85), weather.cover),
+    clouds: Math.max(Math.max(0, 1 - darkness * 1.5) * (luminance(seasonal.sky[1]) < 0.3 ? 0.5 : 0.85), weather.cover),
   }
 }
 

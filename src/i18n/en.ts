@@ -157,6 +157,8 @@ export const en: typeof es = {
     left: '{{count}} min left',
   },
   skySettings: {
+    look: 'Look',
+    looks: { sky: 'With the sky', light: 'Light', dark: 'Dark' },
     title: 'Your sky',
     sun: 'The sun that keeps you company',
     sunHelp: 'The day’s arc over the bottom bar, and the sun that moves as you read.',

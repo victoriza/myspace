@@ -155,6 +155,8 @@ export const es = {
     left: 'queda {{count}} min',
   },
   skySettings: {
+    look: 'Aspecto',
+    looks: { sky: 'Con el cielo', light: 'Clara', dark: 'Oscura' },
     title: 'Tu cielo',
     sun: 'El sol que te acompaña',
     sunHelp: 'El arco del día en la barra de abajo y el sol que avanza mientras lees.',

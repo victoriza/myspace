@@ -67,7 +67,9 @@ export async function seedReturningUser(page: Page, version: string, extra: Reco
   await page.addInitScript(([v, more]) => {
     if (localStorage.getItem('sf.e2e.seeded')) return
     localStorage.setItem('sf.e2e.seeded', '1')
-    localStorage.setItem('sf.settings.v1', JSON.stringify({ onboarded: true, lang: 'en', ...(more as object) }))
+    // v0.34: the phone's dark mode no longer turns the app dark; tests that emulate it mean Aspecto "Oscura".
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches ? { appearance: 'dark' } : {}
+    localStorage.setItem('sf.settings.v1', JSON.stringify({ onboarded: true, lang: 'en', ...dark, ...(more as object) }))
     localStorage.setItem('sf.version.v1', JSON.stringify(v))
     localStorage.setItem('sf.install.v1', JSON.stringify({ state: 'done' }))
   }, [version, extra] as const)

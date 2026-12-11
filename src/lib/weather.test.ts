@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { contrast, sceneAt, skyColorAt, skyText, weatherLook, lookAt } from './sky'
+import { contrast, dimLook, sceneAt, skyColorAt, skyText, weatherLook, lookAt } from './sky'
 import { cityById } from './sun'
 import { CLEAR, getWeather, kindOf, layersOf, moonPath, moonPhase, parseWeather, STALE_MS, usable, type Weather } from './weather'
 
@@ -145,5 +145,24 @@ describe('v0.17 — the week’s forecast for Ciudad', () => {
     const { weatherUrl } = await import('./weather')
     expect(weatherUrl(bcn)).toContain('forecast_days=8')
     expect(weatherUrl(bcn)).toContain('precipitation_probability_max')
+  })
+})
+
+describe('v0.34 — Aspecto "Oscura": the dimmed day sky', () => {
+  it('reads as evening all day and text on it meets 4.5:1, in every weather and season', () => {
+    const kinds = [CLEAR, layersOf({ city: 'b', at: 0, code: 3, cloud: 95, temp: 9, wind: 5 }), layersOf({ city: 'b', at: 0, code: 63, cloud: 100, temp: 9, wind: 30 }), layersOf({ city: 'b', at: 0, code: 45, cloud: 60, temp: 9, wind: 0 })]
+    for (const [mo, dd] of [[11, 6], [0, 15], [6, 15]])
+      for (const w of kinds)
+        for (let m = 0; m < 24 * 60; m += 15) {
+          const scene = sceneAt(new Date(2026, mo, dd, Math.floor(m / 60), m % 60), 240, w, true)
+          expect(scene.darkGround).toBe(true)
+          const ink = skyText(scene, 240)
+          expect(contrast(ink.heroInk, skyColorAt(scene.look, 60, 260))).toBeGreaterThanOrEqual(4.5)
+          expect(contrast(ink.heroSub, skyColorAt(scene.look, 100, 260))).toBeGreaterThanOrEqual(4.5)
+        }
+  })
+  it('leaves the night sky as it is, with its stars', () => {
+    expect(dimLook(lookAt(23.5)).sky).toEqual(lookAt(23.5).sky)
+    expect(sceneAt(new Date(2026, 11, 6, 13), 240, CLEAR, true).stars).toBe(0)
   })
 })

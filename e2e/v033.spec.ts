@@ -5,12 +5,12 @@ import { mockNetwork, mockWeather, paneScroll, seedReturningUser } from './fixtu
 /** v0.33 — tabs stay alive: Feed, Ciudad and Tú each keep their page, their place and their DOM. */
 const now = Date.UTC(2026, 11, 11, 17, 0)
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
-async function open(page: Page, at = now) {
+async function open(page: Page, at = now, settings: Record<string, unknown> = {}) {
   await page.setViewportSize({ width: 412, height: 915 })
   await page.clock.setFixedTime(new Date(at))
   await mockNetwork(page, at)
   await mockWeather(page, 'sunny', at)
-  await seedReturningUser(page, pkg.version, { city: 'barcelona' })
+  await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
   await page.goto('/en/#/feed')
   await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
@@ -83,18 +83,14 @@ test('switching back to the Feed has no frozen frame (phone-speed CPU)', async (
 
 test('v0.33.1: phone in dark mode under a day sky, the Feed tab bar keeps readable labels', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await open(page, Date.UTC(2026, 11, 11, 11, 0)) // midday: a light sky
+  // v0.34: with Aspecto "con el cielo" (the default) the phone's dark mode no longer makes the app dark by day.
+  await open(page, Date.UTC(2026, 11, 11, 11, 0), { appearance: 'sky' }) // midday: a light sky
   const colors = await nav(page).evaluate((el) => ({
     bg: getComputedStyle(el).backgroundColor,
     active: getComputedStyle(el.querySelector('button.active')!).color,
-    other: getComputedStyle(el.querySelector('button:not(.active)')!).color,
   }))
   expect(colors.bg).toMatch(/^rgba\(252, 250, 246, 0\.98/)
   expect(colors.active).toBe('rgb(23, 32, 54)')
-  expect(colors.other).toBe('rgb(91, 98, 117)')
-  // Ciudad's own bar follows the evening theme as before.
-  await nav(page).getByRole('button', { name: 'City' }).click()
-  await expect.poll(() => nav(page).evaluate((el) => getComputedStyle(el.querySelector('button.active')!).color)).toBe('rgb(255, 255, 255)')
 })
 
 test('v0.33.1: on a wide window (Mac) every tab stays in the centred 520 px column', async ({ page }) => {

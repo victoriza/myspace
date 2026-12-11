@@ -1,5 +1,6 @@
 import { lookAt, luminance } from './sky'
 import { saveNightWindow, skyHour } from './sun'
+import type { Appearance } from './types'
 
 /** Part of the day, for the greeting, the living logo and the warm palette. */
 export type DayPart = 'morning' | 'afternoon' | 'evening'
@@ -16,10 +17,23 @@ export function isNightAt(date = new Date()): boolean {
   return luminance(lookAt(skyHour(date)).ground) < 0.3
 }
 
-const darkMode = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
+/** v0.34: the Aspecto setting, read where it's saved (index.html reads it the same way before first paint). */
+export function savedAppearance(): Appearance {
+  try {
+    const a = (JSON.parse(localStorage.getItem('sf.settings.v1') ?? '{}') as { appearance?: unknown }).appearance
+    return a === 'light' || a === 'dark' ? a : 'sky'
+  } catch {
+    return 'sky'
+  }
+}
 
-/** The evening theme is on at night, or all day when the phone is in dark mode. */
-export const themeAt = (date = new Date()): 'day' | 'night' => (isNightAt(date) || darkMode() ? 'night' : 'day')
+/** The evening theme: with the sky (sunset → sunrise) by default; Clara never; Oscura always. The phone's dark mode
+ *  no longer decides it (v0.34: it mixed a bright day sky with dark cards). */
+export function themeAt(date = new Date(), appearance: Appearance = savedAppearance()): 'day' | 'night' {
+  if (appearance === 'light') return 'day'
+  if (appearance === 'dark') return 'night'
+  return isNightAt(date) ? 'night' : 'day'
+}
 
 /**
  * v0.16.2 — the browser tab's icon follows the same sky: the sun over the waves by day, a low golden sun at dawn
@@ -64,12 +78,7 @@ export function trackDayPart(): () => void {
   const apply = applyDayPart
   apply()
   const id = setInterval(apply, 60 * 1000)
-  const mq = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null
-  mq?.addEventListener?.('change', apply)
-  return () => {
-    clearInterval(id)
-    mq?.removeEventListener?.('change', apply)
-  }
+  return () => clearInterval(id)
 }
 
 /** Height of the logo's sun (y in a 28×28 box): low at dawn/dusk, highest around 14:00. */

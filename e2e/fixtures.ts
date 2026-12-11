@@ -249,3 +249,11 @@ ${it('fabrica-reyes', 'La fábrica de juguetes de los Reyes abre sus puertas', [
 ${it('drones', 'Espectáculo de drones en Montjuïc', ['Qué hacer'], `El ${enPalabras(now + 2 * 86_400_000)}. Preventa: entradas desde 25 €.`)}
 </channel></rss>`
 }
+
+/** v0.33: Feed, Ciudad and Tú each scroll inside their own tab pane; this is the visible tab's scroll position. */
+export const paneScroll = (page: Page) => page.evaluate(() => document.querySelector('.pane:not(.pane-away)')?.scrollTop ?? window.scrollY)
+/**
+ * v0.33: axe can't see behind a selected Segmented option once the tab pane has scrolled it out of view (its dark
+ * background is a gliding sibling); bring the pane back to the top before checking.
+ */
+export const axeReady = (page: Page) => page.evaluate(() => document.querySelector('.pane:not(.pane-away)')?.scrollTo(0, 0))

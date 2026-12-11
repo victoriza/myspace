@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { firstInVisit } from '../lib/motion'
 import { useTranslation } from 'react-i18next'
 import { SkyStrip } from '../components/Sky'
-import { BottomNav, Icon, Segmented } from '../components/ui'
+import { Icon, Segmented } from '../components/ui'
 import { toast } from '../components/Toast'
 import { APP_VERSION, hasUnreadNotes } from '../lib/changelog'
 import { setupOf, shareUrl } from '../lib/familyshare'
@@ -162,7 +162,6 @@ export function You() {
           {update.available ? <> · <button className="link-btn" onClick={update.apply}>{t('update.apply')}</button></> : null}
         </p>
       </main>
-      <BottomNav active="you" />
     </div>
   )
 }

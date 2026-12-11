@@ -15,7 +15,7 @@
 /* 2 · The sky follows your scroll (scroll-driven, where the browser has it). */
 .strip-bar { display: none; }
 @supports (animation-timeline: scroll()) {
-  .sky-strip .sky-clouds { animation: sf-strip-drift linear both; animation-timeline: scroll(nearest); animation-range: 0px var(--strip-h); }
+  .sky-strip .sky-clouds { animation: sf-strip-drift linear both; animation-timeline: --page; animation-range: 0px var(--strip-h); }
   @keyframes sf-strip-drift { to { transform: translateY(calc(var(--strip-h) * .35)); } }
   .strip-bar {
     display: flex; align-items: center; gap: 8px; position: fixed; left: 0; right: 0; top: 0; z-index: 20; max-width: 520px; margin: 0 auto;
@@ -23,7 +23,7 @@
     background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line); color: var(--ink);
     opacity: 0; visibility: hidden; /* hidden unless the page scrolls (an inactive scroll timeline leaves it hidden) */
-    animation: sf-bar-in linear both; animation-timeline: scroll(nearest); animation-range: calc(var(--strip-h) - 70px) calc(var(--strip-h) - 30px);
+    animation: sf-bar-in linear both; animation-timeline: --page; animation-range: calc(var(--strip-h) - 70px) calc(var(--strip-h) - 30px);
   }
   .strip-bar-back { margin-left: -6px; width: 40px; height: 40px; min-width: 44px; min-height: 44px; color: var(--ink); background: transparent; }
   .strip-bar-title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

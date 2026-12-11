@@ -45,8 +45,10 @@ test('a picture already shown appears at once when you come back to the Feed (no
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
   await page.goto('/en/#/')
   await expect(page.locator('.frame.ok img').first()).toBeVisible({ timeout: 20_000 })
+  await page.locator('.frame.ok img').first().evaluate((el) => el.setAttribute('data-mark', 'shown'))
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Feed' }).click()
-  await expect(page.locator('.frame.ok.instant img').first()).toBeVisible()
+  // v0.33: the Feed stays alive behind the other tabs, so it's the very same picture, already shown.
+  await expect(page.locator('.frame.ok img[data-mark="shown"]').first()).toBeVisible()
 })

@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { firstInVisit, navigateToTitle } from '../lib/motion'
-import { useRestoreScroll } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader, WaitCards } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
-import { BottomNav, Header, Segmented } from '../components/ui'
+import { Header, Segmented } from '../components/ui'
 import { hasCityTab, weekendOf, windowDays } from '../lib/cityweek'
 import { cityById } from '../lib/sun'
 import { go } from '../router'
@@ -44,7 +43,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const [firstOpen] = useState(() => !!data.week && firstInVisit(`city/${v}`))
   const [barSub, setBarSub] = useState<string | null>(null) // v0.28
 
-  useRestoreScroll(!!data.week, `${v}/${arg ?? ''}`) // v0.20: back where you were on this page today
 
   if (!hasCityTab(data.city)) {
     return (
@@ -54,7 +52,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
           <p className="muted">{t('cityTab.noCity')}</p>
           <button className="btn-primary" onClick={() => go('you', 'city')}>{t('cityTab.pickCity')}</button>
         </main>
-        <BottomNav active="city" />
       </div>
     )
   }
@@ -68,14 +65,13 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   })()
 
   // Sub-pages have a back header; the week and the weekend have the tab's own header.
-  if (section?.bare) return <div className="screen with-nav city">{body}<BottomNav active="city" /></div>
+  if (section?.bare) return <div className="screen with-nav city">{body}</div>
   if (section) {
     return (
       <div className="screen with-nav city">
         <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} />
         {section.chipsOnPage ? <Chips view={v} onPage /> : null}
         <main className={`city-main${firstOpen ? ' first-open' : ''}`}>{body}</main>
-        <BottomNav active="city" />
       </div>
     )
   }
@@ -102,7 +98,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
         {data.loading && week ? <MiniLoader /> : null}
         {body}
       </main>
-      <BottomNav active="city" />
     </div>
   )
 }

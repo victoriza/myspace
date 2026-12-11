@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { go, useRoute } from './router'
 import { loadClosedDay, loadToday } from './lib/storage'
 import { dayKey } from './lib/feed'
@@ -15,7 +15,10 @@ import { Loading } from './screens/Loading'
 import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
 import { newVisit, reducedMotion } from './lib/motion'
-import { ScrollRoot } from './lib/scrollRoot'
+import { PaneHidden, ScrollRoot } from './lib/scrollRoot'
+import { lastPage, remember, saveScroll, tabOf, type Tab } from './lib/remember'
+import { Pane } from './components/Pane'
+import { BottomNav } from './components/ui'
 import { You } from './screens/You'
 import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
 import { Join } from './screens/Join'
@@ -62,27 +65,49 @@ export default function App() {
   if (isItem(route) && route.join('/') !== shownItem?.join('/')) setShownItem(route)
   if (!isItem(route) && shownItem && reducedMotion()) setShownItem(null)
   const closing = !isItem(route) && !!shownItem
-  // A new page starts at the top (an item opening or closing over it doesn't move it).
   const baseKey = base.join('/')
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [baseKey])
   const covered = !!shownItem && !closing
   // The layer scrolls on its own; the reader's scroll-linked parts follow it (ScrollRoot).
   const [layer, setLayer] = useState<HTMLDivElement | null>(null)
-  const layerRef = useCallback((el: HTMLDivElement | null) => {
-    setLayer(el)
-    if (el) announceScreen(el)
-  }, [])
-  const baseEl = useRef<HTMLDivElement | null>(null)
-  const baseRef = useCallback((el: HTMLDivElement | null) => {
-    baseEl.current = el
-    if (el) announceScreen(el)
-  }, [])
-  // Closing an item: the page underneath is the screen again (its name, its heading).
+
+  // v0.33 — tabs. Feed, Ciudad and Tú are standard tab panes: each stays alive (mounted the first time you visit
+  // it) and scrolls on its own, so switching tabs shows it exactly as you left it. Each tab remembers its own page;
+  // full pages (Why, Done, Join, first run) replace the tabs while they're open.
+  const tab = settings.onboarded ? tabOf(base) : null
+  const [tabRoutes, setTabRoutes] = useState<Record<Tab, string[]>>(() => ({ feed: [], city: initialPage('city') ?? ['city'], you: ['you'] }))
+  if (tab && tabRoutes[tab].join('/') !== baseKey) setTabRoutes({ ...tabRoutes, [tab]: base })
+  const [visited, setVisited] = useState<ReadonlySet<Tab>>(() => new Set(tab ? [tab] : []))
+  if (tab && !visited.has(tab)) setVisited(new Set(visited).add(tab))
   useEffect(() => {
-    if (closing && baseEl.current) announceScreen(baseEl.current)
-  }, [closing])
+    if (tab) remember(`page.${tab}`, `#/${baseKey}`)
+  }, [tab, baseKey])
+  const paneEls = useRef<Partial<Record<Tab, HTMLDivElement | null>>>({})
+  // A full page (not a tab) scrolls the window and starts at the top.
+  useLayoutEffect(() => {
+    if (!tab) window.scrollTo(0, 0)
+  }, [tab, baseKey])
+  // The tab bar: another tab → that tab as you left it (Tú always on its own page); the tab you're on → its first
+  // page, at the top.
+  const onTab = useCallback(
+    (to: Tab) => {
+      const root = TAB_ROOTS[to]
+      if (to !== tab) return go(...(to === 'you' ? root : tabRoutes[to]))
+      if (baseKey === root.join('/')) {
+        paneEls.current[to]?.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })
+        return
+      }
+      saveScroll(root.join('/'), 0)
+      go(...root)
+    },
+    [tab, tabRoutes, baseKey],
+  )
+  // When the screen changes, its name and heading are announced (the item, else the page underneath).
+  const screenKey = shownItem && !closing ? shownItem.join('/') : `${tab ?? ''}:${baseKey}`
+  useEffect(() => {
+    const el = shownItem && !closing ? layer : tab ? paneEls.current[tab] : document.querySelector<HTMLElement>('.page-full')
+    announceScreen(el ?? null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenKey, layer])
 
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
@@ -136,58 +161,33 @@ export default function App() {
   if (morningHold) return <Morning ready={!splash && !renewing && !(loading && !today)} onContinue={endMorning} />
   if (splash || (loading && !today)) return <Loading />
 
-  const [page, arg] = base
-  const content = (() => {
-  switch (page) {
-    case 'why':
-      return <Why />
-    case 'about':
-      return <About />
-    case 'suggested':
-      return <Suggested />
-    case 'done':
-      return <Done />
-    // v0.29: the home-screen shortcut "El cielo de esta noche" opens the Feed with tonight's sky.
-    case 'sky':
-      return <Feed openSky covered={covered} />
-    case 'you':
-      return arg === 'feed' ? <YouFeed /> : arg === 'city' ? <YouCity /> : arg === 'sky' ? <YouSky /> : <You />
-    // Before v0.17: Personalizar and Más (old links and bookmarks keep working).
-    case 'customize':
-      return <YouFeed />
-    case 'more':
-      return <You />
-    case 'join':
-      return <Join kind={arg} code={route[2]} />
-    case 'filters':
-      return <Filters />
-    case 'sources':
-      return <Sources />
-    case 'add':
-      return <AddSource />
-    case 'city':
-      return <City view={arg} arg={route[2]} />
-    case 'changelog':
-      return <Changelog />
-    case 'rules':
-      return <Rules />
-    default:
-      return settings.onboarded ? <Feed covered={covered} /> : <Why />
-  }
-  })()
-  // Soft page change: opening an item cross-fades with a small slide; other screens just fade.
-  // (No transform on screens with the fixed bottom bar, so it doesn't jump.)
-  // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tabs only cross-fade their content.
-  const sub = (page === 'you' && !!arg) || (page === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(page)
+  // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tab pages only cross-fade their content.
+  const isSub = ([name, arg]: string[]) => (name === 'you' && !!arg) || (name === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(name)
   return (
     <>
-      <div key={`${dayEpoch}:${baseKey || 'feed'}`} ref={baseRef} className={`page${sub ? ' page-sub' : ''}${covered ? ' page-covered' : ''}`} inert={covered} aria-hidden={covered || undefined}>
-        {content}
-      </div>
+      {TABS.filter((t) => visited.has(t)).map((t) => {
+        const r = tabRoutes[t]
+        const active = t === tab
+        return (
+          <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && covered} onElement={(el) => (paneEls.current[t] = el)}>
+            <div key={r.join('/')} className={`page${isSub(r) ? ' page-sub' : ''}`}>
+              <Page routeKey={r.join('/')} feedCovered={t === 'feed' && active && covered} onboarded={settings.onboarded} />
+            </div>
+          </Pane>
+        )
+      })}
+      {!tab ? (
+        <div key={`${dayEpoch}:${baseKey}`} className={`page page-full${isSub(base) ? ' page-sub' : ''}${covered ? ' page-covered' : ''}`} inert={covered} aria-hidden={covered || undefined}>
+          <PaneHidden.Provider value={covered}>
+            <Page routeKey={baseKey} feedCovered={covered} onboarded={settings.onboarded} />
+          </PaneHidden.Provider>
+        </div>
+      ) : null}
+      {tab ? <BottomNav active={tab} onTab={onTab} /> : null}
       {shownItem ? (
         <div
           key={`${dayEpoch}:${shownItem.join('/')}`}
-          ref={layerRef}
+          ref={setLayer}
           className={`item-layer${closing ? ' closing' : ''}`}
           onAnimationEnd={(e) => {
             if (closing && e.target === e.currentTarget) setShownItem(null)
@@ -201,6 +201,52 @@ export default function App() {
   )
 }
 
+/** One page of the app. Memoised: a tab you're not on isn't redrawn when the route changes elsewhere. */
+const Page = memo(function Page({ routeKey, feedCovered, onboarded }: { routeKey: string; feedCovered: boolean; onboarded: boolean }) {
+  const r = routeKey ? routeKey.split('/') : []
+  const [name, arg] = r
+  switch (name) {
+    case 'why':
+      return <Why />
+    case 'about':
+      return <About />
+    case 'suggested':
+      return <Suggested />
+    case 'done':
+      return <Done />
+    // v0.29: the home-screen shortcut "El cielo de esta noche" opens the Feed with tonight's sky.
+    case 'sky':
+      return <Feed openSky covered={feedCovered} />
+    case 'you':
+      return arg === 'feed' ? <YouFeed /> : arg === 'city' ? <YouCity /> : arg === 'sky' ? <YouSky /> : <You />
+    // Before v0.17: Personalizar and Más (old links and bookmarks keep working).
+    case 'customize':
+      return <YouFeed />
+    case 'more':
+      return <You />
+    case 'join':
+      return <Join kind={arg} code={r[2]} />
+    case 'filters':
+      return <Filters />
+    case 'sources':
+      return <Sources />
+    case 'add':
+      return <AddSource />
+    case 'city':
+      return <City view={arg} arg={r[2]} />
+    case 'changelog':
+      return <Changelog />
+    case 'rules':
+      return <Rules />
+    default:
+      return onboarded ? <Feed covered={feedCovered} /> : <Why />
+  }
+})
+
+const TABS: Tab[] = ['feed', 'city', 'you']
+const TAB_ROOTS: Record<Tab, string[]> = { feed: [], city: ['city'], you: ['you'] }
+/** The page a tab was on earlier today (Ciudad: Cine, a film…), as a route. */
+const initialPage = (t: Tab) => lastPage(t)?.replace(/^#\/?/, '').split('/').filter(Boolean) ?? null
 const isItem = (r: string[]) => r[0] === 'article' || r[0] === 'video'
 
 /**
@@ -208,7 +254,7 @@ const isItem = (r: string[]) => r[0] === 'article' || r[0] === 'video'
  * so screen readers say where you are. (Not on the very first screen, to keep the normal start.)
  */
 let firstScreen = true
-function announceScreen(el: HTMLDivElement | null) {
+function announceScreen(el: HTMLElement | null) {
   if (!el) return
   const heading = el.querySelector('h1')
   const name = heading?.textContent?.trim()

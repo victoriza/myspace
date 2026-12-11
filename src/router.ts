@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FeedItem } from './lib/types'
-import { onScreenChange, trackScroll } from './lib/remember'
 
 /** Tiny hash router: '#/article/abc' → ['article', 'abc']. Works offline and with the back button. */
 export function useRoute(): string[] {
   const parse = () => (window.location.hash.replace(/^#\/?/, '') || '').split('/').map(decodeURIComponent).filter(Boolean)
   const [route, setRoute] = useState(parse)
   useEffect(() => {
-    trackScroll()
-    onScreenChange()
-    const on = () => {
-      onScreenChange() // v0.20: remember this tab's page; hold scroll saving until the screen restores its place
-      setRoute(parse())
-      // v0.32: App puts a new page at the top; an item opening or closing over the page leaves the page where it was.
-    }
+    const on = () => setRoute(parse())
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

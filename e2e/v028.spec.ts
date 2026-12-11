@@ -56,7 +56,7 @@ test('v0.28: the slim bar names the cinema you are in; saving fills the time', a
   // Bring Glòries' card just under the bar (the page may be short: then scroll as far as it goes).
   await page.evaluate(() => {
     const el = [...document.querySelectorAll<HTMLElement>('.city-cinema')].find((e) => e.dataset.name?.includes('Glòries'))!
-    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90)
+    el.closest('.pane')!.scrollBy(0, el.getBoundingClientRect().top - 90)
   })
   await expect(page.locator('.strip-bar-sub')).toHaveText(/Glòries/)
 })

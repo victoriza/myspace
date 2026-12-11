@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, mockWeather, seedReturningUser } from './fixtures'
+import { mockNetwork, mockWeather, paneScroll, seedReturningUser } from './fixtures'
 
 /** v0.32 — master/detail: an item opens as a layer over the Feed; closing it shows the Feed exactly as it was. */
 const now = Date.UTC(2026, 11, 11, 21, 0)
@@ -23,21 +23,21 @@ test('an item opens over the Feed and closes back to the same Feed, same place; 
   await card.scrollIntoViewIfNeeded()
   await page.mouse.wheel(0, 300)
   await page.waitForTimeout(600)
-  const y = await page.evaluate(() => scrollY)
+  const y = await paneScroll(page)
   expect(y).toBeGreaterThan(200)
   // Mark the Feed's DOM: if it were rebuilt, the mark would be gone.
   await page.evaluate(() => document.querySelector('.feed-main')!.setAttribute('data-mark', 'kept'))
   await card.click()
   await expect(page.locator('.item-layer .reader')).toBeVisible()
-  const at = await page.evaluate(() => scrollY) // where the Feed rests under the item
-  await expect(page.locator('.page.page-covered')).toHaveAttribute('aria-hidden', 'true')
+  const at = await paneScroll(page) // where the Feed rests under the item
+  await expect(page.locator('.pane.pane-covered')).toHaveAttribute('aria-hidden', 'true')
   // The reader scrolls inside its layer; the Feed underneath doesn't move.
   await page.locator('.item-layer').evaluate((el) => el.scrollBy(0, 400))
-  expect(await page.evaluate(() => scrollY)).toBe(at)
+  expect(await paneScroll(page)).toBe(at)
   await page.goBack()
   await expect(page.locator('.item-layer')).toHaveCount(0, { timeout: 2000 })
   await expect(page.locator('.feed-main[data-mark="kept"]')).toHaveCount(1)
-  expect(await page.evaluate(() => scrollY)).toBe(at)
+  expect(await paneScroll(page)).toBe(at)
   await expect(page.locator(`.stack > [data-item="${id}"]`)).toHaveCount(0, { timeout: 6000 }) // folded into "seen"
 })
 

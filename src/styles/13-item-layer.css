@@ -12,7 +12,9 @@
 /* Keep the paragraph being read clear of the top bar and the player. */
 .item-layer .reader-content > * { scroll-margin-top: 90px; }
 /* The page underneath rests: its sky holds still while it's covered. */
-.page-covered :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow) { animation-play-state: paused; }
+.page-covered :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow),
+.pane-covered :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow),
+.pane-away :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .item-layer, .item-layer.closing { animation: none; }
 }

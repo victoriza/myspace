@@ -2,10 +2,10 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { Glide } from '../components/Glide'
 import { firstInVisit, reducedMotion } from '../lib/motion'
-import { useDayState, useRestoreScroll } from '../lib/remember'
+import { useDayState } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { BottomNav, Icon, TypeTag } from '../components/ui'
+import { Icon, TypeTag } from '../components/ui'
 import { Picture, SourceIcon, sourceSite, useOnline, videoLength } from '../components/bits'
 import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
@@ -17,6 +17,7 @@ import { TonightSheet, useTonightSky } from '../components/SkySheet'
 import type { SkyEvent } from '../lib/skyevents'
 import { festaAt, festaDay } from '../lib/festes'
 import { useTidePull } from '../lib/tide'
+import { scroller, useScrollRoot } from '../lib/scrollRoot'
 import { skyColorAt, skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
 import { estimateMinutes, totalMinutes } from '../lib/feed'
@@ -27,13 +28,12 @@ import { go } from '../router'
 import { itemLang, sourceMeta } from '../lib/sources'
 import { useApp } from '../state'
 import { claimMoment, momentTakenBy } from '../lib/moments'
-import { markOpened, navigateWithTransition, takeJustOpened } from '../lib/motion'
 
 /** v0.27.2: how long the card you just read stays in place, and how long it takes to fold away. */
 const FOLD_AFTER_MS = 2600
 const FOLD_MS = 900
 
-/** `covered` (v0.32): an item is open in a layer on top; the Feed waits underneath, as it is. */
+/** `covered` (v0.32): an item opened from the Feed is open in a layer on top; the Feed waits underneath, as it is. */
 export const Feed = memo(function Feed({ openSky = false, covered = false }: { openSky?: boolean; covered?: boolean } = {}) {
   const { t, i18n } = useTranslation()
   const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather, refresh } = useApp()
@@ -59,17 +59,20 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   // so cards don't jump around while you come back from reading (only opening an item marks it seen).
   // v0.18: the card you just read stays in place as you come back and softens;
   // v0.27.2: after a moment it folds gently into "already seen" (at once with reduce motion).
-  const [justRead, setJustRead] = useState(() => {
-    const id = takeJustOpened()
-    return id && !reducedMotion() ? id : null
-  })
+  const [justRead, setJustRead] = useState<string | null>(null)
+  // v0.33: the Feed stays alive under the item you open, so it simply remembers which one it was.
+  const opened = useRef<string | null>(null)
+  const onOpen = useCallback((id: string) => {
+    opened.current = id
+  }, [])
   // v0.32: cards opened during this visit move to "ya vistos" once you're back and they've folded.
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
   const fold = useCallback((id: string) => setFolded((s) => new Set(s).add(id)), [])
   // Back from an item opened from here: that card is the one just read (with reduce motion it goes straight down).
   useEffect(() => {
     if (covered) return
-    const id = takeJustOpened()
+    const id = opened.current
+    opened.current = null
     if (!id) return
     if (reducedMotion()) fold(id)
     else setJustRead(id)
@@ -102,7 +105,6 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const [arriveDay] = useState(() => !!today?.day && firstInVisit('feed'))
 
   const arrive = arriveDay || revealed
-  useRestoreScroll(!!today && !preparing, 'feed')
   const items = useMemo(() => today?.items ?? [], [today])
   const presentTypes = useMemo(() => [...new Set(items.map((i) => i.type))], [items])
   const inFilter = items.filter((i) => filter === 'all' || i.type === filter)
@@ -200,7 +202,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
             <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · <span key={newCount} className="count-roll">{t('feed.newCount', { count: newCount })}</span>
           </span>
           {/* v0.31.1: listening is a small headphones button at the end of the status line, not a row of its own. */}
-          {fresh.length && !preparing ? <FeedListen items={fresh} appLang={i18n.language as 'es'} compact paused={covered} /> : null}
+          {fresh.length && !preparing ? <FeedListen items={fresh} appLang={i18n.language as 'es'} compact /> : null}
         </div>
       ) : null}
 
@@ -211,7 +213,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
         {fresh.map((item, i) => (
-          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} />
+          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} onOpen={onOpen} />
         ))}
         {old.length ? (
           <>
@@ -224,7 +226,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
             {/* v0.28.6: already seen = a light list (title, source, small picture), not full cards: opening it no
                 longer drops every big picture of the day onto the page at once. */}
             <ul id="seen-earlier" className="card seen-list" hidden={!showOld}>
-              {showOld ? old.map((item) => <SeenRow key={item.id} item={item} />) : null}
+              {showOld ? old.map((item) => <SeenRow key={item.id} item={item} onOpen={onOpen} />) : null}
             </ul>
           </>
         ) : null}
@@ -254,7 +256,6 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
         ) : null}
       </div>
       </main>
-      <BottomNav active="feed" />
     </div>
   )
 })
@@ -282,6 +283,7 @@ function useHorizon(layoutKey: string) {
   const heroRef = useRef<HTMLElement | null>(null)
   const chipsRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const scrollRoot = useScrollRoot()
   const [horizon, setHorizon] = useState(200)
   const [chipsH, setChipsH] = useState(52)
   const [stuck, setStuck] = useState(false)
@@ -292,7 +294,7 @@ function useHorizon(layoutKey: string) {
       if (!hero) return
       const chips = chipsRef.current
       const box = (chips ?? hero).getBoundingClientRect()
-      const bottom = box.bottom + window.scrollY
+      const bottom = box.bottom + scroller(scrollRoot).el.scrollTop
       setHorizon(Math.round(bottom + 4))
       if (chips) setChipsH(chips.offsetHeight)
     }
@@ -302,7 +304,7 @@ function useHorizon(layoutKey: string) {
     if (heroRef.current) ro.observe(heroRef.current)
     if (chipsRef.current) ro.observe(chipsRef.current)
     return () => ro.disconnect()
-  }, [layoutKey])
+  }, [layoutKey, scrollRoot])
 
   useEffect(() => {
     const el = sentinelRef.current
@@ -337,11 +339,11 @@ function InstallCard({ day }: { day?: string }) {
 /** A card in the feed. Only opening it marks it as seen (scrolling past doesn't). */
 /** v0.28.6 — one line of the "already seen" list: small picture (if any), title, source · when. Opens like a card. */
 // v0.32: memoised, so the Feed re-rendering (an item opening or closing over it) doesn't redraw every card.
-const SeenRow = memo(function SeenRow({ item }: { item: FeedItem }) {
+const SeenRow = memo(function SeenRow({ item, onOpen }: { item: FeedItem; onOpen: (id: string) => void }) {
   const { i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'
   const open = () => {
-    markOpened(item.id)
+    onOpen(item.id)
     go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
   }
   return (
@@ -363,15 +365,13 @@ const SeenRow = memo(function SeenRow({ item }: { item: FeedItem }) {
   )
 })
 
-const Card = memo(function Card({ item, isSeen, arriveIndex, seenBefore, justRead }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean }) {
+const Card = memo(function Card({ item, isSeen, arriveIndex, seenBefore, justRead, onOpen }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean; onOpen: (id: string) => void }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'
-  const open = (e: React.MouseEvent<HTMLElement>) => {
-    markOpened(item.id)
-    const video = item.type === 'video' && !!item.videoId
-    // v0.18: the picture (or the title) grows into the reader where the browser can do it.
-    const hero = video ? null : e.currentTarget.querySelector<HTMLElement>(item.type === 'picture' ? '.frame' : '.title')
-    navigateWithTransition(() => go(video ? 'video' : 'article', item.id), hero)
+  // v0.33: the item opens as a layer that slides in over the Feed (one animation, no page snapshot).
+  const open = () => {
+    onOpen(item.id)
+    go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
   }
   const angle = sourceMeta(item.sourceId)?.angle
   const textLang = itemLang(item.sourceId, lang)

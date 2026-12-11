@@ -5,7 +5,7 @@ import { mockNetwork, mockWeather, seedReturningUser } from './fixtures'
 
 /**
  * v0.18 — polish and small motion: the chip glides, the tide rises, the card you read softens in place,
- * the sun dot travels between tabs, segments glide, saving lets out a small sun, a toast for copied links,
+ * the sun dot glides between tabs, segments glide, saving lets out a small sun, a toast for copied links,
  * and none of it moves with "reduce motion".
  */
 const at = (h: number, m = 0) => Date.UTC(2026, 11, 6, h - 1, m)
@@ -47,13 +47,12 @@ test('Feed: the chip glides, the tide rises, and the card you read stays and sof
   await expect(page.locator('.seen-toggle')).toBeVisible()
 })
 
-test('Tabs: one sun dot under the active tab; it travels from the tab you came from', async ({ page }) => {
+test('Tabs: one sun dot under the active tab; it glides to the tab you pick', async ({ page }) => {
   await open(page)
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.tab-dot')).toHaveCount(1)
-  await expect(page.locator('.tab-dot')).not.toHaveClass(/travel/)
   await nav(page).getByRole('button', { name: 'You' }).click()
-  await expect(page.locator('.tab-dot')).toHaveClass(/travel/)
+  expect(await page.locator('.tab-dot').evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('left')
   const left = await page.locator('.tab-dot').evaluate((el) => (el as HTMLElement).style.left)
   expect(left).toMatch(/^83\.33/) // the third of three tabs
 })

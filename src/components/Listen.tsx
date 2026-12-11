@@ -1,5 +1,5 @@
+import { usePaneHidden } from '../lib/scrollRoot'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { firstSentence } from '../lib/parse'
 import { loadRate, loadVoices, pickVoice, RATES, Speaker, speechSupported, type Segment, type SpeakerState } from '../lib/speech'
@@ -131,7 +131,7 @@ export function Listen({ contentRef, titleRef, lang, words }: { contentRef: RefO
   return (
     <>
       <span className="listen-pill-space" aria-hidden="true" />
-      {createPortal(
+      {/* v0.33: lives in the item's layer (no portal); the layer has no transform once it has slid in. */}
       <section className="listen-player" aria-label={t('listen.player')} style={{ bottom }}>
         <div className="listen-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
         <div className="listen-top">
@@ -154,9 +154,7 @@ export function Listen({ contentRef, titleRef, lang, words }: { contentRef: RefO
         ) : (
           <p className="listen-hint">{t('listen.screenOn')}</p>
         )}
-      </section>,
-      document.body,
-      )}
+      </section>
     </>
   )
 }
@@ -169,7 +167,9 @@ const sentenceOf = (s: string) => (endsWithStop(s) ? s.trim() : `${s.trim()}.`)
  * Per item: what it is and who wrote it (in your language), then the title and one line (in the item's language).
  * Videos are announced, not played. v0.20: hearing a headline doesn't mark it seen — only opening an item does.
  */
-export function FeedListen({ items, appLang, onHeard, compact, paused }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void; compact?: boolean; paused?: boolean }) {
+export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void; compact?: boolean }) {
+  // v0.33: the headlines stop when the Feed isn't what you see (another tab, or an item open over it).
+  const paused = usePaneHidden()
   const { t } = useTranslation()
   const [speaker, setSpeaker] = useState<Speaker | null>(null)
   const [state, setState] = useState<SpeakerState | null>(null)
@@ -214,7 +214,8 @@ export function FeedListen({ items, appLang, onHeard, compact, paused }: { items
     const r = el.getBoundingClientRect()
     if (state?.status === 'playing' && (r.top < 70 || r.bottom > window.innerHeight - bottom - 150)) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: window.scrollY + r.top - 120, behavior: reduce ? 'auto' : 'smooth' })
+      // v0.33: the Feed scrolls inside its tab.
+      ;(el.closest<HTMLElement>('.pane') ?? window).scrollBy({ top: r.top - 120, behavior: reduce ? 'auto' : 'smooth' })
     }
   }, [current, state?.status, bottom, t])
   useEffect(() => () => document.querySelectorAll('.card.is-listening').forEach((el) => el.classList.remove('is-listening')), [])
@@ -293,7 +294,7 @@ export function FeedListen({ items, appLang, onHeard, compact, paused }: { items
   const rateText = `${speaker.rate.toLocaleString(appLang)}×`
   const nextRate = RATES[(RATES.indexOf(speaker.rate) + 1) % RATES.length]
 
-  return createPortal(
+  return (
     <section className="listen-player feed-player" aria-label={t('listen.feedPlayer')} style={{ bottom }}>
       <div className="listen-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
       <div className="listen-top">
@@ -309,7 +310,6 @@ export function FeedListen({ items, appLang, onHeard, compact, paused }: { items
         <button className="listen-icon" aria-label={t('listen.stop')} onClick={close}>{I.close}</button>
       </div>
       {state.error ? <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')} <small>{state.error}</small></p> : null}
-    </section>,
-    document.body,
+    </section>
   )
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { mockNetwork, paneScroll, seedReturningUser } from './fixtures'
 
 /**
  * v0.20 — each tab keeps its chips, page and scroll for the day; tapping the tab you're on starts it over;
@@ -26,7 +26,7 @@ test('City keeps its page, chips and scroll when you come back from the Feed; ta
   await page.getByRole('button', { name: 'Free', exact: true }).click()
   await page.mouse.wheel(0, 400)
   await page.waitForTimeout(400)
-  const y = await page.evaluate(() => window.scrollY)
+  const y = await paneScroll(page)
   expect(y).toBeGreaterThan(20) // v0.23.1: Música is shorter now
   await nav(page).getByRole('button', { name: 'Feed' }).click()
   await expect(page.locator('.card').first()).toBeVisible()
@@ -34,11 +34,11 @@ test('City keeps its page, chips and scroll when you come back from the Feed; ta
   await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Jazz and blues' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('button', { name: 'Free', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y - 40)
+  await expect.poll(() => paneScroll(page)).toBeGreaterThan(y - 40)
   // Tapping City while on City: its first page, at the top.
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page).toHaveURL(/#\/city$/)
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5)
+  await expect.poll(() => paneScroll(page)).toBeLessThan(5)
 })
 
 test('the Feed keeps its chip and the cinema keeps its day', async ({ page }) => {

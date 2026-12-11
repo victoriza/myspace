@@ -41,7 +41,7 @@ for (const scheme of SCHEMES) {
       await page.waitForTimeout(800)
 
       const problems: string[] = []
-      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.evaluate(() => (document.querySelector('.pane:not(.pane-away)') ?? window).scrollTo(0, 0))
       for (const sel of ON_SKY) {
         const loc = page.locator(sel).first()
         if (!(await loc.count()) || !(await loc.isVisible())) continue

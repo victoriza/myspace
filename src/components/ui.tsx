@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { tabTarget, type Tab } from '../lib/remember'
+import type { Tab } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import { back } from '../router'
 import { hasCityTab } from '../lib/cityweek'
 import { useApp } from '../state'
 import { SkyStrip, useNow } from './Sky'
 import { SKY_SUNRISE, SKY_SUNSET, skyHour } from '../lib/sun'
-import { tabFrom } from '../lib/motion'
 import type { ContentType, Lang } from '../lib/types'
 
 export const Icon = {
@@ -57,30 +56,27 @@ export function Header({ title, onBack = backUp, right, barSub }: { title: strin
 }
 
 /** v0.17: three tabs — Feed (news) · Ciudad (plans, with a city that has it) · Tú (settings and the app). */
-export function BottomNav({ active }: { active: 'feed' | 'city' | 'you' }) {
+/**
+ * The tab bar (v0.33: one for the whole app, under the tab panes). A small sun dot sits under the active tab and
+ * glides to the next one (a CSS transition). `onTab` decides where a tap goes (App: the tab as you left it, or its
+ * first page when it's the tab you're on).
+ */
+export function BottomNav({ active, onTab }: { active: Tab; onTab: (tab: Tab) => void }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const tabs = [
-    { id: 'feed', icon: Icon.feed, path: [] as string[] },
-    ...(hasCityTab(settings.city) && settings.cityTab !== false ? [{ id: 'city', icon: Icon.city, path: ['city'] }] : []),
-    { id: 'you', icon: Icon.you, path: ['you'] },
+  const tabs: { id: Tab; icon: ReactNode }[] = [
+    { id: 'feed', icon: Icon.feed },
+    ...(hasCityTab(settings.city) && settings.cityTab !== false ? [{ id: 'city' as Tab, icon: Icon.city }] : []),
+    { id: 'you', icon: Icon.you },
   ]
-  // v0.18: a small sun dot under the active tab; it travels from the tab you came from (once).
   const index = Math.max(0, tabs.findIndex((tab) => tab.id === active))
-  const [from] = useState(() => tabFrom(index))
   const at = (i: number) => `${((i + 0.5) / tabs.length) * 100}%`
   return (
-    <nav className={`bottom-nav${tabs.length > 2 ? ' three' : ''}`} aria-label="Main">
+    <nav className={`bottom-nav${tabs.length > 2 ? ' three' : ''}${active === 'feed' ? ' on-feed' : ''}`} aria-label="Main">
       {settings.sunCompanion !== false ? <DayArc /> : null}
-      <span className={`tab-dot${from !== null && from < tabs.length ? ' travel' : ''}`} aria-hidden="true" style={{ left: at(index), ['--from' as string]: at(from ?? index) }} />
+      <span className="tab-dot" aria-hidden="true" style={{ left: at(index) }} />
       {tabs.map((tab) => (
-        <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => {
-          // v0.20: another tab → where you left it today; the tab you're on → its first page, at the top.
-          const root = '#/' + tab.path.join('/')
-          const target = tabTarget(tab.id as Tab, tab.id === active, root)
-          if ((window.location.hash || '#/') === target) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-          else window.location.hash = target.slice(1)
-        }}>
+        <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => onTab(tab.id)}>
           {tab.icon}
           {t(`nav.${tab.id}`)}
         </button>

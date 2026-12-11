@@ -1,3 +1,4 @@
+import { scroller, useScrollRoot } from '../../lib/scrollRoot'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useDayState } from '../../lib/remember'
 import { useTranslation } from 'react-i18next'
@@ -121,6 +122,7 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
   const lights = useLightsDown()
   // v0.28: the slim bar says which cinema you're scrolling through.
   const stack = useRef<HTMLDivElement | null>(null)
+  const scrollRoot = useScrollRoot()
   useEffect(() => {
     if (!onBarSub) return
     let frame = 0
@@ -133,9 +135,10 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
     update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); onBarSub(null) }
-  }, [onBarSub, shown])
+    const { target } = scroller(scrollRoot) // v0.33: Ciudad scrolls inside its tab
+    target.addEventListener('scroll', onScroll, { passive: true })
+    return () => { target.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); onBarSub(null) }
+  }, [onBarSub, shown, scrollRoot])
   const cinemas = CINEMAS[data.city!] ?? []
   const cycles = useMemo(() => {
     const m = new Map<string, { name: string; first: string; last: string; film: Film }>()

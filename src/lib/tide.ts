@@ -1,3 +1,4 @@
+import { scroller, useScrollRoot } from './scrollRoot'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 /**
@@ -12,6 +13,7 @@ const THRESHOLD = 72
 const MAX = 120
 
 export function useTidePull(onRefresh: () => Promise<void> | void, enabled = true) {
+  const scrollRoot = useScrollRoot()
   const [pull, setPull] = useState(0)
   const [state, setState] = useState<'idle' | 'pulling' | 'settling'>('idle')
   const start = useRef<{ y: number; x: number } | null>(null)
@@ -25,8 +27,10 @@ export function useTidePull(onRefresh: () => Promise<void> | void, enabled = tru
     if (!enabled) return
     const root = document.documentElement
     root.classList.add('tide-page')
+    // v0.33: the Feed scrolls inside its tab.
+    const top = () => scroller(scrollRoot).el.scrollTop
     const down = (e: TouchEvent) => {
-      if (window.scrollY > 0 || e.touches.length !== 1) return
+      if (top() > 0 || e.touches.length !== 1) return
       // Not from inside a dialog or a horizontally scrolling row.
       if ((e.target as HTMLElement)?.closest?.('dialog, .chips, .live-filters')) return
       start.current = { y: e.touches[0].clientY, x: e.touches[0].clientX }
@@ -35,7 +39,7 @@ export function useTidePull(onRefresh: () => Promise<void> | void, enabled = tru
       if (!start.current) return
       const dy = e.touches[0].clientY - start.current.y
       const dx = Math.abs(e.touches[0].clientX - start.current.x)
-      if (dy <= 0 || dx > dy || window.scrollY > 0) {
+      if (dy <= 0 || dx > dy || top() > 0) {
         if (pullRef.current) {
           pullRef.current = 0
           setPull(0)
@@ -73,7 +77,7 @@ export function useTidePull(onRefresh: () => Promise<void> | void, enabled = tru
       window.removeEventListener('touchend', up)
       window.removeEventListener('touchcancel', up)
     }
-  }, [enabled])
+  }, [enabled, scrollRoot])
 
   const ready = pull >= THRESHOLD
   return {

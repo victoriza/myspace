@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.33.0',
+    quiet: true,
+    notes: {
+      es: ['Feed, Ciudad y Tú se quedan como los dejaste: cambiar de pestaña ya no los vuelve a montar.', 'Un artículo se abre con un solo gesto suave.'],
+      en: ['Feed, City and You stay as you left them: switching tabs no longer rebuilds them.', 'An article opens with one soft movement.'],
+      ca: ['Feed, Ciutat i Tu es queden com els vas deixar: canviar de pestanya ja no els torna a muntar.', "Un article s'obre amb un sol gest suau."],
+    },
+  },
+  {
     version: '0.32.0',
     quiet: true,
     notes: {

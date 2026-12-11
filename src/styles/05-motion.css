@@ -6,11 +6,10 @@
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* Screens: the sky stays still, only what's on it changes. Sub-pages come in 12 px from the right. */
-.page:not(.page-slide) { animation: none; }
-.page:not(.page-slide) > :not(.screen),
-.page:not(.page-slide) > .screen > :not(.sky-strip):not(.sky-backdrop):not(.bottom-nav),
-.page:not(.page-slide) .sky-strip-content { animation: sf-fadein var(--t-ui) var(--ease-soft) both; }
-.page.page-sub > .screen > :not(.sky-strip):not(.sky-backdrop):not(.bottom-nav),
+.page > :not(.screen),
+.page > .screen > :not(.sky-strip):not(.sky-backdrop),
+.page .sky-strip-content { animation: sf-fadein var(--t-ui) var(--ease-soft) both; }
+.page.page-sub > .screen > :not(.sky-strip):not(.sky-backdrop),
 .page.page-sub .sky-strip-content { animation: sf-subin var(--t-ui) var(--ease-soft) both; }
 @keyframes sf-subin { from { opacity: 0; transform: translateX(12px) } to { opacity: 1; transform: none } }
 
@@ -41,16 +40,12 @@ button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-
 @keyframes sf-soften { from { color: var(--ink); } }
 @keyframes sf-dim { from { opacity: 1; } }
 
-/* Tabs · a sun dot under the active tab; it travels from the tab you came from. */
+/* Tabs · a sun dot under the active tab; it glides to the tab you pick (v0.33: one tab bar, a plain transition). */
 .bottom-nav { position: fixed; }
-.tab-dot { position: absolute; bottom: calc(6px + var(--safe-bottom)); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--sun); pointer-events: none; }
-.tab-dot.travel { animation: sf-dot var(--t-ui) var(--ease-soft) both; }
-@keyframes sf-dot { from { left: var(--from); } }
-.sky-home.sky-dark .tab-dot, :root[data-theme='night'] .tab-dot { background: #f4c860; }
+.tab-dot { position: absolute; bottom: calc(6px + var(--safe-bottom)); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--sun); pointer-events: none; transition: left var(--t-ui) var(--ease-soft); }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .tab-dot, :root[data-theme='night'] .tab-dot { background: #f4c860; }
 
 /* Reader · the picture or title grows from the card (View Transitions); drop cap; balanced type; the end sun sets. */
-.vt-hero { view-transition-name: sf-hero; }
-::view-transition-group(sf-hero) { animation-duration: var(--t-ui); animation-timing-function: var(--ease-soft); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; }
 .reader-title, .title, .city-pick-title, h1, h2 { text-wrap: balance; }
 .reader-content p, .card .summary { text-wrap: pretty; }
@@ -104,7 +99,7 @@ button.card:active, a.card:active { transform: translateY(1px) scale(.985); box-
 :root[data-theme='night'] .card:not(.is-seen), :root[data-theme='night'] .city-day { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 6px 16px -8px rgba(0, 0, 0, .55); }
 
 @media (prefers-reduced-motion: reduce) {
-  .page *, .greeting-rise, .chip-glide, .tide > span, .count-roll, .card, .tab-dot, .next-bar, .save-rays, .city-day, .seg-glide, .switch span, .toast, .reader-end .end-sun { animation: none !important; transition: none !important; }
+  .page *, .bottom-nav *, .greeting-rise, .chip-glide, .tide > span, .count-roll, .card, .tab-dot, .next-bar, .save-rays, .city-day, .seg-glide, .switch span, .toast, .reader-end .end-sun { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 /* The seen mark matches the reading time next to it. */

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { axeReady, mockNetwork, seedReturningUser } from './fixtures'
 
 /** v0.22 — a few plans, calmly: today 3, tomorrow 2, other days one line; Tonight 3; agendas folded to 3. */
 const at = (h: number) => Date.UTC(2026, 11, 6, h - 1, 0)
@@ -16,6 +16,7 @@ async function open(page: Page, h: number, path: string, scheme: 'light' | 'dark
 }
 async function axe(page: Page) {
   await page.waitForTimeout(800)
+  await axeReady(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

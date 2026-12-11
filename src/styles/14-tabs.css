@@ -1,0 +1,21 @@
+/* v0.33 — tabs. Feed, Ciudad and Tú stay alive, each scrolling on its own; the one you're not on is hidden
+   (it keeps its place). One tab bar for all of them. */
+.pane {
+  /* absolute, not fixed: no stacking context of its own, so the Feed's own layers (Preparing, the headlines
+     player) still sit over the tab bar as before. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100dvh;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior-y: contain; /* the Feed's own tide refreshes; no browser pull-to-reload */
+  -webkit-overflow-scrolling: touch;
+}
+.pane-away { content-visibility: hidden; pointer-events: none; } /* standard for kept tabs: skipped while away, its rendering kept for a quick return */
+.pane > .page { min-height: 100%; }
+.pane-away .strip-bar { visibility: hidden !important; } /* its scroll-driven fade sets visibility */
+/* The page's scroll, named so the slim strip bar (position: fixed, so "nearest" would skip the pane) and the strip's
+   clouds follow whichever scroller holds them: the window, a tab pane or the item layer. */
+html, .pane, .item-layer { scroll-timeline: --page block; }

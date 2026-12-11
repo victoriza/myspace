@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, revealRow, seedReturningUser } from './fixtures'
+import { axeReady, mockNetwork, revealRow, seedReturningUser } from './fixtures'
 
 /** v0.23 — more cosy: settle-in, the strip's slim bar, unfolding days, sky moments, warmer feel, calm waiting. */
 const at = (h: number, m = 0) => Date.UTC(2026, 11, 6, h - 1, m)
@@ -16,6 +16,7 @@ async function open(page: Page, h: number, path: string, opts: { scheme?: 'light
 }
 async function axe(page: Page) {
   await page.waitForTimeout(900)
+  await axeReady(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }
@@ -23,10 +24,12 @@ async function axe(page: Page) {
 test('Tú settles in on its first open of a visit, not the second', async ({ page }) => {
   await open(page, 11, '/en/#/you')
   await expect(page.locator('main.stack.settle')).toHaveCount(1, { timeout: 20_000 })
+  await page.locator('main.stack.settle').evaluate((el) => el.setAttribute('data-mark', 'first'))
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Feed' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
-  await expect(page.locator('main.stack.settle')).toHaveCount(0)
+  // v0.33: Tú stays alive behind the other tabs, so it's the same page (its settle played once and isn't replayed).
+  await expect(page.locator('main.stack[data-mark="first"]')).toHaveCount(1)
 })
 
 test('scrolled down, a slim bar keeps the page title (and Back) at the top', async ({ page }) => {

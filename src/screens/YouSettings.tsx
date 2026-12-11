@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BottomNav, Header, Icon, Segmented, Switch } from '../components/ui'
+import { Header, Icon, Segmented, Switch } from '../components/ui'
 import { hasCityTab } from '../lib/cityweek'
 import { useState } from 'react'
 import { cityPatch, citySourceIds, interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
@@ -87,7 +87,6 @@ export function YouFeed() {
           <button className="row link-row" onClick={() => go('add')}>{t('more.addSource')}{Icon.chevron}</button>
         </div>
       </main>
-      <BottomNav active="you" />
     </div>
   )
 }
@@ -102,7 +101,6 @@ export function YouCity() {
       <main className="stack">
         <CitySection change={change} />
       </main>
-      <BottomNav active="you" />
     </div>
   )
 }
@@ -163,7 +161,6 @@ export function YouSky() {
           </div>
         ) : null}
       </main>
-      <BottomNav active="you" />
     </div>
   )
 }

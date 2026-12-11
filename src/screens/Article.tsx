@@ -85,7 +85,7 @@ export function Article({ id }: { id: string }) {
       </SkyStrip>
 
       <main className="reader-body">
-        {item.image && item.type === 'picture' ? <img className="reader-picture vt-hero" src={item.image} alt="" /> : null}
+        {item.image && item.type === 'picture' ? <img className="reader-picture" src={item.image} alt="" /> : null}
         <span className="meta reader-meta">
           <TypeTag type={item.type} />
           <SourceIcon name={item.sourceName} host={sourceSite(item)} />
@@ -94,7 +94,7 @@ export function Article({ id }: { id: string }) {
             {html ? ` · ${t('article.minRead', { count: minutes })}` : ''}
           </span>
         </span>
-        <h1 className={`reader-title${item.image && item.type === 'picture' ? '' : ' vt-hero'}`} lang={textLang} ref={titleRef}>{item.title}</h1>
+        <h1 className="reader-title" lang={textLang} ref={titleRef}>{item.title}</h1>
         {item.type !== 'picture' && (html || item.summary) ? (
           <Listen contentRef={contentRef} titleRef={titleRef} lang={textLang ?? (i18n.language as 'es')} words={(html ? words : item.summary.split(/\s+/).length) + item.title.split(/\s+/).length} />
         ) : null}

@@ -26,8 +26,6 @@
 .card { transition: opacity .6s ease, box-shadow .3s ease; }
 
 /* Soft page changes */
-.page { animation: sf-fadein .28s ease both; }
-.page.page-slide { animation: sf-slidein .32s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes sf-fadein { from { opacity: 0 } to { opacity: 1 } }
 @keyframes sf-slidein { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
 
@@ -110,16 +108,16 @@
 .sky-home.sky-dark .stack > .muted, .sky-home.sky-dark .feed-main > .muted, .sky-home.sky-dark .divider { color: #b9c2dc; }
 .sky-home.sky-dark .divider span { background: rgba(255, 255, 255, 0.14); }
 .sky-home.sky-dark .done-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
-.sky-home.sky-dark .bottom-nav { background: rgba(19, 26, 53, 0.985); border-top-color: rgba(255, 255, 255, 0.08); }
-.sky-home.sky-dark .bottom-nav button { color: #9ea8c7; }
-.sky-home.sky-dark .bottom-nav button.active { color: #fff; }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav { background: rgba(19, 26, 53, 0.985); border-top-color: rgba(255, 255, 255, 0.08); }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button { color: #9ea8c7; }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button.active { color: #fff; }
 /* v0.28.7: no blur under the Feed's bottom bar (it re-blurred the moving cards on every frame; the bar is
    92–94% opaque, so the blur was barely visible). */
 /* v0.28.4: on touch phones a lighter blur on the sky's chips. */
 @media (pointer: coarse) {
   .sky-home .chip { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 }
-.sky-home:not(.sky-dark) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
 

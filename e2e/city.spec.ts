@@ -54,7 +54,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toBeVisible()
 
       // Text straight on the sky (the city line) by real pixels; the cards with axe.
-      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.evaluate(() => (document.querySelector('.pane:not(.pane-away)') ?? window).scrollTo(0, 0))
       const r = await measure(page.locator('.greeting-place'))
       expect(r.ratio, `greeting-place ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       const results = await new AxeBuilder({ page }).include('.card').withTags(['wcag2a', 'wcag2aa']).analyze()

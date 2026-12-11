@@ -57,7 +57,8 @@ export function SourceIcon({ name, host, size = 16 }: { name: string; host?: str
  * A picture that never shows a grey block: a soft sun-coloured frame while it loads,
  * a gentle fade-in when it arrives, and a small sun over the waves if it can't load.
  */
-/** Pictures already shown in this visit: they appear at once when a tab is drawn again (no fade-in replay). */
+/** Pictures already shown in this visit: they appear at once when a page is drawn again (v0.33: tabs stay alive, so
+ *  that's now a new day's fresh screens, "ya vistos" rows and the reader — never a fade-in replay). */
 const shown = new Set<string>()
 
 /**

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.34.1',
+    quiet: true,
+    notes: {
+      es: ['Orden por dentro: nada cambia en pantalla.'],
+      en: ['Tidying inside: nothing changes on screen.'],
+      ca: ['Ordre per dins: res no canvia a la pantalla.'],
+    },
+  },
+  {
     version: '0.34.0',
     notes: {
       es: ['Aspecto, en Tú → Tu cielo: con el cielo (claro de día, oscuro de noche), clara u oscura.', 'Oscura apaga un poco el cielo de día para que todo vaya a juego.'],

@@ -90,7 +90,7 @@ test('v0.33.1: phone in dark mode under a day sky, the Feed tab bar keeps readab
     active: getComputedStyle(el.querySelector('button.active')!).color,
   }))
   expect(colors.bg).toMatch(/^rgba\(252, 250, 246, 0\.98/)
-  expect(colors.active).toBe('rgb(23, 32, 54)')
+  expect(colors.active).toBe('rgb(30, 41, 82)') // the day's navy, not the evening's white
 })
 
 test('v0.33.1: on a wide window (Mac) every tab stays in the centred 520 px column', async ({ page }) => {

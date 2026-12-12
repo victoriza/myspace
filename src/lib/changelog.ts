@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.39.0',
+    quiet: true,
+    notes: {
+      es: ['Balcó tiene páginas propias en la web para Escena, Música, Cine, Comer y beber y Libros (balco.app/escena…), para que se pueda encontrar en Google.'],
+      en: ['Balcó has its own web pages for Stage, Music, Cinema, Food and drink and Books (balco.app/escena…), so it can be found on Google.'],
+      ca: ['Balcó té pàgines pròpies a la web per a Escena, Música, Cinema, Menjar i beure i Llibres (balco.app/escena…), perquè es pugui trobar a Google.'],
+    },
+  },
+  {
     version: '0.38.2',
     quiet: true,
     notes: {

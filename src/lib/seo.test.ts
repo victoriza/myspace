@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bodyFor, headFor, sitemap } from '../../seo/landing'
+import { bodyFor, headFor, sectionBodyFor, sitemap } from '../../seo/landing'
 
 describe('v0.38.1 — easy to find', () => {
   it('titles carry what people search for, and Balco without the accent is the same app', () => {
@@ -17,10 +17,23 @@ describe('v0.38.1 — easy to find', () => {
     expect(body).toContain('comedia, impro y teatro en salas pequeñas')
   })
 
-  it('the sitemap is dated with the build and lists the three languages', () => {
+  it('the sitemap is dated with the build and lists the landing and the five Ciudad pages in three languages', () => {
     const xml = sitemap('2026-12-12')
-    expect(xml.match(/<loc>/g)).toHaveLength(3)
+    expect(xml.match(/<loc>/g)).toHaveLength(18)
+    expect(xml).toContain('<loc>https://balco.app/en/escena/</loc>')
+    expect(xml).toContain('hreflang="ca" href="https://balco.app/ca/comer-y-beber/"')
     expect(xml).toContain('<lastmod>2026-12-12</lastmod>')
     expect(xml).toContain('hreflang="x-default" href="https://balco.app/"')
+  })
+
+  it('v0.39: a Ciudad page has its own title, canonical address and the places as a list', () => {
+    const head = headFor('es', 'escena')
+    expect(head).toContain('<title>Comedia, impro y teatro en salas pequeñas de Barcelona · Balcó</title>')
+    expect(head).toContain('<link rel="canonical" href="https://balco.app/escena/" />')
+    const ld = JSON.parse(head.match(/<script type="application\/ld\+json">(.+)<\/script>/)![1])
+    expect(ld['@type']).toBe('WebPage')
+    expect(ld.mainEntity.itemListElement.map((i: { name: string }) => i.name)).toContain('Teatreneu')
+    expect(sectionBodyFor('escena', 'es')).toContain('href="/#/city/escena"')
+    expect(sectionBodyFor('comer-y-beber', 'ca')).toContain('href="/ca/#/city/comer"')
   })
 })

@@ -10,6 +10,7 @@ import type { Plugin } from 'vite'
 import { ca } from '../src/i18n/ca.ts'
 import { en } from '../src/i18n/en.ts'
 import { es } from '../src/i18n/es.ts'
+import { SECTION_SLUGS, sectionPage, type SectionSlug } from './sections.ts'
 
 export const SITE = 'https://balco.app'
 const LINKEDIN = 'https://www.linkedin.com/in/victoriza/'
@@ -63,20 +64,26 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export function headFor(lang: Lang): string {
+/** The page's address in each language: the landing (`/`, `/en/`, `/ca/`) or a section page (`/escena/`, `/en/escena/`…). */
+const pathOf = (lang: Lang, slug?: SectionSlug) => PATH[lang] + (slug ? `${slug}/` : '')
+
+export function headFor(lang: Lang, slug?: SectionSlug): string {
   const m = META[lang]
-  const url = SITE + PATH[lang]
+  const page = slug ? sectionPage(slug, lang) : null
+  const title = page?.title ?? m.title
+  const description = page?.description ?? m.description
+  const url = SITE + pathOf(lang, slug)
   const alternates = (Object.keys(PATH) as Lang[])
-    .map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${PATH[l]}" />`)
-    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE}/" />`)
+    .map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathOf(l, slug)}" />`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE}${pathOf('es', slug)}" />`)
     .join('\n    ')
-  const ld = {
+  const app = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Balcó',
     // People type it without the accent.
     alternateName: ['Balco', 'Balcó app', 'balco.app'],
-    url,
+    url: SITE + PATH[lang],
     description: m.description,
     applicationCategory: 'NewsApplication',
     operatingSystem: 'Any (web, Android, iPhone)',
@@ -88,14 +95,31 @@ export function headFor(lang: Lang): string {
     areaServed: { '@type': 'City', name: 'Barcelona' },
     keywords: m.about.map(([h]) => h).join(', '),
   }
-  return `<title>${esc(m.title)}</title>
-    <meta name="description" content="${esc(m.description)}" />
+  // v0.39: a section page describes itself as a page of the app, with its places as a list.
+  const ld = page
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        url,
+        description,
+        inLanguage: lang,
+        isPartOf: { '@type': 'WebSite', name: 'Balcó', url: SITE + PATH[lang] },
+        about: { '@type': 'City', name: 'Barcelona' },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: page.groups.flatMap((g) => g.entries).map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.name, ...(e.url ? { url: e.url } : {}) })),
+        },
+      }
+    : app
+  return `<title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
     <link rel="canonical" href="${url}" />
     ${alternates}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Balcó" />
-    <meta property="og:title" content="${esc(m.title)}" />
-    <meta property="og:description" content="${esc(m.description)}" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:locale" content="${LOCALE[lang]}" />
     <meta property="og:image" content="${SITE}/og-image.png" />
@@ -103,10 +127,20 @@ export function headFor(lang: Lang): string {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Balcó · ${esc(m.tagline)}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${esc(m.title)}" />
-    <meta name="twitter:description" content="${esc(m.description)}" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
     <meta name="twitter:image" content="${SITE}/og-image.png" />
     <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`
+}
+
+/** Links to the Ciudad pages (on every page, so search engines find them all). */
+function sectionNav(lang: Lang, current?: SectionSlug): string {
+  const label = { es: 'En Balcó', en: 'In Balcó', ca: 'A Balcó' }[lang]
+  const home = { es: 'Inicio', en: 'Home', ca: 'Inici' }[lang]
+  const links = [`<a href="${PATH[lang]}"${current ? '' : ' aria-current="page"'}>${home}</a>`]
+    .concat(SECTION_SLUGS.map((s) => `<a href="${pathOf(lang, s)}"${s === current ? ' aria-current="page"' : ''}>${esc(sectionPage(s, lang).short)}</a>`))
+    .join(' · ')
+  return `<nav class="pre-nav" aria-label="${label}">${links}</nav>`
 }
 
 /** The first screen as plain HTML: what Google reads and what shows before the app starts. */
@@ -134,6 +168,43 @@ export function bodyFor(lang: Lang): string {
         </ul>
         ${m.about.map(([h, p]) => `<section class="pre-about"><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join('\n        ')}
       </main>
+      ${sectionNav(lang)}
+      <footer class="pre-foot">
+        <p>${esc(t.why.madeBy)} · <a href="${LINKEDIN}" rel="author">LinkedIn</a></p>
+        <p>${langs}</p>
+      </footer>
+    </div>`
+}
+
+/** v0.39: a Ciudad section as plain HTML: what it has, our places, a button that opens it in the app. */
+export function sectionBodyFor(slug: SectionSlug, lang: Lang): string {
+  const t = T[lang]
+  const m = META[lang]
+  const p = sectionPage(slug, lang)
+  const open = `${PATH[lang]}#/city/${slug === 'comer-y-beber' ? 'comer' : slug}`
+  const langs = (Object.keys(PATH) as Lang[])
+    .map((l) => `<a href="${pathOf(l, slug)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="page"' : ''}>${{ es: 'Español', ca: 'Català', en: 'English' }[l]}</a>`)
+    .join(' · ')
+  const groups = p.groups
+    .filter((g) => g.entries.length)
+    .map(
+      (g) => `<section class="pre-about"><h2>${esc(g.heading)}</h2><ul class="pre-places">
+          ${g.entries.map((e) => `<li>${e.url ? `<a href="${esc(e.url)}" rel="noopener">${esc(e.name)}</a>` : esc(e.name)} <span>${esc(e.meta)}</span></li>`).join('\n          ')}
+        </ul></section>`,
+    )
+    .join('\n        ')
+  return `<div id="prerender" class="pre">
+      <header class="pre-hero">
+        <p class="pre-brand"><a href="${PATH[lang]}">Balcó</a></p>
+        <p class="pre-tagline">${esc(m.tagline)}</p>
+        <h1>${esc(p.h1)}</h1>
+        <p class="pre-intro">${esc(p.intro)}</p>
+        <p><a class="pre-cta" href="${open}">${esc(p.open)}</a></p>
+      </header>
+      <main class="pre-main">
+        ${groups}
+      </main>
+      ${sectionNav(lang, slug)}
       <footer class="pre-foot">
         <p>${esc(t.why.madeBy)} · <a href="${LINKEDIN}" rel="author">LinkedIn</a></p>
         <p>${langs}</p>
@@ -143,12 +214,44 @@ export function bodyFor(lang: Lang): string {
 
 /** v0.38.1: the sitemap is written at build time, dated with the build (it used to be a fixed file). */
 export function sitemap(day: string): string {
-  const alt = (Object.keys(PATH) as Lang[])
-    .map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${PATH[l]}" />`)
-    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/" />`)
+  const pages: (SectionSlug | undefined)[] = [undefined, ...SECTION_SLUGS]
+  const urls = pages
+    .flatMap((slug) =>
+      (Object.keys(PATH) as Lang[]).map((l) => {
+        const alt = (Object.keys(PATH) as Lang[])
+          .map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${pathOf(a, slug)}" />`)
+          .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${pathOf('es', slug)}" />`)
+          .join('\n')
+        return `  <url>\n    <loc>${SITE}${pathOf(l, slug)}</loc>\n    <lastmod>${day}</lastmod>\n${alt}\n  </url>`
+      }),
+    )
     .join('\n')
-  const urls = (Object.keys(PATH) as Lang[]).map((l) => `  <url>\n    <loc>${SITE}${PATH[l]}</loc>\n    <lastmod>${day}</lastmod>\n${alt}\n  </url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`
+}
+
+/**
+ * v0.39: a Ciudad page is a plain page of its own — no app code. Search engines index exactly what's written, and the
+ * "Abrir … en Balcó" button opens the app at that section. (An installed app's service worker may answer these paths
+ * with the app itself; index.html then opens the same section.) Same look as the landing's first screen.
+ */
+function sectionDoc(html: string, lang: Lang, slug: SectionSlug): string {
+  const style = (html.match(/<style>[\s\S]*?<\/style>/)?.[0] ?? '').replace(/\.returning #prerender\s*\{\s*display:\s*none;?\s*\}/, '')
+  return `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1E2952" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    ${headFor(lang, slug)}
+    ${style}
+  </head>
+  <body>
+    ${sectionBodyFor(slug, lang)}
+  </body>
+</html>
+`
 }
 
 /** Fills the Spanish page, then writes /en/ and /ca/ copies of the built page (and the sitemap). */
@@ -170,6 +273,12 @@ export function seoLanding(): Plugin {
       const html = String(index.source)
       for (const lang of ['en', 'ca'] as const) {
         this.emitFile({ type: 'asset', fileName: `${lang}/index.html`, source: fill(html, lang) })
+      }
+      // v0.39: the Ciudad pages, in each language.
+      for (const lang of ['es', 'en', 'ca'] as const) {
+        for (const slug of SECTION_SLUGS) {
+          this.emitFile({ type: 'asset', fileName: `${lang === 'es' ? '' : `${lang}/`}${slug}/index.html`, source: sectionDoc(html, lang, slug) })
+        }
       }
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(new Date().toISOString().slice(0, 10)) })
     },

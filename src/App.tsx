@@ -251,18 +251,19 @@ const isItem = (r: string[]) => r[0] === 'article' || r[0] === 'video'
 
 /**
  * When the screen changes: name the browser tab after it and move focus to its heading,
- * so screen readers say where you are. (Not on the very first screen, to keep the normal start.)
+ * so screen readers say where you are. (Not on the very first screen: it keeps the page's own title and the normal start.)
  */
 let firstScreen = true
 function announceScreen(el: HTMLElement | null) {
   if (!el) return
   const heading = el.querySelector('h1')
   const name = heading?.textContent?.trim()
-  document.title = name && name !== 'Balcó' ? `${name} · Balcó` : 'Balcó'
+  // v0.38.1: the first screen keeps the landing page's own title (what Google shows); later screens name the tab.
   if (firstScreen) {
     firstScreen = false
     return
   }
+  document.title = name && name !== 'Balcó' ? `${name} · Balcó` : 'Balcó'
   if (heading instanceof HTMLElement) {
     heading.setAttribute('tabindex', '-1')
     heading.focus({ preventScroll: true })

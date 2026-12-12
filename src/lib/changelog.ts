@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.38.1',
+    quiet: true,
+    notes: {
+      es: ['Balcó es más fácil de encontrar en Google: títulos más claros y una página de inicio que cuenta qué hay dentro.'],
+      en: ['Balcó is easier to find on Google: clearer titles and a landing page that says what’s inside.'],
+      ca: ['Balcó és més fàcil de trobar a Google: títols més clars i una pàgina d’inici que explica què hi ha.'],
+    },
+  },
+  {
     version: '0.38.0',
     notes: {
       es: ['My Space ahora se llama Balcó, y vive en balco.app: tu balcón al mundo y a tu ciudad.'],

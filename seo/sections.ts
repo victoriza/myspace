@@ -45,7 +45,8 @@ const cinemas = (): Entry[] => (CINEMAS.barcelona ?? []).map((c) => ({ name: c.n
 const bars = (lang: Lang): Entry[] => BARS.map((b) => ({ name: b.name, meta: `${BAR_KIND[lang][b.kind]} · ${b.barrio}`, url: b.refs[0]?.url }))
 const food = (): Entry[] =>
   FOOD.map((f) => ({ name: f.name, meta: [f.barrio, [...new Set(f.refs.map((r) => GUIDE_NAMES[r.guide]))].join(', ')].join(' · '), url: f.refs[0]?.url }))
-const shops = (): Entry[] => Object.values(SHOPS).map((s) => ({ name: s.name, meta: 'Barcelona', url: s.url }))
+// The prize isn't a shop: it heads its own list below.
+const shops = (): Entry[] => [SHOPS.gigamesh, SHOPS.lacentral].map((s) => ({ name: s.name, meta: 'Barcelona', url: s.url }))
 const prizes = (): Entry[] => BOOK_FALLBACK.map((b) => ({ name: b.name, meta: `${b.author} · ${b.prize}`, url: typeof b.refs[0] === 'string' ? b.refs[0] : undefined }))
 
 export function sectionPage(slug: SectionSlug, lang: Lang): SectionPage {

@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.37.0',
+    notes: {
+      es: ['Escena, en Ciudad: comedia, impro y teatro en salas pequeñas, con sus horas y precios de esta semana.', 'Cine, Escena, Música y Comer tienen cada una su dibujo arriba: butacas, telón, guirnalda y toldo.', 'Si empiezas ahora, empiezas en Barcelona; si vives en otra ciudad, la cambias en un toque.'],
+      en: ['Stage, in City: comedy, impro and theatre in small rooms, with this week’s times and prices.', 'Cinema, Stage, Music and Food each draw their own strip: seats, a curtain, string lights and an awning.', 'New here? You start in Barcelona; living somewhere else, change it in one tap.'],
+      ca: ['Escena, a Ciutat: comèdia, impro i teatre en sales petites, amb les hores i els preus d’aquesta setmana.', 'Cinema, Escena, Música i Menjar tenen cadascuna el seu dibuix a dalt: butaques, teló, garlanda i tendal.', 'Si comences ara, comences a Barcelona; si vius en una altra ciutat, la canvies amb un toc.'],
+    },
+  },
+  {
     version: '0.36.1',
     quiet: true,
     notes: {

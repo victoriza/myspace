@@ -1,3 +1,4 @@
+import type { SectionArtKind } from './SectionArt'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Tab } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
@@ -40,10 +41,10 @@ function backUp() {
   else back()
 }
 
-export function Header({ title, onBack = backUp, right, barSub }: { title: string; onBack?: () => void; right?: ReactNode; barSub?: string | null }) {
+export function Header({ title, onBack = backUp, right, barSub, art }: { title: string; onBack?: () => void; right?: ReactNode; barSub?: string | null; art?: SectionArtKind }) {
   const { t } = useTranslation()
   return (
-    <SkyStrip height={100} bar={{ title, onBack, backLabel: t('nav.back'), sub: barSub }}>
+    <SkyStrip height={100} art={art} bar={{ title, onBack, backLabel: t('nav.back'), sub: barSub }}>
       <header className="sub-header on-strip">
         <button className="icon-btn" aria-label={t('nav.back')} onClick={onBack}>
           {Icon.back}

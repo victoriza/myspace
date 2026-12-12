@@ -14,6 +14,7 @@ import type { Lang } from '../../lib/types'
 import { isWet, kindOf, type DayForecast } from '../../lib/weather'
 import { VENUES } from '../../lib/venues'
 import { SECRETA_NAME, type SecretaPlan } from '../../lib/secreta'
+import { stageWeekItems } from './Stage'
 import i18n from '../../i18n'
 import type { TFunction } from 'i18next'
 import { useApp } from '../../state'
@@ -24,7 +25,7 @@ export const tomorrowOf = (d: string) => { const x = dateOf(d); x.setDate(x.getD
 
 export const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 
-export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'libros' | 'film' | 'salas' | 'sala' | 'bar'
+export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'libros' | 'film' | 'salas' | 'sala' | 'bar' | 'escena' | 'funcion'
 
 export const G = (d: ReactNode, size = 20) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -279,6 +280,8 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
     const small = !!VENUES.find((v) => v.id === g.venueId)?.small
     out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
+  // v0.37: Escena — two shows a day at most in the overview, on their first day ahead (every day in Finde).
+  out.push(...stageWeekItems(week, day, data, onlyFirst))
   // v0.31: Barcelona Secreta's free plans — in the week on their first day still ahead, in Finde on each of their days.
   for (const s of week.secreta ?? []) {
     const ahead = s.days.filter((d) => d >= data.today)
@@ -302,7 +305,7 @@ export function dayRows(week: CityWeek, day: string, data: Data, _f: Fmt, caps =
  * v0.22 — a day with a cap: the picked few (in time order) and "Ver N más", which opens the whole day in place.
  * With cap 0 the day is one quiet line ("Jue 11 · 6 planes ›") that opens it.
  */
-export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle, foot }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
+export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle, foot }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs' | 'shows'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
   const { t } = useTranslation()
   if (!items.length && !foot) return null
   const all = pickCalm(items, items.length)

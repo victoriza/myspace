@@ -69,7 +69,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   if (section) {
     return (
       <div className="screen with-nav city">
-        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} />
+        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} art={section.art} />
         {section.chipsOnPage ? <Chips view={v} onPage /> : null}
         <main className={`city-main${firstOpen ? ' first-open' : ''}`}>{body}</main>
       </div>

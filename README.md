@@ -1,7 +1,9 @@
-# Space Feed
+# My Space
 
-A calm daily feed — good news, science, culture and calm videos, then it **ends**.
-No politics, no gossip, no sensationalism. Spanish, English and Catalan.
+A calm daily feed — good news, science, culture and calm videos, then it **ends** — and, for Barcelona, a calm
+**City** tab with the week: films, stand-up, impro and theatre in small rooms, live music, exhibitions and fairs,
+a book, and where to eat and have a drink. No politics, no gossip, no sensationalism. Spanish, English and Catalan.
+Lives at https://myspace.victoriza.com (called Space Feed until v0.35).
 
 Installable web app (PWA): React + Vite + TypeScript, deployed on Vercel.
 
@@ -31,8 +33,21 @@ Each entry has its name, language, type, interest (`topic`), angle (good news / 
 home page (`site`, used to find the feed again if the URL breaks), YouTube channel, whether it starts on, and how often it posts.
 The one-line description shown when choosing sources is in **[`src/lib/sourceInfo.ts`](src/lib/sourceInfo.ts)** (ES / EN / CA).
 
-Local sources carry a `city` (only Barcelona for now) and switch on with Customize → Your city.
-The "This week in Barcelona" plans come from the city's open agenda ([Open Data BCN](https://opendata-ajuntament.barcelona.cat/), CC BY 4.0) — see [`src/lib/plans.ts`](src/lib/plans.ts).
+Local sources carry a `city` (only Barcelona for now) and switch on with You → Your city. **New people start in
+Barcelona** (since v0.37): the first-run step shows the city chips first, so someone elsewhere picks theirs — or none —
+in one tap.
+
+### City (Barcelona)
+
+The City tab's week comes from public pages and open data only, each read on the phone through the relay:
+Phenomena and SensaCine (films), betevé, Las Gafas de Mike and the city's open agenda (live music),
+the open agenda ([Open Data BCN](https://opendata-ajuntament.barcelona.cat/), CC BY 4.0 — [`src/lib/plans.ts`](src/lib/plans.ts))
+for exhibitions, fairs and **Stage** (stand-up, impro and theatre in ~20 hand-picked rooms, matched by address, with
+the agenda's own timetable: days, hours, prices — [`src/lib/stage.ts`](src/lib/stage.ts)), bookshops for the book of the
+week, Barcelona Secreta's free plans, and hand-picked guide lists for food and classic bars. Every hand-picked list
+says where each fact comes from and is re-checked by hand every 120 days (`src/lib/curated.ts`). Each section is one
+entry in [`src/screens/city/sections.tsx`](src/screens/city/sections.tsx) and draws its own strip at the top
+(`src/components/SectionArt.tsx`: seats, a curtain, string lights, an awning).
 
 Interests (14, in two groups) are in [`src/lib/types.ts`](src/lib/types.ts) (`INTEREST_GROUPS`).
 The bar for a new source: calm, evidence-based, a few posts a day at most, and it doesn't end up mostly in "Hidden today".
@@ -40,7 +55,7 @@ The bar for a new source: calm, evidence-based, a few posts a day at most, and i
 ## Tests
 
 - `npm test` — unit tests (Vitest): feed picking, filters, parsing, sky contrast every 15 minutes, speech helpers.
-- `npm run test:e2e` — browser tests (Playwright, phone size, mocked feeds): the home screen in **light and dark mode** at 7:30, 11:00, 15:00, 19:40 and 22:30, plus Your city (Barcelona's real sunset, the plans card). Text on the sky is checked by real pixel contrast (WCAG AA), cards and every other screen with axe. First time: `npx playwright install chromium`.
+- `npm run test:e2e` — browser tests (Playwright, phone size, mocked feeds and city sources): the home screen in **light and dark mode** at 7:30, 11:00, 15:00, 19:40 and 22:30, every City section, the first run. Text on the sky is checked by real pixel contrast (WCAG AA), cards and every other screen with axe. First time: `npx playwright install chromium`.
 
 ## Project layout
 
@@ -53,7 +68,9 @@ src/lib/feed.ts         The 5-step feed pipeline
 src/lib/parse.ts        RSS/Atom/YouTube parsing, feed discovery
 src/lib/fetchers.ts     Fetching sources (relay, Wikipedia, Hacker News), "Add your own"
 src/i18n/{es,en,ca}.ts  All app text
-src/screens/            One file per screen
+src/lib/cityweek.ts     The City week: films, music, agenda, stage, readings (each source fails on its own)
+src/lib/stage.ts        Stage rooms + the agenda's timetable reader
+src/screens/            One file per screen; src/screens/city/ = the City tab's sections
 ```
 
 ## Run locally

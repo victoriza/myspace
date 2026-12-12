@@ -13,7 +13,8 @@ import { inWindow, readSecreta, remember, SECRETA_FEED, type SecretaPlan, withou
 import { GIGAMESH_ICS, LACENTRAL_AGENDA, parseGigameshIcs, parseLaCentralAgenda } from './books'
 import { isShouting as shouting } from './titles'
 import { politicalMatch, scoreText, threshold } from './filters'
-import { fetchAgendaRows, slug } from './plans'
+import { fetchAgendaRows, fetchStageRows, slug } from './plans'
+import { pickShows, stageWhere, type Show } from './stage'
 import type { Lang } from './types'
 import { matchVenue } from './venues'
 
@@ -120,6 +121,8 @@ export interface CityWeek {
   readings?: Gig[]
   /** v0.31: free, dated plans from Barcelona Secreta's feed (≤3); silent when missing. */
   secreta?: SecretaPlan[]
+  /** v0.37: stand-up, impro and theatre at our small rooms (stage.ts), with their sessions; silent when missing. */
+  shows?: Show[]
   /** Sources that couldn't be read this time (their part is simply missing). */
   failed: string[]
 }
@@ -670,7 +673,7 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
   const to = days[days.length - 1]
   // The open agenda is read once: exhibitions/fairs and (v0.19) concerts at our rooms.
   const rows = fetchAgendaRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), get)
-  const [phen, glor, gigs, agenda, bcnGigs, gafasGigs, central, giga, secreta] = await Promise.allSettled([
+  const [phen, glor, gigs, agenda, bcnGigs, gafasGigs, central, giga, secreta, stage] = await Promise.allSettled([
     get(CINEMAS.barcelona[0].url).then((h) => parsePhenomena(h, from, to)),
     fetchSensacine(CINEMAS.barcelona[1], days, get),
     get('https://beteve.cat/agenda/concerts-barcelona-setmana/').then((h) => parseBeteveConcerts(h, from, to)),
@@ -680,7 +683,10 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
     get(LACENTRAL_AGENDA).then((h) => parseLaCentralAgenda(h, from, to)),
     get(GIGAMESH_ICS).then((t) => parseGigameshIcs(t, from, to)),
     get(SECRETA_FEED).then((x) => inWindow(remember(readSecreta(x, from), from), from, to)),
+    fetchStageRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), stageWhere(), get).then((r) => pickShows(r, days, lang)),
   ])
+  const shows = stage.status === 'fulfilled' ? stage.value : []
+  const showIds = new Set(shows.map((x) => x.id))
   const failed: string[] = []
   const val = <T,>(r: PromiseSettledResult<T>, name: string, empty: T): T => {
     if (r.status === 'fulfilled') return r.value
@@ -694,12 +700,14 @@ export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = ne
     films: [...val(phen, 'phenomena', [] as Film[]), ...val(glor, 'glories', [] as Film[])],
     // v0.21: the concert sources fail silently (no note): what's there is shown, the rest is simply not there.
     gigs: mergeGigs([gigs.status === 'fulfilled' ? gigs.value : [], bcnGigs.status === 'fulfilled' ? bcnGigs.value : [], gafasGigs.status === 'fulfilled' ? gafasGigs.value : []]),
-    agenda: val(agenda, 'agenda', [] as AgendaItem[]),
+    // v0.37: a show Escena lists isn't repeated as a plain agenda row.
+    agenda: val(agenda, 'agenda', [] as AgendaItem[]).filter((a) => !showIds.has(a.id.replace(/^\ufeff/, ''))),
+    shows,
     readings: [...(central.status === 'fulfilled' ? central.value : []), ...(giga.status === 'fulfilled' ? giga.value : [])].sort((a, b) => a.day.localeCompare(b.day) || (a.time ?? '99').localeCompare(b.time ?? '99')),
     secreta: secreta.status === 'fulfilled' ? withoutDuplicates(secreta.value, agenda.status === 'fulfilled' ? agenda.value : []) : [],
     failed,
   }
-  return week.films.length || week.gigs.length || week.agenda.length ? week : null
+  return week.films.length || week.gigs.length || week.agenda.length || shows.length ? week : null
 }
 
 /** A saved week is still good when it's from today, for the same city, and under 6 hours old. */

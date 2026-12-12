@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { SourceIcon } from '../components/bits'
 import { Header, hostOf, Icon, TypeTag } from '../components/ui'
 import { SOURCE_INFO } from '../lib/sourceInfo'
-import { interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
+import { cityPatch, interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
+import { CityChoice } from './YouSettings'
 import { cityById } from '../lib/sun'
 import { INTEREST_GROUPS, INTERESTS, type Lang, type Source, type Topic } from '../lib/types'
 import { back, go } from '../router'
@@ -27,6 +28,13 @@ export function Suggested() {
         <Header title={t('onboard.askTitle')} onBack={() => go('why')} />
         <main className="stack">
           <p className="screen-intro">{t('onboard.askSub')}</p>
+          {/* v0.37: the city first (Barcelona by default), then the interests. */}
+          <section className="stack-tight" aria-labelledby="og-city">
+            <h2 className="section-label" id="og-city">{t('city.title')}</h2>
+            <div className="card pad-card stack-tight">
+              <CityChoice labelledBy="og-city" pick={(id) => updateSettings(cityPatch(settings, { city: id }))} />
+            </div>
+          </section>
           {INTEREST_GROUPS.map((group) => (
             <section key={group.id} className="stack-tight" aria-labelledby={`og-${group.id}`}>
               <h2 className="section-label" id={`og-${group.id}`}>{t(`interests.groups.${group.id}`)}</h2>

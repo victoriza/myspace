@@ -30,6 +30,8 @@ export async function mockNetwork(page: Page, now: number) {
     const target = new URL(route.request().url()).searchParams.get('url') ?? ''
     if (/youtube\.com/.test(target)) return route.fulfill({ status: 404, body: '' })
     const name = new URL(target).hostname
+    // v0.37: Escena asks for the rows at its rooms, with their timetables.
+    if (name === 'opendata-ajuntament.barcelona.cat' && decodeURIComponent(target).includes('"timetable"')) return route.fulfill({ status: 200, contentType: 'text/plain', body: stageRows(now) })
     if (name === 'opendata-ajuntament.barcelona.cat') return route.fulfill({ status: 200, contentType: 'text/plain', body: agenda(now) })
     if (name === 'phenomena-experience.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: phenomena(now) })
     if (name === 'www.sensacine.com') return route.fulfill({ status: 200, contentType: 'text/plain', body: sensacine(target) })
@@ -58,6 +60,25 @@ function agenda(now: number): string {
     // v0.19: concerts at our small rooms (Música en directo).
     { register_id: '104', name: 'Concert "Trío Nocturno"', institution_name: 'Harlem Jazz Club', secondary_filters_name: 'Música', start_date: day(0, 21), end_date: day(0, 23) },
     { register_id: '105', name: 'Concert "Doom de barrio"', institution_name: 'Bar Ceferino', secondary_filters_name: 'Música', start_date: day(4, 21), end_date: day(4, 23) },
+  ]
+  return JSON.stringify({ success: true, result: { records } })
+}
+
+/** v0.37 — Escena: shows at our stage rooms with the agenda's timetable tables (Catalan, as published). */
+export function stageRows(now: number): string {
+  const MONTHS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre']
+  const at = (d: number) => new Date(now + d * 86_400_000)
+  const iso = (d: number) => at(d).toISOString().slice(0, 10) + 'T12:00:00'
+  const ca = (d: number) => `${at(d).getDate()} ${MONTHS[at(d).getMonth()]}`
+  const table = (day: string, hour: string, price: string, minutes = 75) =>
+    `<table class="timetable-table"><tr class="timetable-header"><th class="weekdays">Dies</th><th class="hours">Hores</th><th class="prices">Preus</th><th class="description">Observacions</th></tr><tr><td class="timetable-day" rowspan=1><div>${day}</div></td><td class="timetable-hour" rowspan=1><div>${hour}</div></td><td class="timetable-price" rowspan=1><div>${price}</div></td><td class="timetable-description" rowspan=1><div><p style="margin:0">Durada: ${minutes} minuts</p></div></td></tr></table>`
+  const every = 'Dilluns, dimarts, dimecres, dijous, divendres, dissabte i diumenge'
+  const records = [
+    { register_id: '\ufeff201', name: 'Espectacle "Impro Show"', start_date: iso(-3), end_date: iso(60), addresses_road_name: 'C Terol', addresses_start_street_number: '26', timetable: table(every, 'a les 20.30&nbsp;h i <br>a les 22.30&nbsp;h', 'Entrada general: 26 € <p>Entrada anticipada: 14-19 €</p>') },
+    { register_id: '\ufeff202', name: 'Espectacle "Monólogos & vermut"', start_date: iso(1), end_date: iso(1), addresses_road_name: 'C Riereta', addresses_start_street_number: '7', timetable: table(ca(1), 'a les 12.30&nbsp;h', 'Entrada general: 18 € <p>Anticipades: 12-14 €</p>', 70) },
+    { register_id: '\ufeff203', name: 'Espectacle "Quería ser maricón pero nací sudaca"', start_date: iso(-2), end_date: iso(8), addresses_road_name: 'Carrer de les Flors', addresses_start_street_number: '22', timetable: table(every, 'a les 20.00&nbsp;h', 'Entrada general: 23 €', 80) },
+    { register_id: '\ufeff204', name: 'Espectacle "Corta el cable rojo"', start_date: iso(-5), end_date: iso(40), addresses_road_name: 'Carrer de Muntaner', addresses_start_street_number: '4', timetable: table(every, 'a les 21.00&nbsp;h', 'Entrada general: 19,80 €') },
+    { register_id: '\ufeff205', name: 'Espectacle familiar "La Bella i la Bèstia"', start_date: iso(-1), end_date: iso(30), addresses_road_name: 'C Jonqueres', addresses_start_street_number: '15', timetable: table(every, 'a les 12.00&nbsp;h', 'Entrada general: 15 €', 55) },
   ]
   return JSON.stringify({ success: true, result: { records } })
 }

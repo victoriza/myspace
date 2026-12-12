@@ -179,23 +179,23 @@ export function YouSky() {
  * Tu ciudad: a little of what's near. Picked by hand (the phone's location is never used).
  * Local sources and the Ciudad tab exist for Barcelona; any city can set the real sky.
  */
-function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof useApp>['updateSettings']>[0]) => void }) {
+/**
+ * v0.37 — the city chips (Ninguna · Barcelona · Otra ciudad… + a list), shared by Tú → Tu ciudad and the first run
+ * (where new people start with Barcelona and can change it in one tap).
+ */
+export function CityChoice({ labelledBy, pick }: { labelledBy: string; pick: (id: string | null) => void }) {
   const { t } = useTranslation()
-  const { settings, updateSettings } = useApp()
+  const { settings } = useApp()
   const city = cityById(settings.city)
   const [other, setOther] = useState(() => !!city && city.id !== 'barcelona')
-  const pick = (id: string | null) => change(cityPatch(settings, { city: id }))
-  const hasLocal = !!city && citySourceIds(city.id).length > 0
   const mode = !city ? 'none' : other || city.id !== 'barcelona' ? 'other' : 'barcelona'
   return (
     <>
-      <h2 className="section-label" id="city-title">{t('city.title')}</h2>
-      <section className="card pad-card stack-tight" aria-labelledby="city-title">
-        <div className="interest-chips" role="radiogroup" aria-labelledby="city-title">
-          <button role="radio" aria-checked={mode === 'none'} className={`chip interest ${mode === 'none' ? 'on' : ''}`} onClick={() => { setOther(false); pick(null) }}>{t('city.none')}</button>
-          <button role="radio" aria-checked={mode === 'barcelona'} className={`chip interest ${mode === 'barcelona' ? 'on' : ''}`} onClick={() => { setOther(false); pick('barcelona') }}>Barcelona</button>
-          <button role="radio" aria-checked={mode === 'other'} className={`chip interest ${mode === 'other' ? 'on' : ''}`} onClick={() => setOther(true)}>{t('city.other')}</button>
-        </div>
+      <div className="interest-chips" role="radiogroup" aria-labelledby={labelledBy}>
+        <button role="radio" aria-checked={mode === 'barcelona'} className={`chip interest ${mode === 'barcelona' ? 'on' : ''}`} onClick={() => { setOther(false); pick('barcelona') }}>Barcelona</button>
+        <button role="radio" aria-checked={mode === 'other'} className={`chip interest ${mode === 'other' ? 'on' : ''}`} onClick={() => setOther(true)}>{t('city.other')}</button>
+        <button role="radio" aria-checked={mode === 'none'} className={`chip interest ${mode === 'none' ? 'on' : ''}`} onClick={() => { setOther(false); pick(null) }}>{t('city.none')}</button>
+      </div>
         {mode === 'other' || other ? (
           <label className="city-select">
             <span className="small">{t('city.pick')}</span>
@@ -207,6 +207,21 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
             </select>
           </label>
         ) : null}
+    </>
+  )
+}
+
+function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof useApp>['updateSettings']>[0]) => void }) {
+  const { t } = useTranslation()
+  const { settings, updateSettings } = useApp()
+  const city = cityById(settings.city)
+  const pick = (id: string | null) => change(cityPatch(settings, { city: id }))
+  const hasLocal = !!city && citySourceIds(city.id).length > 0
+  return (
+    <>
+      <h2 className="section-label" id="city-title">{t('city.title')}</h2>
+      <section className="card pad-card stack-tight" aria-labelledby="city-title">
+        <CityChoice labelledBy="city-title" pick={pick} />
         {city ? (
           <div className="list city-rows">
             {hasLocal ? (

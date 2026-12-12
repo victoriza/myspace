@@ -1,3 +1,4 @@
+import { SectionArt, type SectionArtKind } from './SectionArt'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SkyScene } from '../lib/sky'
 import { luminance, mix, sceneAt, skyText } from '../lib/sky'
@@ -281,20 +282,23 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
  */
-export function SkyStrip({ height, children, className = '', skyline = false, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; skyline?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null } }) {
+export function SkyStrip({ height, children, className = '', skyline = false, windowsOn = false, bar, art }: { height: number; children?: ReactNode; className?: string; skyline?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null }; art?: SectionArtKind }) {
   const now = useNow()
   const scene = useSkyScene(height - 18, now)
   const ink = skyText(scene, height - 18)
   // The strip is short, so its second line sits low over clouds or rain: it uses the full-strength colour.
-  const style = { '--strip-ink': ink.heroInk, '--strip-sub': ink.heroInk, '--strip-h': `${height}px` } as CSSProperties
+  // v0.37: Escena's strip is a velvet curtain, not the sky: always light ink on it.
+  const velvet = art === 'escena'
+  const style = { '--strip-ink': velvet ? '#FFF6E6' : ink.heroInk, '--strip-sub': velvet ? '#FFF6E6' : ink.heroInk, '--strip-h': `${height}px` } as CSSProperties
   return (
-    <div className={`sky-strip${ink.light ? ' on-dark' : ''} ${className}`} style={style}>
+    <div className={`sky-strip${ink.light || velvet ? ' on-dark' : ''}${art ? ` with-art art-on-${art}` : ''} ${className}`} style={style}>
       <div className="sky-strip-sky" aria-hidden="true">
-        <SkyLayers scene={scene} height={height} />
+        {velvet ? null : <SkyLayers scene={scene} height={height} />}
         {/* A soft veil behind the lines lower in the strip, where clouds, rain or dusk can lighten the sky. */}
         <div className="sky-strip-veil" />
         {skyline ? <Skyline ink={ink.light ? mix(scene.look.sky[0], '#000000', 0.35) : mix(scene.look.sky[3], '#4A5A70', 0.35)} windows={ink.light || windowsOn} /> : null}
-        <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>
+        {art === 'escena' || art === 'cine' || art === 'comer' ? null : <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>}
+        {art ? <SectionArt kind={art} night={ink.light} /> : null}
       </div>
       <div className="sky-strip-content">{children}</div>
       {bar ? (

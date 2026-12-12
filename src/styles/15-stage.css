@@ -1,0 +1,91 @@
+/* v0.37 — Escena, and each Ciudad section's drawing in its strip (SectionArt.tsx). */
+
+/* ---------- the strips' drawings */
+.art { position: absolute; inset: 0; pointer-events: none; }
+.art-escena { --velvet: #8f3f39; --velvet-dark: #6e2a2e; background: var(--velvet); }
+:root[data-theme='night'] .art-escena { --velvet: #5c2228; --velvet-dark: #3f161b; }
+.art-velvet { position: absolute; inset: 0; }
+.art-valance { position: absolute; left: 0; right: 0; bottom: 0; }
+.art-spot {
+  position: absolute; top: 0; right: 8%; width: 46%; height: 100%;
+  background: radial-gradient(ellipse 60% 120% at 62% 0%, rgba(255, 233, 176, .42), rgba(255, 233, 176, 0) 70%);
+  clip-path: polygon(38% 0, 86% 0, 100% 100%, 22% 100%);
+  animation: sf-spot-on 2.4s var(--ease-soft) .3s both;
+}
+:root[data-theme='night'] .art-spot { background: radial-gradient(ellipse 60% 120% at 62% 0%, rgba(255, 233, 176, .5), rgba(255, 233, 176, 0) 72%); }
+@keyframes sf-spot-on { from { opacity: 0; } to { opacity: 1; } }
+/* The strip's veil is for skies; the velvet has its own fold shading. */
+.sky-strip.art-on-escena .sky-strip-veil { display: none; }
+
+.art-cine { --seat: #2e3a7a; }
+.sky-strip.on-dark .art-cine { --seat: var(--ground); }
+.art-cine .art-seats { position: absolute; left: 0; right: 0; bottom: -1px; opacity: .9; }
+.art-beam {
+  position: absolute; top: 0; right: 0; width: 42%; height: 100%;
+  background: linear-gradient(200deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 70%);
+  clip-path: polygon(100% 0, 100% 18%, 0 100%, 30% 100%);
+  opacity: .55;
+}
+.sky-strip.on-dark .art-beam { opacity: .35; }
+
+.art-musica .art-wire { position: absolute; left: 0; right: 0; top: 0; }
+.art-bulbs { position: absolute; left: 0; right: 0; top: 0; height: 30px; }
+.art-bulb {
+  position: absolute; width: 6px; height: 8px; margin-left: -3px; border-radius: 3px 3px 4px 4px;
+  background: #f4c860; box-shadow: 0 0 6px 2px rgba(244, 200, 96, .45);
+  animation: sf-bulb .9s ease both;
+}
+.sky-strip:not(.on-dark) .art-bulb { box-shadow: 0 0 4px 1px rgba(233, 185, 73, .5); }
+@keyframes sf-bulb { from { opacity: .15; box-shadow: none; } to { opacity: 1; } }
+
+.art-comer svg { position: absolute; left: 0; right: 0; bottom: 0; }
+.art-comer { --awning-a: #f3e6cf; --awning-b: #c8664a; }
+:root[data-theme='night'] .art-comer { --awning-a: #3a3a52; --awning-b: #8a4a3c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .art-spot, .art-bulb { animation: none; }
+}
+
+/* ---------- Escena */
+.k-escena { --k: #7e2e2a; --kbg: #f2dcda; }
+:root[data-theme='night'] .k-escena { --k: #ebb0aa; --kbg: rgba(235, 150, 140, .16); }
+.stage-kind { display: inline-block; padding: 1px 7px; border-radius: 7px; font-size: 12px; font-weight: 600; line-height: 1.5; }
+.sk-comedia { background: #f6e7c4; color: #6e4c0e; }
+.sk-impro { background: #dcedea; color: #1c574e; }
+.sk-teatro { background: #f2dcda; color: #7a2c28; }
+:root[data-theme='night'] .sk-comedia { background: rgba(240, 207, 124, .16); color: #f0cf7c; }
+:root[data-theme='night'] .sk-impro { background: rgba(159, 216, 204, .14); color: #9fd8cc; }
+:root[data-theme='night'] .sk-teatro { background: rgba(235, 176, 170, .14); color: #ebb0aa; }
+.stage-flags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+
+/* Tonight on the velvet (the same card as Música's, another cloth). */
+.live-tonight.stage-tonight { background: #5e2428; overflow: hidden; }
+:root[data-theme='night'] .live-tonight.stage-tonight { background: #3f171c; }
+.stage-tonight h2, .stage-tonight .live-tonight-sub, .stage-tonight ul, .stage-tonight .calm-more { position: relative; }
+.stage-tonight .live-tonight-sub, .stage-tonight .city-row-place { color: #f0d6cf; }
+.stage-tonight .stage-kind { background: rgba(255, 255, 255, .14); color: #fff6e6; }
+.stage-tonight .stage-flags { color: #f0d6cf; }
+.stage-spot {
+  position: absolute; top: -20px; right: 10%; width: 60%; height: 140px; pointer-events: none;
+  background: radial-gradient(ellipse 55% 100% at 60% 0%, rgba(255, 233, 176, .2), rgba(255, 233, 176, 0) 70%);
+}
+.stage-tonight.spot-on .stage-spot { animation: sf-spot-on 2.4s var(--ease-soft) .4s both; }
+@media (prefers-reduced-motion: reduce) { .stage-tonight.spot-on .stage-spot { animation: none; } }
+
+/* A show's page */
+.show-tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.show-until { font-size: 13px; color: var(--muted); }
+.show-meta { color: var(--muted); font-size: 15px; }
+.show-sessions { list-style: none; margin: 0; padding: 0; }
+.show-session { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.show-session:first-child { border-top: 0; }
+.show-session-day { font-weight: 600; white-space: nowrap; }
+.show-session-times { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.show-session .city-time { font-variant-numeric: tabular-nums; }
+.show-price { color: var(--ink-2); font-size: 15px; }
+.show-links { list-style: none; margin: 0; padding: 0; }
+.show-links li + li { border-top: 1px solid var(--line); }
+.show-links a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; color: var(--ink); text-decoration: none; }
+.show-links a > span:first-child { display: flex; flex-direction: column; }
+.show-page .city-time { --fill: linear-gradient(0deg, #6e2a2e, #8f3f39); }
+:root[data-theme='night'] .show-page .city-time { --fill: linear-gradient(0deg, #f1d27a, #f6dfa0); }

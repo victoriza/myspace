@@ -39,6 +39,16 @@ export async function fetchAgendaRows(from: Date, to: Date, get: (url: string) =
   return recordsOf(await get(`${API}/datastore_search?resource_id=${AGENDA_RESOURCE}&limit=1500`))
 }
 
+/**
+ * v0.37 — Escena: every row at our stage rooms (stage.ts) in the window, with its timetable (days, hours, prices).
+ * ~110 rows / 140 KB for a December week (12 Dec 2026). No fallback: without SQL, Escena is simply empty.
+ */
+export async function fetchStageRows(from: Date, to: Date, where: string, get: (url: string) => Promise<string>): Promise<Record<string, unknown>[]> {
+  const fields = ['register_id', 'name', 'start_date', 'end_date', 'addresses_road_name', 'addresses_start_street_number', 'timetable']
+  const sql = `SELECT ${fields.map((f) => `"${f}"`).join(',')} FROM "${AGENDA_RESOURCE}" WHERE "start_date" <= '${iso(to)}T23:59:59' AND ("end_date" >= '${iso(from)}' OR "end_date" IS NULL) AND (${where}) LIMIT 500`
+  return recordsOf(await get(`${API}/datastore_search_sql?sql=${encodeURIComponent(sql)}`))
+}
+
 function recordsOf(text: string): Record<string, unknown>[] {
   const data = JSON.parse(text) as { success?: boolean; result?: { records?: Record<string, unknown>[] } }
   return data?.success && Array.isArray(data.result?.records) ? data.result!.records! : []

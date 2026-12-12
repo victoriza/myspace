@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { SectionArtKind } from '../../components/SectionArt'
 import type { TFunction } from 'i18next'
 import type { CityWeek } from '../../lib/cityweek'
 import { FOOD } from '../../lib/food'
@@ -9,6 +10,7 @@ import { BookPageView, BooksView, BooksWeekendIdea, BooksWeekMini, findBook } fr
 import { BarPageView, FoodIdea, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
 import { findBar } from '../../lib/bars'
 import { MusicView, VenueView, VenuesView } from './Music'
+import { ShowPageView, StageView } from './Stage'
 import type { Data, Fmt, View } from './shared'
 
 /**
@@ -35,6 +37,8 @@ export interface CitySection {
   bare?: boolean
   /** The header's title (default `cityTab.views.<view>`). */
   title?: (arg: string, data: Data, t: TFunction) => string
+  /** v0.37: the drawing in the page's strip (curtain, seats, bulbs, awning). */
+  art?: SectionArtKind
   /** Where Back goes (default the week). */
   back?: (arg: string) => string[]
   Page: ComponentType<PageProps>
@@ -43,17 +47,36 @@ export interface CitySection {
 }
 
 export const SECTIONS: CitySection[] = [
-  { view: 'cine', chip: true, chipsOnPage: true, Page: ({ week, data, f, days, onBarSub }) => <CinemaView week={week} data={data} f={f} days={days} onBarSub={onBarSub} /> },
+  { view: 'cine', chip: true, chipsOnPage: true, art: 'cine', Page: ({ week, data, f, days, onBarSub }) => <CinemaView week={week} data={data} f={f} days={days} onBarSub={onBarSub} /> },
   { view: 'film', bare: true, Page: ({ week, data, f, arg }) => <FilmView week={week} data={data} f={f} id={arg} /> },
-  { view: 'musica', chip: true, Page: ({ week, data, f, days }) => <MusicView week={week} data={data} f={f} days={days} /> },
-  { view: 'salas', back: () => ['city', 'musica'], Page: ({ week, data, f, days }) => <VenuesView week={week} data={data} f={f} days={days} /> },
+  // v0.37 — Escena: stand-up, impro and theatre in small rooms; a show's page under /funcion/<id>.
+  { view: 'escena', chip: true, art: 'escena', Page: ({ week, data, f, days }) => <StageView week={week} data={data} f={f} days={days} /> },
+  {
+    view: 'funcion',
+    art: 'escena',
+    title: (arg, data, t) => data.week?.shows?.find((x) => x.id === arg)?.title ?? t('cityTab.views.escena'),
+    back: () => ['city', 'escena'],
+    Page: ({ week, data, f, arg }) => <ShowPageView week={week} data={data} f={f} id={arg} />,
+  },
+  { view: 'musica', chip: true, art: 'musica', Page: ({ week, data, f, days }) => <MusicView week={week} data={data} f={f} days={days} /> },
+  { view: 'salas', art: 'musica', back: () => ['city', 'musica'], Page: ({ week, data, f, days }) => <VenuesView week={week} data={data} f={f} days={days} /> },
   {
     view: 'sala',
+    art: 'musica',
     back: () => ['city', 'salas'],
     title: (arg, data, t) => venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas'),
     Page: ({ week, data, f, days, arg }) => <VenueView week={week} data={data} f={f} days={days} id={arg} />,
   },
-  { view: 'expos', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
+  {
+    view: 'comer',
+    art: 'comer',
+    chip: true,
+    title: (arg, _data, t) => (arg ? FOOD.find((x) => x.id === arg)?.name ?? t('cityTab.views.comer') : t('cityTab.views.comer')),
+    back: (arg) => (arg ? ['city', 'comer'] : ['city']),
+    Page: ({ data, f, arg }) => (arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />),
+    WeekExtra: FoodWeekMini,
+    WeekendIdea: FoodIdea,
+  },
   {
     // v0.30 — Libros: one book a week from a different bookshop, and a few readings.
     view: 'libros',
@@ -64,18 +87,11 @@ export const SECTIONS: CitySection[] = [
     WeekExtra: BooksWeekMini,
     WeekendIdea: BooksWeekendIdea,
   },
-  {
-    view: 'comer',
-    chip: true,
-    title: (arg, _data, t) => (arg ? FOOD.find((x) => x.id === arg)?.name ?? t('cityTab.views.comer') : t('cityTab.views.comer')),
-    back: (arg) => (arg ? ['city', 'comer'] : ['city']),
-    Page: ({ data, f, arg }) => (arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />),
-    WeekExtra: FoodWeekMini,
-    WeekendIdea: FoodIdea,
-  },
+  { view: 'expos', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
   {
     // v0.36 — a bar from "Una caña cerca" (Comer y beber).
     view: 'bar',
+    art: 'comer',
     title: (arg, _data, t) => findBar(arg)?.name ?? t('cityTab.views.comer'),
     back: () => ['city', 'comer'],
     Page: ({ data, arg }) => <BarPageView data={data} id={arg} />,

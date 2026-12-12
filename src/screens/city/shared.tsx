@@ -24,7 +24,7 @@ export const tomorrowOf = (d: string) => { const x = dateOf(d); x.setDate(x.getD
 
 export const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 
-export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'libros' | 'film' | 'salas' | 'sala'
+export type View = '' | 'finde' | 'cine' | 'musica' | 'expos' | 'comer' | 'libros' | 'film' | 'salas' | 'sala' | 'bar'
 
 export const G = (d: ReactNode, size = 20) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -302,9 +302,9 @@ export function dayRows(week: CityWeek, day: string, data: Data, _f: Fmt, caps =
  * v0.22 — a day with a cap: the picked few (in time order) and "Ver N más", which opens the whole day in place.
  * With cap 0 the day is one quiet line ("Jue 11 · 6 planes ›") that opens it.
  */
-export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs'; open: boolean; onToggle: () => void }) {
+export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle, foot }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
   const { t } = useTranslation()
-  if (!items.length) return null
+  if (!items.length && !foot) return null
   const all = pickCalm(items, items.length)
   if (cap === 0 && !open) {
     return (
@@ -324,12 +324,13 @@ export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle }: 
   return (
     <section className={`card city-day${motion}`}>
       <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
-      <ul className="city-rows-list">{shown.map((i) => items[i].node)}</ul>
+      {shown.length ? <ul className="city-rows-list">{shown.map((i) => items[i].node)}</ul> : null}
       {hidden > 0 ? (
         <button className="calm-more" aria-expanded={false} onClick={onToggle}>{t('cityTab.calm.more', { count: hidden })} <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span></button>
       ) : open ? (
         <button className="calm-more" aria-expanded={true} onClick={onToggle}>{cap === 0 ? t('cityTab.calm.fold') : t('cityTab.calm.less')}</button>
       ) : null}
+      {foot}
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { BARS } from './bars'
 import { describe, expect, it } from 'vitest'
 import { BOOK_FALLBACK } from './books'
 import { CHECK_EVERY_DAYS, CHECKED, daysSinceCheck, listProblems, type Curated } from './curated'
@@ -6,7 +7,7 @@ import { SUNSET_SPOTS, WALKS } from './outdoors'
 import { VENUES } from './venues'
 
 /** v0.27 — every hand-picked list, checked the same way. Add new ones (books…) here. */
-const CURATED_LISTS: Record<string, Curated[]> = { venues: VENUES, food: FOOD, sunsetSpots: SUNSET_SPOTS, walks: WALKS, books: BOOK_FALLBACK }
+const CURATED_LISTS: Record<string, Curated[]> = { venues: VENUES, food: FOOD, bars: BARS, sunsetSpots: SUNSET_SPOTS, walks: WALKS, books: BOOK_FALLBACK }
 
 describe('hand-picked lists', () => {
   for (const [name, list] of Object.entries(CURATED_LISTS))

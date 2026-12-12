@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/ui'
-import { isSaved } from '../../lib/cityplan'
+import { isSaved, type SavedItem } from '../../lib/cityplan'
+import { BAR_GUIDES, barDirections, barMap, findBar, nearBars, type Bar } from '../../lib/bars'
 import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood, weekStart, type FoodPlace } from '../../lib/food'
 import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
@@ -41,6 +42,8 @@ export const refLabel = (r: FoodPlace['refs'][number], t: TFunction) =>
   r.tag === 'star' ? `${GUIDE_NAMES[r.guide]} · ${t('cityTab.food.star')}` : r.tag === 'sol' ? `${GUIDE_NAMES[r.guide]} · ${t('cityTab.food.sol')}` : r.tag === 'top50' && r.rank && r.rank <= 10 ? `${GUIDE_NAMES[r.guide]} · ${t('cityTab.food.top', { n: r.rank })}` : GUIDE_NAMES[r.guide]
 
 export const FoodIcon = {
+  /** v0.36: a small glass, for the bars. */
+  glass: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 4h11l-1.4 15.2a1.8 1.8 0 0 1-1.8 1.6H9.7a1.8 1.8 0 0 1-1.8-1.6z" /><path d="M7.1 9h9.8" /></svg>,
   walk: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" /><path d="M10 21l2-6-3-3 1-5 4 3 3 1M9 12l-3 2" /></svg>,
 }
 
@@ -60,6 +63,7 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
   })()
   return (
     <div className="city-stack">
+      <BarsNear />
       <h2 className="city-h2 city-food-h2">{t('cityTab.food.week')} <span>{(() => { const r = f.range(monday, sunday); return r.month ? t('cityTab.weekRange', r) : t('cityTab.weekRangeX', r) })()}</span></h2>
       {food.near.map((p) => <FoodCard key={p.id} p={p} data={data} />)}
       {food.far ? (
@@ -170,5 +174,87 @@ export function FoodWeekMini({ data }: { data: Data }) {
         })}
       </ul>
     </section>
+  )
+}
+
+/* ------------------------------------------------------------------ v0.36 · una caña cerca */
+
+/** Saved for today (dated, so it leaves the plan tomorrow). */
+export const barItem = (b: Bar, day: string): SavedItem => ({ id: `bar-${b.id}-${day}`, kind: 'plan', title: b.name, place: b.address, day, url: barMap(b) })
+
+/** The three closest bodegas, tabernas and vermuterías to Comer's starting point. */
+export function BarsNear() {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const bars = nearBars(settings.foodFrom, settings.city)
+  if (!bars.length) return null
+  return (
+    <section className="city-bars" aria-labelledby="city-bars-h">
+      <h2 className="city-h2" id="city-bars-h">{t('cityTab.bars.near')}</h2>
+      <ul className="card city-bars-list">
+        {bars.map(({ bar, min }) => (
+          <li key={bar.id}>
+            <a href={`#/city/bar/${bar.id}`}>
+              <span className="city-bar-icon">{FoodIcon.glass}</span>
+              <span className="city-bar-text">
+                <span className="city-bar-name">{bar.name}</span>
+                <span className="city-bar-meta">{[t(`cityTab.bars.kind.${bar.kind}`), bar.barrio].join(' · ')}</span>
+              </span>
+              <span className="city-bar-walk">{t('cityTab.food.walk', { min })}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** A bar: what it is, how far, who recommends it, how to get there, its hours on the map; save it for today. */
+export function BarPageView({ data, id }: { data: Data; id: string }) {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const b = findBar(id)
+  if (!b) return <p className="city-empty">{t('cityTab.food.gone')}</p>
+  const from = fromPoint(settings.foodFrom)
+  const item = barItem(b, data.today)
+  const saved = isSaved(data.plan, item.id)
+  const ext = <>{Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></>
+  return (
+    <div className="city-stack city-food-page">
+      <p className="city-food-kind">{t(`cityTab.bars.kind.${b.kind}`)}<span className="city-food-price"> · {b.barrio}</span></p>
+      <ul className="card city-food-facts">
+        <li>{FoodIcon.walk}<span className="city-food-where"><span>{b.address}</span>{from ? <span className="muted small">{t('cityTab.food.walkFrom', { min: walkMinutes(from, b), place: from.name })}</span> : null}</span></li>
+      </ul>
+      <h2 className="city-h2">{t('cityTab.food.recommended')}</h2>
+      <ul className="card city-food-refs">
+        {b.refs.map((r) => (
+          <li key={r.url}>
+            <a href={r.url} target="_blank" rel="noopener noreferrer"><span><strong>{BAR_GUIDES[r.guide]}</strong></span>{ext}</a>
+          </li>
+        ))}
+      </ul>
+      <ul className="card city-food-refs">
+        <li><a href={barDirections(b)} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.bars.directions')}</span>{ext}</a></li>
+        <li><a href={barMap(b)} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.bars.hours')}</span>{ext}</a></li>
+      </ul>
+      <div className="city-food-acts">
+        <button className={`btn-primary city-btn${saved ? ' on' : ''}`} aria-pressed={saved} onClick={() => data.toggle(item)}>{saved ? t('cityTab.bars.savedToday') : t('cityTab.bars.forToday')}</button>
+      </div>
+    </div>
+  )
+}
+
+/** One line at the foot of today's block in the week: the closest bar. */
+export function BarTodayLine() {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const first = nearBars(settings.foodFrom, settings.city, 1)[0]
+  if (!first) return null
+  return (
+    <a className="city-bar-line" href={`#/city/bar/${first.bar.id}`}>
+      <span className="city-bar-icon small">{FoodIcon.glass}</span>
+      <span>{t('cityTab.bars.near')} · <strong>{first.bar.name}</strong>, <span className="nowrap">{t('cityTab.food.walk', { min: first.min })}</span></span>
+      <span className="city-bar-chev" aria-hidden="true">{Icon.chevron}</span>
+    </a>
   )
 }

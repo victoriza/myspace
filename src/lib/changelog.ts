@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.36.0',
+    notes: {
+      es: ['Comer y beber: «Una caña cerca», las tres bodegas, tabernas y vermuterías de toda la vida más cercanas a tu punto de partida.', 'Cada una dice quién la recomienda; el horario, en el mapa.'],
+      en: ['Food and drink: “A beer nearby”, the three classic bodegas, taverns and vermouth bars closest to your starting point.', 'Each says who recommends it; opening hours are on the map.'],
+      ca: ['Menjar i beure: «Una canya a prop», les tres bodegues, tavernes i vermuteries de tota la vida més properes al teu punt de partida.', 'Cadascuna diu qui la recomana; l’horari, al mapa.'],
+    },
+  },
+  {
     version: '0.35.0',
     notes: {
       es: ['Space Feed ahora se llama My Space. Todo lo demás sigue igual.'],

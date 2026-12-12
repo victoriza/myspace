@@ -6,7 +6,8 @@ import { venuesFor } from '../../lib/venues'
 import { AgendaView } from './Agenda'
 import { CinemaView, FilmView } from './Cinema'
 import { BookPageView, BooksView, BooksWeekendIdea, BooksWeekMini, findBook } from './Books'
-import { FoodIdea, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
+import { BarPageView, FoodIdea, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
+import { findBar } from '../../lib/bars'
 import { MusicView, VenueView, VenuesView } from './Music'
 import type { Data, Fmt, View } from './shared'
 
@@ -71,6 +72,13 @@ export const SECTIONS: CitySection[] = [
     Page: ({ data, f, arg }) => (arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />),
     WeekExtra: FoodWeekMini,
     WeekendIdea: FoodIdea,
+  },
+  {
+    // v0.36 — a bar from "Una caña cerca" (Comer y beber).
+    view: 'bar',
+    title: (arg, _data, t) => findBar(arg)?.name ?? t('cityTab.views.comer'),
+    back: () => ['city', 'comer'],
+    Page: ({ data, arg }) => <BarPageView data={data} id={arg} />,
   },
 ]
 

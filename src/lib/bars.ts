@@ -1,0 +1,89 @@
+import type { Curated } from './curated'
+import { fromPoint, walkMinutes } from './food'
+
+/**
+ * v0.36 — Una caña cerca: classic bodegas, tabernas and vermuterías, hand-picked from the guides (Time Out Barcelona's
+ * bodega and vermouth pages, Guía Repsol's Soletes), each with its source (`refs`). Only places the guide doesn't
+ * mark as closed. No opening hours claimed: a bar's page links to its map listing, which has them. Coordinates are
+ * worked out from the address (on the Eixample grid where it applies), so walks are estimates rounded to 5 minutes,
+ * counted from Comer's starting point. Re-checked in the 120-day source check (`sources-check.md`).
+ */
+export type BarKind = 'bodega' | 'taberna' | 'vermuteria'
+export type BarGuide = 'timeout' | 'repsol'
+
+export const BAR_GUIDES: Record<BarGuide, string> = { timeout: 'Time Out Barcelona', repsol: 'Guía Repsol' }
+
+export interface BarRef {
+  guide: BarGuide
+  url: string
+}
+
+export interface Bar extends Curated {
+  id: string
+  city: 'barcelona'
+  name: string
+  kind: BarKind
+  address: string
+  barrio: string
+  lat: number
+  lon: number
+  refs: BarRef[]
+}
+
+// Same grid as food.ts: Passeig de Gràcia × Gran Via = (0, 0); `e` streets towards the Besòs, `u` streets up.
+const grid = (e: number, u: number) => ({ lat: +(41.3893 + (e + u) * 0.000847).toFixed(5), lon: +(2.1674 + (e - u) * 0.001128).toFixed(5) })
+const TO = (path: string): BarRef => ({ guide: 'timeout', url: `https://www.timeout.com/barcelona/${path}` })
+const TOES = (path: string): BarRef => ({ guide: 'timeout', url: `https://www.timeout.es/barcelona/es/${path}` })
+const REPSOL = (path: string): BarRef => ({ guide: 'repsol', url: `https://www.guiarepsol.com/es/fichas/solete/${path}/` })
+
+export const BARS: Bar[] = [
+  // Ciutat Vella — El Born
+  { id: 'bodega-jane', city: 'barcelona', name: 'Bodega Jané', kind: 'bodega', address: 'Fonollar 24', barrio: 'El Born', lat: 41.3874, lon: 2.1788, refs: [TO('bars-and-pubs/bodega-jane')] },
+  { id: 'el-xampanyet', city: 'barcelona', name: 'El Xampanyet', kind: 'taberna', address: 'Montcada 22', barrio: 'El Born', lat: 41.3849, lon: 2.181, refs: [TO('bars-and-pubs/el-xampanyet')] },
+  { id: 'bar-del-pla', city: 'barcelona', name: 'Bar del Pla', kind: 'taberna', address: 'Montcada 2', barrio: 'El Born', lat: 41.3857, lon: 2.1808, refs: [TO('restaurants/bar-del-pla')] },
+  // Poble-sec and Sant Antoni
+  { id: 'quimet-i-quimet', city: 'barcelona', name: 'Quimet & Quimet', kind: 'bodega', address: 'Poeta Cabanyes 25', barrio: 'Poble-sec', lat: 41.3737, lon: 2.1657, refs: [TOES('bares-y-pubs/vermut-aperitivo')] },
+  { id: 'cal-marino', city: 'barcelona', name: 'Cal Marino', kind: 'bodega', address: 'Margarit 54', barrio: 'Poble-sec', lat: 41.3726, lon: 2.1626, refs: [TO('restaurants/cal-marino')] },
+  { id: 'bar-calders', city: 'barcelona', name: 'Bar Calders', kind: 'vermuteria', address: 'Parlament 25', barrio: 'Sant Antoni', lat: 41.3758, lon: 2.1619, refs: [TO('restaurants/bar-calders'), REPSOL('bar-calders-334471')] },
+  { id: 'varmuteo', city: 'barcelona', name: 'Varmuteo', kind: 'vermuteria', address: 'Vilamarí 2', barrio: 'Sant Antoni', lat: 41.3762, lon: 2.1528, refs: [TO('bars-and-pubs/varmuteo')] },
+  // Eixample
+  { id: 'morro-fi', city: 'barcelona', name: 'Morro Fi', kind: 'vermuteria', address: 'Consell de Cent 171', barrio: 'Esquerra de l’Eixample', ...grid(-7.5, 2), refs: [TO('bars-and-pubs/morro-fi')] },
+  { id: 'casa-mariol', city: 'barcelona', name: 'Casa Mariol', kind: 'bodega', address: 'Rosselló 442', barrio: 'Sagrada Família', ...grid(10.5, 7), refs: [TO('restaurants/casa-mariol-wine-bar')] },
+  // Gràcia
+  { id: 'bodega-quimet', city: 'barcelona', name: 'Bar Bodega Quimet', kind: 'bodega', address: 'Vic 23', barrio: 'Gràcia', lat: 41.3996, lon: 2.1546, refs: [TO('bars-and-pubs/bar-bodega-quimet'), REPSOL('bodega-quimet-333342')] },
+  { id: 'vermuteria-tano', city: 'barcelona', name: 'La Vermuteria del Tano', kind: 'vermuteria', address: 'Joan Blanques 17', barrio: 'Gràcia', lat: 41.405, lon: 2.161, refs: [TO('restaurants/la-vermuteria-del-tano')] },
+  { id: 'bodega-marin', city: 'barcelona', name: 'Bodega Marín', kind: 'bodega', address: 'Milà i Fontanals 72', barrio: 'Gràcia', lat: 41.4048, lon: 2.1597, refs: [TO('restaurants/bodega-marin')] },
+  // Sants
+  { id: 'bodega-montferry', city: 'barcelona', name: 'Bodega Montferry', kind: 'bodega', address: 'Passatge de Serra i Arola 13', barrio: 'Sants', lat: 41.3803, lon: 2.1336, refs: [TO('restaurants/bodega-montferry')] },
+  { id: 'bodega-salvat', city: 'barcelona', name: 'Bodega Salvat', kind: 'bodega', address: 'Andalusia 2', barrio: 'Sants', lat: 41.3721, lon: 2.1371, refs: [TO('bars-and-pubs/bodega-salvat')] },
+  { id: 'vermut-gabia', city: 'barcelona', name: 'Vermut i a la Gàbia', kind: 'bodega', address: 'Plaça d’Osca 7', barrio: 'Sants', lat: 41.3763, lon: 2.1373, refs: [TOES('bares-y-pubs/vermut-i-a-la-gabia')] },
+  { id: 'bodegueta-cal-pep', city: 'barcelona', name: 'Bodegueta Cal Pep', kind: 'bodega', address: 'Canalejas 12', barrio: 'Sants', lat: 41.3758, lon: 2.1335, refs: [TOES('restaurantes/bodegueta-cal-pep')] },
+  // Sant Martí and Horta
+  { id: 'bodega-sopena', city: 'barcelona', name: 'Bodega Sopena', kind: 'bodega', address: 'Clot 5', barrio: 'El Clot', lat: 41.4096, lon: 2.188, refs: [TO('restaurants/bodega-sopena')] },
+  { id: 'bodega-j-cala', city: 'barcelona', name: 'Bodega J. Cala', kind: 'bodega', address: 'Pere IV 460', barrio: 'Poblenou', lat: 41.4105, lon: 2.205, refs: [TO('bars-and-pubs/bodega-j-cala')] },
+  { id: 'bodega-lluis', city: 'barcelona', name: 'Bodega Lluís', kind: 'bodega', address: 'Pinar del Río 74', barrio: 'Horta-Guinardó', lat: 41.4226, lon: 2.181, refs: [TO('restaurants/bodega-lluis')] },
+]
+
+/** How many bars Comer shows: the closest few, never a long list. */
+export const BARS_SHOWN = 3
+
+/**
+ * The closest bars to Comer's starting point (`settings.foodFrom`), nearest first; ties keep the list's order.
+ * With the whole city as the starting point ('all') there's no "near": no bars.
+ */
+export function nearBars(from: string | undefined, city = 'barcelona', n = BARS_SHOWN, list = BARS): { bar: Bar; min: number }[] {
+  const p = fromPoint(from)
+  if (!p) return []
+  return list
+    .filter((b) => b.city === city)
+    .map((bar, i) => ({ bar, min: walkMinutes(p, bar), i }))
+    .sort((a, b) => a.min - b.min || a.i - b.i)
+    .slice(0, n)
+    .map(({ bar, min }) => ({ bar, min }))
+}
+
+export const findBar = (id: string) => BARS.find((b) => b.id === id)
+
+/** The map listing (the place, with its hours) and directions. */
+export const barMap = (b: Bar) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name}, ${b.address}, Barcelona`)}`
+export const barDirections = (b: Bar) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${b.name}, ${b.address}, Barcelona`)}&travelmode=walking`

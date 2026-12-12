@@ -28,7 +28,7 @@ for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Food shows this week's two near places and, on an even week, one worth the walk`, async ({ page }) => {
     // Tue 8 Dec 2026 — week of 7 Dec (an even week: a third place).
     await open(page, madrid(2026, 12, 8, 12), '/en/#/city/comer', {}, scheme)
-    await expect(page.getByRole('heading', { level: 1, name: 'Food' })).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByRole('heading', { name: /This week/ })).toBeVisible()
     await expect(page.locator('.city-food:not(.far)')).toHaveCount(2)
     await expect(page.getByRole('heading', { name: 'Worth the walk' })).toBeVisible()
@@ -60,7 +60,7 @@ test('a place: cuisine, walk from the Arc de Triomf, who recommends it with link
   await shot(page, 'food-place')
   await axe(page)
   await page.getByRole('button', { name: 'Back' }).first().click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Food' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible()
 })
 
 test('the starting point lives in You → Your city; "the whole city" shows no minutes and no third', async ({ page }) => {

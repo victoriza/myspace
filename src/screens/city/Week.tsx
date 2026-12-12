@@ -1,3 +1,4 @@
+import { BarTodayLine } from './Food'
 import { Fragment, useEffect, useState } from 'react'
 import { capFor } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
@@ -61,7 +62,7 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
         return (
           <Fragment key={day}>
             {firstFolded ? <h3 className="calm-rest">{t('cityTab.calm.restTitle')}</h3> : null}
-            <CalmDay label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)} items={items} cap={cap} unit="plans" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
+            <CalmDay label={f.day(day)} badge={<TodayBadge day={day} today={data.today} />} fc={forecastFor(data.weather, day)} items={items} cap={cap} unit="plans" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} foot={day === data.today ? <BarTodayLine /> : undefined} />
           </Fragment>
         )
       })}

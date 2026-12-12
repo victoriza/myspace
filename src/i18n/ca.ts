@@ -190,6 +190,14 @@ export const ca: typeof es = {
       gone: 'Aquest llibre ja no és a la llista.',
       none: 'Aquesta setmana no s’ha pogut llegir cap llibreria.',
     },
+    bars: {
+      near: 'Una canya a prop',
+      kind: { bodega: 'Bodega', taberna: 'Taverna', vermuteria: 'Vermuteria' },
+      directions: 'Com arribar-hi',
+      hours: 'Horari, al mapa',
+      forToday: 'Per avui',
+      savedToday: 'Al teu pla d’avui',
+    },
     food: {
       mini: 'Per menjar aquesta setmana',
       week: 'Aquesta setmana',
@@ -291,7 +299,7 @@ export const ca: typeof es = {
       cine: 'Cinema',
       musica: 'Música en directe',
       expos: 'Expos i fires',
-      comer: 'Menjar',
+      comer: 'Menjar i beure',
       libros: 'Llibres',
       salas: 'Sales',
     },

@@ -190,6 +190,14 @@ export const en: typeof es = {
       gone: 'This book is no longer on the list.',
       none: 'No bookshop could be read this week.',
     },
+    bars: {
+      near: 'A beer nearby',
+      kind: { bodega: 'Bodega', taberna: 'Tavern', vermuteria: 'Vermouth bar' },
+      directions: 'Directions',
+      hours: 'Opening hours, on the map',
+      forToday: 'For today',
+      savedToday: 'In today’s plan',
+    },
     food: {
       mini: 'To eat this week',
       week: 'This week',
@@ -291,7 +299,7 @@ export const en: typeof es = {
       cine: 'Cinema',
       musica: 'Live music',
       expos: 'Exhibitions & fairs',
-      comer: 'Food',
+      comer: 'Food and drink',
       libros: 'Books',
       salas: 'Venues',
     },

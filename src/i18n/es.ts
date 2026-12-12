@@ -188,6 +188,14 @@ export const es = {
       gone: 'Este libro ya no está en la lista.',
       none: 'Esta semana no se ha podido leer ninguna librería.',
     },
+    bars: {
+      near: 'Una caña cerca',
+      kind: { bodega: 'Bodega', taberna: 'Taberna', vermuteria: 'Vermutería' },
+      directions: 'Cómo llegar',
+      hours: 'Horario, en el mapa',
+      forToday: 'Para hoy',
+      savedToday: 'En tu plan de hoy',
+    },
     food: {
       mini: 'Para comer esta semana',
       week: 'Esta semana',
@@ -289,7 +297,7 @@ export const es = {
       cine: 'Cine',
       musica: 'Música en directo',
       expos: 'Expos y ferias',
-      comer: 'Comer',
+      comer: 'Comer y beber',
       libros: 'Libros',
       salas: 'Salas',
     },

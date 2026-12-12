@@ -30,3 +30,22 @@
 .city-food-acts .city-btn { justify-content: center; }
 .city-food-past { padding: 0; }
 .calm-line-chev.open svg { transform: rotate(90deg); }
+
+/* v0.36 — Una caña cerca: the three closest classic bars, a bar's page, one line in today's block. */
+.city-bars-list { list-style: none; margin: 0; padding: 4px 0; }
+.city-bars-list li + li { border-top: 1px solid var(--line-2); }
+.city-bars-list a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 16px; color: var(--ink); text-decoration: none; }
+.city-bar-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #F4E9D3; color: #8A4B26; }
+.city-bar-icon.small { width: 30px; height: 30px; border-radius: 9px; }
+.city-bar-icon.small svg { width: 17px; height: 17px; }
+:root[data-theme='night'] .city-bar-icon { background: rgba(240, 205, 130, 0.14); color: #F0B98A; }
+.city-bar-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.city-bar-name { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.city-bar-meta { font-size: 13px; color: var(--muted); }
+.city-bar-walk { flex: none; font-size: 13px; font-weight: 600; color: var(--ink); text-align: right; }
+.city-bar-line { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 14.5px; color: var(--ink); text-decoration: none; }
+.city-bar-line > span:nth-child(2) { flex: 1; }
+.city-bar-chev { color: #B07710; display: inline-flex; }
+:root[data-theme='night'] .city-bar-chev { color: #f4c860; }
+.city-food-refs + .city-food-refs { margin-top: 12px; }
+.city-bar-line .nowrap { white-space: nowrap; }

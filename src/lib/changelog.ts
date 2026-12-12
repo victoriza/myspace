@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.38.2',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: con Balcó instalado, abrir balco.app/sitemap.xml mostraba la app en vez del mapa del sitio.'],
+      en: ['Fixed: with Balcó installed, opening balco.app/sitemap.xml showed the app instead of the sitemap.'],
+      ca: ['Arreglat: amb Balcó instal·lat, obrir balco.app/sitemap.xml mostrava l’app en lloc del mapa del lloc.'],
+    },
+  },
+  {
     version: '0.38.1',
     quiet: true,
     notes: {

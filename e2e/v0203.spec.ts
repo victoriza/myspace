@@ -36,6 +36,23 @@ test.describe('image cache', () => {
   })
 })
 
+test.describe('files next to the app', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test('v0.38.2: with the app installed, sitemap.xml and robots.txt open as themselves, not as the app', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(at))
+    await mockNetwork(page, at)
+    await seedReturningUser(page, pkg.version, {})
+    await page.goto('/en/#/')
+    await page.waitForFunction(() => navigator.serviceWorker?.ready.then(() => !!navigator.serviceWorker.controller || true), null, { timeout: 30_000 })
+    await page.reload()
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30_000 })
+    const sitemap = await page.goto('/sitemap.xml')
+    expect(await sitemap!.text()).toContain('<urlset')
+    const robots = await page.goto('/robots.txt')
+    expect(await robots!.text()).toContain('Sitemap: https://balco.app/sitemap.xml')
+  })
+})
+
 test('a picture already shown appears at once when you come back to the Feed (no fade replay)', async ({ page }) => {
   await page.clock.setFixedTime(new Date(at))
   await mockNetwork(page, at)

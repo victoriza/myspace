@@ -258,7 +258,7 @@ describe('v0.10 sharing and contact', () => {
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.36.0', '0.35.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.36.1', '0.36.0'])
   })
 })
 

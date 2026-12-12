@@ -35,7 +35,7 @@ const K = {
   lastVersion: 'sf.version.v1',
   closedDay: 'sf.closed.v1',
   plans: 'sf.plans.v1',
-  cityWeek: 'sf.cityweek.v1',
+  cityWeek: 'sf.cityweek.v2',
   cityPlan: 'sf.cityplan.v1',
   sky: 'sf.sky.v1',
 }

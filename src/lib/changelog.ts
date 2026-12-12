@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.39.1',
+    quiet: true,
+    notes: {
+      es: ['Arreglado: con Balcó abierto en el navegador, balco.app/escena y las otras páginas de Ciudad abrían la app en vez de la página.'],
+      en: ['Fixed: with Balcó open in the browser, balco.app/escena and the other City pages opened the app instead of the page.'],
+      ca: ['Arreglat: amb Balcó obert al navegador, balco.app/escena i les altres pàgines de Ciutat obrien l’app en lloc de la pàgina.'],
+    },
+  },
+  {
     version: '0.39.0',
     quiet: true,
     notes: {

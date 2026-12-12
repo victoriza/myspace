@@ -50,6 +50,11 @@ test.describe('files next to the app', () => {
     expect(await sitemap!.text()).toContain('<urlset')
     const robots = await page.goto('/robots.txt')
     expect(await robots!.text()).toContain('Sitemap: https://balco.app/sitemap.xml')
+    // v0.39.1: the Ciudad web pages too.
+    await page.goto('/escena/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Comedia, impro y teatro en salas pequeñas' })).toBeVisible()
+    await page.goto('/en/musica/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Live music in small venues' })).toBeVisible()
   })
 })
 

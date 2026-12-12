@@ -57,7 +57,8 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         // v0.38.2: files (sitemap.xml, robots.txt, the preview image…) are never answered with the app's page.
-        navigateFallbackDenylist: [/^\/api\//, /\.[a-z0-9]+$/i],
+        // v0.39.1: the Ciudad web pages (/escena/, /en/musica/…) always come from the server, never as the app.
+        navigateFallbackDenylist: [/^\/api\//, /\.[a-z0-9]+$/i, /^\/(?:(?:en|ca)\/)?(?:escena|musica|cine|comer-y-beber|libros)\/?$/],
         // Our own fonts (Latin only) are kept for offline use, so headings never fall back to Georgia.
         globPatterns: ['**/*.{js,css,html,svg}', '**/*-latin-wght-normal-*.woff2'],
         // v0.20.3: pictures, thumbnails and source icons are kept on the phone for a day (any site, whatever its own

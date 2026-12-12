@@ -1,103 +1,131 @@
 # My Space
 
-A calm daily feed — good news, science, culture and calm videos, then it **ends** — and, for Barcelona, a calm
-**City** tab with the week: films, stand-up, impro and theatre in small rooms, live music, exhibitions and fairs,
-a book, and where to eat and have a drink. No politics, no gossip, no sensationalism. Spanish, English and Catalan.
-Lives at https://myspace.victoriza.com (called Space Feed until v0.35).
+A calm space on your phone, in three tabs:
 
-Installable web app (PWA): React + Vite + TypeScript, deployed on Vercel.
+- **Feed**: good news, science, culture, pictures and calm videos from sources you choose. It **ends** ("Hecho por hoy").
+- **Ciudad** (Barcelona): the week, calmly. Films, stand-up, impro and theatre in small rooms, live music,
+  exhibitions and fairs, a book, and where to eat and have a drink, with a saved weekend plan you can share.
+- **Tú**: your feed, your city, your sky, sharing with family, and your data.
 
-## How it works
+No politics, no gossip, no sensationalism, no streaks or red badges. Spanish (default), English and Catalan.
+Live at **https://myspace.victoriza.com**. It was called Space Feed until v0.35.
 
-- **Everything runs on the phone**: your sources, the calm and politics filters, picking the daily feed,
-  what you've seen, your settings (stored in the browser, never on a server).
-- **One tiny server function**, `api/relay.ts`, fetches RSS/Atom feeds for the app (browsers block most
-  sites from being read directly). No keys, no database. It always answers as plain text and refuses
-  private/internal addresses.
-- **No API keys, no logins.** YouTube videos come from each channel's public RSS feed.
+It's an installable web app (PWA) built with React 19, Vite and TypeScript, deployed on Vercel. What changed in each
+version is in [`src/lib/changelog.ts`](src/lib/changelog.ts) (shown in the app as Novedades).
 
-### How today's feed is built (`src/lib/feed.ts`)
+## Principles
 
-1. **Collect** the latest items of every source you follow (cached 30 min).
-2. **Keep only new** items (recent and not seen before).
-3. **Filter**: content types you turned off, politics, drama/clickbait (calm filter), blocked words and channels, Shorts.
-4. **Pick** your daily amount (10/20/30), newest first, max 3 per source.
-5. **Order**: newest first, never two videos in a row. When everything is seen → "Done for today".
+- **Everything runs on the phone.** Sources, filters, the daily pick, what you've seen, your settings and your saved
+  plan stay in the browser. There's no account, no login, no API keys and no database.
+- **One small server piece**, [`api/relay.ts`](api/relay.ts), reads public feeds and pages for the app (browsers
+  block most sites from being read directly). It only accepts requests from the app's own site, is rate-limited,
+  is capped at 3 MB and refuses private addresses.
+- **Privacy.** Vercel Web Analytics counts visits anonymously, without cookies. [`src/lib/analytics.ts`](src/lib/analytics.ts)
+  drops everything after the page's path, so it never sees an article or screen.
+- **Calm by design.** Warm colours, a living sky that follows the real time and weather, slow animations that play
+  once, and "reduce motion" respected everywhere. There's no text that only tells you what to do.
+- **Never invent a fact.** Every event, address, price or weekly night comes from a public source. The
+  hand-picked lists say where each fact comes from and are checked again by hand at least every 120 days.
+- **Accessible.** Landmarks on every screen, 44 px touch targets, WCAG AA contrast (the text over the sky is
+  tested every 15 minutes of the day), and layouts that hold at 200% text.
 
-The feed day starts at 07:00 (`openHour` in settings).
+## Feed
 
-## Sources
+### How today's feed is built ([`src/lib/feed.ts`](src/lib/feed.ts))
 
-All suggested sources live in one file: **[`src/lib/sources.ts`](src/lib/sources.ts)** (about 70: news, newsletters, pictures and YouTube channels).
-Each entry has its name, language, type, interest (`topic`), angle (good news / progress / solution), feed URL,
-home page (`site`, used to find the feed again if the URL breaks), YouTube channel, whether it starts on, and how often it posts.
-The one-line description shown when choosing sources is in **[`src/lib/sourceInfo.ts`](src/lib/sourceInfo.ts)** (ES / EN / CA).
+1. **Collect** the latest items of every source you follow (cached; a source that fails keeps its last good items).
+2. **Keep** what's recent and not seen before.
+3. **Filter out** content types you turned off, politics, drama and clickbait (the calm filter in
+   [`src/lib/filters.ts`](src/lib/filters.ts)), invitations to events already past, items too short to read,
+   blocked words and YouTube Shorts. What's left out is listed in "Ocultado hoy".
+4. **Pick** what fits your daily time (10, 20 or 30 minutes): at most 3 per source, no topic over its share,
+   a few pictures and 1–2 videos, and up to 3 local items with a city.
+5. **Order** so that two videos or two pictures never come in a row.
 
-Local sources carry a `city` (only Barcelona for now) and switch on with You → Your city. **New people start in
-Barcelona** (since v0.37): the first-run step shows the city chips first, so someone elsewhere picks theirs — or none —
-in one tap.
+The feed day starts at 07:00. Pulling the Feed down tops it up to your time without reshuffling what's there.
+You can also listen to the day's headlines, or to a whole article, with the phone's own voice.
 
-### City (Barcelona)
+### Sources
 
-The City tab's week comes from public pages and open data only, each read on the phone through the relay:
-Phenomena and SensaCine (films), betevé, Las Gafas de Mike and the city's open agenda (live music),
-the open agenda ([Open Data BCN](https://opendata-ajuntament.barcelona.cat/), CC BY 4.0 — [`src/lib/plans.ts`](src/lib/plans.ts))
-for exhibitions, fairs and **Stage** (stand-up, impro and theatre in ~20 hand-picked rooms, matched by address, with
-the agenda's own timetable: days, hours, prices — [`src/lib/stage.ts`](src/lib/stage.ts)), bookshops for the book of the
-week, Barcelona Secreta's free plans, and hand-picked guide lists for food and classic bars. Every hand-picked list
-says where each fact comes from and is re-checked by hand every 120 days (`src/lib/curated.ts`). Each section is one
-entry in [`src/screens/city/sections.tsx`](src/screens/city/sections.tsx) and draws its own strip at the top
-(`src/components/SectionArt.tsx`: seats, a curtain, string lights, an awning).
+All the suggested sources (about 70: news, newsletters, pictures, YouTube channels, Wikipedia's picture of the day)
+are in [`src/lib/sources.ts`](src/lib/sources.ts). Each source has a language, a type, an interest (14 interests in
+two groups), an angle (good news, progress or solutions), its feed, its home page (used to find the feed again if
+the address breaks) and how often it posts. Each source's one-line description is in
+[`src/lib/sourceInfo.ts`](src/lib/sourceInfo.ts), in Spanish, English and Catalan.
 
-Interests (14, in two groups) are in [`src/lib/types.ts`](src/lib/types.ts) (`INTEREST_GROUPS`).
-The bar for a new source: calm, evidence-based, a few posts a day at most, and it doesn't end up mostly in "Hidden today".
+To suggest a new source, it has to be calm and evidence-based, post a few times a day at most, and not end up mostly
+in "Ocultado hoy".
 
-## Tests
+## Ciudad (Barcelona)
 
-- `npm test` — unit tests (Vitest): feed picking, filters, parsing, sky contrast every 15 minutes, speech helpers.
-- `npm run test:e2e` — browser tests (Playwright, phone size, mocked feeds and city sources): the home screen in **light and dark mode** at 7:30, 11:00, 15:00, 19:40 and 22:30, every City section, the first run. Text on the sky is checked by real pixel contrast (WCAG AA), cards and every other screen with axe. First time: `npx playwright install chromium`.
+New people start with Barcelona as their city. The first step of setup shows the city choice first, so anyone
+elsewhere can pick their own city, or none, in one tap. With Barcelona, local news sources switch on and the Ciudad
+tab appears. Any city gets its real sunrise, sunset and weather in the sky.
+
+The week (today plus 7 days) is read from public pages and open data, each source failing on its own
+([`src/lib/cityweek.ts`](src/lib/cityweek.ts)):
+
+| Section | Where it comes from |
+|---|---|
+| **Cine** | Phenomena's daily programme, SensaCine (Glòries) |
+| **Escena** | The city's open agenda: shows at 19 hand-picked rooms, matched by address, with the agenda's own days, hours and prices ([`src/lib/stage.ts`](src/lib/stage.ts)) |
+| **Música** | betevé's weekly concerts, Las Gafas de Mike's public calendar and the open agenda, at 13 hand-picked small rooms ([`src/lib/venues.ts`](src/lib/venues.ts)) |
+| **Comer y beber** | Restaurants and classic bars hand-picked from guides (Time Out, The Infatuation, Michelin, Repsol…), with walks from a starting point you choose ([`src/lib/food.ts`](src/lib/food.ts), [`src/lib/bars.ts`](src/lib/bars.ts)). Opening hours are never claimed |
+| **Libros** | One book a week from a different bookshop (Gigamesh, La Central, Premi Llibreter), plus readings from their agendas ([`src/lib/books.ts`](src/lib/books.ts)) |
+| **Expos y ferias** | The city's open agenda ([Open Data BCN](https://opendata-ajuntament.barcelona.cat/), CC BY 4.0; [`src/lib/plans.ts`](src/lib/plans.ts)) |
+| Free plans | Barcelona Secreta's feed, only free, dated plans ([`src/lib/secreta.ts`](src/lib/secreta.ts)) |
+
+Only a few plans show per day: 3 today, 2 tomorrow, and one line for each later day that opens in place. Saved plans
+make a weekend plan you can share as a link or add to your calendar. Each section is one entry in
+[`src/screens/city/sections.tsx`](src/screens/city/sections.tsx) and draws its own strip
+([`src/components/SectionArt.tsx`](src/components/SectionArt.tsx)): a curtain, seats, string lights, an awning.
+
+Hand-picked lists share one rule ([`src/lib/curated.ts`](src/lib/curated.ts)): every entry has the sources of its
+facts, and a unit test fails when the last check by hand is more than 120 days old. The checklist is a project doc,
+`sources-check.md`.
 
 ## Project layout
 
 ```
-api/relay.ts            Vercel function: RSS relay
-src/lib/sources.ts      Suggested sources (edit this list)
-src/lib/sourceInfo.ts   One-line description per source (ES/EN/CA)
-src/lib/filters.ts      Calm + politics filters, ES/EN/CA word lists
-src/lib/feed.ts         The 5-step feed pipeline
-src/lib/parse.ts        RSS/Atom/YouTube parsing, feed discovery
-src/lib/fetchers.ts     Fetching sources (relay, Wikipedia, Hacker News), "Add your own"
-src/i18n/{es,en,ca}.ts  All app text
-src/lib/cityweek.ts     The City week: films, music, agenda, stage, readings (each source fails on its own)
-src/lib/stage.ts        Stage rooms + the agenda's timetable reader
-src/screens/            One file per screen; src/screens/city/ = the City tab's sections
+api/relay.ts              The relay (Vercel function)
+src/App.tsx               Routes; the three tabs stay alive as panes; items open as a layer over the page
+src/state.tsx             App state, refresh, offline
+src/lib/                  Logic, no UI: feed.ts, filters.ts, sources.ts, parse.ts, fetchers.ts,
+                          cityweek.ts, stage.ts, venues.ts, food.ts, bars.ts, books.ts, plans.ts,
+                          sky.ts, sun.ts, weather.ts, skyevents.ts, speech.ts, familyshare.ts…
+src/screens/              One file per screen; src/screens/city/ = Ciudad's sections
+src/components/           Sky, SectionArt, Cosy (greeting, preparing), Listen, ui (header, tab bar)…
+src/styles/00-…15-*.css   Styles in cascade order (imported by main.tsx)
+src/i18n/{es,en,ca}.ts    Every string in the app
+seo/landing.ts            Landing pages built for search and link previews (/, /en/, /ca/)
+e2e/                      Browser tests (Playwright) and their fixtures
 ```
+
+[`CLAUDE.md`](CLAUDE.md) has the detailed code map and the working agreement.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 — the relay also runs in dev mode
-npm test           # filters, feed pipeline and parsing tests
-npm run build      # production build in dist/
+npm run dev        # http://localhost:5173 (the relay runs in dev mode too)
+npm test           # unit tests (Vitest)
+npm run build      # type check + production build in dist/
+npm run test:e2e   # browser tests (Playwright); first time: npx playwright install chromium
 ```
 
-## Deploy on Vercel
+## Tests
 
-1. Push this folder to your GitHub repo.
-2. In Vercel: **Add New → Project → Import** the repo. It detects Vite automatically; no settings needed.
-3. **Settings → Domains → Add** your subdomain (e.g. `feed.yourdomain.com`) and create the CNAME record
-   Vercel shows at your DNS provider. HTTPS is automatic.
-4. On Android: open the site in Chrome → menu ⋮ → **Install app**.
+- **Unit tests** (`npm test`, Vitest): feed picking and filters, feed parsing, the city readers (each checked against
+  real pages or data), the 120-day check, and text contrast on the sky every 15 minutes in clear, cloudy, rainy,
+  foggy and dark skies.
+- **Browser tests** (`npm run test:e2e`, Playwright, phone size, every feed and city source mocked): every screen in
+  light and dark, the home sky's text by real pixel contrast, every other screen with axe, no page wider than the
+  phone, and each version's features.
+- Every push to `main` runs all of it on GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
-## Before launch
+## Deploy
 
-- Check these feeds on the first deploy (marked ⚠️ in the sources doc): Fix The News, En Positivo,
-  Hay luz al final del túnel, and the YouTube handles (`@kurzgesagt_es`, `@3blue1brown`, `@curiosamente`, `@QuantumFracture`).
-  The Sources screen shows "Not responding" for any feed that fails.
-- Add Catalan sources to `src/lib/sources.ts`.
-
-## Later
-
-Daily email digest (Vercel cron), AI one-line summaries, push reminders after Instagram/TikTok,
-YouTube topic search (server key), Google sign-in. See the plan in the project.
+Vercel builds every push to `main` (Vite is detected automatically). The app lives on a subdomain
+(`myspace.victoriza.com`) through a CNAME record. To install it on Android, open the site in Chrome and choose
+**menu ⋮ → Install app**; on an iPhone, open it in Safari and choose **Share → Add to Home Screen**. When a new
+version is out, the app updates quietly in the background or offers "Nueva versión disponible".

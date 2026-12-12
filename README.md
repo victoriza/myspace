@@ -1,4 +1,4 @@
-# My Space
+# Balcó
 
 A calm space on your phone, in three tabs:
 
@@ -8,7 +8,7 @@ A calm space on your phone, in three tabs:
 - **Tú**: your feed, your city, your sky, sharing with family, and your data.
 
 No politics, no gossip, no sensationalism, no streaks or red badges. Spanish (default), English and Catalan.
-Live at **https://myspace.victoriza.com**. It was called Space Feed until v0.35.
+Live at **https://balco.app** — *tu balcón al mundo y a tu ciudad*. It was called Space Feed until v0.35 and My Space until v0.38.
 
 It's an installable web app (PWA) built with React 19, Vite and TypeScript, deployed on Vercel. What changed in each
 version is in [`src/lib/changelog.ts`](src/lib/changelog.ts) (shown in the app as Novedades).
@@ -125,7 +125,7 @@ npm run test:e2e   # browser tests (Playwright); first time: npx playwright inst
 
 ## Deploy
 
-Vercel builds every push to `main` (Vite is detected automatically). The app lives on a subdomain
-(`myspace.victoriza.com`) through a CNAME record. To install it on Android, open the site in Chrome and choose
+Vercel builds every push to `main` (Vite is detected automatically). The app lives at its own domain, `balco.app`
+(`.app` only works over HTTPS, which Vercel provides). To install it on Android, open the site in Chrome and choose
 **menu ⋮ → Install app**; on an iPhone, open it in Safari and choose **Share → Add to Home Screen**. When a new
 version is out, the app updates quietly in the background or offers "Nueva versión disponible".

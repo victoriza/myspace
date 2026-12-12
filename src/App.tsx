@@ -258,7 +258,7 @@ function announceScreen(el: HTMLElement | null) {
   if (!el) return
   const heading = el.querySelector('h1')
   const name = heading?.textContent?.trim()
-  document.title = name && name !== 'My Space' ? `${name} · My Space` : 'My Space'
+  document.title = name && name !== 'Balcó' ? `${name} · Balcó` : 'Balcó'
   if (firstScreen) {
     firstScreen = false
     return

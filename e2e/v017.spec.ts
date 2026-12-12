@@ -82,7 +82,7 @@ test('a setup link: a new phone starts with the same feed (its own language)', a
   const enabled = await page.evaluate(async () => JSON.parse(localStorage.getItem('sf.settings.v1') ?? 'null'))
   const code = await encodePayload({ minutesPerDay: 30, city: 'barcelona', topicsOff: ['games'], enabledSources: enabled?.enabledSources ?? ['positive-news'], lang: 'ca', onboarded: false })
   await page.goto(`/en/#/join/setup/${code}`)
-  await expect(page.getByRole('heading', { level: 1, name: 'My Space, for you' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Balcó, for you' })).toBeVisible()
   await expect(page.locator('.join-list')).toContainText('30 minutes a day')
   await expect(page.locator('.join-list')).toContainText('City: Barcelona')
   await axe(page)

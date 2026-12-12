@@ -1,5 +1,5 @@
 /**
- * My Space relay — fetches a public RSS/Atom feed (or the HTML page that announces one)
+ * Balcó relay — fetches a public RSS/Atom feed (or the HTML page that announces one)
  * and passes it back to the app. Browsers block most sites from being read directly by web apps,
  * so this is the only server piece. It needs no keys and stores nothing.
  *
@@ -73,7 +73,7 @@ function json(status: number, message: string): Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  if (!isSameOrigin(request)) return json(403, 'only for the My Space app')
+  if (!isSameOrigin(request)) return json(403, 'only for the Balcó app')
   const ip = (request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim()
   if (rateLimited(ip)) return json(429, 'too many requests')
 

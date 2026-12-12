@@ -31,8 +31,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon-dusk.svg', 'favicon-night.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'My Space',
-        short_name: 'My Space',
+        name: 'Balcó',
+        short_name: 'Balcó',
         description: 'Lo bueno del mundo y planes cerca de ti. Un feed tranquilo que se acaba.',
         lang: 'es',
         start_url: '/',

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://myspace.victoriza.com/sitemap.xml
+Sitemap: https://balco.app/sitemap.xml

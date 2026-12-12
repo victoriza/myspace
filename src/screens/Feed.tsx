@@ -165,7 +165,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       <div className="feed-header">
         <div className="brand">
           <LivingLogo />
-          <h1>My Space</h1>
+          <h1>{t('feed.home')}</h1>
         </div>
       </div>
 

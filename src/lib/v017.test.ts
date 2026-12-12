@@ -45,7 +45,7 @@ describe('v0.17 — share with the family (no server)', () => {
   it('a plan travels inside the link and comes back the same', async () => {
     const p = plan([{ id: 'film-1', kind: 'cine', title: 'Alien — 35 mm', place: 'Phenomena', placeId: 'phenomena', day: '2026-12-12', time: '21:30', url: 'https://phenomena-experience.com/' }])
     const url = await shareUrl({ kind: 'plan', plan: p }, 'es')
-    expect(url).toMatch(/^https:\/\/myspace\.victoriza\.com\/#\/join\/plan\/[zj][\w-]+$/)
+    expect(url).toMatch(/^https:\/\/balco\.app\/#\/join\/plan\/[zj][\w-]+$/)
     const code = url.split('/').pop()!
     expect(await readShared('plan', code)).toEqual({ kind: 'plan', plan: p })
   })

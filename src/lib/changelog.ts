@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.38.0',
+    notes: {
+      es: ['My Space ahora se llama Balcó, y vive en balco.app: tu balcón al mundo y a tu ciudad.'],
+      en: ['My Space is now called Balcó, and lives at balco.app: your balcony on the world and your city.'],
+      ca: ['My Space ara es diu Balcó, i viu a balco.app: el teu balcó al món i a la ciutat.'],
+    },
+  },
+  {
     version: '0.37.0',
     notes: {
       es: ['Escena, en Ciudad: comedia, impro y teatro en salas pequeñas, con sus horas y precios de esta semana.', 'Cine, Escena, Música y Comer tienen cada una su dibujo arriba: butacas, telón, guirnalda y toldo.', 'Si empiezas ahora, empiezas en Barcelona; si vives en otra ciudad, la cambias en un toque.'],

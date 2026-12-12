@@ -74,7 +74,7 @@ const icsEscape = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').r
 /** A calendar file with the dated items (2 hours each when there's a time, all day otherwise). */
 export function planIcs(plan: SavedPlan, now = new Date()): string {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Space//Ciudad//ES', 'CALSCALE:GREGORIAN']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Balcó//Ciudad//ES', 'CALSCALE:GREGORIAN']
   for (const i of sortItems(plan.items)) {
     if (!i.day) continue
     const d = i.day.replace(/-/g, '')

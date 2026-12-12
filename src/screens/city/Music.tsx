@@ -208,7 +208,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
   )
 }
 
-/** Agendas outside My Space: links only (no feeds, keys or permission to copy their lists). */
+/** Agendas outside Balcó: links only (no feeds, keys or permission to copy their lists). */
 /** v0.22: three agendas that fit the genre chip; the whole list only if you ask. */
 export const FEW_AGENDAS: Record<string, string[]> = {
   all: ['gafas', 'gigguide', 'lavibra'],

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.36.1',
+    quiet: true,
+    notes: {
+      es: ['Ciudad ya no se pierde las ferias de la ciudad, como la Mostra de Vins i Caves: lee la agenda entera de la semana.', 'Las ferias de vino y comida salen también en Comer y beber.'],
+      en: ['City no longer misses the city’s fairs, like the Mostra de Vins i Caves: it reads the whole week’s agenda.', 'Wine and food fairs also show in Food and drink.'],
+      ca: ['Ciutat ja no es perd les fires de la ciutat, com la Mostra de Vins i Caves: llegeix tota l’agenda de la setmana.', 'Les fires de vi i menjar també surten a Menjar i beure.'],
+    },
+  },
+  {
     version: '0.36.0',
     notes: {
       es: ['Comer y beber: «Una caña cerca», las tres bodegas, tabernas y vermuterías de toda la vida más cercanas a tu punto de partida.', 'Cada una dice quién la recomienda; el horario, en el mapa.'],

@@ -7,7 +7,7 @@ import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood,
 import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
 import type { TFunction } from 'i18next'
-import { type Data, type Fmt, Row, SaveButton, foodItem } from './shared'
+import { type Data, type Fmt, Row, SaveButton, agendaItem, foodItem } from './shared'
 
 /**
  * v0.25 — Comer: the week's two places near you and, every other week, one exceptional place further away
@@ -63,6 +63,7 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
   })()
   return (
     <div className="city-stack">
+      <FoodFairs data={data} f={f} />
       <BarsNear />
       <h2 className="city-h2 city-food-h2">{t('cityTab.food.week')} <span>{(() => { const r = f.range(monday, sunday); return r.month ? t('cityTab.weekRange', r) : t('cityTab.weekRangeX', r) })()}</span></h2>
       {food.near.map((p) => <FoodCard key={p.id} p={p} data={data} />)}
@@ -256,5 +257,23 @@ export function BarTodayLine() {
       <span>{t('cityTab.bars.near')} · <strong>{first.bar.name}</strong>, <span className="nowrap">{t('cityTab.food.walk', { min: first.min })}</span></span>
       <span className="city-bar-chev" aria-hidden="true">{Icon.chevron}</span>
     </a>
+  )
+}
+
+/** v0.36.1 — a wine, cava or food fair in the city this week (from the agenda's fairs), at the top of Comer y beber. */
+export function FoodFairs({ data, f }: { data: Data; f: Fmt }) {
+  const { t } = useTranslation()
+  const fairs = (data.week?.agenda ?? []).filter((a) => a.food && (a.until ?? a.day) >= data.today).slice(0, 2)
+  if (!fairs.length) return null
+  return (
+    <section className="city-food-fairs" aria-labelledby="city-food-fairs-h">
+      <h2 className="city-h2" id="city-food-fairs-h">{t('cityTab.bars.fairs')}</h2>
+      <ul className="card city-rows-list">
+        {fairs.map((a) => {
+          const item = agendaItem(a, data.today)
+          return <Row key={a.id} kind={a.kind} when={a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : f.day(a.day)} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+        })}
+      </ul>
+    </section>
   )
 }

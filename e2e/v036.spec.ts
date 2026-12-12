@@ -77,3 +77,30 @@ test('with the whole city as the starting point there is no "near", so no bars',
   await expect(page.locator('.city-bars')).toHaveCount(0)
   await expect(page.locator('.city-bar-line')).toHaveCount(0)
 })
+
+// v0.36.1 — the 40th Mostra de Vins i Caves (11–13 Dec 2026, Arc de Triomf): in the agenda with no category; the
+// app must find it, call it a fair, make it the week's "last days" pick and show it in Food and drink.
+test('a wine fair in the agenda: the week\'s highlight and the top of Food and drink', async ({ page }) => {
+  const when = madrid(2026, 12, 12, 11)
+  await open(page, when, '/en/#/city')
+  await page.route('**/api/relay**', (route) => {
+    const target = new URL(route.request().url()).searchParams.get('url') ?? ''
+    if (!target.includes('opendata-ajuntament')) return route.fallback()
+    const records = [
+      { register_id: '﻿99400792371', name: '40a Mostra de Vins i Caves de Catalunya', institution_name: '', addresses_neighborhood_name: 'Sant Pere, Santa Caterina i la Ribera', secondary_filters_name: '', start_date: '2026-12-11T12:00:00', end_date: '2026-12-13T12:00:00' },
+      { register_id: '201', name: 'Mostra de manualitats', institution_name: '', addresses_neighborhood_name: 'Gràcia', secondary_filters_name: '', start_date: '2026-12-05T12:00:00', end_date: '2026-12-13T12:00:00' },
+      { register_id: '202', name: 'Exposició "Gaudí i la llum"', institution_name: 'La Pedrera', addresses_neighborhood_name: '', secondary_filters_name: '', start_date: '2026-11-01T12:00:00', end_date: '2026-12-18T12:00:00' },
+    ]
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: JSON.stringify({ success: true, result: { records } }) })
+  })
+  await page.reload()
+  const pick = page.locator('.city-pick').filter({ hasText: 'Mostra de Vins' })
+  await expect(pick).toBeVisible({ timeout: 20_000 })
+  await expect(pick).toContainText(/Fair/)
+  await page.goto('/en/#/city/comer')
+  const fairs = page.locator('.city-food-fairs')
+  await expect(fairs.getByRole('heading', { name: 'On in the city this week' })).toBeVisible()
+  await expect(fairs).toContainText('40a Mostra de Vins i Caves de Catalunya')
+  await expect(fairs).not.toContainText('manualitats')
+  await axe(page)
+})

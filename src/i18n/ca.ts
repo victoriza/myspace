@@ -191,6 +191,7 @@ export const ca: typeof es = {
       none: 'Aquesta setmana no s’ha pogut llegir cap llibreria.',
     },
     bars: {
+      fairs: 'Aquesta setmana a la ciutat',
       near: 'Una canya a prop',
       kind: { bodega: 'Bodega', taberna: 'Taverna', vermuteria: 'Vermuteria' },
       directions: 'Com arribar-hi',

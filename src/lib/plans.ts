@@ -9,15 +9,29 @@ const AGENDA_RESOURCE = '877ccf66-9106-4ae2-be51-95a9f6469e4c'
 const API = 'https://opendata-ajuntament.barcelona.cat/data/api/action'
 const FIELDS = ['register_id', 'name', 'institution_name', 'addresses_neighborhood_name', 'secondary_filters_name', 'start_date', 'end_date']
 
+/** v0.36.1: how many short entries (≤ 6 days) and long ones (exhibitions) to ask for. */
+export const SHORT_ROWS = 900
+export const LONG_ROWS = 300
+
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-/** The agenda's rows for a date window: a small SQL query first, then the plain API as a fallback. */
+/**
+ * The agenda's rows for a date window: two small SQL queries, then the plain API as a fallback.
+ *
+ * v0.36.1: a December week has ~2,000 entries (12 Dec 2026: 2,005), so one unordered `LIMIT 600` dropped most of them
+ * — the 40th Mostra de Vins i Caves (3 days at Arc de Triomf) among them. Now: every short entry (up to 6 days:
+ * evenings, readings, concerts, weekend fairs — ~570 that week) in date order, plus the long ones (exhibitions)
+ * that close soonest, which are the ones worth a nudge.
+ */
 export async function fetchAgendaRows(from: Date, to: Date, get: (url: string) => Promise<string>): Promise<Record<string, unknown>[]> {
-  const sql =
-    `SELECT ${FIELDS.map((f) => `"${f}"`).join(',')} FROM "${AGENDA_RESOURCE}" ` +
-    `WHERE "start_date" <= '${iso(to)}T23:59:59' AND ("end_date" >= '${iso(from)}' OR "end_date" IS NULL) LIMIT 600`
+  const select = `SELECT ${FIELDS.map((f) => `"${f}"`).join(',')} FROM "${AGENDA_RESOURCE}" `
+  const window = `WHERE "start_date" <= '${iso(to)}T23:59:59' AND ("end_date" >= '${iso(from)}' OR "end_date" IS NULL)`
+  const span = `("end_date" - "start_date")`
+  const short = `${select}${window} AND ${span} <= interval '6 days' ORDER BY "start_date" LIMIT ${SHORT_ROWS}`
+  const long = `${select}${window} AND (${span} > interval '6 days' OR "end_date" IS NULL) ORDER BY "end_date" ASC NULLS LAST LIMIT ${LONG_ROWS}`
   try {
-    const rows = recordsOf(await get(`${API}/datastore_search_sql?sql=${encodeURIComponent(sql)}`))
+    const [a, b] = await Promise.all([short, long].map(async (sql) => recordsOf(await get(`${API}/datastore_search_sql?sql=${encodeURIComponent(sql)}`))))
+    const rows = [...a, ...b]
     if (rows.length) return rows
   } catch {
     /* SQL can be switched off on the portal: fall back */

@@ -191,6 +191,7 @@ export const en: typeof es = {
       none: 'No bookshop could be read this week.',
     },
     bars: {
+      fairs: 'On in the city this week',
       near: 'A beer nearby',
       kind: { bodega: 'Bodega', taberna: 'Tavern', vermuteria: 'Vermouth bar' },
       directions: 'Directions',

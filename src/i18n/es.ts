@@ -189,6 +189,7 @@ export const es = {
       none: 'Esta semana no se ha podido leer ninguna librería.',
     },
     bars: {
+      fairs: 'Esta semana en la ciudad',
       near: 'Una caña cerca',
       kind: { bodega: 'Bodega', taberna: 'Taberna', vermuteria: 'Vermutería' },
       directions: 'Cómo llegar',

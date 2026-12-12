@@ -81,6 +81,30 @@ export interface AgendaItem {
   /** Last day, for things that run for a while. */
   until?: string
   url: string
+  /** v0.36.1: a fair or market with an edition number or on a street/square for a few days — the city's own events. */
+  notable?: boolean
+  /** v0.36.1: a fair about wine, cava, beer or food (also shown in Comer y beber). */
+  food?: boolean
+}
+
+/**
+ * v0.36.1 — what an agenda entry is, from its title alone (the agenda's category field is empty for every entry:
+ * checked on the real data, 12 Dec 2026). "Mostra" is ambiguous in Catalan: a wine or crafts fair, a film festival,
+ * a workshop's end-of-term show; only the fair ones count as fairs.
+ */
+/** v0.36.1: at most this many short city fairs among the week's agenda picks. */
+export const NOTABLE_FAIRS = 3
+const FOOD_FAIR = /\b(vins?|caves?|cava|vermut|cerves[ae]s?|formatges?|gastronòmi\w*|gastronomi\w*|oli|xocolat\w*)\b/i
+const FAIR = /\bfira\b|\bferia\b|\bmercat\b|\bmercado\b|\bmarket\b/i
+const MOSTRA_FAIR = /\bmostra (de |d'|del )?(vins?|caves?|comer[çc]|artesan\w*|gastronom\w*|cerves\w*|formatge\w*)/i
+const NOT_A_FAIR = /^(taller|visita|sortida|explora|celebrem|demostraci)|\btaller\b|\bvisita\b/i
+const EDITION = /^\s*(\d{1,3}\s?[aªè]\.?|[IVXL]{1,6})\s|\bedici[óo]\b/i
+export function agendaKind(title: string, category = ''): AgendaItem['kind'] {
+  const t = `${category} ${title}`
+  if (/exposici|exposició|exhibition/i.test(t)) return 'expo'
+  if (NOT_A_FAIR.test(title)) return 'plan'
+  if (FAIR.test(t) || MOSTRA_FAIR.test(t)) return 'feria'
+  return 'plan'
 }
 
 export interface CityWeek {
@@ -447,15 +471,13 @@ export function pickAgenda(rows: Record<string, unknown>[], from: string, lang: 
     if (!title || !id || Number.isNaN(s) || seen.has(title)) continue
     if (s >= end || (Number.isFinite(e) ? e : s) < start) continue
     if (title.length > 90 || politicalMatch(title, '') || scoreText(title, '', []).score >= threshold('balanced')) continue
-    const kindText = `${str(r.secondary_filters_name)} ${title}`
-    const kind: AgendaItem['kind'] = /exposici|exposició|mostra\b|exhibition/i.test(kindText)
-      ? 'expo'
-      : /\bfira\b|\bferia\b|mercat|mercado|market/i.test(kindText)
-        ? 'feria'
-        : 'plan'
+    const kind = agendaKind(title, str(r.secondary_filters_name))
     seen.add(title)
     const sd = new Date(s)
     const runs = Number.isFinite(e) && e - s > DAY
+    const short = Number.isFinite(e) && e - s <= 10 * DAY
+    const notable = kind === 'feria' && short && (EDITION.test(title) || runs) ? true : undefined
+    const food = kind === 'feria' && FOOD_FAIR.test(title) ? true : undefined
     const time = !runs && (sd.getHours() || sd.getMinutes()) ? `${pad(sd.getHours())}:${pad(sd.getMinutes())}` : undefined
     items.push({
       id,
@@ -466,12 +488,24 @@ export function pickAgenda(rows: Record<string, unknown>[], from: string, lang: 
       time,
       until: runs ? iso(new Date(e)) : undefined,
       url: `https://guia.barcelona.cat/${lang}/detall/${slug(title)}_${id}.html`,
-      // Exhibitions and fairs first; things ending soon before months-long ones.
-      score: (kind === 'plan' ? 0 : 2) + (runs && e - start < 10 * DAY ? 1.5 : 0) + (runs && e - s > 120 * DAY ? -1 : 0),
+      notable,
+      food,
+      // Exhibitions and fairs first; the city's own short fairs (an edition number, a few days on a street) above
+      // everything else; things ending soon before months-long ones.
+      score: (kind === 'plan' ? 0 : 2) + (notable ? 2 : 0) + (food ? 1 : 0) + (runs && e - start < 10 * DAY ? 1.5 : 0) + (runs && e - s > 120 * DAY ? -1 : 0),
     })
   }
   items.sort((a, b) => b.score - a.score || a.day.localeCompare(b.day))
-  return items.slice(0, max).map(({ score: _score, ...rest }) => rest)
+  // v0.36.1: a December week has dozens of neighbourhood fairs; a few of the city's own, then everything else.
+  const out: typeof items = []
+  let fairs = 0
+  for (const i of items) {
+    if (out.length >= max) break
+    if (i.notable && fairs >= NOTABLE_FAIRS) continue
+    if (i.notable) fairs++
+    out.push(i)
+  }
+  return out.map(({ score: _score, ...rest }) => rest)
 }
 
 /**
@@ -691,9 +725,10 @@ export function highlights(w: CityWeek): Highlight[] {
   const once = prints.find((f) => f.tags.includes('70 mm')) ?? prints[0]
   if (preview) out.push({ kind: 'preview', film: preview, session: preview.sessions[0] })
   else if (once) out.push({ kind: 'once', film: once, session: once.sessions[0] })
+  // v0.36.1: the city's own short fair (the Mostra de Vins, a Christmas fair) before an exhibition closing.
   const last = w.agenda
     .filter((a) => a.until && a.until <= addDays(w.from, WINDOW_DAYS - 1) && a.until >= w.from)
-    .sort((a, b) => (a.until ?? '').localeCompare(b.until ?? ''))[0]
+    .sort((a, b) => Number(!!b.notable) - Number(!!a.notable) || (a.until ?? '').localeCompare(b.until ?? ''))[0]
   if (last) out.push({ kind: 'lastDays', item: last })
   if (out.length < 2 && preview && once && once !== preview) out.push({ kind: 'once', film: once, session: once.sessions[0] })
   return out.slice(0, 2)

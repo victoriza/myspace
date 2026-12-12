@@ -80,7 +80,10 @@ describe('Tu ciudad: sources and plans', () => {
       return JSON.stringify({ success: true, result: { records: rows } })
     }
     expect((await fetchAgendaRows(new Date(2026, 11, 7), new Date(2026, 11, 14), get)).length).toBe(rows.length)
-    expect(calls.length).toBe(2)
+    // v0.36.1: two SQL queries (short entries by date, long ones closing soonest), then the plain API.
+    expect(calls.length).toBe(3)
+    expect(decodeURIComponent(calls[0])).toMatch(/<= interval '6 days' ORDER BY "start_date"/)
+    expect(decodeURIComponent(calls[1])).toMatch(/ORDER BY "end_date" ASC NULLS LAST/)
     expect(moreLinks('en').map((l) => l.name)).toEqual(['Songkick', 'Time Out', 'Fira de Barcelona', 'Eventbrite'])
   })
 })

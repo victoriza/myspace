@@ -15,7 +15,7 @@ async function open(page: import('@playwright/test').Page, path: string) {
 }
 
 test('a free plan shows on its day as an ordinary row; paid ones never', async ({ page }) => {
-  await open(page, '/#/city')
+  await open(page, '/ciudad/')
   await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
   const row = await revealRow(page, 'El mercado de las luces')
   await expect(row).toContainText('Gratis · Barcelona Secreta')
@@ -24,6 +24,6 @@ test('a free plan shows on its day as an ordinary row; paid ones never', async (
 })
 
 test('in Finde, a plan that needs booking says so', async ({ page }) => {
-  await open(page, '/#/city/finde')
+  await open(page, '/ciudad/finde')
   await expect(page.locator('.city-row', { hasText: 'La fábrica de juguetes' })).toContainText('Gratis · con reserva · Barcelona Secreta', { timeout: 20_000 })
 })

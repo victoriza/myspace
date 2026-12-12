@@ -59,7 +59,7 @@ test('Tabs: one sun dot under the active tab; it glides to the tab you pick', as
 
 test('You: segments glide, switches carry the sun, a copied link says so in a toast', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await open(page, '/en/#/you')
+  await open(page, '/en/tu')
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible({ timeout: 20_000 })
   const glide = page.locator('.you-lang .seg-glide')
   const before = await glide.evaluate((el) => getComputedStyle(el).transform)
@@ -73,12 +73,12 @@ test('You: segments glide, switches carry the sun, a copied link says so in a to
   await page.waitForTimeout(600)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
-  await page.goto('/en/#/you/sky')
+  await page.goto('/en/tu/cielo')
   await expect(page.getByRole('switch', { name: 'The sun that keeps you company' })).toHaveAttribute('aria-checked', 'true')
 })
 
 test('City: saving lets out a small sun and Weekend shows how many are saved', async ({ page }) => {
-  await open(page, '/en/#/city', 11)
+  await open(page, '/en/ciudad/', 11)
   await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
   const save = page.locator('.city-day .city-save').first()
   await save.click()

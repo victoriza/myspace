@@ -15,27 +15,27 @@ async function open(page: Page, path: string, now: number, city: string | null =
 }
 
 test('v0.29: the almanac line shows the daylight on even days…', async ({ page }) => {
-  await open(page, '/en/#/feed', at(10, 11))
+  await open(page, '/en/', at(10, 11))
   await expect(page.locator('.almanac-line')).toHaveText(/^9 h 1\d min of daylight · 1 min less than yesterday$/, { timeout: 20_000 })
 })
 
 test('v0.29: …and what’s in season on odd days (Barcelona)', async ({ page }) => {
-  await open(page, '/en/#/feed', at(11, 11))
+  await open(page, '/en/', at(11, 11))
   await expect(page.locator('.almanac-line')).toHaveText(/^In season: .+ and .+$/, { timeout: 20_000 })
 })
 
 test('v0.29: no city, no almanac line', async ({ page }) => {
-  await open(page, '/en/#/feed', at(10, 11), null)
+  await open(page, '/en/', at(10, 11), null)
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.almanac-line')).toHaveCount(0)
 })
 
-test('v0.29: the manifest has the four shortcuts; #/sky opens tonight’s sky over the Feed', async ({ page, request }) => {
+test('v0.29: the manifest has the four shortcuts; /cielo opens tonight’s sky over the Feed', async ({ page, request }) => {
   const res = await request.get('/manifest.webmanifest')
   const manifest = await res.json()
-  expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual(['/#/feed', '/#/city', '/#/city/musica', '/#/sky'])
-  await open(page, '/en/#/sky', at(10, 21))
+  expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual(['/', '/ciudad/', '/musica/', '/cielo'])
+  await open(page, '/en/cielo', at(10, 21))
   await expect(page.locator('dialog[open]')).toBeVisible({ timeout: 20_000 })
-  await expect(page).toHaveURL(/#\/feed$/)
+  await expect(page).toHaveURL(/:\d+\/$/)
   await expect(page.locator('.card').first()).toBeVisible()
 })

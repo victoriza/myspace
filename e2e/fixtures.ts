@@ -280,3 +280,11 @@ export const paneScroll = (page: Page) => page.evaluate(() => document.querySele
  * background is a gliding sibling); bring the pane back to the top before checking.
  */
 export const axeReady = (page: Page) => page.evaluate(() => document.querySelector('.pane:not(.pane-away)')?.scrollTo(0, 0))
+
+/** v0.40: moves inside the app as a link would (no reload). */
+export async function goInApp(page: Page, path: string) {
+  await page.evaluate((p) => {
+    history.pushState(null, '', p)
+    dispatchEvent(new PopStateEvent('popstate'))
+  }, path)
+}

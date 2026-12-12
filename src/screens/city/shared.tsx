@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { toPath } from '../../lib/paths'
 import { calmCase, lineup } from '../../lib/titles'
 import { pickCalm, rank, type Candidate } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
@@ -159,7 +160,7 @@ export function Row({ kind, when, title, place, extra, saved, onSave, href, lang
       <span className="city-row-bar" aria-hidden="true" />
       {when === '' ? <span className="city-row-when" aria-hidden="true" /> : <span className="city-row-when">{when ?? t('cityTab.anyTime')}</span>}
       {href ? (
-        href.startsWith('#') ? (
+        href.startsWith('/') && !href.startsWith('//') ? (
           <a className="city-row-link" href={href}>{text}</a>
         ) : (
           <a className="city-row-link" href={href} target="_blank" rel="noopener noreferrer">{text}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
@@ -272,7 +273,7 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
     const item = filmItem(film, session, cinemaName(city!, film.cinema))
     const once = /preestreno|preestrena|preview/i.test(film.label ?? '') || film.tags.some((tg) => /mm$/.test(tg)) || film.sessions.length === 1
     out.push({ key: item.id, kind: 'cine', at: session.time, rank: rank({ saved: isSaved(plan, item.id), once }), node: (
-      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={`#/city/film/${encodeURIComponent(film.id)}`} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
+      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={toPath(['city', 'film', film.id])} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
     ) })
   }
   for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {

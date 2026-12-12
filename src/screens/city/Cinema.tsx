@@ -1,4 +1,5 @@
 import { scroller, useScrollRoot } from '../../lib/scrollRoot'
+import { path, toPath } from '../../lib/paths'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useDayState } from '../../lib/remember'
 import { useTranslation } from 'react-i18next'
@@ -173,7 +174,7 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
           <h2 id="city-cycles" className="city-h3">{t('cityTab.cycles')}</h2>
           <div className="city-cycles">
             {cycles.map((c) => (
-              <a key={c.name} className="card city-cycle" href={`#/city/film/${encodeURIComponent(c.film.id)}`}>
+              <a key={c.name} className="card city-cycle" href={toPath(['city', 'film', c.film.id])}>
                 <strong>{c.name}</strong>
                 <span>{c.first === c.last ? f.day(c.first) : `${f.day(c.first)} – ${f.day(c.last)}`}</span>
               </a>
@@ -201,7 +202,7 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
               <ul className="city-films">
                 {films.map(({ film, sessions }) => (
                   <li key={film.id} className="city-film">
-                    <a className="city-film-title" href={`#/city/film/${encodeURIComponent(film.id)}`}>
+                    <a className="city-film-title" href={toPath(['city', 'film', film.id])}>
                       {film.label ? <span className="city-badge">{film.label}</span> : null}
                       <span>{film.title}</span>
                       {film.original ? <span className="city-film-orig" lang="en"> · {film.original}</span> : null}
@@ -217,7 +218,7 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
               <p className="city-note">{t('cityTab.noFilms')}</p>
             )}
             {pair ? (
-              <p className="city-pair">{t('cityTab.pairNear', { name: pair.name })} <a href={`#/city/comer/${pair.id}`}>{t('cityTab.seeFood')}</a></p>
+              <p className="city-pair">{t('cityTab.pairNear', { name: pair.name })} <a href={path(`city/comer/${pair.id}`)}>{t('cityTab.seeFood')}</a></p>
             ) : null}
           </section>
         )

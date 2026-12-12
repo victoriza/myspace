@@ -7,6 +7,7 @@ import '@fontsource-variable/source-serif-4/wght.css'
 import '@fontsource-variable/source-serif-4/wght-italic.css'
 import './i18n'
 import { holdSkyWhileScrolling } from './lib/motion'
+import { followLinksInPlace } from './router'
 // v0.27: the stylesheet in ten files, loaded in this order (same cascade as the old index.css).
 import './styles/00-base.css'
 import './styles/01-cosy-and-home-sky.css'
@@ -36,6 +37,7 @@ initUpdates()
 initInstall()
 
 holdSkyWhileScrolling()
+followLinksInPlace()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider>

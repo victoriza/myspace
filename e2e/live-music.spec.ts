@@ -27,7 +27,7 @@ async function axe(page: Page) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`${scheme}: tonight, the week with weekly nights, genres and the honest empty state`, async ({ page }) => {
-    await open(page, 17, '/en/#/city/musica', scheme)
+    await open(page, 17, '/en/musica/', scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible({ timeout: 20_000 })
     // Tonight: a gig at Harlem from the city's open agenda (21:00).
     const tonight = page.locator('.live-tonight')
@@ -61,7 +61,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('Venues: star a room and it comes first; its page has the weekly nights, the gigs and how to get there', async ({ page }) => {
-  await open(page, 11, '/en/#/city/salas')
+  await open(page, 11, '/en/musica/salas')
   await expect(page.getByRole('heading', { level: 1, name: 'Venues' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.live-venue')).toHaveCount(13) // v0.21: + Freedonia, Meteoro; v0.21.1: + Bóveda, Razzmatazz; v0.24.1: − Jokers House (never confirmed)
   await page.getByRole('button', { name: 'Add Soda Acústic to my venues' }).click()
@@ -76,12 +76,12 @@ test('Venues: star a room and it comes first; its page has the weekly nights, th
   await expect(page.locator('.city-day')).toContainText('Trío Nocturno')
   await axe(page)
   // Back to the list, the star stays.
-  await page.goto('/en/#/city/salas')
+  await page.goto('/en/musica/salas')
   await expect(page.getByRole('button', { name: 'Remove Soda Acústic from my venues' })).toBeVisible()
 })
 
 test('v0.21: Las Gafas de Mike brings gigs at our rooms (merged with the city agenda), links come in short groups', async ({ page }) => {
-  await open(page, 11, '/en/#/city/musica')
+  await open(page, 11, '/en/musica/')
   await expect(page.locator('.live-tonight')).toContainText('Trío Nocturno', { timeout: 20_000 })
   // The same Harlem gig from both sources: one row, both labels.
   await expect(page.locator('.live-tonight .city-row')).toHaveCount(1)
@@ -106,7 +106,7 @@ test('v0.21: a concert source that fails is silent', async ({ page }) => {
   })
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at(11)).toDateString())
-  await page.goto('/en/#/city/musica')
+  await page.goto('/en/musica/')
   await expect(page.locator('.live-tonight')).toContainText('Trío Nocturno', { timeout: 20_000 }) // the city agenda still answers
   await expect(page.locator('.city-note').filter({ hasText: /couldn|didn|not answer|no ha|failed/i })).toHaveCount(0)
 })

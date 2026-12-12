@@ -40,22 +40,17 @@ test('three tabs: Feed · City · You, and You groups the settings', async ({ pa
   await page.getByRole('button', { name: /Your feed/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Your feed' })).toBeVisible()
   await expect(nav(page).getByRole('button', { name: 'You' })).toHaveAttribute('aria-current', 'page')
-  // Old links still land somewhere sensible.
-  await page.goto('/en/#/customize')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your feed' })).toBeVisible()
-  await page.goto('/en/#/more')
-  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
 })
 
 test('a plan link from someone at home: a new phone adds it, then starts the usual first run', async ({ page }) => {
   const code = await encodePayload({ city: 'barcelona', items: [{ id: 'film-x', kind: 'cine', title: 'Paris, Texas', place: 'Phenomena', placeId: 'phenomena', day: '2026-12-12', time: '20:00', url: 'https://phenomena-experience.com/' }] })
   await setup(page, 13, { seed: false })
-  await page.goto(`/en/#/join/plan/${code}`)
+  await page.goto(`/en/unirse/plan/${code}`)
   await expect(page.getByRole('heading', { level: 1, name: 'A plan for the weekend' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-row')).toContainText('Paris, Texas')
   await axe(page)
   await page.getByRole('button', { name: 'Add to my weekend' }).click()
-  await expect(page).toHaveURL(/#\/why/)
+  await expect(page).toHaveURL(/\/por-que$/)
   const saved = await page.evaluate(() => [JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? 'null'), JSON.parse(localStorage.getItem('sf.settings.v1') ?? '{}').city])
   expect(saved[0].items[0].title).toBe('Paris, Texas')
   expect(saved[1]).toBe('barcelona')
@@ -67,9 +62,9 @@ test('a plan link on a phone already set up: it lands in City → Weekend, next 
   await page.addInitScript(() => {
     if (!localStorage.getItem('sf.cityplan.v1')) localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'mine', kind: 'expo', title: 'Mine', day: '2026-12-13' }] }))
   })
-  await page.goto(`/en/#/join/plan/${code}`)
+  await page.goto(`/en/unirse/plan/${code}`)
   await page.getByRole('button', { name: 'Add to my weekend' }).click()
-  await expect(page).toHaveURL(/#\/city\/finde/)
+  await expect(page).toHaveURL(/\/ciudad\/finde$/)
   await expect(page.locator('.city-day').filter({ hasText: 'Andrea Motis' }).first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-day').filter({ hasText: 'Mine' }).first()).toBeVisible()
 })
@@ -81,7 +76,7 @@ test('a setup link: a new phone starts with the same feed (its own language)', a
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 })
   const enabled = await page.evaluate(async () => JSON.parse(localStorage.getItem('sf.settings.v1') ?? 'null'))
   const code = await encodePayload({ minutesPerDay: 30, city: 'barcelona', topicsOff: ['games'], enabledSources: enabled?.enabledSources ?? ['positive-news'], lang: 'ca', onboarded: false })
-  await page.goto(`/en/#/join/setup/${code}`)
+  await page.goto(`/en/unirse/setup/${code}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Balcó, for you' })).toBeVisible()
   await expect(page.locator('.join-list')).toContainText('30 minutes a day')
   await expect(page.locator('.join-list')).toContainText('City: Barcelona')
@@ -94,7 +89,7 @@ test('a setup link: a new phone starts with the same feed (its own language)', a
 
 test('a broken link says so calmly', async ({ page }) => {
   await setup(page, 13)
-  await page.goto('/en/#/join/plan/zNOTAPLAN')
+  await page.goto('/en/unirse/plan/zNOTAPLAN')
   await expect(page.getByText('This link can’t be read')).toBeVisible({ timeout: 20_000 })
 })
 
@@ -125,7 +120,7 @@ test('City: each day shows its weather, and a wet weekend gets a quiet word', as
 test('Done for today carries one line from City: your plan for tonight', async ({ page }) => {
   await setup(page, 18)
   await page.addInitScript(() => localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'p', kind: 'cine', title: 'La Odisea', place: 'Phenomena', day: '2026-12-06', time: '21:00' }] })))
-  await page.goto('/en/#/done')
+  await page.goto('/en/hecho')
   await expect(page.locator('.done-tonight')).toContainText('Your plan for today: 21:00 · La Odisea — Phenomena', { timeout: 20_000 })
   await axe(page)
 })

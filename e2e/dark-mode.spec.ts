@@ -61,10 +61,10 @@ for (const scheme of SCHEMES) {
   test(`${scheme} mode: every other screen passes axe`, async ({ page }) => {
     test.setTimeout(120_000) // 13 screens through axe: slow when the whole suite runs at once
     await openFeed(page, scheme, 11, 0)
-    const screens = ['#/you', '#/you/feed', '#/you/city', '#/you/sky', '#/sources', '#/filters', '#/add', '#/about', '#/rules', '#/changelog', '#/suggested', '#/join/plan/broken']
+    const screens = ['/tu', '/tu/feed', '/tu/ciudad', '/tu/cielo', '/tu/fuentes', '/tu/filtros', '/tu/anadir', '/quien', '/reglas', '/novedades', '/empezar', '/unirse/plan/broken']
     const problems: string[] = []
     for (const hash of screens) {
-      await page.goto('/en/' + hash)
+      await page.goto('/en' + hash)
       await page.waitForTimeout(500)
       // Let the page's settle-in (play-once rises and fades) finish: axe reads half-faded text as low contrast.
       await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity || !!(a as Animation & { timeline: unknown }).timeline?.constructor?.name?.includes('Scroll')), undefined, { timeout: 5000 }).catch(() => {})

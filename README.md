@@ -89,6 +89,7 @@ facts, and a unit test fails when the last check by hand is more than 120 days o
 ```
 api/relay.ts              The relay (Vercel function)
 src/App.tsx               Routes; the three tabs stay alive as panes; items open as a layer over the page
+src/router.ts, lib/paths.ts  Plain addresses for every screen (/escena/, /cine/<film>, /leer/<id>, /tu…)
 src/state.tsx             App state, refresh, offline
 src/lib/                  Logic, no UI: feed.ts, filters.ts, sources.ts, parse.ts, fetchers.ts,
                           cityweek.ts, stage.ts, venues.ts, food.ts, bars.ts, books.ts, plans.ts,
@@ -97,7 +98,8 @@ src/screens/              One file per screen; src/screens/city/ = Ciudad's sect
 src/components/           Sky, SectionArt, Cosy (greeting, preparing), Listen, ui (header, tab bar)…
 src/styles/00-…15-*.css   Styles in cascade order (imported by main.tsx)
 src/i18n/{es,en,ca}.ts    Every string in the app
-seo/landing.ts            Landing pages built for search and link previews (/, /en/, /ca/)
+seo/landing.ts            Public pages built for search and link previews: /, /ciudad/, /escena/, /musica/,
+                          /cine/, /comer-y-beber/, /libros/, /expos/ (and under /en/, /ca/), plus sitemap.xml
 e2e/                      Browser tests (Playwright) and their fixtures
 ```
 

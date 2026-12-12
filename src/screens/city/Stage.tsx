@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { toPath } from '../../lib/paths'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Glide } from '../../components/Glide'
@@ -52,7 +53,7 @@ function ShowRow({ s, day, data, now }: { s: Show; day: string; data: Data; now?
       {times.length > 1 ? <span>{t('cityTab.stage.also', { times: times.slice(1).join(' · ') })}</span> : null}
     </span>
   )
-  return <Row kind="escena" when={times[0]} title={s.title} place={showPlace(s, t)} extra={extra} href={`#/city/funcion/${encodeURIComponent(s.id)}`} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+  return <Row kind="escena" when={times[0]} title={s.title} place={showPlace(s, t)} extra={extra} href={toPath(['city', 'funcion', s.id])} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
 }
 
 const nowHM = () => {

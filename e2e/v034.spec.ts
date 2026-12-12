@@ -6,7 +6,7 @@ import { measure } from './contrast'
 /** v0.34 — Aspecto: with the sky (default), Clara, Oscura. The phone's dark mode no longer decides. */
 const noon = Date.UTC(2026, 11, 11, 11, 0)
 const night = Date.UTC(2026, 11, 11, 22, 0)
-async function open(page: Page, at: number, settings: Record<string, unknown> = {}, path = '/en/#/feed') {
+async function open(page: Page, at: number, settings: Record<string, unknown> = {}, path = '/en/') {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.clock.setFixedTime(new Date(at))
   await mockNetwork(page, at)
@@ -39,13 +39,13 @@ test('Oscura: the evening theme at noon, the Feed sky dimmed to match, text read
 })
 
 test('Clara: light pages at night (the sky still turns to night)', async ({ page }) => {
-  await open(page, night, { appearance: 'light' }, '/en/#/you')
+  await open(page, night, { appearance: 'light' }, '/en/tu')
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible({ timeout: 20_000 })
   expect(await theme(page)).toBe('day')
 })
 
 test('the switch in Your sky changes the look at once', async ({ page }) => {
-  await open(page, noon, {}, '/en/#/you/sky')
+  await open(page, noon, {}, '/en/tu/cielo')
   const look = page.getByRole('radiogroup', { name: 'Look' })
   await expect(look.getByRole('radio', { name: 'With the sky' })).toHaveAttribute('aria-checked', 'true')
   expect(await theme(page)).toBe('day')

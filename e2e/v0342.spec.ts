@@ -18,7 +18,7 @@ async function open(page: Page) {
   await mockWeather(page, 'sunny', morning)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(morning).toDateString())
-  await page.goto('/en/#/feed')
+  await page.goto('/en/')
   await page.locator('.card').nth(2).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(1500)
 }
@@ -71,7 +71,7 @@ test('a thin morning (sources failed) is filled up to the day\'s time by a later
   await mockWeather(page, 'sunny', morning)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(morning).toDateString())
-  await page.goto('/en/#/feed')
+  await page.goto('/en/')
   await page.waitForTimeout(4000)
   const thin = (await dayIds(page)).length
   expect(thin).toBeLessThan(3)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { path } from '../lib/paths'
 import { firstInVisit, navigateToTitle } from '../lib/motion'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader, WaitCards } from '../components/Cosy'
@@ -18,12 +19,12 @@ function Chips({ view, onPage }: { view: View; onPage?: boolean }) {
   return (
     <nav className={`chips city-chips${onPage ? ' on-page' : ''}`} aria-label={t('cityTab.chips.label')}>
       {chips.map((c) => (
-        <a key={c.id} href={c.id ? `#/city/${c.id}` : '#/city'} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
+        <a key={c.id} href={path(c.id ? `city/${c.id}` : 'city')} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
           onClick={(e) => {
             // v0.23: the chip grows into the page's title.
             if (!c.id || view === c.id || e.metaKey || e.ctrlKey) return
             e.preventDefault()
-            navigateToTitle(`#/city/${c.id}`, e.currentTarget)
+            navigateToTitle(path(`city/${c.id}`), e.currentTarget)
           }}>{c.label}</a>
       ))}
     </nav>

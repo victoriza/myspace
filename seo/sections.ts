@@ -4,9 +4,10 @@
  * lists our own hand-picked places (rooms, venues, bars, restaurants, bookshops) with their barrio and a link — real
  * content that's ours, so search engines have something to find for "comedia impro Barcelona" and the like.
  * Nothing that changes by the week is here (no showtimes, no gigs): that lives in the app. "Abrir … en Balcó" opens the
- * section (index.html turns the path into the app's #/city/<view>).
+ * section: v0.40 — each page is the app's own address, so a Balcó user gets the app there and everyone else the text.
  */
 import { BARS, type BarKind } from '../src/lib/bars.ts'
+import { moreLinks } from '../src/lib/plans.ts'
 import { BOOK_FALLBACK, SHOPS } from '../src/lib/books.ts'
 import { CINEMAS } from '../src/lib/cityweek.ts'
 import { FOOD, GUIDE_NAMES } from '../src/lib/food.ts'
@@ -14,10 +15,8 @@ import { STAGE_VENUES } from '../src/lib/stage.ts'
 import { VENUES } from '../src/lib/venues.ts'
 
 type Lang = 'es' | 'en' | 'ca'
-export type SectionSlug = 'escena' | 'musica' | 'cine' | 'comer-y-beber' | 'libros'
-export const SECTION_SLUGS: SectionSlug[] = ['escena', 'musica', 'cine', 'comer-y-beber', 'libros']
-/** The app's Ciudad view each page opens (index.html reads the same map). */
-export const SECTION_VIEW: Record<SectionSlug, string> = { escena: 'escena', musica: 'musica', cine: 'cine', 'comer-y-beber': 'comer', libros: 'libros' }
+export type SectionSlug = 'ciudad' | 'escena' | 'musica' | 'cine' | 'comer-y-beber' | 'libros' | 'expos'
+export const SECTION_SLUGS: SectionSlug[] = ['ciudad', 'escena', 'musica', 'cine', 'comer-y-beber', 'libros', 'expos']
 
 export interface Entry { name: string; meta: string; url?: string }
 export interface SectionPage {
@@ -49,9 +48,62 @@ const food = (): Entry[] =>
 const shops = (): Entry[] => [SHOPS.gigamesh, SHOPS.lacentral].map((s) => ({ name: s.name, meta: 'Barcelona', url: s.url }))
 const prizes = (): Entry[] => BOOK_FALLBACK.map((b) => ({ name: b.name, meta: `${b.author} · ${b.prize}`, url: typeof b.refs[0] === 'string' ? b.refs[0] : undefined }))
 
+const pathIn = (lang: Lang, slug: SectionSlug) => `${lang === 'es' ? '/' : `/${lang}/`}${slug}/`
+
 export function sectionPage(slug: SectionSlug, lang: Lang): SectionPage {
   const L = <T,>(es: T, en: T, ca: T): T => ({ es, en, ca })[lang]
   switch (slug) {
+    case 'ciudad':
+      return {
+        short: L('Ciudad', 'City', 'Ciutat'),
+        title: L('Planes tranquilos en Barcelona esta semana · Balcó', 'Calm plans in Barcelona this week · Balcó', 'Plans tranquils a Barcelona aquesta setmana · Balcó'),
+        description: L(
+          'La semana en Barcelona con calma: cine, comedia e impro, música en directo en salas pequeñas, dónde comer y tomar algo, un libro y exposiciones. Pocos planes al día, y tu plan del finde en el móvil.',
+          'The week in Barcelona, calmly: cinema, stand-up and impro, live music in small venues, where to eat and drink, a book and exhibitions. A few plans a day, and your weekend plan on your phone.',
+          'La setmana a Barcelona amb calma: cinema, comèdia i impro, música en directe a sales petites, on menjar i fer un got, un llibre i exposicions. Pocs plans al dia, i el teu pla del cap de setmana al mòbil.',
+        ),
+        h1: L('Barcelona, esta semana, con calma', 'Barcelona this week, calmly', 'Barcelona aquesta setmana, amb calma'),
+        intro: L(
+          'Ciudad, en Balcó, enseña hoy y los próximos siete días: unos pocos planes cada día, con el tiempo que hará. Lo que guardas forma tu plan del finde, que puedes pasar a alguien de casa.',
+          'City, in Balcó, shows today and the next seven days: a few plans each day, with the weather. What you save becomes your weekend plan, which you can pass to someone at home.',
+          'Ciutat, a Balcó, mostra avui i els propers set dies: uns quants plans cada dia, amb el temps que farà. El que deses forma el teu pla del cap de setmana, que pots passar a algú de casa.',
+        ),
+        open: L('Abrir Ciudad en Balcó', 'Open City in Balcó', 'Obre Ciutat a Balcó'),
+        groups: [
+          {
+            heading: L('En Ciudad', 'In City', 'A Ciutat'),
+            entries: SECTION_SLUGS.filter((s) => s !== 'ciudad').map((s) => {
+              const p = sectionPage(s, lang)
+              return { name: p.short, meta: p.h1, url: pathIn(lang, s) }
+            }),
+          },
+        ],
+      }
+    case 'expos':
+      return {
+        short: L('Expos y ferias', 'Exhibitions and fairs', 'Expos i fires'),
+        title: L('Exposiciones y ferias en Barcelona esta semana · Balcó', 'Exhibitions and fairs in Barcelona this week · Balcó', 'Exposicions i fires a Barcelona aquesta setmana · Balcó'),
+        description: L(
+          'Exposiciones que cierran pronto y ferias de la semana en Barcelona — de vinos y cava, de artesanía, de Navidad —, de la agenda abierta del Ayuntamiento.',
+          'Exhibitions closing soon and this week’s fairs in Barcelona — wine and cava, crafts, Christmas — from the city council’s open agenda.',
+          'Exposicions que tanquen aviat i fires de la setmana a Barcelona — de vins i cava, d’artesania, de Nadal —, de l’agenda oberta de l’Ajuntament.',
+        ),
+        h1: L('Exposiciones y ferias', 'Exhibitions and fairs', 'Exposicions i fires'),
+        intro: L(
+          'Expos, en Balcó, lee cada día la agenda abierta de Barcelona y deja unas pocas exposiciones y ferias de la semana: las que cierran pronto y las ferias con historia primero.',
+          'Exhibitions, in Balcó, reads Barcelona’s open agenda every day and keeps a few of the week’s exhibitions and fairs: those closing soon and the long-running fairs first.',
+          'Expos, a Balcó, llegeix cada dia l’agenda oberta de Barcelona i en deixa unes quantes exposicions i fires de la setmana: les que tanquen aviat i les fires amb història primer.',
+        ),
+        open: L('Abrir Expos en Balcó', 'Open Exhibitions in Balcó', 'Obre Expos a Balcó'),
+        groups: [
+          {
+            heading: L('Más agendas de la ciudad', 'More city listings', 'Més agendes de la ciutat'),
+            entries: moreLinks(lang)
+              .filter((l) => l.id === 'fairs' || l.id === 'weekend')
+              .map((l) => ({ name: l.name, meta: 'Barcelona', url: l.url })),
+          },
+        ],
+      }
     case 'escena':
       return {
         short: L('Escena', 'Stage', 'Escena'),

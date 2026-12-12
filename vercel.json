@@ -25,6 +25,15 @@
           "value": "noindex"
         }
       ]
+    },
+    {
+      "source": "/((?!$|en/?$|ca/?$|(?:en/|ca/)?(?:ciudad|escena|musica|cine|comer-y-beber|libros|expos)/?$|api/|.*\\.[a-z0-9]+$).*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }

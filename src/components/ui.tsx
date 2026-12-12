@@ -2,7 +2,7 @@ import type { SectionArtKind } from './SectionArt'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Tab } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
-import { back } from '../router'
+import { back, go } from '../router'
 import { hasCityTab } from '../lib/cityweek'
 import { useApp } from '../state'
 import { SkyStrip, useNow } from './Sky'
@@ -37,7 +37,7 @@ export function TypeTag({ type }: { type: ContentType }) {
 
 /** v0.20.2: on Tú's pages, Back always goes up to Tú (not to whatever screen came before, e.g. Música). */
 function backUp() {
-  if ((window.location.hash || '').startsWith('#/you/')) window.location.hash = '/you'
+  if (window.location.pathname.startsWith('/tu/')) go('you')
   else back()
 }
 

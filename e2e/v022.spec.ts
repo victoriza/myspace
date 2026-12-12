@@ -23,7 +23,7 @@ async function axe(page: Page) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`${scheme}: the week shows at most 3 today and 2 tomorrow; other days are one line that opens in place`, async ({ page }) => {
-    await open(page, 11, '/en/#/city', scheme)
+    await open(page, 11, '/en/ciudad/', scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
     const days = page.locator('section.city-day:not(.city-food-mini)').filter({ has: page.locator('.city-day-label') })
     // Only today and tomorrow are open blocks (plus "all week" if there is one), never more than 3 rows each.
@@ -44,7 +44,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('Música: Tonight shows 3 and "See N more tonight"; the agendas are three links until you ask for all', async ({ page }) => {
-  await open(page, 21, '/en/#/city/musica')
+  await open(page, 21, '/en/musica/')
   const tonight = page.locator('.live-tonight')
   await expect(tonight).toContainText('Tonight', { timeout: 20_000 })
   expect(await tonight.locator('.city-row').count()).toBeLessThanOrEqual(3)

@@ -15,8 +15,6 @@
       try { var d = new Date(), h = d.getHours() + d.getMinutes() / 60, from = 20.38, to = 6.6, w = JSON.parse(localStorage.getItem('sf.sky.v1') || 'null'); if (w && w.day === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()) { from = w.from; to = w.to } var a = (JSON.parse(localStorage.getItem('sf.settings.v1') || '{}') || {}).appearance; if (a === 'dark' || (a !== 'light' && (h >= from || h < to))) document.documentElement.dataset.theme = 'night'; if (h >= from || h < to) document.querySelector('link[rel="icon"]').setAttribute('href', '/favicon-night.svg') } catch (e) {}
       // v0.16.1: the last sky (saved by the Feed, if under 3 hours old) is painted before anything else, so a returning visit opens softly.
       try { var p = JSON.parse(localStorage.getItem('sf.paint.v1') || 'null'); if (p && Date.now() - p.at < 3 * 3600 * 1000 && p.sky && p.ground) document.documentElement.style.setProperty('--prepaint', 'linear-gradient(180deg, ' + p.sky[0] + ' 0, ' + p.sky[1] + ' 110px, ' + p.sky[2] + ' 210px, ' + p.ground + ' 340px) no-repeat, ' + p.ground) } catch (e) {}
-      // v0.39: a Ciudad page (/escena/, /en/musica/…) opens that section once the app starts.
-      try { var sm = location.pathname.match(/^\/(?:(en|ca)\/)?(escena|musica|cine|comer-y-beber|libros)\/?$/); if (sm && !location.hash) history.replaceState(null, '', (sm[1] ? '/' + sm[1] + '/' : '/') + '#/city/' + (sm[2] === 'comer-y-beber' ? 'comer' : sm[2])) } catch (e) {}
       // Returning visitors go straight to the app: hide the landing text until it starts.
       try { if (localStorage.getItem('sf.settings.v1')) document.documentElement.classList.add('returning') } catch (e) {}
     </script>

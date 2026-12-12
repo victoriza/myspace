@@ -24,7 +24,7 @@ async function axe(page: Page) {
 
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Stage — tonight in small rooms, a curtain for a sky, kinds and room size as filters`, async ({ page }) => {
-    await open(page, SAT, '/en/#/city/escena', {}, scheme)
+    await open(page, SAT, '/en/escena/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Stage' })).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.sky-strip .art-escena')).toHaveCount(1)
     const tonight = page.locator('.stage-tonight')
@@ -48,7 +48,7 @@ for (const scheme of ['light', 'dark'] as const)
   })
 
 test('a show’s page: its week, price and length, save a session, the room and its tickets', async ({ page }) => {
-  await open(page, SAT, '/en/#/city/escena')
+  await open(page, SAT, '/en/escena/')
   await page.locator('.stage-tonight a', { hasText: 'Impro Show' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Impro Show' })).toBeVisible()
   await expect(page.locator('.show-page')).toContainText('75 min')
@@ -65,16 +65,17 @@ test('a show’s page: its week, price and length, save a session, the room and 
 })
 
 test('Ciudad: Stage sits next to Cinema, and a show is a plan like any other in the week', async ({ page }) => {
-  await open(page, madrid(2026, 12, 12, 10), '/en/#/city')
+  await open(page, madrid(2026, 12, 12, 10), '/en/ciudad/')
   const chips = page.locator('.city-chips .chip')
   await expect(chips).toHaveText(['All', 'Cinema', 'Stage', 'Music', 'Food', 'Books', 'Exhibitions'], { timeout: 20_000 })
   await expect(page.locator('.city-row.k-escena').first()).toBeVisible()
 })
 
+const SECTION_PATH = { cine: '/cine/', musica: '/musica/', comer: '/comer-y-beber/', escena: '/escena/' }
 for (const [view, art] of [['cine', 'cine'], ['musica', 'musica'], ['comer', 'comer'], ['escena', 'escena']] as const)
   test(`${view}: the page draws its own strip, and nothing makes the page wider than the phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
-    await open(page, SAT, `/en/#/city/${view}`)
+    await open(page, SAT, `/en${SECTION_PATH[view]}`)
     await expect(page.locator(`.sky-strip .art-${art}`)).toHaveCount(1, { timeout: 20_000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })

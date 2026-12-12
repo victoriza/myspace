@@ -22,7 +22,7 @@ async function axe(page: Page) {
 }
 
 test('Tú settles in on its first open of a visit, not the second', async ({ page }) => {
-  await open(page, 11, '/en/#/you')
+  await open(page, 11, '/en/tu')
   await expect(page.locator('main.stack.settle')).toHaveCount(1, { timeout: 20_000 })
   await page.locator('main.stack.settle').evaluate((el) => el.setAttribute('data-mark', 'first'))
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Feed' }).click()
@@ -33,7 +33,7 @@ test('Tú settles in on its first open of a visit, not the second', async ({ pag
 })
 
 test('scrolled down, a slim bar keeps the page title (and Back) at the top', async ({ page }) => {
-  await open(page, 11, '/en/#/city/musica')
+  await open(page, 11, '/en/musica/')
   await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible({ timeout: 20_000 })
   const bar = page.locator('.strip-bar')
   await expect(bar).toContainText('Live music')
@@ -41,11 +41,11 @@ test('scrolled down, a slim bar keeps the page title (and Back) at the top', asy
   await page.mouse.wheel(0, 600)
   await expect.poll(() => bar.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
   await bar.getByRole('button', { name: 'Back' }).click()
-  await expect(page).toHaveURL(/#\/city$/)
+  await expect(page).toHaveURL(/\/ciudad\/$/)
 })
 
 test('a folded day unfolds in place; saved bookmarks are gold', async ({ page }) => {
-  await open(page, 11, '/en/#/city')
+  await open(page, 11, '/en/ciudad/')
   await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
   await page.locator('.calm-line').first().click()
   await expect(page.locator('section.city-day.calm-unfold')).toHaveCount(1)
@@ -75,7 +75,7 @@ test('Ciudad waits with warm placeholder cards (and the skyline’s windows), no
   })
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at(11)).toDateString())
-  await page.goto('/en/#/city')
+  await page.goto('/en/ciudad/')
   await expect(page.locator('.wait-card')).toHaveCount(3, { timeout: 10_000 })
   await expect(page.getByRole('status').filter({ hasText: 'Looking at what’s on this week' })).toHaveCount(1)
   await expect(page.locator('.with-skyline .sky-window').first()).toBeAttached()
@@ -85,7 +85,7 @@ test('reduce motion stills everything new (no bar, no moments, no unfolding)', a
   await open(page, 8, '/en/', { reduce: true, m: 15 })
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.sky-birds, .sky-shoot')).toHaveCount(0)
-  await page.goto('/en/#/city')
+  await page.goto('/en/ciudad/')
   await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.strip-bar')).toBeHidden()
   await page.locator('.calm-line').first().click()
@@ -95,7 +95,7 @@ test('reduce motion stills everything new (no bar, no moments, no unfolding)', a
 
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Música with Tonight's stars after 18:00, axe clean`, async ({ page }) => {
-    await open(page, 21, '/en/#/city/musica', { scheme })
+    await open(page, 21, '/en/musica/', { scheme })
     await expect(page.locator('.tonight-stars')).toHaveCount(1, { timeout: 20_000 })
     await revealRow(page, 'Trío Nocturno')
     await axe(page)

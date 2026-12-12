@@ -181,7 +181,7 @@ export function sectionBodyFor(slug: SectionSlug, lang: Lang): string {
   const t = T[lang]
   const m = META[lang]
   const p = sectionPage(slug, lang)
-  const open = `${PATH[lang]}#/city/${slug === 'comer-y-beber' ? 'comer' : slug}`
+  const open = pathOf(lang, slug)
   const langs = (Object.keys(PATH) as Lang[])
     .map((l) => `<a href="${pathOf(l, slug)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="page"' : ''}>${{ es: 'Español', ca: 'Català', en: 'English' }[l]}</a>`)
     .join(' · ')
@@ -229,38 +229,14 @@ export function sitemap(day: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`
 }
 
-/**
- * v0.39: a Ciudad page is a plain page of its own — no app code. Search engines index exactly what's written, and the
- * "Abrir … en Balcó" button opens the app at that section. (An installed app's service worker may answer these paths
- * with the app itself; index.html then opens the same section.) Same look as the landing's first screen.
- */
-function sectionDoc(html: string, lang: Lang, slug: SectionSlug): string {
-  const style = (html.match(/<style>[\s\S]*?<\/style>/)?.[0] ?? '').replace(/\.returning #prerender\s*\{\s*display:\s*none;?\s*\}/, '')
-  return `<!doctype html>
-<html lang="${lang}">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1E2952" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    ${headFor(lang, slug)}
-    ${style}
-  </head>
-  <body>
-    ${sectionBodyFor(slug, lang)}
-  </body>
-</html>
-`
-}
-
 /** Fills the Spanish page, then writes /en/ and /ca/ copies of the built page (and the sitemap). */
 export function seoLanding(): Plugin {
-  const fill = (html: string, lang: Lang) =>
+  // v0.40: every public page is the app with its own head and text: Google reads the text, people get the app there.
+  const fill = (html: string, lang: Lang, slug?: SectionSlug) =>
     html
       .replace(/<html lang="[a-z]+">/, `<html lang="${lang}">`)
-      .replace(/<!--seo-head-->[\s\S]*?<!--\/seo-head-->/, `<!--seo-head-->\n    ${headFor(lang)}\n    <!--/seo-head-->`)
-      .replace(/<!--seo-body-->[\s\S]*?<!--\/seo-body-->/, `<!--seo-body-->${bodyFor(lang)}<!--/seo-body-->`)
+      .replace(/<!--seo-head-->[\s\S]*?<!--\/seo-head-->/, `<!--seo-head-->\n    ${headFor(lang, slug)}\n    <!--/seo-head-->`)
+      .replace(/<!--seo-body-->[\s\S]*?<!--\/seo-body-->/, `<!--seo-body-->${slug ? sectionBodyFor(slug, lang) : bodyFor(lang)}<!--/seo-body-->`)
   return {
     name: 'space-feed-seo',
     enforce: 'post',
@@ -274,10 +250,10 @@ export function seoLanding(): Plugin {
       for (const lang of ['en', 'ca'] as const) {
         this.emitFile({ type: 'asset', fileName: `${lang}/index.html`, source: fill(html, lang) })
       }
-      // v0.39: the Ciudad pages, in each language.
+      // The Ciudad pages, in each language.
       for (const lang of ['es', 'en', 'ca'] as const) {
         for (const slug of SECTION_SLUGS) {
-          this.emitFile({ type: 'asset', fileName: `${lang === 'es' ? '' : `${lang}/`}${slug}/index.html`, source: sectionDoc(html, lang, slug) })
+          this.emitFile({ type: 'asset', fileName: `${lang === 'es' ? '' : `${lang}/`}${slug}/index.html`, source: fill(html, lang, slug) })
         }
       }
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(new Date().toISOString().slice(0, 10)) })

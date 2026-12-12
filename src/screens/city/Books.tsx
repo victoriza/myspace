@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toPath } from '../../lib/paths'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '../../components/bits'
@@ -71,7 +72,7 @@ export function BookCard({ b, data }: { b: Book; data: Data }) {
           {b.prize ? <span className="city-food-price"> · {b.prize}</span> : null}
           <SaveButton saved={isSaved(data.plan, item.id)} title={b.title} onClick={() => data.toggle(item)} />
         </span>
-        <h2 id={`book-${b.id}`} className="city-book-title"><a href={`#/city/libros/${encodeURIComponent(b.id)}`}>{b.title}</a></h2>
+        <h2 id={`book-${b.id}`} className="city-book-title"><a href={toPath(['city', 'libros', b.id])}>{b.title}</a></h2>
         {b.author ? <span className="city-book-author">{b.author}</span> : null}
         <span className="city-book-by">{t('cityTab.books.by', { shop: SHOPS[b.shop].name })}</span>
       </div>
@@ -129,7 +130,7 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
             <ul className="city-rows-list calm-unfold">
               {past.map((w) => {
                 const item = bookItem(w.book)
-                return <Row key={w.week} kind="libro" when="" title={w.book.title} place={[w.book.author, `${ago(w.week, monday, t)} · ${SHOPS[w.book.shop].name}`].filter(Boolean).join(' · ')} href={`#/city/libros/${encodeURIComponent(w.book.id)}`} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+                return <Row key={w.week} kind="libro" when="" title={w.book.title} place={[w.book.author, `${ago(w.week, monday, t)} · ${SHOPS[w.book.shop].name}`].filter(Boolean).join(' · ')} href={toPath(['city', 'libros', w.book.id])} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
               })}
             </ul>
           </section>
@@ -207,7 +208,7 @@ export function BooksWeekMini({ data }: { data: Data }) {
     <section className="card city-day city-book-mini" aria-labelledby="city-book-mini">
       <h3 className="city-day-label" id="city-book-mini">{t('cityTab.books.mini', { shop: SHOPS[b.shop].name })}</h3>
       <ul className="city-rows-list">
-        <Row kind="libro" when="" title={b.title} place={b.author} href={`#/city/libros/${encodeURIComponent(b.id)}`} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+        <Row kind="libro" when="" title={b.title} place={b.author} href={toPath(['city', 'libros', b.id])} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
       </ul>
     </section>
   )

@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { go, useRoute } from './router'
+import { fromLocation, toPath } from './lib/paths'
+import { go, goReplace, useRoute } from './router'
 import { loadClosedDay, loadToday } from './lib/storage'
 import { dayKey } from './lib/feed'
 import { About } from './screens/About'
@@ -79,7 +80,7 @@ export default function App() {
   const [visited, setVisited] = useState<ReadonlySet<Tab>>(() => new Set(tab ? [tab] : []))
   if (tab && !visited.has(tab)) setVisited(new Set(visited).add(tab))
   useEffect(() => {
-    if (tab) remember(`page.${tab}`, `#/${baseKey}`)
+    if (tab) remember(`page.${tab}`, toPath(baseKey.split('/').filter(Boolean)))
   }, [tab, baseKey])
   const paneEls = useRef<Partial<Record<Tab, HTMLDivElement | null>>>({})
   // A full page (not a tab) scrolls the window and starts at the top.
@@ -115,7 +116,7 @@ export default function App() {
     const done = () => setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
     if (!settings.onboarded) {
       // A link from someone at home opens on its own screen, even before the first run.
-      if (route[0] !== 'join') go('why')
+      if (route[0] !== 'join') goReplace('why')
       done()
       return
     }
@@ -150,7 +151,7 @@ export default function App() {
         setRenewing(true)
         setMorningHold(true)
       } else markFeedChanged()
-      if (window.location.hash !== '#/' && window.location.hash !== '') go()
+      if (fromLocation(window.location.pathname).length) go()
       setDayEpoch((n) => n + 1)
       void refresh().then(() => setTimeout(() => setRenewing(false), Math.max(0, MORNING_MIN_MS - (Date.now() - started))))
     }
@@ -219,11 +220,6 @@ const Page = memo(function Page({ routeKey, feedCovered, onboarded }: { routeKey
       return <Feed openSky covered={feedCovered} />
     case 'you':
       return arg === 'feed' ? <YouFeed /> : arg === 'city' ? <YouCity /> : arg === 'sky' ? <YouSky /> : <You />
-    // Before v0.17: Personalizar and Más (old links and bookmarks keep working).
-    case 'customize':
-      return <YouFeed />
-    case 'more':
-      return <You />
     case 'join':
       return <Join kind={arg} code={r[2]} />
     case 'filters':
@@ -246,7 +242,10 @@ const Page = memo(function Page({ routeKey, feedCovered, onboarded }: { routeKey
 const TABS: Tab[] = ['feed', 'city', 'you']
 const TAB_ROOTS: Record<Tab, string[]> = { feed: [], city: ['city'], you: ['you'] }
 /** The page a tab was on earlier today (Ciudad: Cine, a film…), as a route. */
-const initialPage = (t: Tab) => lastPage(t)?.replace(/^#\/?/, '').split('/').filter(Boolean) ?? null
+const initialPage = (t: Tab) => {
+  const p = lastPage(t)
+  return p ? fromLocation(p) : null
+}
 const isItem = (r: string[]) => r[0] === 'article' || r[0] === 'video'
 
 /**

@@ -43,7 +43,8 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   // address becomes the Feed's own so Back and reopening behave as usual.
   useEffect(() => {
     if (!openSky) return
-    window.history.replaceState(null, '', '#/feed')
+    // The address becomes the Feed's own, quietly (same page, nothing to redraw).
+    window.history.replaceState(null, '', '/')
     if (cityById(settings.city)) setSkyOpen(true)
   }, [openSky, settings.city])
   // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.

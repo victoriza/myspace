@@ -12,7 +12,7 @@ async function open(page: Page, at = now, settings: Record<string, unknown> = {}
   await mockWeather(page, 'sunny', at)
   await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
-  await page.goto('/en/#/feed')
+  await page.goto('/en/')
   await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(2000)
 }

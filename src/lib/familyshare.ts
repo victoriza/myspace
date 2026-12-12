@@ -1,13 +1,13 @@
 /**
  * v0.17 — share with the family, with no server and no accounts: a weekend plan or your whole setup travels
- * inside a link (`#/join/plan/…`, `#/join/setup/…`). The part after `#` never reaches any server — not ours,
- * not Vercel's analytics — it goes from one phone to the other inside the message.
+ * inside a link (`/unirse/plan/…`, `/unirse/setup/…`). Nothing is stored anywhere: the link goes from one phone to the
+ * other inside the message, and analytics counts it only as /app.
  *
  * What arrives is checked field by field before it's used: only known settings, only http(s) links,
  * short texts, a capped number of items.
  */
 import type { SavedItem, SavedPlan } from './cityplan'
-import { landingUrl } from './share'
+import { SITE } from './share'
 import { SUGGESTED_SOURCES } from './sources'
 import { cityById } from './sun'
 import { CONTENT_TYPES, INTERESTS, type ContentType, type Lang, type Settings, type Source, type Topic } from './types'
@@ -171,12 +171,12 @@ const planOf = (p: SavedPlan): SavedPlan => ({ city: p.city, items: p.items.map(
 
 /* ------------------------------------------------------------------ links */
 
-export async function shareUrl(shared: Shared, lang: Lang): Promise<string> {
+export async function shareUrl(shared: Shared): Promise<string> {
   const code = await encodePayload(shared.kind === 'plan' ? planOf(shared.plan) : shared.setup)
-  return `${landingUrl(lang)}#/join/${shared.kind}/${code}`
+  return `${SITE}/unirse/${shared.kind}/${code}`
 }
 
-/** Reads a `#/join/<kind>/<code>` link. */
+/** Reads a `/unirse/<kind>/<code>` link. */
 export async function readShared(kind: string | undefined, code: string | undefined): Promise<Shared | null> {
   if (!code) return null
   const value = await decodePayload(code)

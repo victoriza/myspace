@@ -27,7 +27,7 @@ const shot = async (page: Page, name: string) => {
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Food shows this week's two near places and, on an even week, one worth the walk`, async ({ page }) => {
     // Tue 8 Dec 2026 — week of 7 Dec (an even week: a third place).
-    await open(page, madrid(2026, 12, 8, 12), '/en/#/city/comer', {}, scheme)
+    await open(page, madrid(2026, 12, 8, 12), '/en/comer-y-beber/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
     await expect(page.getByRole('heading', { name: /This week/ })).toBeVisible()
     await expect(page.locator('.city-food:not(.far)')).toHaveCount(2)
@@ -43,14 +43,14 @@ for (const scheme of ['light', 'dark'] as const)
   })
 
 test('an odd week has only the two near places', async ({ page }) => {
-  await open(page, madrid(2026, 12, 15, 12), '/en/#/city/comer')
+  await open(page, madrid(2026, 12, 15, 12), '/en/comer-y-beber/')
   await expect(page.locator('.city-food').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-food')).toHaveCount(2)
   await expect(page.getByRole('heading', { name: 'Worth the walk' })).toHaveCount(0)
 })
 
 test('a place: cuisine, walk from the Arc de Triomf, who recommends it with links, save it for the weekend', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 12), '/en/#/city/comer/alkimia')
+  await open(page, madrid(2026, 12, 8, 12), '/en/comer-y-beber/alkimia')
   await expect(page.getByRole('heading', { level: 1, name: 'Alkimia' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-food-facts')).toContainText('from Arc de Triomf')
   await expect(page.getByRole('link', { name: /Time Out Barcelona.*The 50 best · no\. 4/ })).toHaveAttribute('href', /timeout/)
@@ -64,29 +64,29 @@ test('a place: cuisine, walk from the Arc de Triomf, who recommends it with link
 })
 
 test('the starting point lives in You → Your city; "the whole city" shows no minutes and no third', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 12), '/en/#/you/city')
+  await open(page, madrid(2026, 12, 8, 12), '/en/tu/ciudad')
   const select = page.getByLabel('Eating: walking from')
   await expect(select).toHaveValue('arc')
   await select.selectOption('all')
-  await page.goto('/en/#/city/comer')
+  await page.goto('/en/comer-y-beber/')
   await expect(page.locator('.city-food').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-food.far')).toHaveCount(0)
   await expect(page.locator('.city-food').first()).not.toContainText('min walk')
 })
 
 test('the week and the weekend carry the week’s places', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 12), '/en/#/city')
+  await open(page, madrid(2026, 12, 8, 12), '/en/ciudad/')
   await expect(page.locator('.city-food-mini .city-row')).toHaveCount(3, { timeout: 20_000 })
   await page.getByRole('radio', { name: 'Weekend' }).click()
   await expect(page.locator('.city-food-mini').filter({ hasText: 'To eat' }).locator('.city-row')).toHaveCount(1)
 })
 
 test('v0.27.1: a saved restaurant stays saved after the app reloads', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 12), '/en/#/city/comer/alkimia')
+  await open(page, madrid(2026, 12, 8, 12), '/en/comer-y-beber/alkimia')
   await page.getByRole('button', { name: 'For the weekend' }).click()
   await expect(page.getByRole('button', { name: 'In your weekend' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('button', { name: 'In your weekend' })).toBeVisible({ timeout: 20_000 })
-  await page.goto('/en/#/city/finde')
+  await page.goto('/en/ciudad/finde')
   await expect(page.locator('.city-day').filter({ hasText: 'Alkimia' }).first()).toBeVisible({ timeout: 20_000 })
 })

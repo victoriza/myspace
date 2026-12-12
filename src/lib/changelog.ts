@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.40.0',
+    quiet: true,
+    notes: {
+      es: ['Cada pantalla tiene su enlace normal (balco.app/escena, balco.app/cine/…): se puede pasar por WhatsApp y se abre ahí mismo.', 'Nuevas páginas para Ciudad y Expos.'],
+      en: ['Every screen has its own plain link (balco.app/escena, balco.app/cine/…): send it on WhatsApp and it opens right there.', 'New pages for City and Exhibitions.'],
+      ca: ['Cada pantalla té el seu enllaç normal (balco.app/escena, balco.app/cine/…): es pot passar per WhatsApp i s’obre allà mateix.', 'Pàgines noves per a Ciutat i Expos.'],
+    },
+  },
+  {
     version: '0.39.1',
     quiet: true,
     notes: {

@@ -11,7 +11,7 @@ async function open(page: Page) {
   await mockWeather(page, 'sunny', now)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(now).toDateString())
-  await page.goto('/en/#/feed')
+  await page.goto('/en/')
   await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(2500)
 }
@@ -67,4 +67,18 @@ test('closing an item has no frozen frame (phone-speed CPU)', async ({ page }) =
   const frames = await page.evaluate(() => (window as unknown as { __f: number[] }).__f.slice(1))
   console.log(`FRAMES ${frames.slice(0, 12).map(Math.round).join(',')}`)
   expect(Math.max(...frames), `frames: ${frames.map(Math.round).join(',')}`).toBeLessThan(160)
+})
+
+test('v0.40: an item has its own address (/leer/<id>), Back closes it, and the address opens it directly', async ({ page }) => {
+  await open(page)
+  const card = page.locator('.stack > .card:not(.is-seen)').first()
+  const id = await card.getAttribute('data-item')
+  await card.click()
+  await expect(page.locator('.item-layer')).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`/(leer|video)/${encodeURIComponent(id!).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
+  await page.goBack()
+  await expect(page.locator('.item-layer')).toHaveCount(0)
+  await expect(page).toHaveURL(/:\d+\/(en\/)?$/)
+  await page.goForward()
+  await expect(page.locator('.item-layer')).toBeVisible()
 })

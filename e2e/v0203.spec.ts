@@ -26,7 +26,7 @@ test.describe('image cache', () => {
     await context.route(/\.(png|jpe?g|webp|gif)(\?|$)/i, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: png }))
     await seedReturningUser(page, pkg.version, {})
     await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
-    await page.goto('/en/#/')
+    await page.goto('/en/')
     await page.waitForFunction(() => navigator.serviceWorker?.controller || navigator.serviceWorker?.ready.then(() => true), null, { timeout: 30_000 })
     await page.reload() // now the page is controlled by the service worker
     await expect(page.locator('.frame.ok img').first()).toBeVisible({ timeout: 30_000 })
@@ -42,7 +42,7 @@ test.describe('files next to the app', () => {
     await page.clock.setFixedTime(new Date(at))
     await mockNetwork(page, at)
     await seedReturningUser(page, pkg.version, {})
-    await page.goto('/en/#/')
+    await page.goto('/en/')
     await page.waitForFunction(() => navigator.serviceWorker?.ready.then(() => !!navigator.serviceWorker.controller || true), null, { timeout: 30_000 })
     await page.reload()
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30_000 })
@@ -50,11 +50,11 @@ test.describe('files next to the app', () => {
     expect(await sitemap!.text()).toContain('<urlset')
     const robots = await page.goto('/robots.txt')
     expect(await robots!.text()).toContain('Sitemap: https://balco.app/sitemap.xml')
-    // v0.39.1: the Ciudad web pages too.
-    await page.goto('/escena/')
-    await expect(page.getByRole('heading', { level: 1, name: 'Comedia, impro y teatro en salas pequeñas' })).toBeVisible()
-    await page.goto('/en/musica/')
-    await expect(page.getByRole('heading', { level: 1, name: 'Live music in small venues' })).toBeVisible()
+    // v0.40: a public page comes as its own built page (its text for Google), with the app on it.
+    const escena = await page.goto('/escena/')
+    expect(await escena!.text()).toContain('<h1>Comedia, impro y teatro en salas pequeñas</h1>')
+    const musica = await page.goto('/en/musica/')
+    expect(await musica!.text()).toContain('<h1>Live music in small venues</h1>')
   })
 })
 
@@ -65,7 +65,7 @@ test('a picture already shown appears at once when you come back to the Feed (no
   await page.route(/apod\.nasa\.gov\/apod\/calm\.jpg/, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: png }))
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
-  await page.goto('/en/#/')
+  await page.goto('/en/')
   await expect(page.locator('.frame.ok img').first()).toBeVisible({ timeout: 20_000 })
   await page.locator('.frame.ok img').first().evaluate((el) => el.setAttribute('data-mark', 'shown'))
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).click()

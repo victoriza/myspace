@@ -11,7 +11,7 @@ import { revealRow, mockNetwork, seedReturningUser } from './fixtures'
 /** Sunday 6 December 2026 at h:00 in Madrid (UTC+1). */
 const at = (h: number) => Date.UTC(2026, 11, 6, h - 1, 0)
 
-async function open(page: Page, h: number, scheme: 'light' | 'dark', path = '/en/#/city', settings: Record<string, unknown> = {}) {
+async function open(page: Page, h: number, scheme: 'light' | 'dark', path = '/en/ciudad/', settings: Record<string, unknown> = {}) {
   await page.emulateMedia({ colorScheme: scheme })
   await page.clock.setFixedTime(new Date(at(h)))
   await mockNetwork(page, at(h))
@@ -79,7 +79,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('saved things make the weekend plan; "for two" changes the words', async ({ page }) => {
-  await open(page, 11, 'light', '/en/#/city', { cityCompany: 'pair' })
+  await open(page, 11, 'light', '/en/ciudad/', { cityCompany: 'pair' })
   await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
   await revealRow(page, 'Love of Lesbian')
   await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()

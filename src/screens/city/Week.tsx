@@ -1,4 +1,5 @@
 import { BarTodayLine } from './Food'
+import { toPath } from '../../lib/paths'
 import { Fragment, useEffect, useState } from 'react'
 import { capFor } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,7 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
                 <span className="city-pick-meta">{t('cityTab.closes', { date: f.dayLong(p.item.until!) })}{p.item.place ? ` · ${p.item.place}` : ''}</span>
               </a>
             ) : (
-              <a key={p.film.id} className="card city-pick" href={`#/city/film/${encodeURIComponent(p.film.id)}`}>
+              <a key={p.film.id} className="card city-pick" href={toPath(['city', 'film', p.film.id])}>
                 <span className="city-pick-tags"><span className="city-tag k-cine">{t('cityTab.kinds.cine')}</span><span className="city-badge">{p.kind === 'preview' ? t('cityTab.preview') : t('cityTab.onlyOnce')}</span></span>
                 <span className="city-pick-title">{p.film.title}</span>
                 <span className="city-pick-meta">{f.day(p.session.day)} · {p.session.time} · {cinemaName(data.city!, p.film.cinema)} · {p.film.tags.join(', ')}</span>
@@ -150,7 +151,7 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
   const [link, setLink] = useState('')
   useEffect(() => {
     let alive = true
-    if (data.plan) void shareUrl({ kind: 'plan', plan: data.plan }, f.lang).then((u) => alive && setLink(u))
+    if (data.plan) void shareUrl({ kind: 'plan', plan: data.plan }).then((u) => alive && setLink(u))
     return () => {
       alive = false
     }

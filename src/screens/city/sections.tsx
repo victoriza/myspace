@@ -14,7 +14,7 @@ import { ShowPageView, StageView } from './Stage'
 import type { Data, Fmt, View } from './shared'
 
 /**
- * v0.27 — Ciudad's sections in one place. A section is a page under `#/city/<view>` (and maybe `/<arg>`), maybe a chip
+ * v0.27 — Ciudad's sections in one place. A section is a page under `/<view>/` (paths.ts) (and maybe `/<arg>`), maybe a chip
  * on the week, maybe a few rows in the week (`WeekExtra`) and an idea in Finde (`WeekendIdea`). A new kind of plan
  * (books, more culture…) is one entry here plus its page — and, for a hand-picked list, curated.ts + rotation.ts.
  */

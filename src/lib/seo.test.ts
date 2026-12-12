@@ -17,9 +17,9 @@ describe('v0.38.1 — easy to find', () => {
     expect(body).toContain('comedia, impro y teatro en salas pequeñas')
   })
 
-  it('the sitemap is dated with the build and lists the landing and the five Ciudad pages in three languages', () => {
+  it('the sitemap is dated with the build and lists the landing and the seven Ciudad pages in three languages', () => {
     const xml = sitemap('2026-12-12')
-    expect(xml.match(/<loc>/g)).toHaveLength(18)
+    expect(xml.match(/<loc>/g)).toHaveLength(24)
     expect(xml).toContain('<loc>https://balco.app/en/escena/</loc>')
     expect(xml).toContain('hreflang="ca" href="https://balco.app/ca/comer-y-beber/"')
     expect(xml).toContain('<lastmod>2026-12-12</lastmod>')
@@ -33,7 +33,8 @@ describe('v0.38.1 — easy to find', () => {
     const ld = JSON.parse(head.match(/<script type="application\/ld\+json">(.+)<\/script>/)![1])
     expect(ld['@type']).toBe('WebPage')
     expect(ld.mainEntity.itemListElement.map((i: { name: string }) => i.name)).toContain('Teatreneu')
-    expect(sectionBodyFor('escena', 'es')).toContain('href="/#/city/escena"')
-    expect(sectionBodyFor('comer-y-beber', 'ca')).toContain('href="/ca/#/city/comer"')
+    expect(sectionBodyFor('escena', 'es')).toContain('class="pre-cta" href="/escena/"')
+    expect(sectionBodyFor('comer-y-beber', 'ca')).toContain('class="pre-cta" href="/ca/comer-y-beber/"')
+    expect(sectionBodyFor('ciudad', 'en')).toContain('href="/en/musica/"')
   })
 })

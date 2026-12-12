@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { path } from '../../lib/paths'
 import { Glide } from '../../components/Glide'
 import { firstInVisit } from '../../lib/motion'
 import { useDayState } from '../../lib/remember'
@@ -104,7 +105,7 @@ export function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: 
   ].filter(Boolean).join(' · ')
   const extra = starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : undefined
   // In the lists a row opens its room; on the room's own page it opens the source's page.
-  const href = !toSource && r.venue ? `#/city/sala/${r.venue.id}` : r.url
+  const href = !toSource && r.venue ? path(`city/sala/${r.venue.id}`) : r.url
   return <Row kind="musica" when={r.time ?? ''} title={r.title} place={where} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
 }
 
@@ -160,7 +161,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
             </button>
           ))}
         </div>
-        <a className="chip live-venues-chip" href="#/city/salas">{t('cityTab.live.venuesLink')} {Icon.chevron}</a>
+        <a className="chip live-venues-chip" href={path('city/salas')}>{t('cityTab.live.venuesLink')} {Icon.chevron}</a>
       </div>
 
       {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
@@ -192,7 +193,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
         genre !== 'all' ? (
           <p className="city-empty">
             {t('cityTab.live.emptyGenre', { genre: t(`cityTab.live.genres.${genre}`) })}{' '}
-            {genreVenues.map((v, i) => <span key={v.id}>{i ? ', ' : ''}<a href={`#/city/sala/${v.id}`}>{v.name}</a></span>)}
+            {genreVenues.map((v, i) => <span key={v.id}>{i ? ', ' : ''}<a href={path(`city/sala/${v.id}`)}>{v.name}</a></span>)}
           </p>
         ) : (
           <p className="city-empty">{t('cityTab.noGigs')}</p>
@@ -279,7 +280,7 @@ export function VenuesView({ week, data, f, days }: { week: CityWeek; data: Data
     return (
       <li key={v.id} className="card live-venue">
         <span className="live-venue-top">
-          <a className="live-venue-name" href={`#/city/sala/${v.id}`}>{v.name}</a>
+          <a className="live-venue-name" href={path(`city/sala/${v.id}`)}>{v.name}</a>
           <StarButton venue={v} on={starred.includes(v.id)} onToggle={() => toggle(v.id)} />
         </span>
         <span className="live-venue-area">{v.pending ? t('cityTab.live.pending') : [v.barrio, v.address].filter(Boolean).join(' · ')}</span>

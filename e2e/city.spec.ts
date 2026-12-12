@@ -23,7 +23,7 @@ async function open(page: Page, when: number, scheme: 'light' | 'dark', settings
 
 /** Pick Barcelona in You → Your city, then go back to the feed. */
 async function pickBarcelona(page: Page) {
-  await page.goto('/en/#/you/city')
+  await page.goto('/en/tu/ciudad')
   await page.getByRole('radio', { name: 'Barcelona' }).click()
   await expect(page.getByRole('switch', { name: 'Sources from Barcelona' })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Feed' }).or(page.getByRole('navigation').getByRole('button', { name: 'Feed' })).first().click()
@@ -64,14 +64,14 @@ for (const scheme of ['light', 'dark'] as const) {
 
   test(`${scheme} mode: Your city and Your sky with a city pass axe`, async ({ page }) => {
     await open(page, at(11), scheme)
-    await page.goto('/en/#/you/city')
+    await page.goto('/en/tu/ciudad')
     await page.getByRole('radio', { name: 'Another city…' }).click()
     await page.getByLabel('Pick your city').selectOption('madrid')
     await expect(page.getByText('No sources or plans for Madrid yet')).toBeVisible()
     await expect(page.getByRole('switch', { name: 'City tab' })).toHaveCount(0) // only cities with a City tab
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
-    await page.goto('/en/#/you/sky')
+    await page.goto('/en/tu/cielo')
     await expect(page.getByRole('switch', { name: 'Your real sky' })).toBeVisible()
     await page.waitForTimeout(800) // let the soft page fade-in finish
     const r2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
@@ -81,7 +81,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('You → Your city: the City tab switch and "Plans for"', async ({ page }) => {
   await open(page, at(11), 'light')
-  await page.goto('/en/#/you/city')
+  await page.goto('/en/tu/ciudad')
   await page.getByRole('radio', { name: 'Barcelona' }).click()
   await page.getByRole('radio', { name: 'For two' }).click()
   await expect(page.getByRole('radio', { name: 'For two' })).toHaveAttribute('aria-checked', 'true')

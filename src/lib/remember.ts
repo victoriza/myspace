@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { fromLocation } from './paths'
 
 /**
  * v0.20 — "same experience when you come back": each tab keeps its chips, its last page and where you were
@@ -62,7 +63,7 @@ export function useDayState<T>(key: string, initial: T, valid?: (v: unknown) => 
 /* ---------------------------------------------------------------- tabs */
 
 export type Tab = 'feed' | 'city' | 'you'
-const YOU_PAGES = ['you', 'customize', 'more', 'filters', 'sources', 'add', 'about', 'rules', 'changelog']
+const YOU_PAGES = ['you', 'filters', 'sources', 'add', 'about', 'rules', 'changelog']
 /** The tab a route belongs to (Tú's settings and "about" pages live in Tú); null for full pages (Why, Done, Join…). */
 export function tabOf(route: string[]): Tab | null {
   const first = route[0] ?? ''
@@ -71,10 +72,8 @@ export function tabOf(route: string[]): Tab | null {
   if (YOU_PAGES.includes(first)) return 'you'
   return null
 }
-export const tabOfHash = (hash: string): Tab | null => tabOf(hash.replace(/^#\/?/, '').split('/').filter(Boolean))
-
-/** The page a tab was last on today ('#/city/cine'), or null. */
-export const lastPage = (tab: Tab) => recall<string | null>(`page.${tab}`, null, (v) => typeof v === 'string' && tabOfHash(v) === tab)
+/** The page a tab was last on today ('/cine/'), or null. */
+export const lastPage = (tab: Tab) => recall<string | null>(`page.${tab}`, null, (v) => typeof v === 'string' && v.startsWith('/') && tabOf(fromLocation(v)) === tab)
 
 /* -------------------------------------------------------------- scroll */
 

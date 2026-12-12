@@ -55,7 +55,7 @@ test('the Geminids night: the sheet tells it and Hecho por hoy has its line', as
   await page.getByRole('button', { name: /See tonight’s sky/ }).click()
   await expect(page.getByRole('dialog').getByText(/Geminids: a night of shooting stars\. Look in the east from 22:00\./)).toBeVisible({ timeout: 10_000 })
   await page.keyboard.press('Escape')
-  await page.goto('/en/#/done')
+  await page.goto('/en/hecho')
   await expect(page.locator('.done-skyline')).toContainText('Geminids', { timeout: 10_000 })
   await expect(page.locator('.done-saying blockquote')).toHaveText('By Saint Lucy’s day, the days grow by a flea’s step.')
   await page.waitForTimeout(3500)
@@ -82,37 +82,37 @@ test('Sant Joan: a bonfire glow and fireworks, once a day', async ({ page }) => 
 
 test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', async ({ page }) => {
   // Thursday 10 Dec 2026, 14:00: the weekend is Sat 12 – Sun 13.
-  await open(page, madrid(2026, 12, 10, 14, 0), '/en/#/city', { weather: 'sunny' })
+  await open(page, madrid(2026, 12, 10, 14, 0), '/en/ciudad/', { weather: 'sunny' })
   const card = page.locator('.city-outdoor.k-sunset')
   await expect(card).toBeVisible({ timeout: 20_000 })
   await expect(card).toContainText(/Sunset at 17:\d\d/)
   await shot(page, 'city-sunset')
-  await page.goto('/en/#/city/finde')
+  await page.goto('/en/ciudad/finde')
   await expect(page.locator('.city-outdoor.k-walk')).toContainText('If it’s nice', { timeout: 20_000 })
   await shot(page, 'city-walk')
   await axe(page)
 })
 
 test('Ciudad: no sunset spot when it’s cloudy or after sunset', async ({ page }) => {
-  await open(page, madrid(2026, 12, 10, 14, 0), '/en/#/city', { weather: 'overcast' })
+  await open(page, madrid(2026, 12, 10, 14, 0), '/en/ciudad/', { weather: 'overcast' })
   await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-outdoor')).toHaveCount(0)
-  await open(page, madrid(2026, 12, 10, 18, 0), '/en/#/city', { weather: 'sunny' })
+  await open(page, madrid(2026, 12, 10, 18, 0), '/en/ciudad/', { weather: 'sunny' })
   await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-outdoor.k-sunset')).toHaveCount(0)
 })
 
 test('v0.28.8: the sea sound is gone (no switches in Tu cielo, no button in Hecho por hoy)', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 21, 0), '/en/#/you/sky')
+  await open(page, madrid(2026, 12, 8, 21, 0), '/en/tu/cielo')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('switch', { name: /sea/i })).toHaveCount(0)
-  await page.goto('/en/#/done')
+  await page.goto('/en/hecho')
   await page.waitForTimeout(1500)
   await expect(page.getByRole('button', { name: /the sea/i })).toHaveCount(0)
 })
 
 test('modo vela after 23:00: the evening theme turns warmer', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 23, 30), '/en/#/you')
+  await open(page, madrid(2026, 12, 8, 23, 30), '/en/tu')
   await expect(page.locator('html')).toHaveAttribute('data-candle', '')
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible({ timeout: 20_000 })
   if (SHOTS) await page.waitForTimeout(1200)
@@ -121,7 +121,7 @@ test('modo vela after 23:00: the evening theme turns warmer', async ({ page }) =
 })
 
 test('no modo vela at 22:00', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 22, 0), '/en/#/you')
+  await open(page, madrid(2026, 12, 8, 22, 0), '/en/tu')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect(await page.locator('html').getAttribute('data-candle')).toBeNull()
 })
@@ -159,7 +159,7 @@ test.describe('the tide', () => {
 })
 
 test('v0.24.1: Tu cielo opens tonight’s sky too', async ({ page }) => {
-  await open(page, madrid(2026, 12, 8, 21, 0), '/en/#/you/sky')
+  await open(page, madrid(2026, 12, 8, 21, 0), '/en/tu/cielo')
   await page.getByRole('button', { name: 'Tonight’s sky' }).click()
   await expect(page.getByRole('dialog', { name: 'Tonight’s sky' }).getByText('Saturn')).toBeVisible({ timeout: 10_000 })
   await axe(page)

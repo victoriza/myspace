@@ -20,7 +20,7 @@ async function open(page: Page, h: number, path: string) {
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 
 test('City keeps its page, chips and scroll when you come back from the Feed; tapping City again starts it over', async ({ page }) => {
-  await open(page, 11, '/en/#/city/musica')
+  await open(page, 11, '/en/musica/')
   await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible({ timeout: 20_000 })
   await page.getByRole('radio', { name: 'Jazz and blues' }).click()
   await page.getByRole('button', { name: 'Free', exact: true }).click()
@@ -37,12 +37,12 @@ test('City keeps its page, chips and scroll when you come back from the Feed; ta
   await expect.poll(() => paneScroll(page)).toBeGreaterThan(y - 40)
   // Tapping City while on City: its first page, at the top.
   await nav(page).getByRole('button', { name: 'City' }).click()
-  await expect(page).toHaveURL(/#\/city$/)
+  await expect(page).toHaveURL(/\/ciudad\/$/)
   await expect.poll(() => paneScroll(page)).toBeLessThan(5)
 })
 
 test('the Feed keeps its chip and the cinema keeps its day', async ({ page }) => {
-  await open(page, 11, '/en/#/')
+  await open(page, 11, '/en/')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   const chip = page.locator('.sky-chips .chip:not(.chip-glide)').nth(1)
   const name = (await chip.innerText()).trim()
@@ -60,7 +60,7 @@ test('the Feed keeps its chip and the cinema keeps its day', async ({ page }) =>
 })
 
 test('Música: Tonight on top (even when empty), then Tomorrow, then the other days', async ({ page }) => {
-  await open(page, 11, '/en/#/city/musica')
+  await open(page, 11, '/en/musica/')
   // Sunday: tomorrow (Monday) has nothing in the fixtures, so no Tomorrow block; Tuesday comes as its day.
   const tonight = page.locator('.live-tonight')
   await expect(tonight).toContainText('Tonight', { timeout: 20_000 })
@@ -80,7 +80,7 @@ test('Música: Tonight on top (even when empty), then Tomorrow, then the other d
 for (const [w, h] of [[360, 740], [390, 844], [412, 915]] as const) {
   test(`${w}: "Finish for today" sits well clear of the tab bar`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h })
-    await open(page, 11, '/en/#/')
+    await open(page, 11, '/en/')
     await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
     await page.mouse.wheel(0, 50_000)
     await page.waitForTimeout(800)
@@ -90,17 +90,17 @@ for (const [w, h] of [[360, 740], [390, 844], [412, 915]] as const) {
 }
 
 test('closing the day can be undone with "Keep reading today"', async ({ page }) => {
-  await open(page, 11, '/en/#/')
+  await open(page, 11, '/en/')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await page.mouse.wheel(0, 50_000)
   await page.locator('.finish-link').click()
-  await expect(page).toHaveURL(/#\/done/)
+  await expect(page).toHaveURL(/\/hecho$/)
   await page.getByRole('button', { name: /Keep reading today/ }).click()
   await expect(page.locator('.card').first()).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('sf.closed.v1'))).toBe('null')
   await page.reload()
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page).not.toHaveURL(/#\/done/)
+  await expect(page).not.toHaveURL(/\/hecho$/)
 })
 
 test('Música on a Monday: Tuesday reads "Tomorrow"', async ({ page }) => {
@@ -109,7 +109,7 @@ test('Música on a Monday: Tuesday reads "Tomorrow"', async ({ page }) => {
   await mockNetwork(page, mon)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(mon).toDateString())
-  await page.goto('/en/#/city/musica')
+  await page.goto('/en/musica/')
   await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · Tue 8/ })).toHaveCount(1, { timeout: 20_000 })
   await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · Tue 8/ }).locator('xpath=ancestor::section[1]')).toContainText('Martes Manouche')
 })

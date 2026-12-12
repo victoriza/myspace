@@ -1,3 +1,4 @@
+import { navigate } from '../router'
 /**
  * v0.18 — small motion helpers. Three speeds (tap 160 ms · interface 420 ms · sky 2.6 s), one soft curve,
  * everything plays once, and "reduce motion" turns all of it off.
@@ -28,7 +29,7 @@ export const newVisit = () => settled.clear()
 export function navigateToTitle(href: string, chip: HTMLElement | null) {
   const d = document as VTDocument
   if (!d.startViewTransition || reducedMotion() || !chip) {
-    window.location.hash = href.replace(/^#/, '')
+    navigate(href)
     return
   }
   chip.style.setProperty('view-transition-name', 'sf-title')
@@ -41,8 +42,8 @@ export function navigateToTitle(href: string, chip: HTMLElement | null) {
           done = true
           resolve()
         }
-        window.addEventListener('hashchange', () => requestAnimationFrame(() => requestAnimationFrame(finish)), { once: true })
-        window.location.hash = href.replace(/^#/, '')
+        window.addEventListener('sf:navigate', () => requestAnimationFrame(() => requestAnimationFrame(finish)), { once: true })
+        navigate(href)
         setTimeout(finish, 350)
       }),
   )

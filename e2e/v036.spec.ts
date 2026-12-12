@@ -23,7 +23,7 @@ async function axe(page: Page) {
 
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Food and drink starts with the three closest bars, nearest first, no hours`, async ({ page }) => {
-    await open(page, madrid(2026, 12, 11, 12), '/en/#/city/comer', {}, scheme)
+    await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
     const list = page.locator('.city-bars-list li')
     await expect(list).toHaveCount(3)
@@ -37,7 +37,7 @@ for (const scheme of ['light', 'dark'] as const)
   })
 
 test('a bar page: walk, who recommends it, directions and hours on the map, save for today', async ({ page }) => {
-  await open(page, madrid(2026, 12, 11, 12), '/en/#/city/comer')
+  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/')
   await page.locator('.city-bars-list a').first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Bodega Jané' })).toBeVisible()
   await expect(page.getByText('Fonollar 24')).toBeVisible()
@@ -57,7 +57,7 @@ test('a bar page: walk, who recommends it, directions and hours on the map, save
 })
 
 test('the week: one line at the foot of today, at any hour, leading to the closest bar', async ({ page }) => {
-  await open(page, madrid(2026, 12, 11, 10), '/en/#/city')
+  await open(page, madrid(2026, 12, 11, 10), '/en/ciudad/')
   const line = page.locator('.city-bar-line')
   await expect(line).toHaveCount(1, { timeout: 20_000 })
   await expect(line).toContainText(/A beer nearby · Bodega Jané, ≈ \d+ min walk/)
@@ -66,13 +66,13 @@ test('the week: one line at the foot of today, at any hour, leading to the close
 })
 
 test('the starting point moves the bars: from Gràcia, Gràcia bodegas; the whole city: none', async ({ page }) => {
-  await open(page, madrid(2026, 12, 11, 12), '/en/#/city/comer', { foodFrom: 'gracia' })
+  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: 'gracia' })
   await expect(page.locator('.city-bars-list li')).toHaveCount(3, { timeout: 20_000 })
   for (const li of await page.locator('.city-bars-list li').all()) await expect(li).toContainText('Gràcia')
 })
 
 test('with the whole city as the starting point there is no "near", so no bars', async ({ page }) => {
-  await open(page, madrid(2026, 12, 11, 12), '/en/#/city/comer', { foodFrom: 'all' })
+  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: 'all' })
   await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-bars')).toHaveCount(0)
   await expect(page.locator('.city-bar-line')).toHaveCount(0)
@@ -82,7 +82,7 @@ test('with the whole city as the starting point there is no "near", so no bars',
 // app must find it, call it a fair, make it the week's "last days" pick and show it in Food and drink.
 test('a wine fair in the agenda: the week\'s highlight and the top of Food and drink', async ({ page }) => {
   const when = madrid(2026, 12, 12, 11)
-  await open(page, when, '/en/#/city')
+  await open(page, when, '/en/ciudad/')
   await page.route('**/api/relay**', (route) => {
     const target = new URL(route.request().url()).searchParams.get('url') ?? ''
     if (!target.includes('opendata-ajuntament')) return route.fallback()
@@ -97,7 +97,7 @@ test('a wine fair in the agenda: the week\'s highlight and the top of Food and d
   const pick = page.locator('.city-pick').filter({ hasText: 'Mostra de Vins' })
   await expect(pick).toBeVisible({ timeout: 20_000 })
   await expect(pick).toContainText(/Fair/)
-  await page.goto('/en/#/city/comer')
+  await page.goto('/en/comer-y-beber/')
   const fairs = page.locator('.city-food-fairs')
   await expect(fairs.getByRole('heading', { name: 'On in the city this week' })).toBeVisible()
   await expect(fairs).toContainText('40a Mostra de Vins i Caves de Catalunya')

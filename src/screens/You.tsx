@@ -67,7 +67,7 @@ export function You() {
   const [setupLink, setSetupLink] = useState('')
   useEffect(() => {
     let alive = true
-    void shareUrl({ kind: 'setup', setup: setupOf(settings) }, lang).then((u) => alive && setSetupLink(u))
+    void shareUrl({ kind: 'setup', setup: setupOf(settings) }).then((u) => alive && setSetupLink(u))
     return () => {
       alive = false
     }

@@ -29,7 +29,7 @@ const shot = async (page: Page, name: string) => {
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Books shows one book from this week's shop, drawn, with who recommends it and the readings`, async ({ page }) => {
     // Thu 10 Dec 2026 — the week of 7 Dec is Gigamesh's turn.
-    await open(page, madrid(2026, 12, 10, 12), '/en/#/city/libros', scheme)
+    await open(page, madrid(2026, 12, 10, 12), '/en/libros/', scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Books' })).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.city-book')).toHaveCount(1)
     await expect(page.locator('.city-book')).toContainText('Recommended by Gigamesh')
@@ -44,7 +44,7 @@ for (const scheme of ['light', 'dark'] as const)
   })
 
 test('the book stays the same all week, and next week another shop has its turn', async ({ page }) => {
-  await open(page, madrid(2026, 12, 10, 12), '/en/#/city/libros')
+  await open(page, madrid(2026, 12, 10, 12), '/en/libros/')
   const title = await page.locator('.city-book-title').textContent({ timeout: 20_000 })
   await page.clock.setFixedTime(new Date(madrid(2026, 12, 15, 12)))
   await page.reload()
@@ -57,7 +57,7 @@ test('the book stays the same all week, and next week another shop has its turn'
 })
 
 test("a book's page: links to the shop and the library catalogue, save it for the weekend", async ({ page }) => {
-  await open(page, madrid(2026, 12, 10, 12), '/en/#/city/libros')
+  await open(page, madrid(2026, 12, 10, 12), '/en/libros/')
   await page.locator('.city-book-title a').click({ timeout: 20_000 })
   await expect(page.locator('.city-book-hero')).toBeVisible()
   await expect(page.getByRole('link', { name: /Borrow it from a library/ })).toHaveAttribute('href', /aladi\.diba\.cat/)
@@ -67,21 +67,21 @@ test("a book's page: links to the shop and the library catalogue, save it for th
   await shot(page, 'book-page')
   await axe(page)
   // In Finde it sits under "To read".
-  await page.goto('/en/#/city/finde')
+  await page.goto('/en/ciudad/finde')
   await expect(page.locator('.city-day', { hasText: 'To read' })).toBeVisible({ timeout: 20_000 })
 })
 
 test("the week shows the book in one line and the chip; Finde suggests the weekend's reading", async ({ page }) => {
-  await open(page, madrid(2026, 12, 10, 12), '/en/#/city')
+  await open(page, madrid(2026, 12, 10, 12), '/en/ciudad/')
   await expect(page.locator('.city-chips').getByRole('link', { name: 'Books' }).or(page.locator('.city-chips').getByRole('button', { name: 'Books' }))).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Book of the week · Gigamesh' })).toBeVisible()
-  await page.goto('/en/#/city/finde')
+  await page.goto('/en/ciudad/finde')
   await expect(page.getByRole('heading', { name: 'An afternoon of books' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-day', { hasText: 'An afternoon of books' })).toContainText('Club de lectura de dissabte')
 })
 
 test('when both shops fail, the prize list fills the week quietly', async ({ page }) => {
-  await open(page, madrid(2026, 12, 10, 12), '/en/#/city/libros', 'light', true)
+  await open(page, madrid(2026, 12, 10, 12), '/en/libros/', 'light', true)
   await expect(page.locator('.city-book')).toContainText('Premi', { timeout: 20_000 })
   await expect(page.locator('.city-note')).toHaveCount(0)
 })

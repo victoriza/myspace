@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toPath } from '../../lib/paths'
 import { calmCase, lineup } from '../../lib/titles'
 import { pickCalm, rank, type Candidate } from '../../lib/calm'
@@ -55,24 +55,42 @@ export function useCity() {
   const today = ymd(new Date())
   const [plan, setPlan] = useState<SavedPlan | null>(() => prunePlan(loadCityPlan(), today))
 
+  // The week is read again when Ciudad opens or when you come back to the app (v0.41.3: the tab stays alive, so
+  // a phone left open all day used to keep the morning's week) — only if the saved one is from another day, another
+  // city or over 6 hours old.
+  const weekRef = useRef(week)
   useEffect(() => {
-    if (!city || isFresh(week, city) || !online) return
+    weekRef.current = week
+  }, [week])
+  const busy = useRef(false)
+  useEffect(() => {
+    if (!city || !online) return
     let alive = true
-    setLoading(true)
-    fetchCityWeek(city, i18n.language as Lang, viaRelay)
-      .then((w) => {
-        if (!alive) return
-        if (w) {
-          saveCityWeek(w)
-          setWeek(w)
-        } else if (!week) setFailed(true)
-      })
-      .catch(() => alive && !week && setFailed(true))
-      .finally(() => alive && setLoading(false))
+    const load = () => {
+      if (busy.current || isFresh(weekRef.current, city)) return
+      busy.current = true
+      setLoading(true)
+      fetchCityWeek(city, i18n.language as Lang, viaRelay)
+        .then((w) => {
+          if (!alive) return
+          if (w) {
+            saveCityWeek(w)
+            setWeek(w)
+          } else if (!weekRef.current) setFailed(true)
+        })
+        .catch(() => alive && !weekRef.current && setFailed(true))
+        .finally(() => {
+          busy.current = false
+          if (alive) setLoading(false)
+        })
+    }
+    load()
+    const onVisible = () => document.visibilityState === 'visible' && load()
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       alive = false
+      document.removeEventListener('visibilitychange', onVisible)
     }
-    // Fetch once per mount when what we have is stale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city, online])
 

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.41.3',
+    quiet: true,
+    notes: {
+      es: ['Ciudad se pone al día cuando vuelves a Balcó tras unas horas, aunque la app se haya quedado abierta.'],
+      en: ['City catches up when you come back to Balcó after a few hours, even if the app stayed open.'],
+      ca: ['Ciutat es posa al dia quan tornes a Balcó després d’unes hores, encara que l’app s’hagi quedat oberta.'],
+    },
+  },
+  {
     version: '0.41.2',
     quiet: true,
     notes: {

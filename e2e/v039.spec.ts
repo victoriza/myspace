@@ -99,3 +99,25 @@ test('v0.41: someone new on the landing gets today’s Feed, and makes it theirs
   expect(s.city).toBe('barcelona')
   expect(s.topicsOff).not.toContain('history')
 })
+
+test('v0.41.3: coming back to the app after 6 hours reads Ciudad’s week again (once)', async ({ page }) => {
+  const now = Date.UTC(2026, 11, 12, 9, 0)
+  await page.clock.setFixedTime(new Date(now))
+  await mockNetwork(page, now)
+  await seedReturningUser(page, pkg.version, { city: 'barcelona' })
+  let reads = 0
+  page.on('request', (r) => {
+    if (/phenomena/i.test(decodeURIComponent(r.url()))) reads++
+  })
+  await page.goto('/ciudad/')
+  await expect.poll(() => reads, { timeout: 20_000 }).toBeGreaterThan(0)
+  await page.waitForTimeout(1500)
+  const first = reads
+  const back = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await back()
+  await page.waitForTimeout(1500)
+  expect(reads).toBe(first) // still fresh: nothing read again
+  await page.clock.setFixedTime(new Date(now + 7 * 3600_000))
+  await back()
+  await expect.poll(() => reads, { timeout: 20_000 }).toBeGreaterThan(first)
+})

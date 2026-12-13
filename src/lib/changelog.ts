@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.42.1',
+    quiet: true,
+    notes: {
+      es: ['Cada lunes a las 7, con tu feed, llegan los sitios nuevos para comer y el libro de la semana. El fin de semana se ve desde el lunes en Ciudad.'],
+      en: ['Every Monday at 7, with your feed, the new places to eat and the week’s book arrive. The weekend shows in City from Monday.'],
+      ca: ['Cada dilluns a les 7, amb el teu feed, arriben els llocs nous per menjar i el llibre de la setmana. El cap de setmana es veu des de dilluns a Ciutat.'],
+    },
+  },
+  {
     version: '0.42.0',
     quiet: true,
     notes: {

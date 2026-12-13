@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { dayKey } from '../../lib/feed'
 import { toPath } from '../../lib/paths'
 import { calmCase, lineup } from '../../lib/titles'
 import { pickCalm, rank, type Candidate } from '../../lib/calm'
@@ -106,7 +107,9 @@ export function useCity() {
     [city],
   )
   const { weather } = useApp()
-  return { city, week, loading, failed, plan, toggle, today, weather }
+  // v0.42.1: Comer and Libros turn on Monday at the hour the feed opens (7:00 by default), with the feed.
+  const weekDay = dayKey(Date.now(), settings.openHour ?? 7)
+  return { city, week, loading, failed, plan, toggle, today, weekDay, weather }
 }
 
 /* ------------------------------------------------------------------ small pieces */

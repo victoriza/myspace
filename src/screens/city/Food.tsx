@@ -52,8 +52,8 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
   const { t } = useTranslation()
   const { settings } = useApp()
   const opts = { from: settings.foodFrom, far: settings.foodFar }
-  const food = weekFood(data.today, opts)
-  const past = pastFood(data.today, opts)
+  const food = weekFood(data.weekDay, opts)
+  const past = pastFood(data.weekDay, opts)
   const [open, setOpen] = useState(false)
   const from = fromPoint(settings.foodFrom)
   const monday = weekStart(data.today)
@@ -144,7 +144,7 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
 export function FoodIdea({ data }: { data: Data }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const food = weekFood(data.today, { from: settings.foodFrom, far: settings.foodFar })
+  const food = weekFood(data.weekDay, { from: settings.foodFrom, far: settings.foodFar })
   const all = [...food.near, ...(food.far ? [food.far] : [])]
   const p = all.find((x) => isSaved(data.plan, `food-${x.id}`)) ?? all[0]
   if (!p) return null
@@ -164,7 +164,7 @@ export function FoodIdea({ data }: { data: Data }) {
 export function FoodWeekMini({ data }: { data: Data }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const food = weekFood(data.today, { from: settings.foodFrom, far: settings.foodFar })
+  const food = weekFood(data.weekDay, { from: settings.foodFrom, far: settings.foodFar })
   const from = fromPoint(settings.foodFrom)
   return (
     <section className="card city-day city-food-mini" aria-labelledby="city-food-mini">

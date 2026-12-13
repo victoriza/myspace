@@ -6,6 +6,10 @@ describe('v0.22: a few plans, calmly', () => {
     expect(capFor('2026-12-08', '2026-12-08', '2026-12-09')).toBe(3)
     expect(capFor('2026-12-09', '2026-12-08', '2026-12-09')).toBe(2)
     expect(capFor('2026-12-11', '2026-12-08', '2026-12-09')).toBe(0)
+    // v0.42.1: the coming weekend shows 2 from Monday on (Tue 8 → Sat 12, Sun 13), later days fold.
+    expect(capFor('2026-12-12', '2026-12-08', '2026-12-09')).toBe(2)
+    expect(capFor('2026-12-13', '2026-12-08', '2026-12-09')).toBe(2)
+    expect(capFor('2026-12-15', '2026-12-08', '2026-12-09')).toBe(0)
   })
 
   it('ranks saved, then your rooms, then one-offs and small/free, weekly nights last', () => {

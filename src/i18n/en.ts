@@ -692,9 +692,8 @@ export const en: typeof es = {
     city: {
       title: 'City, every week',
       list: [
-        'Every day:|today and the next seven days, with a few plans a day. “Tonight” appears from 17:00.',
-        'Every Monday:|new places to eat: one close by, one a little further and, every other week, one worth the walk.',
-        'Every week:|a book, in turns from Gigamesh, La Central and the Premi Llibreter.',
+        'Every Monday at {{hour}}:|with your feed, new places to eat (one close by, one a little further and, every other week, one worth the walk) and a new book, in turns from Gigamesh, La Central and the Premi Llibreter.',
+        'Every day:|today and the next seven days, with a few plans a day and the weekend in sight. It fills in as things are published. “Tonight” appears from 17:00.',
         'Always:|the three classic bars closest to you.',
         'On clear days:|a good spot to watch the sunset.',
       ],

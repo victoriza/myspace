@@ -17,7 +17,7 @@ test('Tú → How Balcó works: the rhythm with your own hour and minutes, then 
   for (const h of ['Your feed, every day', 'City, every week', 'How we choose sources', 'How we try them', 'Where the plans come from', 'Your data'])
     await expect(page.getByRole('heading', { level: 2, name: h })).toBeVisible()
   await expect(page.getByText('Every morning at 8 a new one is ready: about 30 minutes')).toBeVisible()
-  await expect(page.getByText('Every Monday:')).toBeVisible()
+  await expect(page.getByText('Every Monday at 8:')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])

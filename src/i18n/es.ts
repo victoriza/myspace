@@ -690,9 +690,8 @@ export const es = {
     city: {
       title: 'Ciudad, cada semana',
       list: [
-        'Cada día:|hoy y los siete días siguientes, con pocos planes por día. «Esta noche» aparece a partir de las 17:00.',
-        'Cada lunes:|sitios nuevos para comer: uno cerca, otro un poco más lejos y, una semana sí y otra no, uno que vale el paseo.',
-        'Cada semana:|un libro, por turnos de Gigamesh, La Central y el Premi Llibreter.',
+        'Cada lunes a las {{hour}}:|con tu feed, sitios nuevos para comer (uno cerca, otro un poco más lejos y, una semana sí y otra no, uno que vale el paseo) y un libro nuevo, por turnos de Gigamesh, La Central y el Premi Llibreter.',
+        'Cada día:|hoy y los siete días siguientes, con pocos planes por día y el fin de semana a la vista. Se completa con lo que se va publicando. «Esta noche» aparece a partir de las 17:00.',
         'Siempre:|los tres bares clásicos más cerca de ti.',
         'Los días claros:|un buen sitio para ver la puesta de sol.',
       ],

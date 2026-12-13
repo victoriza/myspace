@@ -11,14 +11,15 @@ export function HowItWorks() {
   const { t } = useTranslation()
   const { settings } = useApp()
   const list = (key: string) => t(key, { returnObjects: true }) as string[]
-  const city = list('how.city.list').map((line) => line.split('|') as [string, string])
+  const hour = settings.openHour ?? 7
+  const city = (t('how.city.list', { returnObjects: true, hour }) as string[]).map((line) => line.split('|') as [string, string])
   return (
     <div className="screen">
       <Header title={t('how.title')} />
       <main className="how">
         <section>
           <h2>{t('how.feed.title')}</h2>
-          <p>{t('how.feed.text', { hour: settings.openHour ?? 7, minutes: settings.minutesPerDay ?? 20 })}</p>
+          <p>{t('how.feed.text', { hour, minutes: settings.minutesPerDay ?? 20 })}</p>
         </section>
         <section>
           <h2>{t('how.city.title')}</h2>

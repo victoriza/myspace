@@ -99,7 +99,7 @@ const ago = (week: string, now: string, t: TFunction) => {
 
 export function BooksView({ data, f }: { data: Data; f: Fmt }) {
   const { t } = useTranslation()
-  const { current, past, waiting } = useBooks(data.today)
+  const { current, past, waiting } = useBooks(data.weekDay)
   const [open, setOpen] = useState(false)
   const monday = weekStart(data.today)
   const end = (() => {
@@ -149,7 +149,7 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
 /** One book: who recommends it, where to borrow or buy it, save it for the weekend. */
 export function BookPageView({ data, id }: { data: Data; id: string }) {
   const { t } = useTranslation()
-  useBooks(data.today) // keeps the list fresh if this page is opened first
+  useBooks(data.weekDay) // keeps the list fresh if this page is opened first
   const b = findBook(id)
   if (!b) return <p className="city-empty">{t('cityTab.books.gone')}</p>
   const item = bookItem(b)
@@ -200,7 +200,7 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
 /** The week view: one line, this week's book. */
 export function BooksWeekMini({ data }: { data: Data }) {
   const { t } = useTranslation()
-  const { current } = useBooks(data.today)
+  const { current } = useBooks(data.weekDay)
   if (!current) return null
   const b = current.book
   const item = bookItem(b)

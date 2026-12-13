@@ -1,7 +1,8 @@
 /**
  * v0.22 — a few plans, calmly. Ciudad shows only a handful a day; the rest is one tap away, in place.
  *
- * - Today: 3. Tomorrow: 2. The other days: one quiet line ("Jue 11 · 6 planes") that opens that day.
+ * - Today: 3. Tomorrow: 2. The coming Saturday and Sunday: 2 (v0.42.1, so the weekend is visible from Monday).
+ *   The other days: one quiet line ("Jue 11 · 6 planes") that opens that day.
  * - Música: Tonight 3, tomorrow 2, the other days one line.
  * - A day with no more than its cap is shown whole (no "Ver 1 más").
  *
@@ -13,6 +14,7 @@
 export const CAP_TODAY = 3
 export const CAP_TOMORROW = 2
 export const CAP_TONIGHT = 3
+export const CAP_WEEKEND = 2
 
 export interface Candidate {
   /** For variety: 'cine' | 'musica' | 'expos' | … */
@@ -34,10 +36,13 @@ export function rank(p: { saved?: boolean; starred?: boolean; once?: boolean; sm
   return r
 }
 
-/** How many to show for a day: 3 today, 2 tomorrow, 0 (one line) for the rest. */
+/** How many to show for a day: 3 today, 2 tomorrow and the coming weekend, 0 (one line) for the rest. */
 export function capFor(day: string, today: string, tomorrow: string): number {
   if (day === today) return CAP_TODAY
   if (day === tomorrow) return CAP_TOMORROW
+  const dow = new Date(`${day}T12:00:00`).getDay()
+  const ahead = (new Date(`${day}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86_400_000
+  if ((dow === 6 || dow === 0) && ahead <= 6) return CAP_WEEKEND
   return 0
 }
 

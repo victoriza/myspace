@@ -692,9 +692,8 @@ export const ca: typeof es = {
     city: {
       title: 'Ciutat, cada setmana',
       list: [
-        'Cada dia:|avui i els set dies següents, amb pocs plans per dia. «Aquesta nit» apareix a partir de les 17:00.',
-        'Cada dilluns:|llocs nous per menjar: un a prop, un altre una mica més lluny i, una setmana sí i una altra no, un que val el passeig.',
-        'Cada setmana:|un llibre, per torns de Gigamesh, La Central i el Premi Llibreter.',
+        'Cada dilluns a les {{hour}}:|amb el teu feed, llocs nous per menjar (un a prop, un altre una mica més lluny i, una setmana sí i una altra no, un que val el passeig) i un llibre nou, per torns de Gigamesh, La Central i el Premi Llibreter.',
+        'Cada dia:|avui i els set dies següents, amb pocs plans per dia i el cap de setmana a la vista. Es completa amb el que es va publicant. «Aquesta nit» apareix a partir de les 17:00.',
         'Sempre:|els tres bars clàssics més a prop teu.',
         'Els dies clars:|un bon lloc per veure la posta de sol.',
       ],

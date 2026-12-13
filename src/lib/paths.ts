@@ -18,7 +18,7 @@ const PAGE_PATH: Record<string, string> = {
   done: 'hecho',
   sky: 'cielo',
   changelog: 'novedades',
-  rules: 'reglas',
+  how: 'como-funciona',
 }
 const PAGE_ROUTE: Record<string, string> = Object.fromEntries(Object.entries(PAGE_PATH).map(([r, p]) => [p, r]))
 /** Tú's pages: route → address under /tu/. */

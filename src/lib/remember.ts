@@ -63,7 +63,7 @@ export function useDayState<T>(key: string, initial: T, valid?: (v: unknown) => 
 /* ---------------------------------------------------------------- tabs */
 
 export type Tab = 'feed' | 'city' | 'you'
-const YOU_PAGES = ['you', 'filters', 'sources', 'add', 'about', 'rules', 'changelog']
+const YOU_PAGES = ['you', 'filters', 'sources', 'add', 'about', 'how', 'changelog']
 /** The tab a route belongs to (Tú's settings and "about" pages live in Tú); null for full pages (Why, Done, Join…). */
 export function tabOf(route: string[]): Tab | null {
   const first = route[0] ?? ''

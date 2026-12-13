@@ -32,7 +32,7 @@ describe('v0.40 — normal addresses', () => {
     [['done'], '/hecho'],
     [['sky'], '/cielo'],
     [['changelog'], '/novedades'],
-    [['rules'], '/reglas'],
+    [['how'], '/como-funciona'],
     [['suggested'], '/empezar'],
     [['join', 'plan', 'zAbC'], '/unirse/plan/zAbC'],
   ]

@@ -136,7 +136,7 @@ export function You() {
         <h2 className="section-label">{t('more.aboutSection')}</h2>
         <div className="card list">
           <Row icon={G.sun} title={t('more.why')} hint={t('more.whyHint')} onClick={() => go('why')} />
-          <Row icon={G.rules} title={t('more.rules')} hint={t('more.rulesHint')} onClick={() => go('rules')} />
+          <Row icon={G.rules} title={t('more.how')} hint={t('more.howHint')} onClick={() => go('how')} />
           <Row icon={G.spark} title={t('more.news')} hint={t('more.newsHint', { version: APP_VERSION })} onClick={() => go('changelog')} dot={unread} dotLabel={t('more.newsUnread')} />
           <Row icon={G.person} title={t('more.who')} hint={t('more.whoHint')} onClick={() => go('about')} />
         </div>

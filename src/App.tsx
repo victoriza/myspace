@@ -8,7 +8,7 @@ import { About } from './screens/About'
 import { AddSource } from './screens/AddSource'
 import { Changelog } from './screens/Changelog'
 import { City } from './screens/City'
-import { Rules } from './screens/Rules'
+import { HowItWorks } from './screens/HowItWorks'
 import { Article } from './screens/Article'
 import { Done } from './screens/Done'
 import { Feed } from './screens/Feed'
@@ -175,7 +175,7 @@ export default function App() {
   if (splash || (loading && !today)) return <Loading />
 
   // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tab pages only cross-fade their content.
-  const isSub = ([name, arg]: string[]) => (name === 'you' && !!arg) || (name === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'rules', 'changelog', 'join'].includes(name)
+  const isSub = ([name, arg]: string[]) => (name === 'you' && !!arg) || (name === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'how', 'changelog', 'join'].includes(name)
   return (
     <>
       {TABS.filter((t) => visited.has(t)).map((t) => {
@@ -245,8 +245,8 @@ const Page = memo(function Page({ routeKey, feedCovered }: { routeKey: string; f
       return <City view={arg} arg={r[2]} />
     case 'changelog':
       return <Changelog />
-    case 'rules':
-      return <Rules />
+    case 'how':
+      return <HowItWorks />
     default:
       return <Feed covered={feedCovered} />
   }

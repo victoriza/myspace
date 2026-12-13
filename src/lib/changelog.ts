@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.42.0',
+    quiet: true,
+    notes: {
+      es: ['Nueva página «Cómo funciona Balcó» en Tú: cuándo llega tu feed, qué cambia en Ciudad cada día y cada lunes, y cómo elegimos y probamos las fuentes.'],
+      en: ['New “How Balcó works” page in You: when your feed arrives, what changes in City each day and each Monday, and how we choose and try sources.'],
+      ca: ['Nova pàgina «Com funciona Balcó» a Tu: quan arriba el teu feed, què canvia a Ciutat cada dia i cada dilluns, i com triem i provem les fonts.'],
+    },
+  },
+  {
     version: '0.41.3',
     quiet: true,
     notes: {

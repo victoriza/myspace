@@ -237,7 +237,6 @@ h1[tabindex='-1']:focus { outline: none; }
 .check-list svg { flex: none; margin-top: 3px; color: var(--ok); }
 
 /* About: rules · What's new */
-.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .changelog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .changelog ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .changelog .latest { box-shadow: inset 3px 0 0 var(--sun), var(--shadow); }

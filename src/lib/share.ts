@@ -1,7 +1,7 @@
 import { APP_VERSION } from './changelog'
 import type { Lang } from './types'
 
-export const SITE = 'https://balco.app'
+export const SITE = 'https://www.balco.app'
 const REPO = 'https://github.com/victoriza/myspace'
 
 /**

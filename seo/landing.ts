@@ -12,7 +12,7 @@ import { en } from '../src/i18n/en.ts'
 import { es } from '../src/i18n/es.ts'
 import { SECTION_SLUGS, sectionPage, type SectionSlug } from './sections.ts'
 
-export const SITE = 'https://balco.app'
+export const SITE = 'https://www.balco.app'
 const LINKEDIN = 'https://www.linkedin.com/in/victoriza/'
 type Lang = 'es' | 'en' | 'ca'
 const T = { es, en, ca }

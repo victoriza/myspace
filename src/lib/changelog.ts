@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.41.1',
+    quiet: true,
+    notes: {
+      es: ['Las páginas y los enlaces usan la dirección principal, www.balco.app (balco.app sigue llevando ahí).'],
+      en: ['Pages and links use the main address, www.balco.app (balco.app still takes you there).'],
+      ca: ['Les pàgines i els enllaços fan servir l’adreça principal, www.balco.app (balco.app hi continua portant).'],
+    },
+  },
+  {
     version: '0.41.0',
     notes: {
       es: ['Balcó se abre tal cual: quien llega ve el Feed y Ciudad sin configurar nada, y lo hace suyo con «Hazlo tuyo» (ciudad y lo que le gusta, en una hoja).', 'Un enlace de «Pasa tu Balcó» deja el Balcó de casa listo en un toque.'],

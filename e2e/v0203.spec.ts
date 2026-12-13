@@ -49,7 +49,7 @@ test.describe('files next to the app', () => {
     const sitemap = await page.goto('/sitemap.xml')
     expect(await sitemap!.text()).toContain('<urlset')
     const robots = await page.goto('/robots.txt')
-    expect(await robots!.text()).toContain('Sitemap: https://balco.app/sitemap.xml')
+    expect(await robots!.text()).toContain('Sitemap: https://www.balco.app/sitemap.xml')
     // v0.40: a public page comes as its own built page (its text for Google), with the app on it.
     const escena = await page.goto('/escena/')
     expect(await escena!.text()).toContain('<h1>Comedia, impro y teatro en salas pequeñas</h1>')

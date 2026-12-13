@@ -20,7 +20,7 @@ for (const [path, h1, place] of [
     const html = await (await request.get(path)).text()
     expect(html).toContain(`<h1>${h1}</h1>`)
     expect(html).toContain(place)
-    expect(html).toContain(`<link rel="canonical" href="https://balco.app${path}" />`)
+    expect(html).toContain(`<link rel="canonical" href="https://www.balco.app${path}" />`)
     expect(html).toContain('class="pre-nav"')
   })
 

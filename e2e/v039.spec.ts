@@ -56,3 +56,27 @@ test('the sitemap lists the 24 public pages and nothing from inside the app', as
   expect(xml.match(/<loc>/g)).toHaveLength(24)
   expect(xml).not.toMatch(/leer|\/tu|unirse/)
 })
+
+test('v0.40.1: someone new who finds /escena/ gets Escena right there, and one quiet way to start', async ({ page }) => {
+  const now = Date.UTC(2026, 11, 12, 18, 0)
+  await page.clock.setFixedTime(new Date(now))
+  await mockNetwork(page, now)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/escena/')
+  await expect(page.locator('.sky-strip .art-escena')).toHaveCount(1, { timeout: 20_000 })
+  await expect(page).toHaveURL(/\/escena\/$/)
+  const bar = page.getByRole('navigation', { name: 'Balcó' })
+  await expect(bar).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  await bar.getByRole('button', { name: 'Start' }).click()
+  await expect(page).toHaveURL(/\/por-que$/)
+})
+
+test('v0.40.1: someone new on the landing gets Why at the landing’s own address', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.page-full')).toBeVisible({ timeout: 20_000 })
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/:\d+\/$/)
+})

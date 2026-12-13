@@ -1,4 +1,5 @@
 export const es = {
+  visitor: { start: 'Empezar' },
   nav: { feed: 'Feed', city: 'Ciudad', you: 'Tú', customize: 'Personalizar', more: 'Más', back: 'Volver' },
   angles: { good: 'Buena noticia', progress: 'Progreso', solutions: 'Solución' },
   remove: {

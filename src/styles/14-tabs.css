@@ -19,3 +19,11 @@
 /* The page's scroll, named so the slim strip bar (position: fixed, so "nearest" would skip the pane) and the strip's
    clouds follow whichever scroller holds them: the window, a tab pane or the item layer. */
 html, .pane, .item-layer { scroll-timeline: --page block; }
+
+/* v0.40.1 — the bar a visitor sees on Ciudad, in place of the tabs: the name, and one way in. */
+.bottom-nav.visitor-nav { justify-content: space-between; align-items: center; padding-left: 20px; padding-right: 14px; }
+.visitor-brand { display: inline-flex; align-items: center; gap: 8px; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 19px; font-weight: 600; color: var(--ink); }
+.bottom-nav.visitor-nav .visitor-start { flex: 0 0 auto; min-width: 0; min-height: 44px; padding: 0 22px; border-radius: 22px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 600; flex-direction: row; transition: transform var(--t-tap) var(--ease-soft); }
+.bottom-nav.visitor-nav .visitor-start:active { transform: scale(0.97); }
+:root[data-theme='night'] .visitor-brand { color: #f3efe6; }
+:root[data-theme='night'] .bottom-nav.visitor-nav .visitor-start { background: #f4c860; color: #1a2140; }

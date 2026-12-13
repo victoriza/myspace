@@ -1,6 +1,7 @@
 import type { es } from './es'
 
 export const en: typeof es = {
+  visitor: { start: 'Start' },
   nav: { feed: 'Feed', city: 'City', you: 'You', customize: 'Customize', more: 'More', back: 'Back' },
   angles: { good: 'Good news', progress: 'Progress', solutions: 'Solution' },
   remove: {

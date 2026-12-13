@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fromLocation, toPath } from './lib/paths'
+import { cityPatch } from './lib/sources'
 import { go, goReplace, useRoute } from './router'
 import { loadClosedDay, loadToday } from './lib/storage'
 import { dayKey } from './lib/feed'
@@ -19,7 +20,7 @@ import { newVisit, reducedMotion } from './lib/motion'
 import { PaneHidden, ScrollRoot } from './lib/scrollRoot'
 import { lastPage, remember, saveScroll, tabOf, type Tab } from './lib/remember'
 import { Pane } from './components/Pane'
-import { BottomNav } from './components/ui'
+import { BottomNav, VisitorBar } from './components/ui'
 import { You } from './screens/You'
 import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
 import { Join } from './screens/Join'
@@ -37,7 +38,7 @@ const MORNING_MIN_MS = 4400
 
 export default function App() {
   const route = useRoute()
-  const { settings, refresh, loading, today, seen, markFeedChanged } = useApp()
+  const { settings, refresh, loading, today, seen, markFeedChanged, updateSettings } = useApp()
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
   // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
@@ -74,7 +75,10 @@ export default function App() {
   // v0.33 — tabs. Feed, Ciudad and Tú are standard tab panes: each stays alive (mounted the first time you visit
   // it) and scrolls on its own, so switching tabs shows it exactly as you left it. Each tab remembers its own page;
   // full pages (Why, Done, Join, first run) replace the tabs while they're open.
-  const tab = settings.onboarded ? tabOf(base) : null
+  // v0.40.1: someone who finds a Ciudad page (Google, a link) gets Ciudad right there, before any setup; the tab bar
+  // is replaced by a quiet bar to start Balcó. Everything else waits for the first run (Why).
+  const visitor = !settings.onboarded && tabOf(base) === 'city'
+  const tab = settings.onboarded ? tabOf(base) : visitor ? 'city' : null
   const [tabRoutes, setTabRoutes] = useState<Record<Tab, string[]>>(() => ({ feed: [], city: initialPage('city') ?? ['city'], you: ['you'] }))
   if (tab && tabRoutes[tab].join('/') !== baseKey) setTabRoutes({ ...tabRoutes, [tab]: base })
   const [visited, setVisited] = useState<ReadonlySet<Tab>>(() => new Set(tab ? [tab] : []))
@@ -110,13 +114,19 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenKey, layer])
 
+  // A visitor's Ciudad is Barcelona's (the first run would pick it too), set quietly so Ciudad has a city to read.
+  useEffect(() => {
+    if (visitor && settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }), { silent: true })
+  }, [visitor, settings, updateSettings])
+
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
     const started = Date.now()
     const done = () => setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
     if (!settings.onboarded) {
       // A link from someone at home opens on its own screen, even before the first run.
-      if (route[0] !== 'join') goReplace('why')
+      // A Ciudad page opens as it is; the landing (/) shows Why at its own address; anything else goes to Why.
+      if (route.length && route[0] !== 'join' && route[0] !== 'why' && tabOf(route) !== 'city') goReplace('why')
       done()
       return
     }
@@ -184,7 +194,7 @@ export default function App() {
           </PaneHidden.Provider>
         </div>
       ) : null}
-      {tab ? <BottomNav active={tab} onTab={onTab} /> : null}
+      {tab ? settings.onboarded ? <BottomNav active={tab} onTab={onTab} /> : <VisitorBar /> : null}
       {shownItem ? (
         <div
           key={`${dayEpoch}:${shownItem.join('/')}`}

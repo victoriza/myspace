@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.40.1',
+    quiet: true,
+    notes: {
+      es: ['Quien llega a una página de Ciudad desde Google o un enlace la ve tal cual, y puede empezar con Balcó cuando quiera.'],
+      en: ['Someone who finds a City page on Google or through a link sees it as it is, and can start Balcó whenever they like.'],
+      ca: ['Qui arriba a una pàgina de Ciutat des de Google o un enllaç la veu tal qual, i pot començar amb Balcó quan vulgui.'],
+    },
+  },
+  {
     version: '0.40.0',
     quiet: true,
     notes: {

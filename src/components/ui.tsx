@@ -87,6 +87,28 @@ export function BottomNav({ active, onTab }: { active: Tab; onTab: (tab: Tab) =>
 }
 
 /**
+ * v0.40.1 — for someone who found a Ciudad page and hasn't started Balcó: in place of the tab bar, the name and
+ * one quiet way in. No pitch here; Why tells the story.
+ */
+export function VisitorBar() {
+  const { t } = useTranslation()
+  return (
+    <nav className="bottom-nav visitor-nav" aria-label="Balcó">
+      <span className="visitor-brand">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="11" r="5" fill="#f2b441" />
+          <path d="M2 17c3 0 3-1.6 5-1.6s2 1.6 5 1.6 3-1.6 5-1.6 2 1.6 5 1.6" fill="none" stroke="#5b86b8" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+        Balcó
+      </span>
+      <button className="visitor-start" onClick={() => go('why')}>
+        {t('visitor.start')}
+      </button>
+    </nav>
+  )
+}
+
+/**
  * v0.16 — the day's arc over the bottom bar: a fine dotted line from sunrise to sunset with the sun where it
  * is now (the city's real sun when there is one); at night the moon crosses it. Decorative: no numbers, no labels.
  */

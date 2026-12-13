@@ -1,7 +1,7 @@
 import type { es } from './es'
 
 export const ca: typeof es = {
-  visitor: { start: 'Començar' },
+  makeYours: { open: 'Fes-lo teu', title: 'Fes-lo teu', city: 'La teva ciutat', likes: 'El que t’agrada', done: 'Fet' },
   nav: { feed: 'Feed', city: 'Ciutat', you: 'Tu', customize: 'Personalitzar', more: 'Més', back: 'Tornar' },
   angles: { good: 'Bona notícia', progress: 'Progrés', solutions: 'Solució' },
   remove: {
@@ -539,7 +539,7 @@ export const ca: typeof es = {
   },
   join: {
     planTitle: 'Un pla per al cap de setmana',
-    setupTitle: 'Balcó, per a tu',
+    setupTitle: 'El Balcó de casa meva',
     planIntro: 'Algú de casa t’ha passat el seu pla a {{city}}. Afegeix-lo al teu Cap de setmana i el tindreu tots dos.',
     planCity: 'La teva ciutat canviarà a {{city}} per veure’l a Ciutat.',
     planAdd: 'Afegir al meu cap de setmana',
@@ -554,7 +554,7 @@ export const ca: typeof es = {
     setupCity: 'Ciutat: {{city}}',
     setupReplace: 'Canviarà els teus interessos, fonts, filtres i ciutat. El teu idioma i el que ja has vist es queden igual.',
     setupKeep: 'El teu idioma es queda com està.',
-    setupUse: 'Fer servir aquest feed',
+    setupUse: 'Tenir-lo així',
     notNow: 'Ara no',
     onlyHere: 'El que portava l’enllaç es desa només en aquest mòbil.',
     broken: 'Aquest enllaç no es pot llegir. Demana que te’l tornin a enviar.',

@@ -42,11 +42,10 @@ export function Join({ kind, code }: { kind?: string; code?: string }) {
 
 function Broken() {
   const { t } = useTranslation()
-  const { settings } = useApp()
   return (
     <div className="card pad-card stack-tight">
       <p>{t('join.broken')}</p>
-      <button className="btn-primary" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.goOn')}</button>
+      <button className="btn-primary" onClick={() => goReplace()}>{t('join.goOn')}</button>
     </div>
   )
 }
@@ -62,7 +61,7 @@ function PlanJoin({ plan }: { plan: SavedPlan }) {
     return (
       <div className="card pad-card stack-tight">
         <p>{t('join.planPast')}</p>
-        <button className="btn-primary" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.goOn')}</button>
+        <button className="btn-primary" onClick={() => goReplace()}>{t('join.goOn')}</button>
       </div>
     )
   }
@@ -71,7 +70,7 @@ function PlanJoin({ plan }: { plan: SavedPlan }) {
     if (settings.city !== plan.city) updateSettings({ ...cityPatch(settings, { city: plan.city }), cityTab: true }, { silent: true })
     else if (settings.cityTab === false) updateSettings({ cityTab: true }, { silent: true })
     saveCityPlan(mergePlans(prunePlan(loadCityPlan(), today), upcoming))
-    goReplace(...(settings.onboarded ? ['city', 'finde'] : ['why']))
+    goReplace('city', 'finde')
   }
   return (
     <>
@@ -96,7 +95,7 @@ function PlanJoin({ plan }: { plan: SavedPlan }) {
       {settings.city && settings.city !== plan.city ? <p className="muted small pad-x">{t('join.planCity', { city: city?.name ?? '' })}</p> : null}
       <div className="stack-tight pad-x">
         <button className="btn-primary" onClick={add}>{t('join.planAdd')}</button>
-        <button className="btn-link" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.notNow')}</button>
+        <button className="btn-link" onClick={() => goReplace()}>{t('join.notNow')}</button>
       </div>
       <p className="muted small pad-x">{t('join.onlyHere')}</p>
     </>
@@ -135,7 +134,7 @@ function SetupJoin({ setup }: { setup: NonNullable<Extract<Shared, { kind: 'setu
       <p className="muted small pad-x">{settings.onboarded ? t('join.setupReplace') : t('join.setupKeep')}</p>
       <div className="stack-tight pad-x">
         <button className="btn-primary" onClick={use}>{t('join.setupUse')}</button>
-        <button className="btn-link" onClick={() => goReplace(...(settings.onboarded ? [] : ['why']))}>{t('join.notNow')}</button>
+        <button className="btn-link" onClick={() => goReplace()}>{t('join.notNow')}</button>
       </div>
       <p className="muted small pad-x">{t('join.onlyHere')}</p>
     </>

@@ -1,0 +1,11 @@
+/* v0.41 — "Hazlo tuyo": a paper sheet over the page (city + what you like), rising slowly like the sky's sheet. */
+.make-sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 520px; max-height: 90dvh; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--ground); color: var(--ink); box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, .45); overflow: auto; overscroll-behavior: contain; animation: sf-sheet-up .62s var(--ease-soft) both; }
+.make-sheet::backdrop { background: rgba(23, 32, 54, .32); animation: sf-fadein .5s ease both; }
+.make-sheet.closing { animation: sf-sheet-down .38s ease both; }
+.make-sheet.closing::backdrop { animation: sf-fadeout .38s ease both; }
+.make-inner { padding: 12px 20px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; }
+.make-grip { width: 40px; height: 5px; border-radius: 3px; background: #d8d2c4; margin: 0 auto 16px; }
+.make-inner h2 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 28px; font-weight: 700; margin: 0 0 6px; }
+.make-inner .section-label { margin: 20px 0 10px; }
+.make-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 26px; }
+@media (prefers-reduced-motion: reduce) { .make-sheet, .make-sheet::backdrop, .make-sheet.closing, .make-sheet.closing::backdrop { animation: none; } }

@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.41.0',
+    notes: {
+      es: ['Balcó se abre tal cual: quien llega ve el Feed y Ciudad sin configurar nada, y lo hace suyo con «Hazlo tuyo» (ciudad y lo que le gusta, en una hoja).', 'Un enlace de «Pasa tu Balcó» deja el Balcó de casa listo en un toque.'],
+      en: ['Balcó opens as it is: someone new sees the Feed and City without setting anything up, and makes it theirs with “Make it yours” (city and what they like, in one sheet).', 'A “Pass your Balcó” link sets up your home’s Balcó in one tap.'],
+      ca: ['Balcó s’obre tal qual: qui arriba veu el Feed i Ciutat sense configurar res, i el fa seu amb «Fes-lo teu» (ciutat i el que li agrada, en un full).', 'Un enllaç de «Passa el teu Balcó» deixa el Balcó de casa llest en un toc.'],
+    },
+  },
+  {
     version: '0.40.1',
     quiet: true,
     notes: {

@@ -1,5 +1,5 @@
 export const es = {
-  visitor: { start: 'Empezar' },
+  makeYours: { open: 'Hazlo tuyo', title: 'Hazlo tuyo', city: 'Tu ciudad', likes: 'Lo que te gusta', done: 'Listo' },
   nav: { feed: 'Feed', city: 'Ciudad', you: 'Tú', customize: 'Personalizar', more: 'Más', back: 'Volver' },
   angles: { good: 'Buena noticia', progress: 'Progreso', solutions: 'Solución' },
   remove: {
@@ -537,7 +537,7 @@ export const es = {
   },
   join: {
     planTitle: 'Un plan para el finde',
-    setupTitle: 'Balcó, para ti',
+    setupTitle: 'El Balcó de mi casa',
     planIntro: 'Alguien de casa te ha pasado su plan en {{city}}. Añádelo a tu Finde y lo tendréis los dos.',
     planCity: 'Tu ciudad cambiará a {{city}} para verlo en Ciudad.',
     planAdd: 'Añadir a mi finde',
@@ -552,7 +552,7 @@ export const es = {
     setupCity: 'Ciudad: {{city}}',
     setupReplace: 'Cambiará tus intereses, fuentes, filtros y ciudad. Tu idioma y lo que ya has visto se quedan igual.',
     setupKeep: 'Tu idioma se queda como está.',
-    setupUse: 'Usar este feed',
+    setupUse: 'Tenerlo así',
     notNow: 'Ahora no',
     onlyHere: 'Lo que traía el enlace se guarda solo en este móvil.',
     broken: 'Este enlace no se puede leer. Pide que te lo vuelvan a enviar.',

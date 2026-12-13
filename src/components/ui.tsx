@@ -1,4 +1,5 @@
 import type { SectionArtKind } from './SectionArt'
+import { openMakeYours } from './MakeYours'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Tab } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
@@ -87,8 +88,8 @@ export function BottomNav({ active, onTab }: { active: Tab; onTab: (tab: Tab) =>
 }
 
 /**
- * v0.40.1 — for someone who found a Ciudad page and hasn't started Balcó: in place of the tab bar, the name and
- * one quiet way in. No pitch here; Why tells the story.
+ * v0.40.1/v0.41 — for someone who hasn't made Balcó theirs yet: in place of the tab bar, the name and one quiet
+ * way in ("Hazlo tuyo", a sheet over the page). No pitch here.
  */
 export function VisitorBar() {
   const { t } = useTranslation()
@@ -101,8 +102,8 @@ export function VisitorBar() {
         </svg>
         Balcó
       </span>
-      <button className="visitor-start" onClick={() => go('why')}>
-        {t('visitor.start')}
+      <button className="visitor-start" onClick={openMakeYours}>
+        {t('makeYours.open')}
       </button>
     </nav>
   )

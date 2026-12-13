@@ -1,7 +1,7 @@
 import type { es } from './es'
 
 export const en: typeof es = {
-  visitor: { start: 'Start' },
+  makeYours: { open: 'Make it yours', title: 'Make it yours', city: 'Your city', likes: 'What you like', done: 'Done' },
   nav: { feed: 'Feed', city: 'City', you: 'You', customize: 'Customize', more: 'More', back: 'Back' },
   angles: { good: 'Good news', progress: 'Progress', solutions: 'Solution' },
   remove: {
@@ -539,7 +539,7 @@ export const en: typeof es = {
   },
   join: {
     planTitle: 'A plan for the weekend',
-    setupTitle: 'Balcó, for you',
+    setupTitle: 'My home’s Balcó',
     planIntro: 'Someone at home sent you their plan in {{city}}. Add it to your Weekend so you both have it.',
     planCity: 'Your city will change to {{city}} to see it in City.',
     planAdd: 'Add to my weekend',
@@ -554,7 +554,7 @@ export const en: typeof es = {
     setupCity: 'City: {{city}}',
     setupReplace: 'It will change your interests, sources, filters and city. Your language and what you’ve seen stay the same.',
     setupKeep: 'Your language stays as it is.',
-    setupUse: 'Use this feed',
+    setupUse: 'Keep it like this',
     notNow: 'Not now',
     onlyHere: 'What the link brought is saved only on this phone.',
     broken: 'This link can’t be read. Ask for it to be sent again.',

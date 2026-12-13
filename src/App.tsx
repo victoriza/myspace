@@ -21,6 +21,7 @@ import { PaneHidden, ScrollRoot } from './lib/scrollRoot'
 import { lastPage, remember, saveScroll, tabOf, type Tab } from './lib/remember'
 import { Pane } from './components/Pane'
 import { BottomNav, VisitorBar } from './components/ui'
+import { MakeYoursSheet } from './components/MakeYours'
 import { You } from './screens/You'
 import { YouCity, YouFeed, YouSky } from './screens/YouSettings'
 import { Join } from './screens/Join'
@@ -75,10 +76,11 @@ export default function App() {
   // v0.33 — tabs. Feed, Ciudad and Tú are standard tab panes: each stays alive (mounted the first time you visit
   // it) and scrolls on its own, so switching tabs shows it exactly as you left it. Each tab remembers its own page;
   // full pages (Why, Done, Join, first run) replace the tabs while they're open.
-  // v0.40.1: someone who finds a Ciudad page (Google, a link) gets Ciudad right there, before any setup; the tab bar
-  // is replaced by a quiet bar to start Balcó. Everything else waits for the first run (Why).
-  const visitor = !settings.onboarded && tabOf(base) === 'city'
-  const tab = settings.onboarded ? tabOf(base) : visitor ? 'city' : null
+  // v0.41 — open by design: someone new gets the Feed and Ciudad as they are, before any setup; in place of the tab
+  // bar a quiet bar offers "Hazlo tuyo" (MakeYoursSheet). Tú and the rest wait until it's theirs.
+  const baseTab = tabOf(base)
+  const visitor = !settings.onboarded && (baseTab === 'feed' || baseTab === 'city')
+  const tab = settings.onboarded || visitor ? baseTab : null
   const [tabRoutes, setTabRoutes] = useState<Record<Tab, string[]>>(() => ({ feed: [], city: initialPage('city') ?? ['city'], you: ['you'] }))
   if (tab && tabRoutes[tab].join('/') !== baseKey) setTabRoutes({ ...tabRoutes, [tab]: base })
   const [visited, setVisited] = useState<ReadonlySet<Tab>>(() => new Set(tab ? [tab] : []))
@@ -114,21 +116,21 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenKey, layer])
 
-  // A visitor's Ciudad is Barcelona's (the first run would pick it too), set quietly so Ciudad has a city to read.
-  useEffect(() => {
-    if (visitor && settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }), { silent: true })
-  }, [visitor, settings, updateSettings])
-
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
     const started = Date.now()
     const done = () => setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
     if (!settings.onboarded) {
-      // A link from someone at home opens on its own screen, even before the first run.
-      // A Ciudad page opens as it is; the landing (/) shows Why at its own address; anything else goes to Why.
-      if (route.length && route[0] !== 'join' && route[0] !== 'why' && tabOf(route) !== 'city') goReplace('why')
-      done()
-      return
+      // The Feed and Ciudad open as they are; a link from home and Why have their own screens; anything else
+      // (Tú, an article from yesterday…) opens on the Feed.
+      const t = tabOf(route)
+      if (route[0] !== 'join' && route[0] !== 'why' && t !== 'feed' && t !== 'city') goReplace()
+      if (route[0] === 'join') {
+        done()
+        return
+      }
+      // A visitor starts in Barcelona (the sheet lets them pick another city, or none), set quietly.
+      if (settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }), { silent: true })
     }
     void refresh().then(done)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -182,7 +184,7 @@ export default function App() {
         return (
           <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && covered} onElement={(el) => (paneEls.current[t] = el)}>
             <div key={r.join('/')} className={`page${isSub(r) ? ' page-sub' : ''}`}>
-              <Page routeKey={r.join('/')} feedCovered={t === 'feed' && active && covered} onboarded={settings.onboarded} />
+              <Page routeKey={r.join('/')} feedCovered={t === 'feed' && active && covered} />
             </div>
           </Pane>
         )
@@ -190,11 +192,12 @@ export default function App() {
       {!tab ? (
         <div key={`${dayEpoch}:${baseKey}`} className={`page page-full${isSub(base) ? ' page-sub' : ''}${covered ? ' page-covered' : ''}`} inert={covered} aria-hidden={covered || undefined}>
           <PaneHidden.Provider value={covered}>
-            <Page routeKey={baseKey} feedCovered={covered} onboarded={settings.onboarded} />
+            <Page routeKey={baseKey} feedCovered={covered} />
           </PaneHidden.Provider>
         </div>
       ) : null}
       {tab ? settings.onboarded ? <BottomNav active={tab} onTab={onTab} /> : <VisitorBar /> : null}
+      <MakeYoursSheet />
       {shownItem ? (
         <div
           key={`${dayEpoch}:${shownItem.join('/')}`}
@@ -213,7 +216,7 @@ export default function App() {
 }
 
 /** One page of the app. Memoised: a tab you're not on isn't redrawn when the route changes elsewhere. */
-const Page = memo(function Page({ routeKey, feedCovered, onboarded }: { routeKey: string; feedCovered: boolean; onboarded: boolean }) {
+const Page = memo(function Page({ routeKey, feedCovered }: { routeKey: string; feedCovered: boolean }) {
   const r = routeKey ? routeKey.split('/') : []
   const [name, arg] = r
   switch (name) {
@@ -245,7 +248,7 @@ const Page = memo(function Page({ routeKey, feedCovered, onboarded }: { routeKey
     case 'rules':
       return <Rules />
     default:
-      return onboarded ? <Feed covered={feedCovered} /> : <Why />
+      return <Feed covered={feedCovered} />
   }
 })
 

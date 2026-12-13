@@ -3,6 +3,7 @@ import { Icon, LangSwitch } from '../components/ui'
 import { cityPatch, defaultEnabledSources } from '../lib/sources'
 import { back, go } from '../router'
 import { useApp } from '../state'
+import { openMakeYours } from '../components/MakeYours'
 
 const DOTS = [['#E6EEF8', '#1F4F8A'], ['#DDEFE8', '#1F5A45'], ['#FBEEDC', '#7A4A12'], ['#EFE9F8', '#5A3E8C'], ['#F7E3DC', '#7A2E17'], ['#E1EEF0', '#1F5A63']]
 
@@ -20,11 +21,9 @@ export function Why() {
           <path d="M10 100c20-14 40 14 60 0s40 14 60 0M10 118c20-14 40 14 60 0s40 14 60 0" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="5" fill="none" strokeLinecap="round" />
         </svg>
         <div className="why-top">
-          {firstRun ? <span /> : (
-            <button className="icon-btn light" aria-label={t('nav.back')} onClick={back}>
-              {Icon.back}
-            </button>
-          )}
+          <button className="icon-btn light" aria-label={t('nav.back')} onClick={back}>
+            {Icon.back}
+          </button>
           <LangSwitch dark value={settings.lang} onChange={(lang) => updateSettings(firstRun ? { lang, enabledSources: defaultEnabledSources(lang) } : { lang })} />
         </div>
         <h1>{t('why.title')}</h1>
@@ -48,11 +47,12 @@ export function Why() {
           <button
             className="btn-primary"
             onClick={() => {
-              // v0.37: new people start in Barcelona (the next step lets them pick another city, or none).
-              if (settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }))
-              go('suggested')
+              // v0.41: back to the Feed, with "Hazlo tuyo" open over it.
+              if (settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }), { silent: true })
+              go()
+              openMakeYours()
             }}
-          >{t('why.start')}</button>
+          >{t('makeYours.open')}</button>
         </footer>
       ) : null}
     </div>

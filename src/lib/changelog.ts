@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.41.2',
+    quiet: true,
+    notes: {
+      es: ['El Arc de Triomf se suma al perfil de Barcelona, junto a Montjuïc, la Sagrada Família y la Torre Glòries; al atardecer su arco se ilumina.'],
+      en: ['The Arc de Triomf joins Barcelona’s skyline, next to Montjuïc, the Sagrada Família and Torre Glòries; at dusk its arch lights up.'],
+      ca: ['L’Arc de Triomf s’afegeix al perfil de Barcelona, al costat de Montjuïc, la Sagrada Família i la Torre Glòries; al capvespre l’arc s’il·lumina.'],
+    },
+  },
+  {
     version: '0.41.1',
     quiet: true,
     notes: {

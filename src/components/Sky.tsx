@@ -252,7 +252,17 @@ function seeded(n: number) {
     return ((h ^= h >>> 16) >>> 0) / 4294967296
   }
 }
-const BLOCKS: [number, number, number][] = [[118, 22, 24], [142, 16, 38], [160, 26, 28], [190, 14, 32], [206, 20, 22], [296, 18, 28], [316, 26, 20], [344, 22, 34], [368, 22, 18]]
+const BLOCKS: [number, number, number][] = [[118, 22, 24], [142, 16, 38], [160, 26, 28], [190, 14, 32], [296, 18, 28], [316, 26, 20], [344, 22, 34], [368, 22, 18]]
+/**
+ * v0.41.2 — the Arc de Triomf, between the centre and the Sagrada Família as seen from the sea: two piers, the open
+ * arch (the sky shows through), the cornice and the four corner finials, to scale (lower than the blocks around it).
+ */
+const ARC = (() => {
+  const x0 = 207, w = 24, t = 70 - 27, ox0 = x0 + 7, ox1 = x0 + w - 7, r = (ox1 - ox0) / 2, top = 55
+  const outer = `M${x0} 70 L${x0} ${t + 3} L${x0 - 1} ${t + 3} L${x0 - 1} ${t + 1} L${x0 + w + 1} ${t + 1} L${x0 + w + 1} ${t + 3} L${x0 + w} ${t + 3} L${x0 + w} 70 Z`
+  const finials = [x0 + 1.5, x0 + 7.5, x0 + w - 7.5, x0 + w - 1.5].map((fx) => `M${fx - 1.3} ${t + 1} L${fx - 1.3} ${t - 3} Q ${fx} ${t - 5.5} ${fx + 1.3} ${t - 3} L${fx + 1.3} ${t + 1} Z`).join('')
+  return { d: `${outer}${finials} M${ox0} 70 L${ox0} ${top} A ${r} ${r} 0 0 1 ${ox1} ${top} L${ox1} 70 Z`, glow: `M${ox0} 70 L${ox0} ${top} A ${r} ${r} 0 0 1 ${ox1} ${top} L${ox1} 70 Z` }
+})()
 const WINDOWS = (() => {
   const rnd = seeded(7)
   const out: [number, number, number][] = []
@@ -273,6 +283,9 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
       {BLOCKS.map(([x, w, h], i) => <rect key={i} x={x} y={70 - h} width={w} height={h} fill={ink} />)}
       <path d="M262 70 L262 12 Q 262 -14 274 -18 Q 286 -14 286 12 L286 70 Z" fill={ink} />
       {[[236, 50], [244, 60], [252, 54]].map(([x, h]) => <path key={x} d={`M${x - 4} 70 L${x - 4} ${70 - h + 14} Q ${x} ${70 - h} ${x + 4} ${70 - h + 14} L${x + 4} 70 Z`} fill={ink} />)}
+      <path className="sky-arc" d={ARC.d} fill={ink} fillRule="evenodd" />
+      {/* At dusk and night the arch's opening glows softly, like the lamps on the promenade behind it; once. */}
+      {windows ? <path className="sky-window sky-arc-glow" d={ARC.glow} fill="#F6D28A" style={{ animationDelay: '1.2s' }} /> : null}
       {windows ? WINDOWS.map(([x, y, d], i) => <rect key={i} className="sky-window" x={x} y={y} width="2.4" height="3" fill="#F6D28A" style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
     </svg>
   )

@@ -157,3 +157,7 @@
 .join .city-day { margin: 0 16px; }
 .join-list { margin: 0 16px; padding-left: 34px; display: grid; gap: 6px; }
 .top-header h1, .sub-header h1, .feed-header h1 { line-height: 28px; }
+/* v0.41.2 — the Arc de Triomf's opening glows softly (not as bright as a window), once. */
+.sky-arc-glow { animation-name: sf-arc-on; animation-duration: 2.4s; }
+@keyframes sf-arc-on { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sky-arc-glow { opacity: .35; } }

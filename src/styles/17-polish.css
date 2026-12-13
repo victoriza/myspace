@@ -1,0 +1,15 @@
+/* v0.43 — one way to save: the same bookmark everywhere, gold when kept. */
+.city-save.on { color: #9a6a0c; }
+:root[data-theme='night'] .city-save.on { color: #f4c860; }
+.city-time .bookmark { margin-top: 2px; color: #f4c860; }
+:root[data-theme='night'] .city-time.on .bookmark { color: #141c3d; }
+.save-wide { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.save-wide.on { background: #FFF4DA; color: #6B4A10; box-shadow: inset 0 0 0 1.5px #9a6a0c; }
+.save-wide.on .bookmark { color: #9a6a0c; }
+:root[data-theme='night'] .save-wide.on { background: rgba(244, 200, 96, .14); color: #f4c860; box-shadow: inset 0 0 0 1.5px #f4c860; }
+:root[data-theme='night'] .save-wide.on .bookmark { color: #f4c860; }
+/* "Que no se te pase": the card is a link plus its bookmark. */
+.city-pick.with-save { flex-direction: row; align-items: flex-start; gap: 4px; padding-right: 6px; }
+.city-pick-link { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; color: inherit; text-decoration: none; }
+/* The sign's "Ver": gold on the navy pill by day; at night the pill is gold, so it turns dark. */
+:root[data-theme='night'] .toast-action { color: #141c3d; text-decoration: underline; text-underline-offset: 3px; }

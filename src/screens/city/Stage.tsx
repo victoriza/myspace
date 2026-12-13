@@ -11,7 +11,7 @@ import { firstInVisit } from '../../lib/motion'
 import { useDayState } from '../../lib/remember'
 import { STAGE_KINDS, stageMap, stageVenue, type Show, type StageKind } from '../../lib/stage'
 import { forecastFor } from '../../lib/weather'
-import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf } from './shared'
+import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf, Bookmark } from './shared'
 
 /**
  * v0.37 — Escena: stand-up, impro and theatre in small rooms, from the city's open agenda (stage.ts). Shaped like
@@ -173,13 +173,14 @@ export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data
             <li key={day} className="show-session">
               <span className="show-session-day">{day === data.today ? t('cityTab.live.todayDay', { day: f.day(day) }) : day === tomorrowOf(data.today) ? t('cityTab.live.tomorrowDay', { day: f.day(day) }) : f.day(day)}</span>
               <span className="show-session-times">
-                {/* Like Cine's times: tapping a time saves that session (it fills in). */}
+                {/* Like Cine's times: tapping a time saves that session (it fills in, with the gold bookmark). */}
                 {times.map((time) => {
                   const item = showItem(s, day, time)
                   const saved = isSaved(data.plan, item.id)
                   return (
                     <button key={time} className={`city-time${saved ? ' on' : ''}`} aria-pressed={saved} aria-label={t(saved ? 'cityTab.unsave' : 'cityTab.save', { title: `${s.title} · ${f.day(day)} ${time}` })} onClick={() => data.toggle(item)}>
                       {time}
+                      {saved ? <Bookmark filled size={14} /> : null}
                     </button>
                   )
                 })}

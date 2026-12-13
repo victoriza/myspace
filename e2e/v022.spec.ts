@@ -15,6 +15,8 @@ async function open(page: Page, h: number, path: string, scheme: 'light' | 'dark
   await page.goto(path)
 }
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(800)
   await axeReady(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -24,7 +26,7 @@ async function axe(page: Page) {
 for (const scheme of ['light', 'dark'] as const) {
   test(`${scheme}: the week shows at most 3 today and 2 tomorrow; other days are one line that opens in place`, async ({ page }) => {
     await open(page, 11, '/en/ciudad/', scheme)
-    await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
     const days = page.locator('section.city-day:not(.city-food-mini)').filter({ has: page.locator('.city-day-label') })
     // Only today and tomorrow are open blocks (plus "all week" if there is one), never more than 3 rows each.
     for (const block of await days.all()) expect(await block.locator('.city-row').count()).toBeLessThanOrEqual(3)

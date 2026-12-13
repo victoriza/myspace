@@ -18,6 +18,8 @@ async function open(page: Page, when: number, path: string, opts: { scheme?: 'li
   await page.goto(path)
 }
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(900)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
@@ -87,7 +89,7 @@ test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', asy
   await expect(card).toBeVisible({ timeout: 20_000 })
   await expect(card).toContainText(/Sunset at 17:\d\d/)
   await shot(page, 'city-sunset')
-  await page.goto('/en/ciudad/finde')
+  await page.goto('/en/ciudad/tu-plan')
   await expect(page.locator('.city-outdoor.k-walk')).toContainText('If it’s nice', { timeout: 20_000 })
   await shot(page, 'city-walk')
   await axe(page)

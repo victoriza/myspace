@@ -21,6 +21,8 @@ async function setup(page: Page, h: number, opts: { seed?: Record<string, unknow
 }
 
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(800)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
@@ -49,8 +51,8 @@ test('a plan link from someone at home: a new phone adds it, then starts the usu
   await expect(page.getByRole('heading', { level: 1, name: 'A plan for the weekend' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-row')).toContainText('Paris, Texas')
   await axe(page)
-  await page.getByRole('button', { name: 'Add to my weekend' }).click()
-  await expect(page).toHaveURL(/\/ciudad\/finde$/)
+  await page.getByRole('button', { name: 'Add to my plan' }).click()
+  await expect(page).toHaveURL(/\/ciudad\/tu-plan$/)
   const saved = await page.evaluate(() => [JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? 'null'), JSON.parse(localStorage.getItem('sf.settings.v1') ?? '{}').city])
   expect(saved[0].items[0].title).toBe('Paris, Texas')
   expect(saved[1]).toBe('barcelona')
@@ -63,8 +65,8 @@ test('a plan link on a phone already set up: it lands in City → Weekend, next 
     if (!localStorage.getItem('sf.cityplan.v1')) localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'mine', kind: 'expo', title: 'Mine', day: '2026-12-13' }] }))
   })
   await page.goto(`/en/unirse/plan/${code}`)
-  await page.getByRole('button', { name: 'Add to my weekend' }).click()
-  await expect(page).toHaveURL(/\/ciudad\/finde$/)
+  await page.getByRole('button', { name: 'Add to my plan' }).click()
+  await expect(page).toHaveURL(/\/ciudad\/tu-plan$/)
   await expect(page.locator('.city-day').filter({ hasText: 'Andrea Motis' }).first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-day').filter({ hasText: 'Mine' }).first()).toBeVisible()
 })
@@ -112,7 +114,7 @@ test('City: each day shows its weather, and a wet weekend gets a quiet word', as
   await expect(page.locator('.greeting-place')).toContainText('°', { timeout: 20_000 })
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page.locator('.city-day').filter({ hasText: 'Today' }).locator('.city-day-weather')).toContainText('15°', { timeout: 20_000 })
-  await page.getByRole('radio', { name: 'Weekend' }).click()
+  await page.getByRole('radio', { name: 'Your plan' }).click()
   await expect(page.locator('.city-rain-note')).toContainText('It may rain on Saturday')
   await axe(page)
 })

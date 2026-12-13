@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { MiniLoader, WaitCards } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
 import { Header, Segmented } from '../components/ui'
-import { hasCityTab, weekendOf, windowDays } from '../lib/cityweek'
+import { hasCityTab, windowDays } from '../lib/cityweek'
 import { cityById } from '../lib/sun'
 import { go } from '../router'
 import { useApp } from '../state'
@@ -13,11 +13,11 @@ import { CityIcon, type View, useCity, useFormats } from './city/shared'
 import { WeekView, WeekendView } from './city/Week'
 import { SECTIONS, sectionOf } from './city/sections'
 
-function Chips({ view, onPage }: { view: View; onPage?: boolean }) {
+function Chips({ view }: { view: View }) {
   const { t } = useTranslation()
   const chips: { id: View; label: string }[] = [{ id: '', label: t('cityTab.chips.all') }, ...SECTIONS.filter((x) => x.chip).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`) }))]
   return (
-    <nav className={`chips city-chips${onPage ? ' on-page' : ''}`} aria-label={t('cityTab.chips.label')}>
+    <nav className="chips city-chips" aria-label={t('cityTab.chips.label')}>
       {chips.map((c) => (
         <a key={c.id} href={path(c.id ? `city/${c.id}` : 'city')} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
           onClick={(e) => {
@@ -71,7 +71,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     return (
       <div className="screen with-nav city">
         <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} art={section.art} />
-        {section.chipsOnPage ? <Chips view={v} onPage /> : null}
         <main className={`city-main${firstOpen ? ' first-open' : ''}`}>{body}</main>
       </div>
     )
@@ -83,7 +82,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
       <header className="city-hero on-strip">
         <button className="city-place" onClick={() => go('you', 'city')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
         <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
-        <p className="city-sub-hero">{v === 'finde' ? weekendOf(data.today).map((d) => f.dayLong(d)).join(' · ') : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
+        <p className="city-sub-hero">{v === 'finde' ? t('cityTab.planSub', { context: ctx }) : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
       </header>
       </SkyStrip>
       <div className="city-switch">

@@ -25,7 +25,7 @@ test('switching tabs keeps each tab as it was (same DOM, same place); one tab ba
   expect(y).toBeGreaterThan(300)
   await page.evaluate(() => document.querySelector('.feed-main')!.setAttribute('data-mark', 'kept'))
   await nav(page).getByRole('button', { name: 'City' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible()
   expect(await paneScroll(page)).toBe(0)
   await nav(page).getByRole('button', { name: 'You' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
@@ -59,7 +59,7 @@ test('the Feed remembers its place for the day when the app opens again', async 
 test('switching back to the Feed has no frozen frame (phone-speed CPU)', async ({ page }) => {
   await open(page)
   await nav(page).getByRole('button', { name: 'City' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible()
   await page.waitForTimeout(1500)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })

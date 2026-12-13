@@ -18,6 +18,8 @@ async function open(page: Page, when: number, path: string, scheme: 'light' | 'd
   await page.goto(path)
 }
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(1000)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
@@ -62,20 +64,20 @@ test("a book's page: links to the shop and the library catalogue, save it for th
   await expect(page.locator('.city-book-hero')).toBeVisible()
   await expect(page.getByRole('link', { name: /Borrow it from a library/ })).toHaveAttribute('href', /aladi\.diba\.cat/)
   await expect(page.getByRole('link', { name: /Buy it at Gigamesh/ })).toHaveAttribute('href', /gigamesh\.com/)
-  await page.getByRole('button', { name: 'For the weekend' }).click()
-  await expect(page.getByRole('button', { name: 'Saved for the weekend' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await shot(page, 'book-page')
   await axe(page)
-  // In Finde it sits under "To read".
-  await page.goto('/en/ciudad/finde')
-  await expect(page.locator('.city-day', { hasText: 'To read' })).toBeVisible({ timeout: 20_000 })
+  // v0.43: in Your plan it sits under "Whenever you like".
+  await page.goto('/en/ciudad/tu-plan')
+  await expect(page.locator('.city-day', { hasText: 'Whenever you like' })).toBeVisible({ timeout: 20_000 })
 })
 
 test("the week shows the book in one line and the chip; Finde suggests the weekend's reading", async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 12), '/en/ciudad/')
   await expect(page.locator('.city-chips').getByRole('link', { name: 'Books' }).or(page.locator('.city-chips').getByRole('button', { name: 'Books' }))).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Book of the week · Gigamesh' })).toBeVisible()
-  await page.goto('/en/ciudad/finde')
+  await page.goto('/en/ciudad/tu-plan')
   await expect(page.getByRole('heading', { name: 'An afternoon of books' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.city-day', { hasText: 'An afternoon of books' })).toContainText('Club de lectura de dissabte')
 })

@@ -15,6 +15,8 @@ async function open(page: Page, when: number, path: string, settings: Record<str
   await page.goto(path)
 }
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(900)
   await axeReady(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -45,11 +47,13 @@ test('a bar page: walk, who recommends it, directions and hours on the map, save
   await expect(page.getByRole('link', { name: /Time Out Barcelona/ })).toHaveAttribute('href', /timeout\.com\/barcelona\/bars-and-pubs\/bodega-jane/)
   await expect(page.getByRole('link', { name: /Directions/ })).toHaveAttribute('href', /google\.com\/maps\/dir/)
   await expect(page.getByRole('link', { name: /Opening hours, on the map/ })).toHaveAttribute('href', /google\.com\/maps\/search/)
-  const save = page.getByRole('button', { name: 'For today' })
+  // v0.43: a bar is kept like a restaurant, with no day ("Whenever you like" in Your plan).
+  const save = page.getByRole('button', { name: 'Save', exact: true })
   await save.click()
-  await expect(page.getByRole('button', { name: 'In today’s plan' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? '{}'))
-  expect(plan.items[0]).toMatchObject({ kind: 'plan', title: 'Bodega Jané', day: '2026-12-11' })
+  expect(plan.items[0]).toMatchObject({ kind: 'comer', title: 'Bodega Jané' })
+  expect(plan.items[0].day).toBeUndefined()
   await axe(page)
   // Back goes to Food and drink.
   await page.getByRole('button', { name: 'Back' }).first().click()

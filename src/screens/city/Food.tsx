@@ -8,7 +8,7 @@ import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood,
 import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
 import type { TFunction } from 'i18next'
-import { type Data, type Fmt, Row, SaveButton, agendaItem, foodItem } from './shared'
+import { type Data, type Fmt, Row, SaveButton, SaveWide, agendaItem, foodItem } from './shared'
 
 /**
  * v0.25 — Comer: the week's two places near you and, every other week, one exceptional place further away
@@ -134,7 +134,7 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
       </ul>
       <div className="city-food-acts">
         <a className="btn-secondary city-btn" href={foodMap(p)} target="_blank" rel="noopener noreferrer">{t('cityTab.map')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
-        <button className={`btn-primary city-btn${saved ? ' on' : ''}`} aria-pressed={saved} onClick={() => data.toggle(item)}>{saved ? t('cityTab.food.savedForWeekend') : t('cityTab.food.forWeekend')}</button>
+        <SaveWide saved={saved} onClick={() => data.toggle(item)} />
       </div>
     </div>
   )
@@ -182,7 +182,8 @@ export function FoodWeekMini({ data }: { data: Data }) {
 /* ------------------------------------------------------------------ v0.36 · una caña cerca */
 
 /** Saved for today (dated, so it leaves the plan tomorrow). */
-export const barItem = (b: Bar, day: string): SavedItem => ({ id: `bar-${b.id}-${day}`, kind: 'plan', title: b.name, place: b.address, day, url: barMap(b) })
+/** v0.43: a bar is kept like a restaurant — in Tu plan's «Cuando quieras», with no day. */
+export const barItem = (b: Bar): SavedItem => ({ id: `bar-${b.id}`, kind: 'comer', title: b.name, place: b.address, url: barMap(b) })
 
 /** The three closest bodegas, tabernas and vermuterías to Comer's starting point. */
 export function BarsNear() {
@@ -218,7 +219,7 @@ export function BarPageView({ data, id }: { data: Data; id: string }) {
   const b = findBar(id)
   if (!b) return <p className="city-empty">{t('cityTab.food.gone')}</p>
   const from = fromPoint(settings.foodFrom)
-  const item = barItem(b, data.today)
+  const item = barItem(b)
   const saved = isSaved(data.plan, item.id)
   const ext = <>{Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></>
   return (
@@ -240,7 +241,7 @@ export function BarPageView({ data, id }: { data: Data; id: string }) {
         <li><a href={barMap(b)} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.bars.hours')}</span>{ext}</a></li>
       </ul>
       <div className="city-food-acts">
-        <button className={`btn-primary city-btn${saved ? ' on' : ''}`} aria-pressed={saved} onClick={() => data.toggle(item)}>{saved ? t('cityTab.bars.savedToday') : t('cityTab.bars.forToday')}</button>
+        <SaveWide saved={saved} onClick={() => data.toggle(item)} />
       </div>
     </div>
   )

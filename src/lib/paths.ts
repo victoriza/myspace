@@ -39,7 +39,7 @@ export function toPath(route: string[]): string {
   if (name === 'video') return `/video/${enc(a ?? '')}`
   if (name === 'city') {
     if (!a) return '/ciudad/'
-    if (a === 'finde') return '/ciudad/finde'
+    if (a === 'finde') return '/ciudad/tu-plan'
     if (a === 'film') return `/cine/${enc(b ?? '')}`
     if (a === 'funcion') return `/escena/${enc(b ?? '')}`
     if (a === 'salas') return '/musica/salas'
@@ -66,7 +66,7 @@ export function fromLocation(pathname: string): string[] {
   if (p === 'unirse') return ['join', ...parts.slice(1)]
   if (p === 'leer') return ['article', a ?? '']
   if (p === 'video') return ['video', a ?? '']
-  if (p === 'ciudad') return a ? ['city', ...parts.slice(1)] : ['city']
+  if (p === 'ciudad') return a === 'tu-plan' ? ['city', 'finde'] : a ? ['city', ...parts.slice(1)] : ['city']
   if (p === 'musica' && a === 'salas') return ['city', 'salas']
   if (p === 'musica' && a === 'sala') return ['city', 'sala', b ?? '']
   if (p === 'comer-y-beber' && a === 'bar') return ['city', 'bar', b ?? '']

@@ -12,7 +12,7 @@ import { Glide } from '../../components/Glide'
 import { reducedMotion } from '../../lib/motion'
 import { claimMoment } from '../../lib/moments'
 import { isNightAt } from '../../lib/daytime'
-import { type Data, type Fmt, cinemaName, filmItem } from './shared'
+import { type Data, type Fmt, cinemaName, filmItem, Bookmark } from './shared'
 
 export function Times({ film, sessions, data }: { film: Film; sessions: Session[]; data: Data }) {
   const { t } = useTranslation()
@@ -25,6 +25,7 @@ export function Times({ film, sessions, data }: { film: Film; sessions: Session[
           <button key={item.id + (s.version ?? '')} className={`city-time${on ? ' on' : ''}`} aria-pressed={on} onClick={() => data.toggle(item)}>
             {s.time}
             {s.version && film.tags.length > 1 ? <span className="city-time-v">{s.version}</span> : null}
+            {on ? <Bookmark filled size={14} /> : null}
           </button>
         )
       })}

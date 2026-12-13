@@ -14,7 +14,7 @@ import { cityById, clock, sunTimes } from '../../lib/sun'
 import type { Lang } from '../../lib/types'
 import { forecastFor, isWet } from '../../lib/weather'
 import { sunsetSpot, weekendWalk, type Outdoor } from '../../lib/outdoors'
-import { CalmDay, CityIcon, type Data, DayBlock, EndMark, Failed, type Fmt, Row, TodayBadge, agendaItem, cinemaName, dayItems, dayRows, tomorrowOf } from './shared'
+import { CalmDay, CityIcon, type Data, DayBlock, EndMark, Failed, type Fmt, Row, SaveButton, TodayBadge, agendaItem, cinemaName, dayItems, dayRows, filmItem, tomorrowOf } from './shared'
 import { SECTIONS } from './sections'
 
 export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f: Fmt; days: string[]; ctx?: string }) {
@@ -29,21 +29,33 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
       {picks.length ? (
         <section aria-labelledby="city-picks" className="city-stack">
           <h2 id="city-picks" className="city-h2">{t('cityTab.dontMiss', { context: ctx })}</h2>
-          {picks.map((p) =>
-            p.kind === 'lastDays' ? (
-              <a key={p.item.id} className="card city-pick" href={p.item.url} target="_blank" rel="noopener noreferrer">
-                <span className="city-pick-tags"><span className={`city-tag k-${p.item.kind}`}>{t(`cityTab.kinds.${p.item.kind}`)}</span><span className="city-badge">{t('cityTab.lastDays')}</span></span>
-                <span className="city-pick-title" lang="ca">{p.item.title}</span>
-                <span className="city-pick-meta">{t('cityTab.closes', { date: f.dayLong(p.item.until!) })}{p.item.place ? ` · ${p.item.place}` : ''}</span>
-              </a>
-            ) : (
-              <a key={p.film.id} className="card city-pick" href={toPath(['city', 'film', p.film.id])}>
-                <span className="city-pick-tags"><span className="city-tag k-cine">{t('cityTab.kinds.cine')}</span><span className="city-badge">{p.kind === 'preview' ? t('cityTab.preview') : t('cityTab.onlyOnce')}</span></span>
-                <span className="city-pick-title">{p.film.title}</span>
-                <span className="city-pick-meta">{f.day(p.session.day)} · {p.session.time} · {cinemaName(data.city!, p.film.cinema)} · {p.film.tags.join(', ')}</span>
-              </a>
-            ),
-          )}
+          {/* v0.43: each one can be kept in Tu plan with the same bookmark as everywhere else. */}
+          {picks.map((p) => {
+            if (p.kind === 'lastDays') {
+              const item = agendaItem(p.item, days[0])
+              return (
+                <div key={p.item.id} className="card city-pick with-save">
+                  <a className="city-pick-link" href={p.item.url} target="_blank" rel="noopener noreferrer">
+                    <span className="city-pick-tags"><span className={`city-tag k-${p.item.kind}`}>{t(`cityTab.kinds.${p.item.kind}`)}</span><span className="city-badge">{t('cityTab.lastDays')}</span></span>
+                    <span className="city-pick-title" lang="ca">{p.item.title}</span>
+                    <span className="city-pick-meta">{t('cityTab.closes', { date: f.dayLong(p.item.until!) })}{p.item.place ? ` · ${p.item.place}` : ''}</span>
+                  </a>
+                  <SaveButton saved={isSaved(data.plan, item.id)} title={p.item.title} onClick={() => data.toggle(item)} />
+                </div>
+              )
+            }
+            const item = filmItem(p.film, p.session, cinemaName(data.city!, p.film.cinema))
+            return (
+              <div key={p.film.id} className="card city-pick with-save">
+                <a className="city-pick-link" href={toPath(['city', 'film', p.film.id])}>
+                  <span className="city-pick-tags"><span className="city-tag k-cine">{t('cityTab.kinds.cine')}</span><span className="city-badge">{p.kind === 'preview' ? t('cityTab.preview') : t('cityTab.onlyOnce')}</span></span>
+                  <span className="city-pick-title">{p.film.title}</span>
+                  <span className="city-pick-meta">{f.day(p.session.day)} · {p.session.time} · {cinemaName(data.city!, p.film.cinema)} · {p.film.tags.join(', ')}</span>
+                </a>
+                <SaveButton saved={isSaved(data.plan, item.id)} title={p.film.title} onClick={() => data.toggle(item)} />
+              </div>
+            )
+          })}
         </section>
       ) : null}
 
@@ -135,7 +147,7 @@ export function OutsideLinks() {
   )
 }
 
-/* ---------- weekend: the saved plan + ideas */
+/* ---------- Tu plan (v0.43, was «Finde»): everything saved, by day, then «Cuando quieras»; then the weekend's ideas */
 
 export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fmt; ctx?: string }) {
   const { t } = useTranslation()
@@ -143,9 +155,9 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
   const [sat, sun] = weekendOf(data.today)
   const items = data.plan?.items ?? []
   const byDay = (d: string) => items.filter((i) => i.day === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
-  const other = items.filter((i) => i.day && i.day !== sat && i.day !== sun)
-  const food = items.filter((i) => !i.day && i.kind !== 'libro')
-  const books = items.filter((i) => !i.day && i.kind === 'libro')
+  const savedDays = [...new Set(items.map((i) => i.day).filter((d): d is string => !!d))].sort()
+  // Restaurants and bars first, then the book: kept with no day.
+  const anytime = items.filter((i) => !i.day).sort((a, b) => Number(a.kind === 'libro') - Number(b.kind === 'libro'))
   const heading = t('cityTab.shareHeading', { context: ctx, city: cityById(data.city)?.name ?? '' })
   // v0.17: the message ends with a link that adds the plan to the other phone's Finde (made ahead of the tap).
   const [link, setLink] = useState('')
@@ -193,13 +205,10 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
   const rainNote = wetSat && wetSun ? t('cityTab.rainBoth', { context: ctx }) : wetSat ? t('cityTab.rainSat', { context: ctx }) : wetSun ? t('cityTab.rainSun', { context: ctx }) : ''
   return (
     <div className="city-stack">
-      {rainNote ? <p className="city-rain-note"><Glyph icon="rain" size={18} />{rainNote}</p> : null}
       {items.length ? (
         <>
-          {[sat, sun].map((d) => (byDay(d).length ? <DayBlock key={d} label={f.dayLong(d)} fc={forecastFor(data.weather, d)}>{byDay(d).map(savedRow)}</DayBlock> : null))}
-          {food.length ? <DayBlock label={t('cityTab.foodSaved')}>{food.map(savedRow)}</DayBlock> : null}
-          {books.length ? <DayBlock label={t('cityTab.bookSaved')}>{books.map(savedRow)}</DayBlock> : null}
-          {other.length ? <DayBlock label={t('cityTab.alsoSaved')}>{other.sort((a, b) => (a.day! + (a.time ?? '')).localeCompare(b.day! + (b.time ?? ''))).map((i) => savedRow({ ...i, time: `${f.weekday(i.day!)} ${i.time ?? ''}`.trim() }))}</DayBlock> : null}
+          {savedDays.map((d) => <DayBlock key={d} label={f.dayLong(d)} badge={<TodayBadge day={d} today={data.today} />} fc={forecastFor(data.weather, d)}>{byDay(d).map(savedRow)}</DayBlock>)}
+          {anytime.length ? <DayBlock label={t('cityTab.anytime')}>{anytime.map(savedRow)}</DayBlock> : null}
           <div className="grid-2">
             <button className="btn-primary city-btn" onClick={share}>{CityIcon.share}{t('cityTab.share')}</button>
             <button className="btn-secondary city-btn" onClick={calendar}>{CityIcon.cal}{t('cityTab.calendar')}</button>
@@ -209,9 +218,10 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
       ) : (
         <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
       )}
+      <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
+      {rainNote ? <p className="city-rain-note"><Glyph icon="rain" size={18} />{rainNote}</p> : null}
       <WalkCard data={data} days={[sat, sun]} f={f} />
       {SECTIONS.map((x) => (x.WeekendIdea ? <x.WeekendIdea key={x.view} data={data} /> : null))}
-      <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
       {[sat, sun].map((day) => {
         const rows = dayRows(week, day, data, f, { films: 2, gigs: 3 }, false)
         return rows.length ? <DayBlock key={day} label={f.dayLong(day)} fc={forecastFor(data.weather, day)}>{rows}</DayBlock> : null

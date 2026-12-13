@@ -20,6 +20,8 @@ async function open(page: Page, h: number, scheme: 'light' | 'dark', path = '/en
 }
 
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(900) // let the soft page fade-in finish
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
@@ -35,7 +37,7 @@ for (const scheme of ['light', 'dark'] as const) {
   for (const h of [11, 21]) {
     test(`${scheme} mode at ${h}:00: week, cinema, music, food and the weekend plan`, async ({ page }) => {
       await open(page, h, scheme)
-      await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toHaveAttribute('aria-current', 'page')
       // Week: highlights (the one-off 70 mm print), today's films and concerts, the week's 2 places to eat (+1 every other week).
       await expect(page.locator('.city-pick').first()).toContainText('La Odisea')
@@ -56,7 +58,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('.city-cinema').last().getByRole('button', { name: '18:40' })).toHaveAttribute('aria-pressed', 'true')
       await axe(page)
 
-      // Music: free filter.
+      // Music: free filter. (v0.43: section pages don't repeat the City chips — back to the week first.)
+      await page.locator('header').getByRole('button').first().click()
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Music' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
       // v0.20: small rooms first by default; switch it off to see every concert.
@@ -80,11 +83,11 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('saved things make the weekend plan; "for two" changes the words', async ({ page }) => {
   await open(page, 11, 'light', '/en/ciudad/', { cityCompany: 'pair' })
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
   await revealRow(page, 'Love of Lesbian')
   await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()
-  await page.getByRole('radio', { name: 'Weekend' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Our weekend' })).toBeVisible()
+  await page.getByRole('radio', { name: 'Your plan' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Our plan' })).toBeVisible()
   await expect(page.locator('.city-day').first()).toContainText('Love of Lesbian')
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
   await axe(page)

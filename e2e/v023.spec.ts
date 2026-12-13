@@ -15,6 +15,8 @@ async function open(page: Page, h: number, path: string, opts: { scheme?: 'light
   await page.goto(path)
 }
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(900)
   await axeReady(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -46,7 +48,7 @@ test('scrolled down, a slim bar keeps the page title (and Back) at the top', asy
 
 test('a folded day unfolds in place; saved bookmarks are gold', async ({ page }) => {
   await open(page, 11, '/en/ciudad/')
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
   await page.locator('.calm-line').first().click()
   await expect(page.locator('section.city-day.calm-unfold')).toHaveCount(1)
   const save = page.locator('section.city-day.calm-unfold .city-save').first()
@@ -86,7 +88,7 @@ test('reduce motion stills everything new (no bar, no moments, no unfolding)', a
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.sky-birds, .sky-shoot')).toHaveCount(0)
   await page.goto('/en/ciudad/')
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.strip-bar')).toBeHidden()
   await page.locator('.calm-line').first().click()
   const anim = await page.locator('section.city-day.calm-unfold').evaluate((el) => getComputedStyle(el).animationName)

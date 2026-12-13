@@ -31,8 +31,6 @@ export interface CitySection {
   view: Exclude<View, '' | 'finde'>
   /** Shown as a chip on the week (label `cityTab.chips.<view>`), in this order. */
   chip?: boolean
-  /** The sub-page shows the chips row under its header. */
-  chipsOnPage?: boolean
   /** No header at all (the film page has its own). */
   bare?: boolean
   /** The header's title (default `cityTab.views.<view>`). */
@@ -47,7 +45,7 @@ export interface CitySection {
 }
 
 export const SECTIONS: CitySection[] = [
-  { view: 'cine', chip: true, chipsOnPage: true, art: 'cine', Page: ({ week, data, f, days, onBarSub }) => <CinemaView week={week} data={data} f={f} days={days} onBarSub={onBarSub} /> },
+  { view: 'cine', chip: true, art: 'cine', Page: ({ week, data, f, days, onBarSub }) => <CinemaView week={week} data={data} f={f} days={days} onBarSub={onBarSub} /> },
   { view: 'film', bare: true, Page: ({ week, data, f, arg }) => <FilmView week={week} data={data} f={f} id={arg} /> },
   // v0.37 — Escena: stand-up, impro and theatre in small rooms; a show's page under /funcion/<id>.
   { view: 'escena', chip: true, art: 'escena', Page: ({ week, data, f, days }) => <StageView week={week} data={data} f={f} days={days} /> },
@@ -87,7 +85,7 @@ export const SECTIONS: CitySection[] = [
     WeekExtra: BooksWeekMini,
     WeekendIdea: BooksWeekendIdea,
   },
-  { view: 'expos', chip: true, chipsOnPage: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
+  { view: 'expos', chip: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
   {
     // v0.36 — a bar from "Una caña cerca" (Comer y beber).
     view: 'bar',

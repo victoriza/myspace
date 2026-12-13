@@ -5,7 +5,7 @@ describe('v0.40 — normal addresses', () => {
   const pairs: [string[], string][] = [
     [[], '/'],
     [['city'], '/ciudad/'],
-    [['city', 'finde'], '/ciudad/finde'],
+    [['city', 'finde'], '/ciudad/tu-plan'],
     [['city', 'escena'], '/escena/'],
     [['city', 'funcion', 'abc'], '/escena/abc'],
     [['city', 'cine'], '/cine/'],

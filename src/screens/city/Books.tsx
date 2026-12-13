@@ -9,7 +9,7 @@ import { bookOfWeek, fewReadings, keptBookWeeks, libraryUrl, loadBookWeeks, pick
 import type { Gig } from '../../lib/cityweek'
 import { viaRelay } from '../../lib/fetchers'
 import { weekStart } from '../../lib/rotation'
-import { type Data, type Fmt, Row, SaveButton, useFormats } from './shared'
+import { type Data, type Fmt, Row, SaveButton, SaveWide, useFormats } from './shared'
 
 /**
  * v0.30 — Libros: one book a week, each week from a different bookshop (Gigamesh, La Central, the Premi Llibreter
@@ -191,7 +191,7 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
         ) : null}
       </ul>
       <div className="city-food-acts one">
-        <button className={`btn-primary city-btn${saved ? ' on' : ''}`} aria-pressed={saved} onClick={() => data.toggle(item)}>{saved ? t('cityTab.books.savedForWeekend') : t('cityTab.books.forWeekend')}</button>
+        <SaveWide saved={saved} onClick={() => data.toggle(item)} />
       </div>
     </div>
   )

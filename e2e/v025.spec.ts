@@ -16,6 +16,8 @@ async function open(page: Page, when: number, path: string, settings: Record<str
   await page.goto(path)
 }
 async function axe(page: Page) {
+  // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
+  await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
   await page.waitForTimeout(900)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
@@ -55,8 +57,8 @@ test('a place: cuisine, walk from the Arc de Triomf, who recommends it with link
   await expect(page.locator('.city-food-facts')).toContainText('from Arc de Triomf')
   await expect(page.getByRole('link', { name: /Time Out Barcelona.*The 50 best · no\. 4/ })).toHaveAttribute('href', /timeout/)
   await expect(page.getByRole('link', { name: /Guía Michelin.*One star/ })).toBeVisible()
-  await page.getByRole('button', { name: 'For the weekend' }).click()
-  await expect(page.getByRole('button', { name: 'In your weekend' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await shot(page, 'food-place')
   await axe(page)
   await page.getByRole('button', { name: 'Back' }).first().click()
@@ -77,16 +79,16 @@ test('the starting point lives in You → Your city; "the whole city" shows no m
 test('the week and the weekend carry the week’s places', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 12), '/en/ciudad/')
   await expect(page.locator('.city-food-mini .city-row')).toHaveCount(3, { timeout: 20_000 })
-  await page.getByRole('radio', { name: 'Weekend' }).click()
+  await page.getByRole('radio', { name: 'Your plan' }).click()
   await expect(page.locator('.city-food-mini').filter({ hasText: 'To eat' }).locator('.city-row')).toHaveCount(1)
 })
 
 test('v0.27.1: a saved restaurant stays saved after the app reloads', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 12), '/en/comer-y-beber/alkimia')
-  await page.getByRole('button', { name: 'For the weekend' }).click()
-  await expect(page.getByRole('button', { name: 'In your weekend' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'In your weekend' })).toBeVisible({ timeout: 20_000 })
-  await page.goto('/en/ciudad/finde')
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible({ timeout: 20_000 })
+  await page.goto('/en/ciudad/tu-plan')
   await expect(page.locator('.city-day').filter({ hasText: 'Alkimia' }).first()).toBeVisible({ timeout: 20_000 })
 })

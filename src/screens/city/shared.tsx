@@ -18,6 +18,8 @@ import { VENUES } from '../../lib/venues'
 import { SECRETA_NAME, type SecretaPlan } from '../../lib/secreta'
 import { stageWeekItems } from './Stage'
 import i18n from '../../i18n'
+import { toast } from '../../components/Toast'
+import { go } from '../../router'
 import type { TFunction } from 'i18next'
 import { useApp } from '../../state'
 
@@ -98,11 +100,14 @@ export function useCity() {
   const toggle = useCallback(
     (item: SavedItem) => {
       if (!city) return
+      const adding = !isSaved(loadCityPlan(), item.id)
       setPlan((p) => {
         const next = toggleSaved(p, city, item)
         saveCityPlan(next)
         return next
       })
+      // v0.43: a gentle sign that it went to Tu plan, with a way there (not on Tu plan itself).
+      if (adding && !window.location.pathname.startsWith('/ciudad/tu-plan')) toast(i18n.t('cityTab.savedToast'), { label: i18n.t('cityTab.savedToastSee'), onClick: () => go('city', 'finde') })
     },
     [city],
   )
@@ -141,6 +146,26 @@ export function useFormats() {
 }
 
 /** v0.18: saving fills the bookmark and lets out a small sun, once. */
+/** v0.43 — the one saving gesture, as a full button on a place's or a book's page: "Guardar" → "Guardado". */
+export function SaveWide({ saved, onClick }: { saved: boolean; onClick: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button className={`btn-primary city-btn save-wide${saved ? ' on' : ''}`} aria-pressed={saved} onClick={onClick}>
+      <Bookmark filled={saved} />
+      {saved ? t('cityTab.savedBtn') : t('cityTab.saveBtn')}
+    </button>
+  )
+}
+
+/** The bookmark drawn the same everywhere (rows, cards, session times, the wide button). */
+export function Bookmark({ filled, size = 18 }: { filled: boolean; size?: number }) {
+  return (
+    <svg className="bookmark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 3.5h12v17l-6-4-6 4z" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function SaveButton({ saved, title, onClick }: { saved: boolean; title: string; onClick: () => void }) {
   const { t } = useTranslation()
   const [justSaved, setJustSaved] = useState(false)

@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.43.0',
+    notes: {
+      es: ['Guardar es igual en todas partes: el marcador, que se vuelve dorado. También en «Que no se te pase».', 'Lo que guardas vive en «Tu plan»: por días, y restaurantes, bares y el libro en «Cuando quieras».', 'Ciudad se llama Ciudad, y las secciones ya no repiten las fichas de arriba.'],
+      en: ['Saving works the same everywhere: the bookmark, which turns gold. In “Don’t miss” too.', 'What you save lives in “Your plan”: by day, with restaurants, bars and the book under “Whenever you like”.', 'City is called City, and the sections no longer repeat the chips from the top.'],
+      ca: ['Desar és igual a tot arreu: el marcador, que es torna daurat. També a «Que no se t’escapi».', 'El que deses viu a «El teu pla»: per dies, i restaurants, bars i el llibre a «Quan vulguis».', 'Ciutat es diu Ciutat, i les seccions ja no repeteixen les fitxes de dalt.'],
+    },
+  },
+  {
     version: '0.42.1',
     quiet: true,
     notes: {

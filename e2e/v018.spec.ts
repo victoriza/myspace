@@ -79,12 +79,12 @@ test('You: segments glide, switches carry the sun, a copied link says so in a to
 
 test('City: saving lets out a small sun and Weekend shows how many are saved', async ({ page }) => {
   await open(page, '/en/ciudad/', 11)
-  await expect(page.getByRole('heading', { level: 1, name: 'What’s on' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
   const save = page.locator('.city-day .city-save').first()
   await save.click()
   await expect(save).toHaveClass(/just-saved/)
   await expect(save.locator('.save-rays')).toHaveCount(1)
-  await expect(page.getByRole('radio', { name: 'Weekend · 1' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Your plan · 1' })).toBeVisible()
 })
 
 test('Reduce motion: nothing glides, travels or rises', async ({ page }) => {

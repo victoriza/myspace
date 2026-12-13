@@ -90,6 +90,8 @@ body:has(.pane:not(.pane-away) .sky-home.sky-dark) .tab-dot, :root[data-theme='n
 .toast-host { position: fixed; left: 0; right: 0; bottom: calc(96px + var(--safe-bottom)); z-index: 40; display: flex; justify-content: center; pointer-events: none; }
 .toast { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px 4px; box-sizing: border-box; border-radius: 22px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 600; overflow: hidden; box-shadow: 0 10px 30px -10px rgba(23, 32, 54, .45); animation: sf-toast 2.4s var(--ease-soft) both; }
 .toast svg:first-child { color: #f4c860; }
+.toast.with-action { pointer-events: auto; padding-right: 8px; animation-duration: 3.6s; }
+.toast-action { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #f4c860; font: inherit; font-weight: 700; cursor: pointer; }
 .toast-wave { position: absolute; left: 50%; bottom: 4px; margin-left: -50px; color: rgba(244, 200, 96, .55); }
 :root[data-theme='night'] .toast { background: #f1d27a; color: #141c3d; }
 :root[data-theme='night'] .toast svg:first-child, :root[data-theme='night'] .toast-wave { color: #141c3d; }

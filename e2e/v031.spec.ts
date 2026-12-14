@@ -23,7 +23,7 @@ test('a free plan shows on its day as an ordinary row; paid ones never', async (
   await expect(page.getByText('Espectáculo de drones')).toHaveCount(0)
 })
 
-test('in Finde, a plan that needs booking says so', async ({ page }) => {
-  await open(page, '/ciudad/tu-plan')
-  await expect(page.locator('.city-row', { hasText: 'La fábrica de juguetes' })).toContainText('Gratis · con reserva · Barcelona Secreta', { timeout: 20_000 })
+test('in «Este finde», a plan that needs booking says so', async ({ page }) => {
+  await open(page, '/ciudad/')
+  await expect(await revealRow(page, 'La fábrica de juguetes')).toContainText('Gratis · con reserva · Barcelona Secreta')
 })

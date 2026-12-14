@@ -9,7 +9,7 @@ import { bookOfWeek, fewReadings, keptBookWeeks, libraryUrl, loadBookWeeks, pick
 import type { Gig } from '../../lib/cityweek'
 import { viaRelay } from '../../lib/fetchers'
 import { weekStart } from '../../lib/rotation'
-import { type Data, type Fmt, Row, SaveButton, SaveWide, useFormats } from './shared'
+import { type Data, type Fmt, Row, SaveButton, SaveWide } from './shared'
 
 /**
  * v0.30 — Libros: one book a week, each week from a different bookshop (Gigamesh, La Central, the Premi Llibreter
@@ -45,7 +45,7 @@ function fallbackWeek(week: string, weeks: BookWeek[]): BookWeek | undefined {
 }
 
 export const bookItem = (b: Book): SavedItem => ({ id: `book-${b.id}`, kind: 'libro', title: b.title, place: b.author, url: b.url })
-const readingItem = (g: Gig): SavedItem => ({ id: `read-${g.id}`, kind: 'libro', title: g.title, place: g.venue, day: g.day, time: g.time, url: g.url })
+export const readingItem = (g: Gig): SavedItem => ({ id: `read-${g.id}`, kind: 'libro', title: g.title, place: g.venue, day: g.day, time: g.time, url: g.url })
 
 /** The book in the list kept on this phone (or the prize list), for the book's page. */
 export const findBook = (id: string): Book | undefined => loadBookWeeks().find((w) => w.book.id === id)?.book ?? prizeBooks().find((b) => b.id === id)
@@ -214,31 +214,3 @@ export function BooksWeekMini({ data }: { data: Data }) {
   )
 }
 
-/** Finde: only when a bookshop has something on that weekend. */
-export function BooksWeekendIdea({ data }: { data: Data }) {
-  const { t } = useTranslation()
-  const sat = (() => {
-    const d = new Date(`${data.today}T12:00:00`)
-    d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7))
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  })()
-  const sun = (() => {
-    const d = new Date(`${sat}T12:00:00`)
-    d.setDate(d.getDate() + 1)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  })()
-  const list = fewReadings((data.week?.readings ?? []).filter((g) => (g.day === sat || g.day === sun) && g.day >= data.today), 2)
-  const f = useFormats()
-  if (!list.length) return null
-  return (
-    <section className="card city-day city-book-mini" aria-labelledby="city-book-idea">
-      <h3 className="city-day-label" id="city-book-idea">{t('cityTab.books.weekendIdea')}</h3>
-      <ul className="city-rows-list">
-        {list.map((g) => {
-          const item = readingItem(g)
-          return <Row key={g.id} kind="libro" when={`${f.weekday(g.day)}${g.time ? ` ${g.time}` : ''}`} title={g.title} place={g.venue} href={g.url} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
-        })}
-      </ul>
-    </section>
-  )
-}

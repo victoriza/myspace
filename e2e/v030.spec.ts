@@ -73,13 +73,16 @@ test("a book's page: links to the shop and the library catalogue, save it for th
   await expect(page.locator('.city-day', { hasText: 'Whenever you like' })).toBeVisible({ timeout: 20_000 })
 })
 
-test("the week shows the book in one line and the chip; Finde suggests the weekend's reading", async ({ page }) => {
+test("the week shows the book in one line and the chip; «This weekend» has the weekend's reading", async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 12), '/en/ciudad/')
   await expect(page.locator('.city-chips').getByRole('link', { name: 'Books' }).or(page.locator('.city-chips').getByRole('button', { name: 'Books' }))).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Book of the week · Gigamesh' })).toBeVisible()
-  await page.goto('/en/ciudad/tu-plan')
-  await expect(page.getByRole('heading', { name: 'An afternoon of books' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-day', { hasText: 'An afternoon of books' })).toContainText('Club de lectura de dissabte')
+  // v0.44: the reading is one of Saturday's plans in «This weekend».
+  const saturday = page.locator('.city-finde .city-day', { hasText: 'Saturday 12' })
+  const row = saturday.locator('.city-row', { hasText: 'Club de lectura de dissabte' })
+  await expect(saturday).toBeVisible({ timeout: 20_000 })
+  if (!(await row.count())) await saturday.locator('.calm-more').click()
+  await expect(row).toHaveCount(1)
 })
 
 test('when both shops fail, the prize list fills the week quietly', async ({ page }) => {

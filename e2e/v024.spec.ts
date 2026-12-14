@@ -89,9 +89,14 @@ test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', asy
   await expect(card).toBeVisible({ timeout: 20_000 })
   await expect(card).toContainText(/Sunset at 17:\d\d/)
   await shot(page, 'city-sunset')
-  await page.goto('/en/ciudad/tu-plan')
-  await expect(page.locator('.city-outdoor.k-walk')).toContainText('If it’s nice', { timeout: 20_000 })
+  // v0.44: the good weekend's walk is one of the plans in «This weekend», on its day.
+  const walk = /Escalinatas del MNAC|Tibidabo|Carretera de les Aigües|El paseo marítimo|Los jardines de Montjuïc/
+  const more = page.locator('.city-finde .calm-more[aria-expanded="false"]')
+  for (let i = 0; i < 3 && !(await page.locator('.city-finde .city-row', { hasText: walk }).count()) && (await more.count()); i++) await more.last().click()
+  await expect(page.locator('.city-finde .city-row', { hasText: walk })).toHaveCount(1)
   await shot(page, 'city-walk')
+  // Back to the top: scrolled down, the controls sit under the slim frosted bar and axe reads that instead.
+  await page.evaluate(() => document.querySelector('.pane:not(.pane-away)')?.scrollTo(0, 0))
   await axe(page)
 })
 

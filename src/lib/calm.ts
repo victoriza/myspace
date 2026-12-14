@@ -15,6 +15,8 @@ export const CAP_TODAY = 3
 export const CAP_TOMORROW = 2
 export const CAP_TONIGHT = 3
 export const CAP_WEEKEND = 2
+/** v0.44: «Este finde» in Ciudad — up to 3 plans a day (one of each kind first). */
+export const CAP_FINDE = 3
 
 export interface Candidate {
   /** For variety: 'cine' | 'musica' | 'expos' | … */
@@ -75,4 +77,22 @@ export function pickCalm<T extends Candidate>(items: T[], n: number): number[] {
     if (items[worst].rank > items[i].rank) picked[picked.indexOf(worst)] = i
   }
   return picked.sort(byTime)
+}
+
+/**
+ * v0.44 — the days «Este finde» shows: the coming Friday, Saturday and Sunday still ahead of today (Monday–Thursday:
+ * all three; Friday: Saturday and Sunday, as Friday night is "today"; Saturday: Sunday; Sunday: none).
+ */
+export function weekendAhead(today: string): string[] {
+  const at = (d: string) => new Date(`${d}T12:00:00`)
+  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const dow = at(today).getDay()
+  if (dow === 0) return []
+  const out: string[] = []
+  for (let ahead = 1; ahead <= 7 - dow; ahead++) {
+    const d = at(today)
+    d.setDate(d.getDate() + ahead)
+    if ([5, 6, 0].includes(d.getDay())) out.push(key(d))
+  }
+  return out
 }

@@ -140,26 +140,6 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
   )
 }
 
-/** v0.25 — Finde: one of the week's places among the ideas (a saved one first). */
-export function FoodIdea({ data }: { data: Data }) {
-  const { t } = useTranslation()
-  const { settings } = useApp()
-  const food = weekFood(data.weekDay, { from: settings.foodFrom, far: settings.foodFar })
-  const all = [...food.near, ...(food.far ? [food.far] : [])]
-  const p = all.find((x) => isSaved(data.plan, `food-${x.id}`)) ?? all[0]
-  if (!p) return null
-  const from = fromPoint(settings.foodFrom)
-  const item = foodItem(p)
-  return (
-    <section className="card city-day city-food-mini" aria-labelledby="city-food-idea">
-      <h3 className="city-day-label" id="city-food-idea">{t('cityTab.food.weekendIdea')}</h3>
-      <ul className="city-rows-list">
-        <Row kind="comer" when="" title={p.name} place={[t(`cityTab.food.cuisine.${p.cuisine}`), from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : p.barrio].join(' · ')} href={path(`city/comer/${p.id}`)} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
-      </ul>
-    </section>
-  )
-}
-
 /** The week view's short list: this week's places (v0.27: Comer's `WeekExtra` in sections.tsx). */
 export function FoodWeekMini({ data }: { data: Data }) {
   const { t } = useTranslation()

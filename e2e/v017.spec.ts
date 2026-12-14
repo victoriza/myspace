@@ -95,7 +95,7 @@ test('a broken link says so calmly', async ({ page }) => {
   await expect(page.getByText('This link can’t be read')).toBeVisible({ timeout: 20_000 })
 })
 
-test('City: each day shows its weather, and a wet weekend gets a quiet word', async ({ page }) => {
+test('City: each day shows its weather', async ({ page }) => {
   await setup(page, 11)
   await page.unroute(/api\.open-meteo\.com/)
   const days = Array.from({ length: 8 }, (_, i) => `2026-12-${String(6 + i).padStart(2, '0')}`)
@@ -114,8 +114,7 @@ test('City: each day shows its weather, and a wet weekend gets a quiet word', as
   await expect(page.locator('.greeting-place')).toContainText('°', { timeout: 20_000 })
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page.locator('.city-day').filter({ hasText: 'Today' }).locator('.city-day-weather')).toContainText('15°', { timeout: 20_000 })
-  await page.getByRole('radio', { name: 'Your plan' }).click()
-  await expect(page.locator('.city-rain-note')).toContainText('It may rain on Saturday')
+  // v0.44: the weekend's rain note went with Tu plan's ideas; each day keeps its own forecast.
   await axe(page)
 })
 

@@ -1,20 +1,20 @@
 import { BarTodayLine } from './Food'
 import { toPath } from '../../lib/paths'
 import { Fragment, useEffect, useState } from 'react'
-import { capFor } from '../../lib/calm'
+import { CAP_FINDE, capFor, pickCalm, rank, weekendAhead } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
-import { Glyph } from '../../components/Cosy'
 import { Icon } from '../../components/ui'
 import { isSaved, planIcs, planText, type SavedItem } from '../../lib/cityplan'
-import { highlights, weekendOf, type CityWeek } from '../../lib/cityweek'
+import { highlights, type CityWeek } from '../../lib/cityweek'
 import { toast } from '../../components/Toast'
 import { shareUrl } from '../../lib/familyshare'
 import { moreLinks } from '../../lib/plans'
 import { cityById, clock, sunTimes } from '../../lib/sun'
 import type { Lang } from '../../lib/types'
-import { forecastFor, isWet } from '../../lib/weather'
+import { forecastFor } from '../../lib/weather'
 import { sunsetSpot, weekendWalk, type Outdoor } from '../../lib/outdoors'
-import { CalmDay, CityIcon, type Data, DayBlock, EndMark, Failed, type Fmt, Row, SaveButton, TodayBadge, agendaItem, cinemaName, dayItems, dayRows, filmItem, tomorrowOf } from './shared'
+import { type CalmItem, CalmDay, CityIcon, type Data, DayBlock, EndMark, Failed, type Fmt, Row, SaveButton, TodayBadge, agendaItem, cinemaName, dayItems, filmItem, tomorrowOf } from './shared'
+import { readingItem } from './Books'
 import { SECTIONS } from './sections'
 
 export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f: Fmt; days: string[]; ctx?: string }) {
@@ -23,6 +23,9 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
   const running = week.agenda.filter((a) => a.until).slice(0, 3)
   // v0.22: one day open at a time (a folded day, or "Ver más" on today/tomorrow).
   const [openDay, setOpenDay] = useState<string | null>(null)
+  // v0.44: the coming Friday, Saturday and Sunday live in «Este finde»; «Día a día» doesn't repeat them.
+  const finde = weekendAhead(data.today).filter((d) => days.includes(d))
+  const daily = days.filter((d) => !finde.includes(d))
   return (
     <div className="city-stack">
       <SunsetCard data={data} />
@@ -59,6 +62,8 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
         </section>
       ) : null}
 
+      <ThisWeekend week={week} data={data} f={f} finde={finde} openDay={openDay} onToggle={(d) => setOpenDay((o) => (o === d ? null : d))} />
+
       <h2 className="city-h2">{t('cityTab.dayByDay')}</h2>
       {running.length ? (
         <DayBlock label={t('cityTab.allWeek')}>
@@ -68,10 +73,10 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
           })}
         </DayBlock>
       ) : null}
-      {days.map((day, i) => {
+      {daily.map((day, i) => {
         const items = dayItems(week, day, data)
         const cap = capFor(day, data.today, tomorrowOf(data.today))
-        const firstFolded = cap === 0 && items.length > 0 && !days.slice(0, i).some((d) => capFor(d, data.today, tomorrowOf(data.today)) === 0 && dayItems(week, d, data).length > 0)
+        const firstFolded = cap === 0 && items.length > 0 && !daily.slice(0, i).some((d) => capFor(d, data.today, tomorrowOf(data.today)) === 0 && dayItems(week, d, data).length > 0)
         return (
           <Fragment key={day}>
             {firstFolded ? <h3 className="calm-rest">{t('cityTab.calm.restTitle')}</h3> : null}
@@ -88,6 +93,51 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
       <p className="city-source">{t('cityTab.sourcesLine')}</p>
     </div>
   )
+}
+
+/**
+ * v0.44 — «Este finde», where a family plans its going out: the coming Friday evening, Saturday and Sunday, up to 3
+ * plans a day, one of each kind first (a concert, a show, a film…), chosen like everywhere else (saved and your rooms
+ * first, then once-only, small or free). A show or a film that runs all weekend is picked on one day only, so the
+ * days show different things; «Ver N más» opens the whole day. The weekend walk (a good day) and the bookshops'
+ * readings join the day they fall on.
+ */
+function ThisWeekend({ week, data, f, finde, openDay, onToggle }: { week: CityWeek; data: Data; f: Fmt; finde: string[]; openDay: string | null; onToggle: (day: string) => void }) {
+  const { t } = useTranslation()
+  if (!finde.length) return null
+  const walk = weekendWalk(data.city, data.weather, finde.filter((d) => new Date(`${d}T12:00:00`).getDay() !== 5))
+  const picked = new Set<string>()
+  const same = (key: string) => key.split('@')[0] // a film or a show, whatever its session
+  const blocks = finde.map((day) => {
+    const friday = new Date(`${day}T12:00:00`).getDay() === 5
+    let items: CalmItem[] = [...dayItems(week, day, data, { films: 2, gigs: 6 }, false), ...readingsOn(week, day, data)]
+    if (walk?.day === day) items.push(walkItem(walk.walk, day, data))
+    if (friday) items = items.filter((i) => !i.at || i.at >= '17:00') // the evening, and what runs all day
+    items = items.map((i) => (picked.has(same(i.key)) && i.rank > 1 ? { ...i, rank: i.rank + 3 } : i))
+    for (const i of pickCalm(items, CAP_FINDE)) picked.add(same(items[i].key))
+    return { day, friday, items }
+  })
+  if (!blocks.some((b) => b.items.length)) return null
+  return (
+    <section aria-labelledby="city-finde" className="city-stack city-finde">
+      <h2 id="city-finde" className="city-h2">{t('cityTab.thisWeekend')}</h2>
+      {blocks.map((b) => (
+        <CalmDay key={b.day} label={b.friday ? t('cityTab.fridayNight', { day: f.dayLong(b.day) }) : f.dayLong(b.day)} badge={<TodayBadge day={b.day} today={data.today} />} fc={forecastFor(data.weather, b.day)} items={b.items} cap={CAP_FINDE} unit="plans" open={openDay === b.day} onToggle={() => onToggle(b.day)} />
+      ))}
+    </section>
+  )
+}
+
+function readingsOn(week: CityWeek, day: string, data: Data): CalmItem[] {
+  return (week.readings ?? []).filter((g) => g.day === day).map((g) => {
+    const item = readingItem(g)
+    return { key: item.id, kind: 'libro', at: g.time ?? '', rank: rank({ saved: isSaved(data.plan, item.id), once: true, free: true }), node: <Row key={item.id} kind="libro" when={g.time ?? ''} title={g.title} place={g.venue} href={g.url} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} /> }
+  })
+}
+
+function walkItem(o: Outdoor, day: string, data: Data): CalmItem {
+  const item: SavedItem = { id: `walk-${o.id}-${day}`, kind: 'plan', title: o.name, place: o.area, day, url: o.map }
+  return { key: item.id, kind: 'walk', at: '', rank: rank({ saved: isSaved(data.plan, item.id), once: true, free: true }), node: <Row key={item.id} kind="plan" when="" title={o.name} place={o.area} href={o.map} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} /> }
 }
 
 /**
@@ -123,13 +173,6 @@ export function SunsetCard({ data }: { data: Data }) {
   return <OutdoorCard o={spot} kind="sunset" label={t('cityTab.sunsetAt', { time: clock(sun.set) })} />
 }
 
-export function WalkCard({ data, days, f }: { data: Data; days: string[]; f: Fmt }) {
-  const { t } = useTranslation()
-  const pick = weekendWalk(data.city, data.weather, days.filter((d) => d >= data.today))
-  if (!pick) return null
-  return <OutdoorCard o={pick.walk} kind="walk" label={t('cityTab.goodDay', { day: f.dayLong(pick.day) })} />
-}
-
 /** A quiet way to look further: other sites, never feeds (they have none, or need keys). */
 export function OutsideLinks() {
   const { t, i18n } = useTranslation()
@@ -147,12 +190,11 @@ export function OutsideLinks() {
   )
 }
 
-/* ---------- Tu plan (v0.43, was «Finde»): everything saved, by day, then «Cuando quieras»; then the weekend's ideas */
+/* ---------- Tu plan (v0.43, was «Finde»): everything saved, by day, then «Cuando quieras». v0.44: the weekend's ideas moved to Ciudad's «Este finde». */
 
-export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data; f: Fmt; ctx?: string }) {
+export function WeekendView({ data, f, ctx }: { week: CityWeek; data: Data; f: Fmt; ctx?: string }) {
   const { t } = useTranslation()
   const [msg, setMsg] = useState('')
-  const [sat, sun] = weekendOf(data.today)
   const items = data.plan?.items ?? []
   const byDay = (d: string) => items.filter((i) => i.day === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
   const savedDays = [...new Set(items.map((i) => i.day).filter((d): d is string => !!d))].sort()
@@ -199,10 +241,6 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
   const savedRow = (i: SavedItem) => (
     <Row key={i.id} kind={i.kind} when={i.time ?? ''} title={i.title} place={i.place} saved onSave={() => data.toggle(i)} href={i.url} />
   )
-  // v0.17: a quiet word when the weekend looks wet.
-  const wetSat = isWet(forecastFor(data.weather, sat))
-  const wetSun = isWet(forecastFor(data.weather, sun))
-  const rainNote = wetSat && wetSun ? t('cityTab.rainBoth', { context: ctx }) : wetSat ? t('cityTab.rainSat', { context: ctx }) : wetSun ? t('cityTab.rainSun', { context: ctx }) : ''
   return (
     <div className="city-stack">
       {items.length ? (
@@ -218,14 +256,6 @@ export function WeekendView({ week, data, f, ctx }: { week: CityWeek; data: Data
       ) : (
         <p className="city-empty">{t('cityTab.planEmpty', { context: ctx })}</p>
       )}
-      <h2 className="city-h2">{t('cityTab.weekendIdeas')}</h2>
-      {rainNote ? <p className="city-rain-note"><Glyph icon="rain" size={18} />{rainNote}</p> : null}
-      <WalkCard data={data} days={[sat, sun]} f={f} />
-      {SECTIONS.map((x) => (x.WeekendIdea ? <x.WeekendIdea key={x.view} data={data} /> : null))}
-      {[sat, sun].map((day) => {
-        const rows = dayRows(week, day, data, f, { films: 2, gigs: 3 }, false)
-        return rows.length ? <DayBlock key={day} label={f.dayLong(day)} fc={forecastFor(data.weather, day)}>{rows}</DayBlock> : null
-      })}
     </div>
   )
 }

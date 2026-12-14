@@ -39,16 +39,14 @@ test('City: "Don’t miss" can be saved; the sign leads to Your plan, where it s
   await axe(page)
 })
 
-test('Your plan: things with a day by day, places and books under "Whenever you like", ideas after their heading', async ({ page }) => {
+test('Your plan: things with a day by day, places and books under "Whenever you like"; no ideas (v0.44)', async ({ page }) => {
   await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/bar/bodega-jane')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.goto('/en/ciudad/tu-plan')
   const anytime = page.locator('.city-day', { hasText: 'Whenever you like' })
   await expect(anytime).toContainText('Bodega Jané', { timeout: 20_000 })
-  // Nothing that is only an idea sits above "Ideas for the weekend".
-  const ideasTop = await page.getByRole('heading', { name: 'Ideas for the weekend' }).evaluate((h) => h.getBoundingClientRect().top)
-  const anytimeTop = await anytime.evaluate((h) => h.getBoundingClientRect().top)
-  expect(anytimeTop).toBeLessThan(ideasTop)
+  // v0.44: only what you saved — the weekend's ideas live in Ciudad's «This weekend».
+  await expect(page.locator('.city-day')).toHaveCount(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await axe(page)
 })

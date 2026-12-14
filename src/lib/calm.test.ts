@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capFor, pickCalm, rank } from './calm'
+import { capFor, pickCalm, rank, weekendAhead } from './calm'
 
 describe('v0.22: a few plans, calmly', () => {
   it('caps: 3 today, 2 tomorrow, one line for the other days', () => {
@@ -47,5 +47,20 @@ describe('v0.22: a few plans, calmly', () => {
       { kind: 'expos', rank: 4, at: '18:00' },
     ]
     expect(pickCalm(items, 2)).toEqual([1, 0])
+  })
+})
+
+describe('v0.44 weekendAhead — the days «Este finde» shows', () => {
+  it('Monday to Thursday: Friday, Saturday, Sunday', () => {
+    expect(weekendAhead('2026-12-14')).toEqual(['2026-12-18', '2026-12-19', '2026-12-20'])
+    expect(weekendAhead('2026-12-17')).toEqual(['2026-12-18', '2026-12-19', '2026-12-20'])
+  })
+  it('Friday: Saturday and Sunday; Saturday: Sunday; Sunday: none', () => {
+    expect(weekendAhead('2026-12-18')).toEqual(['2026-12-19', '2026-12-20'])
+    expect(weekendAhead('2026-12-19')).toEqual(['2026-12-20'])
+    expect(weekendAhead('2026-12-20')).toEqual([])
+  })
+  it('across the new year', () => {
+    expect(weekendAhead('2026-12-30')).toEqual(['2027-01-01', '2027-01-02', '2027-01-03'])
   })
 })

@@ -6,8 +6,8 @@ import { FOOD } from '../../lib/food'
 import { venuesFor } from '../../lib/venues'
 import { AgendaView } from './Agenda'
 import { CinemaView, FilmView } from './Cinema'
-import { BookPageView, BooksView, BooksWeekendIdea, BooksWeekMini, findBook } from './Books'
-import { BarPageView, FoodIdea, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
+import { BookPageView, BooksView, BooksWeekMini, findBook } from './Books'
+import { BarPageView, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
 import { findBar } from '../../lib/bars'
 import { MusicView, VenueView, VenuesView } from './Music'
 import { ShowPageView, StageView } from './Stage'
@@ -15,7 +15,7 @@ import type { Data, Fmt, View } from './shared'
 
 /**
  * v0.27 — Ciudad's sections in one place. A section is a page under `/<view>/` (paths.ts) (and maybe `/<arg>`), maybe a chip
- * on the week, maybe a few rows in the week (`WeekExtra`) and an idea in Finde (`WeekendIdea`). A new kind of plan
+ * on the week, maybe a few rows in the week (`WeekExtra`). A new kind of plan
  * (books, more culture…) is one entry here plus its page — and, for a hand-picked list, curated.ts + rotation.ts.
  */
 export interface PageProps {
@@ -41,7 +41,6 @@ export interface CitySection {
   back?: (arg: string) => string[]
   Page: ComponentType<PageProps>
   WeekExtra?: ComponentType<{ data: Data }>
-  WeekendIdea?: ComponentType<{ data: Data }>
 }
 
 export const SECTIONS: CitySection[] = [
@@ -73,7 +72,6 @@ export const SECTIONS: CitySection[] = [
     back: (arg) => (arg ? ['city', 'comer'] : ['city']),
     Page: ({ data, f, arg }) => (arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />),
     WeekExtra: FoodWeekMini,
-    WeekendIdea: FoodIdea,
   },
   {
     // v0.30 — Libros: one book a week from a different bookshop, and a few readings.
@@ -83,7 +81,6 @@ export const SECTIONS: CitySection[] = [
     back: (arg) => (arg ? ['city', 'libros'] : ['city']),
     Page: ({ data, f, arg }) => (arg ? <BookPageView data={data} id={arg} /> : <BooksView data={data} f={f} />),
     WeekExtra: BooksWeekMini,
-    WeekendIdea: BooksWeekendIdea,
   },
   { view: 'expos', chip: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
   {

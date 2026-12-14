@@ -76,11 +76,9 @@ test('the starting point lives in You → Your city; "the whole city" shows no m
   await expect(page.locator('.city-food').first()).not.toContainText('min walk')
 })
 
-test('the week and the weekend carry the week’s places', async ({ page }) => {
+test('the week carries the week’s places', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 12), '/en/ciudad/')
   await expect(page.locator('.city-food-mini .city-row')).toHaveCount(3, { timeout: 20_000 })
-  await page.getByRole('radio', { name: 'Your plan' }).click()
-  await expect(page.locator('.city-food-mini').filter({ hasText: 'To eat' }).locator('.city-row')).toHaveCount(1)
 })
 
 test('v0.27.1: a saved restaurant stays saved after the app reloads', async ({ page }) => {

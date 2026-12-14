@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.44.0',
+    notes: {
+      es: ['Nuevo en Ciudad: «Este finde». Viernes noche, sábado y domingo, con unos pocos planes cada día: un concierto, una función, una película…', 'Tu plan queda solo con lo que guardas.'],
+      en: ['New in City: “This weekend”. Friday evening, Saturday and Sunday, with a few plans each day: a concert, a show, a film…', 'Your plan now holds only what you save.'],
+      ca: ['Nou a Ciutat: «Aquest cap de setmana». Divendres nit, dissabte i diumenge, amb uns quants plans cada dia: un concert, una funció, una pel·lícula…', 'El teu pla queda només amb el que deses.'],
+    },
+  },
+  {
     version: '0.43.1',
     quiet: true,
     notes: {

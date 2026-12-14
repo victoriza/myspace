@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.43.1',
+    quiet: true,
+    notes: {
+      es: ['Música y Escena muestran todas las salas; «Sala pequeña» queda como filtro.', 'Un concierto guardado en Tu plan abre la página de su sala.'],
+      en: ['Music and Stage show every room; “Small room” stays as a filter.', 'A concert saved in Your plan opens its room’s page.'],
+      ca: ['Música i Escena mostren totes les sales; «Sala petita» queda com a filtre.', 'Un concert desat a El teu pla obre la pàgina de la seva sala.'],
+    },
+  },
+  {
     version: '0.43.0',
     notes: {
       es: ['Guardar es igual en todas partes: el marcador, que se vuelve dorado. También en «Que no se te pase».', 'Lo que guardas vive en «Tu plan»: por días, y restaurantes, bares y el libro en «Cuando quieras».', 'Ciudad se llama Ciudad, y las secciones ya no repiten las fichas de arriba.'],

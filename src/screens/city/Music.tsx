@@ -111,10 +111,10 @@ export function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: 
 
 export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
-  // v0.20: the chips stay as you left them until the end of the day; small rooms first by default (the page's point).
+  // v0.20: the chips stay as you left them until the end of the day; v0.43.1: every room by default, Sala pequeña is a choice.
   const [genre, setGenre] = useDayState<Genre | 'all'>('city.music.genre', 'all', (x) => x === 'all' || GENRES.includes(x as Genre))
   const [freeOnly, setFreeOnly] = useDayState('city.music.free', false, (x) => typeof x === 'boolean')
-  const [smallOnly, setSmallOnly] = useDayState('city.music.small', true, (x) => typeof x === 'boolean')
+  const [smallOnly, setSmallOnly] = useDayState('city.music.small', false, (x) => typeof x === 'boolean')
   const { starred } = useStarred()
   const all = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
   const rows = all

@@ -62,9 +62,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.locator('header').getByRole('button').first().click()
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Music' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
-      // v0.20: small rooms first by default; switch it off to see every concert.
-      await expect(page.getByRole('button', { name: 'Small room', exact: true })).toHaveAttribute('aria-pressed', 'true')
-      await page.getByRole('button', { name: 'Small room', exact: true }).click()
+      // v0.43.1: every concert by default; "Small room" is a choice.
+      await expect(page.getByRole('button', { name: 'Small room', exact: true })).toHaveAttribute('aria-pressed', 'false')
       await expect(await revealRow(page, 'Love of Lesbian')).toHaveCount(1)
       await page.getByRole('button', { name: 'Free', exact: true }).click()
       await expect(await revealRow(page, 'Xiula')).toHaveCount(1)

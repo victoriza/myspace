@@ -85,8 +85,8 @@ test('Venues: star a room and it comes first; its page has the weekly nights, th
 test('v0.21: Las Gafas de Mike brings gigs at our rooms (merged with the city agenda), links come in short groups', async ({ page }) => {
   await open(page, 11, '/en/musica/')
   await expect(page.locator('.live-tonight')).toContainText('Trío Nocturno', { timeout: 20_000 })
-  // The same Harlem gig from both sources: one row, both labels.
-  await expect(page.locator('.live-tonight .city-row')).toHaveCount(1)
+  // The same Harlem gig from both sources: one row, both labels. (v0.43.1: bigger rooms show too, so count this gig only.)
+  await expect(page.locator('.live-tonight .city-row', { hasText: 'Trío Nocturno' })).toHaveCount(1)
   await expect(page.locator('.city-source').filter({ hasText: 'Las Gafas de Mike' })).toBeVisible() // the sources line
   // Sinestesia, from the calendar only; the cancelled gig and the stadium are not there.
   await expect(await revealRow(page, 'Las Olas del Barrio')).toContainText('Sinestesia')

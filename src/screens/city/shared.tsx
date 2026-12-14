@@ -20,6 +20,7 @@ import { stageWeekItems } from './Stage'
 import i18n from '../../i18n'
 import { toast } from '../../components/Toast'
 import { go } from '../../router'
+import { SITE } from '../../lib/share'
 import type { TFunction } from 'i18next'
 import { useApp } from '../../state'
 
@@ -206,8 +207,8 @@ export function Row({ kind, when, title, place, extra, saved, onSave, href, lang
       <span className="city-row-bar" aria-hidden="true" />
       {when === '' ? <span className="city-row-when" aria-hidden="true" /> : <span className="city-row-when">{when ?? t('cityTab.anyTime')}</span>}
       {href ? (
-        href.startsWith('/') && !href.startsWith('//') ? (
-          <a className="city-row-link" href={href}>{text}</a>
+        inApp(href) ? (
+          <a className="city-row-link" href={inApp(href)!}>{text}</a>
         ) : (
           <a className="city-row-link" href={href} target="_blank" rel="noopener noreferrer">{text}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
         )
@@ -254,7 +255,10 @@ export const filmItem = (f: Film, s: Session, cinemaName: string): SavedItem => 
   time: s.time,
   url: f.url,
 })
-export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time })
+/** v0.43.1: a saved concert opens its room's page (a full address, so the shared plan and the calendar carry it too), else the source's page. */
+export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time, url: g.venueId ? SITE + toPath(['city', 'sala', g.venueId]) : g.url })
+/** Our own pages open in place, whether written as a path or as a full www.balco.app address. */
+const inApp = (href: string) => (href.startsWith(SITE + '/') ? href.slice(SITE.length) : href.startsWith('/') && !href.startsWith('//') ? href : null)
 /** v0.31: a Barcelona Secreta plan, saved for the day it's shown on. */
 export const secretaItem = (s: SecretaPlan, day: string, t: TFunction): SavedItem => ({ id: `secreta-${s.id}-${day}`, kind: 'plan', title: s.title, place: [t('cityTab.free'), s.booking ? t('cityTab.booking') : '', SECRETA_NAME].filter(Boolean).join(' · '), day, url: s.url })
 export const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, day: a.until ? day : a.day, time: a.time, url: a.url })
@@ -325,7 +329,7 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
   for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {
     const item = gigItem(g)
     const small = !!VENUES.find((v) => v.id === g.venueId)?.small
-    out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+    out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} href={item.url} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   // v0.37: Escena — two shows a day at most in the overview, on their first day ahead (every day in Finde).
   out.push(...stageWeekItems(week, day, data, onlyFirst))

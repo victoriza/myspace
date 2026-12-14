@@ -81,7 +81,7 @@ export function stageItems(shows: Show[], day: string, data: Data, now?: string)
 export function StageView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
   const [kind, setKind] = useDayState<StageKind | 'all'>('city.stage.kind', 'all', (x) => x === 'all' || STAGE_KINDS.includes(x as StageKind))
-  const [smallOnly, setSmallOnly] = useDayState('city.stage.small', true, (x) => typeof x === 'boolean')
+  const [smallOnly, setSmallOnly] = useDayState('city.stage.small', false, (x) => typeof x === 'boolean')
   const shows = useMemo(
     () => (week.shows ?? []).filter((s) => (kind === 'all' || s.kind === kind) && (!smallOnly || stageVenue(s.venueId)?.small)),
     [week.shows, kind, smallOnly],

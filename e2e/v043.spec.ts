@@ -62,3 +62,17 @@ test('a chosen session wears the same gold bookmark; section pages don’t repea
   await expect(time).toHaveAttribute('aria-pressed', 'true')
   await expect(time.locator('.bookmark')).toHaveCount(1)
 })
+
+test('v0.43.1: a saved concert opens its room from Your plan', async ({ page }) => {
+  await open(page, madrid(2026, 12, 16, 12), '/en/musica/')
+  const tonight = page.locator('.live-tonight')
+  await expect(tonight).toContainText('Trío Nocturno', { timeout: 20_000 })
+  await tonight.locator('.city-row', { hasText: 'Trío Nocturno' }).locator('.city-save').click()
+  await page.locator('.toast.with-action').getByRole('button', { name: 'See' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your plan' })).toBeVisible()
+  const row = page.locator('.city-row', { hasText: 'Trío Nocturno' })
+  await expect(row.locator('a.city-row-link')).toHaveAttribute('href', '/musica/sala/harlem')
+  await row.locator('a.city-row-link').click()
+  await expect(page).toHaveURL(/\/musica\/sala\/harlem$/)
+  await expect(page.getByRole('heading', { level: 1, name: /Harlem/ })).toBeVisible()
+})

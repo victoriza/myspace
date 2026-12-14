@@ -70,7 +70,7 @@ function useLightsDown(): boolean {
  * v0.28: a synopsis opens in place (≈0.45 s) when tapped and folds back on a second tap. Only a synopsis that
  * is actually cut short becomes a button; the film page keeps the whole text as before.
  */
-function Synopsis({ text }: { text: string }) {
+export function Synopsis({ text, lang }: { text: string; lang?: string }) {
   const { t } = useTranslation()
   const ref = useRef<HTMLParagraphElement | null>(null)
   const [cut, setCut] = useState(false)
@@ -90,10 +90,10 @@ function Synopsis({ text }: { text: string }) {
       el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 450, easing: 'cubic-bezier(.22,.8,.3,1)' })
     })
   }
-  if (!cut && !open) return <p ref={ref} className="city-synopsis">{text}</p>
+  if (!cut && !open) return <p ref={ref} className="city-synopsis" lang={lang}>{text}</p>
   return (
     <button className="city-synopsis-btn" aria-expanded={open} onClick={toggle}>
-      <p ref={ref} className={`city-synopsis${open ? ' open' : ''}`}>{text}</p>
+      <p ref={ref} className={`city-synopsis${open ? ' open' : ''}`} lang={lang}>{text}</p>
       <span className="sr-only">{open ? t('cityTab.synopsisLess') : t('cityTab.synopsisMore')}</span>
     </button>
   )

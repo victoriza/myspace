@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.45.0',
+    notes: {
+      es: ['Libros: una semana de cada cuatro, un ganador de los premios de los lectores de Goodreads.', 'Cada libro trae una sinopsis corta y un enlace para verlo en Goodreads.'],
+      en: ['Books: one week in four, a winner of the Goodreads readers’ awards.', 'Every book now has a short synopsis and a link to see it on Goodreads.'],
+      ca: ['Llibres: una setmana de cada quatre, un guanyador dels premis dels lectors de Goodreads.', 'Cada llibre porta una sinopsi curta i un enllaç per veure’l a Goodreads.'],
+    },
+  },
+  {
     version: '0.44.0',
     notes: {
       es: ['Nuevo en Ciudad: «Este finde». Viernes noche, sábado y domingo, con unos pocos planes cada día: un concierto, una función, una película…', 'Tu plan queda solo con lo que guardas.'],

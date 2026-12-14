@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { authorName, bookOfWeek, fewReadings, libraryUrl, loadBookWeeks, parseGigamesh, parseGigameshIcs, parseLaCentral, parseLaCentralAgenda, pickBook, prizeBooks, sourcesFor, spineColor } from './books'
+import { authorName, bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, langOf, libraryUrl, loadBookWeeks, parseGigamesh, parseGigameshIcs, parseLaCentral, parseLaCentralAgenda, pickBook, prizeBooks, readSynopsis, sourcesFor, spineColor } from './books'
 
 // Shaped like the real pages (December 2026): headings around the lists, product boxes with title, author, price.
 const GIGAMESH = `<html><body>
@@ -108,5 +108,43 @@ describe('Libros: the book of the week', () => {
     expect(libraryUrl(b)).toContain('aladi.diba.cat')
     expect(libraryUrl(b)).toContain('searcharg=La+passi%C3%B3+dels+estranys')
     expect(spineColor(b)).toBe(spineColor({ ...b }))
+  })
+})
+
+describe('v0.45 — Goodreads turn, synopses, the Goodreads link', () => {
+  it('four sources take turns: each one comes back every 4 weeks', () => {
+    const firsts = [0, 1, 2, 3].map((n) => sourcesFor(`2026-12-${String(7 + n * 7).padStart(2, '0')}`)[0])
+    expect(new Set(firsts).size).toBe(4)
+    expect(firsts).toContain('goodreads')
+  })
+  it('the Goodreads books carry the award, a category and our own synopsis in three languages', () => {
+    const list = goodreadsBooks()
+    expect(list.length).toBeGreaterThanOrEqual(5)
+    for (const b of list) {
+      expect(b.prize).toBe('Goodreads Choice Awards 2026')
+      for (const l of ['es', 'ca', 'en'] as const) {
+        expect(b.blurb?.[l].length).toBeGreaterThan(60)
+        expect(b.blurb?.[l].length).toBeLessThan(320)
+        expect(b.category?.[l]).toBeTruthy()
+      }
+    }
+    for (const b of prizeBooks()) expect(b.blurb?.ca).toBeTruthy()
+  })
+  it('a Goodreads link searches by title and author', () => {
+    expect(goodreadsUrl({ id: 'x', title: 'Cop de llum', author: 'Rita Bullwinkel', url: '', shop: 'lacentral' })).toBe('https://www.goodreads.com/search?q=Cop%20de%20llum%20Rita%20Bullwinkel')
+  })
+  it('reads the publisher’s description from a shop page: a description block first, else the meta description', () => {
+    const lc = `<html><head><meta name="description" content="Cop de llum, de Rita Bullwinkel. Vuit noies..."></head><body><header><p class="description">Menú</p></header>
+      <div class="libro__sinopsis"><h3>Sinopsi</h3><p>Vuit noies de menys de divuit anys es disputen el títol de millor boxejadora jove del país en un gimnàs de Reno. Cada combat obre la vida d’una d’elles. És una novel·la breu i intensa. Una quarta frase que ja fa massa llarg el text i que hauria de quedar fora del tot perquè el límit és de cinc-centes vint lletres, aproximadament, i aquesta frase continua i continua sense parar gens ni mica per assegurar-nos que el tall funciona com cal fins al final de tot plegat, fins i tot més enllà del que caldria en un text normal de contraportada.</p></div></body></html>`
+    const s = readSynopsis(lc, 'Cop de llum')!
+    expect(s.startsWith('Vuit noies')).toBe(true)
+    expect(s).toContain('novel·la breu')
+    expect(s.length).toBeLessThanOrEqual(600)
+    expect(langOf(s)).toBe('ca')
+    // Gigamesh-like page: only the meta description, which just repeats the title → nothing.
+    expect(readSynopsis('<html><head><meta name="description" content="El zoo de papel"></head><body></body></html>', 'El zoo de papel')).toBeNull()
+    const es = readSynopsis('<html><head><meta property="og:description" content="Una antología con quince relatos de Ken Liu, el primer libro que ganó los tres grandes premios del género el mismo año."></head></html>', 'El zoo de papel')
+    expect(es).toContain('quince relatos')
+    expect(langOf(es!)).toBe('es')
   })
 })

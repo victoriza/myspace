@@ -7,13 +7,18 @@ import { hashId, weekIndex, weekStart, weeksFrom } from './rotation'
  *   gigamesh  — Llibreria Gigamesh's "Recomendaciones" list on its home page (sci-fi, fantasy, horror)
  *   lacentral — La Central's "Novetats destacades" on its home page
  *   llibreter — the Premi Llibreter / Finestres winners (hand-picked, below): the quiet fallback
- * The pages are read on the phone through our relay, like Phenomena's programme; neither shop has a feed, so a
- * redesign makes that source fail silently and the week moves on to the next one. Nothing is copied but the title,
- * the author and the link to the book in that shop: no covers (a drawn spine), no blurbs, no reviews, no prices.
+ *   goodreads — v0.45: winners of the readers' Goodreads Choice Awards (hand-picked, below; Goodreads has had no
+ *               public API since 2020, and we don't read its pages)
+ * The shops' pages are read on the phone through our relay, like Phenomena's programme; neither shop has a feed, so a
+ * redesign makes that source fail silently and the week moves on to the next one. No covers (a drawn spine), no
+ * reviews, no prices. v0.45: a short synopsis — for a shop's book, the publisher's description its own page carries
+ * (read once, when the week's book is chosen; none if the page has none); for the hand-picked lists, one or two
+ * sentences written by us in each language.
  * The chosen book is kept on the phone for the week (`sf.books.v1`), so it doesn't change while the week lasts.
  */
 
-export type BookShop = 'gigamesh' | 'lacentral' | 'llibreter'
+export type BookShop = 'gigamesh' | 'lacentral' | 'llibreter' | 'goodreads'
+type Langs = { es: string; ca: string; en: string }
 
 export interface Book {
   id: string
@@ -24,23 +29,62 @@ export interface Book {
   shop: BookShop
   /** Prize label for the fallback list ("Premi Llibreter 2026"). */
   prize?: string
+  /** v0.45: the prize's category ("Ganador · Ficción"), for the Goodreads list. */
+  category?: Langs
+  /** v0.45: our own short synopsis (hand-picked lists), in each language. */
+  blurb?: Langs
+  /** v0.45: the publisher's description from the shop's page, and its language. */
+  synopsis?: string
+  synopsisLang?: 'es' | 'ca' | 'en'
 }
 
 export const SHOPS: Record<BookShop, { name: string; url: string }> = {
   gigamesh: { name: 'Gigamesh', url: 'https://gigamesh.com/' },
   lacentral: { name: 'La Central', url: 'https://www.lacentral.com/' },
   llibreter: { name: 'Premi Llibreter', url: 'https://www.gremidellibreters.cat/' },
+  goodreads: { name: 'Goodreads', url: 'https://www.goodreads.com/choiceawards/best-books-2026' },
 }
 
 /** The weekly order of sources. */
-export const ROTATION: BookShop[] = ['gigamesh', 'lacentral', 'llibreter']
+export const ROTATION: BookShop[] = ['gigamesh', 'lacentral', 'llibreter', 'goodreads']
 
 /** v0.30: the prize winners the rotation falls back to (and uses every third week). Part of the 120-day check. */
-export const BOOK_FALLBACK: (Curated & { author: string; prize: string; lang: 'ca' | 'es' })[] = [
-  { id: 'sau', city: 'barcelona', name: 'Sau', author: 'Ferran Garcia', prize: 'Premi Llibreter 2026', lang: 'ca', refs: ['https://www.vilaweb.cat/noticies/premi-llibreter-2026/', 'https://www.lacentral.com/garcia-ferran/sau/9788412910957'] },
-  { id: 'passio-estranys', city: 'barcelona', name: 'La passió dels estranys', author: 'Marina Garcés', prize: 'Premi Llibreter 2026', lang: 'ca', refs: ['https://beteve.cat/cultura/guanyadors-premi-llibreter-2026/'] },
-  { id: 'cop-de-llum', city: 'barcelona', name: 'Cop de llum', author: 'Rita Bullwinkel', prize: 'Premi Llibreter 2026', lang: 'ca', refs: ['https://www.3cat.cat/3catinfo/sau-de-ferran-garcia-guanya-el-premi-llibreter-2026/noticia/3415636/'] },
-  { id: 'la-intrusa', city: 'barcelona', name: 'La intrusa', author: 'Irene Pujadas', prize: 'Premi Finestres 2026', lang: 'ca', refs: ['https://www.3cat.cat/3catinfo/la-intrusa-direne-pujadas-premi-finestres-2026-totes-les-obres-guanyadores/noticia/3396801/'] },
+export const BOOK_FALLBACK: (Curated & { author: string; prize: string; lang: 'ca' | 'es'; blurb: Langs })[] = [
+  { id: 'sau', city: 'barcelona', name: 'Sau', author: 'Ferran Garcia', prize: 'Premi Llibreter 2026', lang: 'ca', refs: ['https://www.vilaweb.cat/noticies/premi-llibreter-2026/', 'https://www.lacentral.com/garcia-ferran/sau/9788412910957'],
+    blurb: { es: 'Dos historias de épocas distintas que acaban encontrándose, de la Guinea colonial a Osona: un amor prohibido en tiempos de la esclavitud y un paisaje que lo guarda todo.', ca: 'Dues històries d’èpoques diferents que acaben trobant-se, de la Guinea colonial a Osona: un amor prohibit en temps de l’esclavatge i un paisatge que ho guarda tot.', en: 'Two stories from different times that end up meeting, from colonial Guinea to Osona: a forbidden love in the days of slavery, and a landscape that keeps it all.' } },
+  { id: 'passio-estranys', city: 'barcelona', name: 'La passió dels estranys', author: 'Marina Garcés', prize: 'Premi Llibreter 2026', lang: 'ca', refs: ['https://beteve.cat/cultura/guanyadors-premi-llibreter-2026/'],
+    blurb: { es: 'Un ensayo breve sobre la amistad: qué esconde su ideal de siempre, a quién deja fuera y por qué los amigos siguen siendo, en parte, unos extraños.', ca: 'Un assaig breu sobre l’amistat: què amaga el seu ideal de sempre, qui en queda fora i per què els amics continuen sent, en part, uns estranys.', en: 'A short essay on friendship: what its age-old ideal hides, who it leaves out, and why friends remain, in part, strangers.' } },
+  { id: 'cop-de-llum', city: 'barcelona', name: 'Cop de llum', author: 'Rita Bullwinkel', prize: 'Premi Llibreter 2026', lang: 'ca', refs: ['https://www.3cat.cat/3catinfo/sau-de-ferran-garcia-guanya-el-premi-llibreter-2026/noticia/3415636/'],
+    blurb: { es: 'Ocho chicas se disputan un campeonato juvenil de boxeo en un gimnasio de Reno. Cada combate abre la vida de una de ellas, y lo que vendrá después.', ca: 'Vuit noies es disputen un campionat juvenil de boxa en un gimnàs de Reno. Cada combat obre la vida d’una d’elles, i el que vindrà després.', en: 'Eight girls fight for a youth boxing title in a gym in Reno. Each bout opens up one of their lives, and what comes after.' } },
+  { id: 'la-intrusa', city: 'barcelona', name: 'La intrusa', author: 'Irene Pujadas', prize: 'Premi Finestres 2026', lang: 'ca', refs: ['https://www.3cat.cat/3catinfo/la-intrusa-direne-pujadas-premi-finestres-2026-totes-les-obres-guanyadores/noticia/3396801/'],
+    blurb: { es: 'Una novela de aventuras dentro del propio cuerpo: la protagonista viaja hacia su interior para ver de dónde le viene el malestar. Absurda, divertida y con mucha ironía sobre la autoayuda.', ca: 'Una novel·la d’aventures dins del propi cos: la protagonista viatja cap a dins per veure d’on li ve el malestar. Absurda, divertida i amb molta ironia sobre l’autoajuda.', en: 'An adventure novel inside one’s own body: the narrator travels inward to find where her unease comes from. Absurd, funny and wry about self-help.' } },
+]
+
+/**
+ * v0.45 — the readers' Goodreads Choice Awards 2026 (announced 3 Dec 2026), hand-picked: books that stand alone (no
+ * series volumes), each with the award page as its ref and our own two sentences. Part of the 120-day check; renew
+ * each December when the new awards come out.
+ */
+const GR = 'https://www.goodreads.com/choiceawards/best-books-2026'
+export const GOODREADS_PICKS: (Curated & { author: string; category: Langs; blurb: Langs })[] = [
+  { id: 'yesteryear', city: 'barcelona', name: 'Yesteryear', author: 'Caro Claire Burke', refs: [GR, 'https://www.publishersweekly.com/9780593804216'],
+    category: { es: 'Ganador · Ficción', ca: 'Guanyador · Ficció', en: 'Winner · Fiction' },
+    blurb: { es: 'Natalie vende en Instagram una vida de granja «como las de antes», hasta que un día despierta atrapada de verdad en la vida dura de una colona del siglo XIX. Una sátira con giros sobre las apariencias y las redes.', ca: 'La Natalie ven a Instagram una vida de granja «com les d’abans», fins que un dia es desperta atrapada de debò en la vida dura d’una colona del segle XIX. Una sàtira amb girs sobre les aparences i les xarxes.', en: 'Natalie sells an old-fashioned farm life on Instagram, until she wakes up truly trapped in the hard life of a 19th-century settler. A twisty satire about appearances and social media.' } },
+  { id: 'calamity-club', city: 'barcelona', name: 'The Calamity Club', author: 'Kathryn Stockett', refs: [GR, 'https://www.publishersweekly.com/9781954118812'],
+    category: { es: 'Ganador · Novela histórica', ca: 'Guanyador · Novel·la històrica', en: 'Winner · Historical fiction' },
+    blurb: { es: 'Misisipi, 1933: una huérfana de once años y unas mujeres a las que nadie toma en serio se las arreglan juntas para salir adelante en plena Gran Depresión. De la autora de «Criadas y señoras».', ca: 'Mississipí, 1933: una òrfena d’onze anys i unes dones que ningú no pren seriosament se les empesquen juntes per tirar endavant en plena Gran Depressió. De l’autora de «Criades i senyores».', en: 'Mississippi, 1933: an eleven-year-old orphan and a few women nobody takes seriously find ways to get by together in the Great Depression. From the author of The Help.' } },
+  { id: 'mad-mabel', city: 'barcelona', name: 'Mad Mabel', author: 'Sally Hepworth', refs: [GR, 'https://www.bookbrowse.com/reader_reviews/index.cfm/start_id/1/book_number/5332/mad-mabel'],
+    category: { es: 'Ganador · Misterio y thriller', ca: 'Guanyador · Misteri i thriller', en: 'Winner · Mystery & thriller' },
+    blurb: { es: 'Elsie tiene ochenta y un años y una casita en Melbourne; de niña fue «Mad Mabel», la asesina más joven de Australia. Ahora decide contar lo que pasó de verdad. Misterio con humor y mucho corazón.', ca: 'L’Elsie té vuitanta-un anys i una caseta a Melbourne; de petita va ser «Mad Mabel», l’assassina més jove d’Austràlia. Ara decideix explicar què va passar de debò. Misteri amb humor i molt de cor.', en: 'Elsie is eighty-one, with a cottage in Melbourne; as a girl she was “Mad Mabel”, Australia’s youngest convicted murderer. Now she decides to tell what really happened. A mystery with humour and heart.' } },
+  { id: 'night-we-met', city: 'barcelona', name: 'The Night We Met', author: 'Abby Jimenez', refs: [GR, 'https://www.kirkusreviews.com/book-reviews/abby-jimenez/the-night-we-met/print'],
+    category: { es: 'Ganador · Romántica', ca: 'Guanyador · Romàntica', en: 'Winner · Romance' },
+    blurb: { es: 'Una noche, Larissa vuelve a casa con Mike y no con su amigo Chris. Años después, Chris es su mejor amigo… y se pregunta qué habría pasado si hubiera elegido distinto.', ca: 'Una nit, la Larissa torna a casa amb el Mike i no amb el seu amic Chris. Anys després, el Chris és el seu millor amic… i es pregunta què hauria passat si hagués triat diferent.', en: 'One night Larissa gets a ride home with Mike, not his friend Chris. Years later Chris is her best friend, and she wonders what would have happened if she had chosen differently.' } },
+  { id: 'london-falling', city: 'barcelona', name: 'London Falling', author: 'Patrick Radden Keefe', refs: [GR, 'https://bookshop.org/book/9780385548533'],
+    category: { es: 'Ganador · No ficción', ca: 'Guanyador · No-ficció', en: 'Winner · Nonfiction' },
+    blurb: { es: 'Un adolescente londinense aparece muerto en el Támesis y sus padres buscan qué pasó. Una investigación periodística que recorre el Londres del dinero y sus sombras.', ca: 'Un adolescent londinenc apareix mort al Tàmesi i els seus pares busquen què va passar. Una investigació periodística que recorre la Londres dels diners i les seves ombres.', en: 'A London teenager is found dead in the Thames, and his parents set out to learn what happened. Reporting that walks through London’s money and its shadows.' } },
+  { id: 'aint-nobodys-fool', city: 'barcelona', name: 'Ain’t Nobody’s Fool', author: 'Martha Ackmann', refs: [GR, 'https://www.csmonitor.com/layout/set/amphtml/Arts-Culture/Books/2026/0116/dolly-parton-aint-nobody-s-fool-biography-martha-ackmann'],
+    category: { es: 'Ganador · Historia y biografía', ca: 'Guanyador · Història i biografia', en: 'Winner · History & biography' },
+    blurb: { es: 'La vida de Dolly Parton, de una infancia humilde en las Smoky Mountains a cantante, actriz, empresaria y filántropa. Una biografía viva y bien documentada.', ca: 'La vida de Dolly Parton, d’una infantesa humil a les Smoky Mountains a cantant, actriu, empresària i filantropa. Una biografia viva i ben documentada.', en: 'Dolly Parton’s life, from a poor childhood in the Smoky Mountains to singer, actress, businesswoman and philanthropist. A lively, well-researched biography.' } },
 ]
 
 /* ------------------------------------------------------------------ reading the shops' pages */
@@ -184,7 +228,47 @@ export function sourcesFor(day: string): BookShop[] {
 }
 
 /** The fallback list as books. */
-export const prizeBooks = (): Book[] => BOOK_FALLBACK.map((b) => ({ id: `prize-${b.id}`, title: b.name, author: b.author, url: b.refs[0] as string, shop: 'llibreter', prize: b.prize }))
+export const prizeBooks = (): Book[] => BOOK_FALLBACK.map((b) => ({ id: `prize-${b.id}`, title: b.name, author: b.author, url: b.refs[0] as string, shop: 'llibreter', prize: b.prize, blurb: b.blurb }))
+
+/** v0.45: the Goodreads list as books. */
+export const goodreadsBooks = (): Book[] => GOODREADS_PICKS.map((b) => ({ id: `gr-${b.id}`, title: b.name, author: b.author, url: b.refs[0] as string, shop: 'goodreads', prize: 'Goodreads Choice Awards 2026', category: b.category, blurb: b.blurb }))
+
+/** v0.45: Catalan, Spanish or English, from a few common words (the shops write in all three). */
+export function langOf(text: string): 'ca' | 'es' | 'en' {
+  const t = ` ${text.toLowerCase()} `
+  const count = (words: string[]) => words.reduce((n, w) => n + (t.split(` ${w} `).length - 1), 0)
+  const ca = count(['amb', 'els', 'però', 'és', 'una', 'seva', 'dels', 'aquest', 'aquesta']) + (t.match(/l·l/g)?.length ?? 0) * 2
+  const es = count(['con', 'los', 'pero', 'es', 'una', 'su', 'del', 'este', 'esta', 'que'])
+  const en = count(['the', 'and', 'with', 'her', 'his', 'of', 'is'])
+  return en > ca && en > es ? 'en' : ca >= es ? 'ca' : 'es'
+}
+
+/** v0.45: any book on Goodreads — a search by title and author (nothing read from Goodreads). */
+export const goodreadsUrl = (b: Book) => `https://www.goodreads.com/search?q=${encodeURIComponent([b.title, b.author].filter(Boolean).join(' '))}`
+
+/**
+ * v0.45 — the publisher's description a shop's book page carries: a block whose class says synopsis/description
+ * (La Central, WooCommerce shops like Gigamesh), else the page's meta description when it says more than the title.
+ * Cut to a few sentences; null when there's nothing worth showing.
+ */
+export function readSynopsis(html: string, title: string): string | null {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const ok = (t: string) => t.length >= 60 && norm(t) !== norm(title)
+  const blocks = [...doc.querySelectorAll('[class*="sinopsis" i], [class*="synopsis" i], [class*="short-description" i], [id*="tab-description" i], [class*="descripcion" i], [class*="description" i]')]
+    .filter((el) => !el.closest('header, footer, nav, script, style') && !el.querySelector('[class*="sinopsis" i], [class*="synopsis" i], [class*="description" i]'))
+    .map((el) => clean(el.textContent).replace(/^(sinopsis?|descripci[oó]n?|description|sobre el (llibre|libro)[^:]*:?)\s*/i, ''))
+    .filter(ok)
+  const meta = clean(doc.querySelector('meta[name="description"]')?.getAttribute('content') ?? doc.querySelector('meta[property="og:description"]')?.getAttribute('content'))
+  const text = blocks.sort((a, b) => b.length - a.length)[0] ?? (ok(meta) ? meta : '')
+  if (!text) return null
+  const sentences = text.match(/[^.!?…]+[.!?…]+["»”]?\s*/g) ?? [text]
+  let out = ''
+  for (const sn of sentences) {
+    if (out && out.length + sn.length > 520) break
+    out += sn
+  }
+  return clean(out).slice(0, 600) || null
+}
 
 /** One book from a list for this week: stable for the week, never one of the last weeks' books. */
 export function pickBook(list: Book[], week: string, past: Book[]): Book | null {
@@ -207,11 +291,21 @@ export async function bookOfWeek(day: string, get: Get): Promise<BookWeek[]> {
     try {
       if (shop === 'gigamesh') list = parseGigamesh(await get(SHOPS.gigamesh.url))
       else if (shop === 'lacentral') list = parseLaCentral(await get(SHOPS.lacentral.url))
+      else if (shop === 'goodreads') list = goodreadsBooks()
       else list = prizeBooks()
     } catch {
       continue // that shop's page didn't answer: try the next one, quietly
     }
-    const book = pickBook(list, week, past)
+    let book = pickBook(list, week, past)
+    if (book && (shop === 'gigamesh' || shop === 'lacentral')) {
+      // v0.45: the publisher's description from the book's own page, read once for the week; none if it fails.
+      try {
+        const synopsis = readSynopsis(await get(book.url), book.title)
+        if (synopsis) book = { ...book, synopsis, synopsisLang: langOf(synopsis) }
+      } catch {
+        /* no synopsis this week */
+      }
+    }
     if (book) {
       const next = [{ week, book }, ...kept].sort((a, b) => b.week.localeCompare(a.week))
       saveBookWeeks(next)

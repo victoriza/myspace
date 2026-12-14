@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { useOnline } from '../../components/bits'
 import { Icon } from '../../components/ui'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
-import { bookOfWeek, fewReadings, keptBookWeeks, libraryUrl, loadBookWeeks, pickBook, prizeBooks, SHOPS, spineColor, type Book, type BookWeek } from '../../lib/books'
+import { bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, keptBookWeeks, libraryUrl, loadBookWeeks, pickBook, prizeBooks, SHOPS, spineColor, type Book, type BookWeek } from '../../lib/books'
 import type { Gig } from '../../lib/cityweek'
 import { viaRelay } from '../../lib/fetchers'
 import { weekStart } from '../../lib/rotation'
 import { type Data, type Fmt, Row, SaveButton, SaveWide } from './shared'
+import { Synopsis } from './Cinema'
+import type { Lang } from '../../lib/types'
 
 /**
  * v0.30 — Libros: one book a week, each week from a different bookshop (Gigamesh, La Central, the Premi Llibreter
@@ -48,7 +50,7 @@ export const bookItem = (b: Book): SavedItem => ({ id: `book-${b.id}`, kind: 'li
 export const readingItem = (g: Gig): SavedItem => ({ id: `read-${g.id}`, kind: 'libro', title: g.title, place: g.venue, day: g.day, time: g.time, url: g.url })
 
 /** The book in the list kept on this phone (or the prize list), for the book's page. */
-export const findBook = (id: string): Book | undefined => loadBookWeeks().find((w) => w.book.id === id)?.book ?? prizeBooks().find((b) => b.id === id)
+export const findBook = (id: string): Book | undefined => loadBookWeeks().find((w) => w.book.id === id)?.book ?? [...prizeBooks(), ...goodreadsBooks()].find((b) => b.id === id)
 
 /** A drawn book (never the real cover): its colour, a darker spine edge, the title and the author. Decorative. */
 export function Spine({ b, big }: { b: Book; big?: boolean }) {
@@ -148,7 +150,8 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
 
 /** One book: who recommends it, where to borrow or buy it, save it for the weekend. */
 export function BookPageView({ data, id }: { data: Data; id: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Lang
   useBooks(data.weekDay) // keeps the list fresh if this page is opened first
   const b = findBook(id)
   if (!b) return <p className="city-empty">{t('cityTab.books.gone')}</p>
@@ -161,14 +164,16 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
         <Spine b={b} big />
         <div>
           {b.author ? <p className="city-book-author">{b.author}</p> : null}
-          <p className="city-book-by">{b.prize ?? t('cityTab.books.by', { shop })}</p>
+          <p className="city-book-by">{b.shop === 'goodreads' ? t('cityTab.books.byReaders') : b.prize ?? t('cityTab.books.by', { shop })}</p>
         </div>
       </div>
+      {/* v0.45: a short synopsis — ours for the hand-picked lists, the publisher's from the shop's page otherwise. */}
+      {b.blurb ? <Synopsis text={b.blurb[lang] ?? b.blurb.es} /> : b.synopsis ? <Synopsis text={b.synopsis} lang={b.synopsisLang} /> : null}
       <h2 className="city-h2">{t('cityTab.books.where')}</h2>
       <ul className="card city-food-refs">
         <li>
           <a href={b.url} target="_blank" rel="noopener noreferrer">
-            <span><strong>{b.prize ? b.prize : shop}</strong></span>
+            <span><strong>{b.prize ? b.prize : shop}</strong>{b.category ? <span className="muted small">{b.category[lang] ?? b.category.es}</span> : null}</span>
             {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span>
           </a>
         </li>
@@ -181,7 +186,7 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
             {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span>
           </a>
         </li>
-        {b.shop !== 'llibreter' ? (
+        {b.shop === 'gigamesh' || b.shop === 'lacentral' ? (
           <li>
             <a href={b.url} target="_blank" rel="noopener noreferrer">
               <span><strong>{t('cityTab.books.buy', { shop })}</strong></span>
@@ -189,6 +194,12 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
             </a>
           </li>
         ) : null}
+        <li>
+          <a href={goodreadsUrl(b)} target="_blank" rel="noopener noreferrer">
+            <span><strong>{t('cityTab.books.goodreads')}</strong><span className="muted small">{t('cityTab.books.goodreadsNote')}</span></span>
+            {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span>
+          </a>
+        </li>
       </ul>
       <div className="city-food-acts one">
         <SaveWide saved={saved} onClick={() => data.toggle(item)} />

@@ -623,7 +623,7 @@ export const en: typeof es = {
     noTopic: 'No topic',
     youtubeNotFound: 'We couldn’t find that channel. Copy the link from the channel page (youtube.com/@name).',
   },
-  about: { title: 'Who makes it', tagline: 'The good in the world and plans near you. Calm, and it ends.', version: 'Version {{version}}', author: 'Who makes it' },
+  about: { title: 'Who makes it', tagline: 'The good in the world to start the day, and a reason to go out.', version: 'Version {{version}}', author: 'Who makes it' },
   more: {
     title: 'More',
     onPhone: 'On your phone',

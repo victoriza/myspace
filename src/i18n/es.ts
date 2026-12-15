@@ -621,7 +621,7 @@ export const es = {
     noTopic: 'Sin tema',
     youtubeNotFound: 'No encontramos ese canal. Copia el enlace desde la página del canal (youtube.com/@nombre).',
   },
-  about: { title: 'Quién lo hace', tagline: 'Lo bueno del mundo y planes cerca de ti. Tranquilo, y se acaba.', version: 'Versión {{version}}', author: 'Quién lo hace' },
+  about: { title: 'Quién lo hace', tagline: 'Lo bueno del mundo para empezar el día, y una razón para salir.', version: 'Versión {{version}}', author: 'Quién lo hace' },
   more: {
     title: 'Más',
     onPhone: 'En tu móvil',

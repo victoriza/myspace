@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.46.2',
+    quiet: true,
+    notes: {
+      es: ['«Quién lo hace» dice lo mismo: lo bueno del mundo para empezar el día, y una razón para salir.'],
+      en: ['“Who makes it” says the same: the good in the world to start the day, and a reason to go out.'],
+      ca: ['«Qui el fa» diu el mateix: el bo del món per començar el dia, i una raó per sortir.'],
+    },
+  },
+  {
     version: '0.46.1',
     quiet: true,
     notes: {

@@ -623,7 +623,7 @@ export const ca: typeof es = {
     noTopic: 'Sense tema',
     youtubeNotFound: 'No trobem aquest canal. Copia l’enllaç des de la pàgina del canal (youtube.com/@nom).',
   },
-  about: { title: 'Qui el fa', tagline: 'El bo del món i plans a prop teu. Tranquil, i s’acaba.', version: 'Versió {{version}}', author: 'Qui el fa' },
+  about: { title: 'Qui el fa', tagline: 'El bo del món per començar el dia, i una raó per sortir.', version: 'Versió {{version}}', author: 'Qui el fa' },
   more: {
     title: 'Més',
     onPhone: 'Al teu mòbil',

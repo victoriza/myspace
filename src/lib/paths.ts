@@ -92,5 +92,6 @@ function safeDecode(s: string) {
 
 /** The pages built for everyone and search engines (the landing and Ciudad's parts, in each language). */
 export function isPublicPath(pathname: string): boolean {
-  return /^\/(?:(?:en|ca)\/)?(?:(?:ciudad|cine|escena|musica|comer-y-beber|libros|expos)\/?)?$/.test(pathname)
+  // v0.46: a fixed place's own page (a music room, a restaurant, a bar, a book) is public too.
+  return /^\/(?:(?:en|ca)\/)?(?:(?:ciudad|cine|escena|musica|comer-y-beber|libros|expos)\/?)?$/.test(pathname) || /^\/(?:musica\/sala|comer-y-beber(?:\/bar)?|libros)\/[^/]+\/?$/.test(pathname)
 }

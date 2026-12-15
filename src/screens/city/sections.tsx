@@ -8,10 +8,11 @@ import { AgendaView } from './Agenda'
 import { CinemaView, FilmView } from './Cinema'
 import { BookPageView, BooksView, BooksWeekMini, findBook } from './Books'
 import { BarPageView, FoodPlaceView, FoodView, FoodWeekMini } from './Food'
-import { findBar } from '../../lib/bars'
 import { MusicView, VenueView, VenuesView } from './Music'
 import { ShowPageView, StageView } from './Stage'
-import type { Data, Fmt, View } from './shared'
+import { type Data, type Fmt, type Shared, type View, nextSession, shareLine } from './shared'
+import { stageVenue } from '../../lib/stage'
+import { findBar, findBar as barOf } from '../../lib/bars'
 
 /**
  * v0.27 — Ciudad's sections in one place. A section is a page under `/<view>/` (paths.ts) (and maybe `/<arg>`), maybe a chip
@@ -41,6 +42,8 @@ export interface CitySection {
   back?: (arg: string) => string[]
   Page: ComponentType<PageProps>
   WeekExtra?: ComponentType<{ data: Data }>
+  /** v0.46: what a detail page shares (the header's share icon): its title and the message's one line. */
+  share?: (arg: string, data: Data, f: Fmt) => Shared | null
 }
 
 export const SECTIONS: CitySection[] = [
@@ -54,6 +57,10 @@ export const SECTIONS: CitySection[] = [
     title: (arg, data, t) => data.week?.shows?.find((x) => x.id === arg)?.title ?? t('cityTab.views.escena'),
     back: () => ['city', 'escena'],
     Page: ({ week, data, f, arg }) => <ShowPageView week={week} data={data} f={f} id={arg} />,
+    share: (arg, data, f) => {
+      const s = data.week?.shows?.find((x) => x.id === arg)
+      return s ? { title: s.title, text: shareLine([`«${s.title}»`, stageVenue(s.venueId)?.name, nextSession(s.sessions, data.today, f)]) } : null
+    },
   },
   { view: 'musica', chip: true, art: 'musica', Page: ({ week, data, f, days }) => <MusicView week={week} data={data} f={f} days={days} /> },
   { view: 'salas', art: 'musica', back: () => ['city', 'musica'], Page: ({ week, data, f, days }) => <VenuesView week={week} data={data} f={f} days={days} /> },
@@ -63,6 +70,10 @@ export const SECTIONS: CitySection[] = [
     back: () => ['city', 'salas'],
     title: (arg, data, t) => venuesFor(data.city).find((x) => x.id === arg)?.name ?? t('cityTab.views.salas'),
     Page: ({ week, data, f, days, arg }) => <VenueView week={week} data={data} f={f} days={days} id={arg} />,
+    share: (arg, data) => {
+      const v = venuesFor(data.city).find((x) => x.id === arg)
+      return v ? { title: v.name, text: shareLine([v.name, v.barrio]) } : null
+    },
   },
   {
     view: 'comer',
@@ -72,6 +83,10 @@ export const SECTIONS: CitySection[] = [
     back: (arg) => (arg ? ['city', 'comer'] : ['city']),
     Page: ({ data, f, arg }) => (arg ? <FoodPlaceView data={data} id={arg} /> : <FoodView data={data} f={f} />),
     WeekExtra: FoodWeekMini,
+    share: (arg) => {
+      const p = arg ? FOOD.find((x) => x.id === arg) : undefined
+      return p ? { title: p.name, text: shareLine([p.name, p.barrio]) } : null
+    },
   },
   {
     // v0.30 — Libros: one book a week from a different bookshop, and a few readings.
@@ -81,6 +96,10 @@ export const SECTIONS: CitySection[] = [
     back: (arg) => (arg ? ['city', 'libros'] : ['city']),
     Page: ({ data, f, arg }) => (arg ? <BookPageView data={data} id={arg} /> : <BooksView data={data} f={f} />),
     WeekExtra: BooksWeekMini,
+    share: (arg) => {
+      const b = arg ? findBook(arg) : undefined
+      return b ? { title: b.title, text: shareLine([`«${b.title}»`, b.author]) } : null
+    },
   },
   { view: 'expos', chip: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
   {
@@ -90,6 +109,10 @@ export const SECTIONS: CitySection[] = [
     title: (arg, _data, t) => findBar(arg)?.name ?? t('cityTab.views.comer'),
     back: () => ['city', 'comer'],
     Page: ({ data, arg }) => <BarPageView data={data} id={arg} />,
+    share: (arg) => {
+      const b = barOf(arg)
+      return b ? { title: b.name, text: shareLine([b.name, b.barrio]) } : null
+    },
   },
 ]
 

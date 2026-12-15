@@ -9,7 +9,7 @@ import { bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, keptBookWeeks, l
 import type { Gig } from '../../lib/cityweek'
 import { viaRelay } from '../../lib/fetchers'
 import { weekStart } from '../../lib/rotation'
-import { type Data, type Fmt, Row, SaveButton, SaveWide } from './shared'
+import { type Data, type Fmt, Row, SaveButton, SaveWide, Gone } from './shared'
 import { Synopsis } from './Cinema'
 import type { Lang } from '../../lib/types'
 
@@ -154,7 +154,7 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
   const lang = i18n.language as Lang
   useBooks(data.weekDay) // keeps the list fresh if this page is opened first
   const b = findBook(id)
-  if (!b) return <p className="city-empty">{t('cityTab.books.gone')}</p>
+  if (!b) return <Gone text={t('cityTab.books.gone')} view="libros" />
   const item = bookItem(b)
   const saved = isSaved(data.plan, item.id)
   const shop = SHOPS[b.shop].name

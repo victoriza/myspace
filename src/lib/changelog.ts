@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.46.0',
+    notes: {
+      es: ['Comparte un plan de Ciudad: una película, una función, una sala, un sitio o un libro, con qué, dónde y cuándo.', 'Quien recibe el enlace lo ve tal cual, sin instalar nada.'],
+      en: ['Share a City plan: a film, a show, a room, a place or a book, with what, where and when.', 'Whoever gets the link sees it as it is, with nothing to install.'],
+      ca: ['Comparteix un pla de Ciutat: una pel·lícula, una funció, una sala, un lloc o un llibre, amb què, on i quan.', 'Qui rep l’enllaç ho veu tal qual, sense instal·lar res.'],
+    },
+  },
+  {
     version: '0.45.0',
     notes: {
       es: ['Libros: una semana de cada cuatro, un ganador de los premios de los lectores de Goodreads.', 'Cada libro trae una sinopsis corta y un enlace para verlo en Goodreads.'],

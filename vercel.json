@@ -27,7 +27,7 @@
       ]
     },
     {
-      "source": "/((?!$|en/?$|ca/?$|(?:en/|ca/)?(?:ciudad|escena|musica|cine|comer-y-beber|libros|expos)/?$|api/|.*\\.[a-z0-9]+$).*)",
+      "source": "/((?!$|en/?$|ca/?$|(?:en/|ca/)?(?:ciudad|escena|musica|cine|comer-y-beber|libros|expos)/?$|musica/sala/[^/]+/?$|comer-y-beber/(?:bar/)?[^/]+/?$|libros/[^/]+/?$|api/|.*\\.[a-z0-9]+$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

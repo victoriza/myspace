@@ -11,7 +11,7 @@ import { firstInVisit } from '../../lib/motion'
 import { useDayState } from '../../lib/remember'
 import { STAGE_KINDS, stageMap, stageVenue, type Show, type StageKind } from '../../lib/stage'
 import { forecastFor } from '../../lib/weather'
-import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf, Bookmark } from './shared'
+import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf, Bookmark, Gone } from './shared'
 
 /**
  * v0.37 — Escena: stand-up, impro and theatre in small rooms, from the city's open agenda (stage.ts). Shaped like
@@ -154,7 +154,7 @@ export function StageView({ week, data, f, days }: { week: CityWeek; data: Data;
 export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data; f: Fmt; id: string }) {
   const { t } = useTranslation()
   const s = (week.shows ?? []).find((x) => x.id === id)
-  if (!s) return <p className="city-empty">{t('cityTab.stage.gone')}</p>
+  if (!s) return <Gone text={t('cityTab.stage.gone')} view="escena" />
   const v = stageVenue(s.venueId)
   const byDay = new Map<string, string[]>()
   for (const x of s.sessions) byDay.set(x.day, [...(byDay.get(x.day) ?? []), x.time])

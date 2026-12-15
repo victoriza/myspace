@@ -51,10 +51,12 @@ test('the landing page (as served, before the app starts) links to every Ciudad 
   for (const p of ['/ciudad/', '/escena/', '/musica/', '/cine/', '/comer-y-beber/', '/libros/', '/expos/']) expect(html).toContain(`href="${p}"`)
 })
 
-test('the sitemap lists the 24 public pages and nothing from inside the app', async ({ request }) => {
+test('the sitemap lists the 24 public pages, the fixed places (v0.46) and nothing from inside the app', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text()
-  expect(xml.match(/<loc>/g)).toHaveLength(24)
-  expect(xml).not.toMatch(/leer|\/tu|unirse/)
+  const locs = [...xml.matchAll(/<loc>https:\/\/www\.balco\.app([^<]*)<\/loc>/g)].map((m) => m[1])
+  expect(locs.filter((l) => !/^\/(musica\/sala|comer-y-beber(\/bar)?|libros)\/[^/]+$/.test(l))).toHaveLength(24)
+  expect(locs.length).toBeGreaterThan(70)
+  expect(locs.filter((l) => /^\/(leer|tu|unirse|hecho|escena\/.|cine\/.)/.test(l))).toEqual([])
 })
 
 test('v0.40.1: someone new who finds /escena/ gets Escena right there, and one quiet way to start', async ({ page }) => {

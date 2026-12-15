@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { bodyFor, headFor, sectionBodyFor, sitemap } from '../../seo/landing'
+import { bodyFor, headFor, placeBody, placeHead, sectionBodyFor, sitemap } from '../../seo/landing'
+import { placePages } from '../../seo/places'
+import { fromLocation, toPath } from './paths'
 
 describe('v0.38.1 — easy to find', () => {
   it('titles carry what people search for, and Balco without the accent is the same app', () => {
@@ -19,11 +21,27 @@ describe('v0.38.1 — easy to find', () => {
 
   it('the sitemap is dated with the build and lists the landing and the seven Ciudad pages in three languages', () => {
     const xml = sitemap('2026-12-12')
-    expect(xml.match(/<loc>/g)).toHaveLength(24)
+    // 24 public pages + v0.46's fixed places (rooms, restaurants, bars, hand-picked books).
+    expect(xml.match(/<loc>/g)).toHaveLength(24 + placePages().length)
+    expect(xml).toContain('<loc>https://www.balco.app/comer-y-beber/bar/bodega-jane</loc>')
     expect(xml).toContain('<loc>https://www.balco.app/en/escena/</loc>')
     expect(xml).toContain('hreflang="ca" href="https://www.balco.app/ca/comer-y-beber/"')
     expect(xml).toContain('<lastmod>2026-12-12</lastmod>')
     expect(xml).toContain('hreflang="x-default" href="https://www.balco.app/"')
+  })
+
+  it('v0.46: a fixed place has its own page: its name in the preview, its section’s picture, a canonical address', () => {
+    const pages = placePages()
+    expect(pages.length).toBeGreaterThan(50)
+    expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length)
+    for (const p of pages) expect(toPath(fromLocation(p.path))).toBe(p.path)
+    const bar = pages.find((p) => p.path === '/comer-y-beber/bar/bodega-jane')!
+    const head = placeHead(bar)
+    expect(head).toContain('<meta property="og:title" content="Bodega Jané" />')
+    expect(head).toContain('<meta property="og:image" content="https://www.balco.app/og/comer.png" />')
+    expect(head).toContain('<link rel="canonical" href="https://www.balco.app/comer-y-beber/bar/bodega-jane" />')
+    expect(placeBody(bar)).toContain('<h1>Bodega Jané</h1>')
+    expect(pages.find((p) => p.path === '/libros/gr-yesteryear')?.description).toContain('Natalie')
   })
 
   it('v0.39: a Ciudad page has its own title, canonical address and the places as a list', () => {

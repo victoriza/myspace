@@ -46,6 +46,8 @@ describe('v0.40 — normal addresses', () => {
   })
   it('public pages are the landing and Ciudad’s parts', () => {
     for (const p of ['/', '/en/', '/ca/', '/escena/', '/ca/comer-y-beber/', '/ciudad/', '/en/expos/']) expect(isPublicPath(p)).toBe(true)
-    for (const p of ['/leer/x', '/tu', '/escena/abc', '/unirse/plan/z', '/hecho']) expect(isPublicPath(p)).toBe(false)
+    for (const p of ['/leer/x', '/tu', '/escena/abc', '/unirse/plan/z', '/hecho', '/cine/alien', '/musica/salas']) expect(isPublicPath(p)).toBe(false)
+    // v0.46: the fixed places' own pages.
+    for (const p of ['/musica/sala/harlem', '/comer-y-beber/gresca', '/comer-y-beber/bar/bodega-jane', '/libros/gr-yesteryear']) expect(isPublicPath(p)).toBe(true)
   })
 })

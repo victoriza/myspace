@@ -247,6 +247,7 @@ export const en: typeof es = {
       allAgendas: 'See all {{count}} listings',
     },
     live: {
+      gone: 'This room is no longer on the list.',
       genre: 'Style',
       genres: { rock: 'Rock and metal', punk: 'Punk and hardcore', indie: 'Indie and garage', jazz: 'Jazz and blues', soul: 'Funk and soul', other: 'Experimental and other' },
       small: 'Small room',
@@ -383,6 +384,7 @@ export const en: typeof es = {
     pairNear: 'Next door: {{name}}.',
     seeFood: 'See in Food',
     cinemaSource: 'Phenomena · SensaCine',
+    goneSee: 'See what’s on in {{section}}',
     filmGone: 'This film isn’t showing this week any more.',
     synopsisFrom: 'Synopsis: {{site}}',
     sessions: 'Showtimes',

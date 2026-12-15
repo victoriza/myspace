@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from './Toast'
 import { shareLink } from '../lib/share'
 import { sourceMeta } from '../lib/sources'
 import type { FeedItem } from '../lib/types'
@@ -146,6 +147,24 @@ const shareIcon = (
     <path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" />
   </svg>
 )
+
+/**
+ * v0.46 — the share icon of a Ciudad detail page (film, show, room, restaurant, bar, book), in the page header opposite
+ * Back. The message carries what, where and when, plus the link; "copied" is a toast where there's no share sheet.
+ */
+export function ShareIcon({ title, text, url }: { title: string; text: string; url: string }) {
+  const { t } = useTranslation()
+  const share = async () => {
+    const r = await shareLink({ title, text, url })
+    if (r === 'copied') toast(t('share.copied'))
+    else if (r === 'failed') toast(t('share.failed'))
+  }
+  return (
+    <button className="icon-btn share-icon" aria-label={t('share.button')} onClick={share}>
+      {shareIcon}
+    </button>
+  )
+}
 
 /** A quiet "Compartir" button: the phone's share sheet, or "Link copied" where there isn't one. */
 export function ShareButton({ title, text, url, label, className = 'btn-quiet' }: { title: string; text?: string; url: string; label?: string; className?: string }) {

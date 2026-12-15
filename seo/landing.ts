@@ -11,6 +11,7 @@ import { ca } from '../src/i18n/ca.ts'
 import { en } from '../src/i18n/en.ts'
 import { es } from '../src/i18n/es.ts'
 import { SECTION_SLUGS, sectionPage, type SectionSlug } from './sections.ts'
+import { placePages, type PlacePage } from './places.ts'
 
 export const SITE = 'https://www.balco.app'
 const LINKEDIN = 'https://www.linkedin.com/in/victoriza/'
@@ -213,6 +214,43 @@ export function sectionBodyFor(slug: SectionSlug, lang: Lang): string {
 }
 
 /** v0.38.1: the sitemap is written at build time, dated with the build (it used to be a fixed file). */
+/** v0.46: a fixed place's own page — its head (preview with the section's picture) and a short text. */
+export function placeHead(p: PlacePage): string {
+  const url = SITE + p.path
+  const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, url, description: p.description, inLanguage: 'es', isPartOf: { '@type': 'WebSite', name: 'Balcó', url: SITE + '/' }, about: { '@type': 'City', name: 'Barcelona' } }
+  const image = `${SITE}/og/${p.image}.png`
+  return `<title>${esc(p.title)}</title>
+    <meta name="description" content="${esc(p.description)}" />
+    <link rel="canonical" href="${url}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Balcó" />
+    <meta property="og:title" content="${esc(p.h1)}" />
+    <meta property="og:description" content="${esc(p.description)}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${esc(p.h1)} · Balcó" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(p.h1)}" />
+    <meta name="twitter:description" content="${esc(p.description)}" />
+    <meta name="twitter:image" content="${image}" />
+    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`
+}
+
+export function placeBody(p: PlacePage): string {
+  const section = sectionPage(p.section, 'es')
+  return `<div id="prerender" class="pre">
+      <header class="pre-hero">
+        <p class="pre-brand"><a href="/">Balcó</a></p>
+        <h1>${esc(p.h1)}</h1>
+        ${p.lines.map((l) => `<p class="pre-intro">${esc(l)}</p>`).join('\n        ')}
+        <p><a class="pre-cta" href="/${p.section}/">${esc(section.short)}</a></p>
+      </header>
+    </div>`
+}
+
 export function sitemap(day: string): string {
   const pages: (SectionSlug | undefined)[] = [undefined, ...SECTION_SLUGS]
   const urls = pages
@@ -225,6 +263,7 @@ export function sitemap(day: string): string {
         return `  <url>\n    <loc>${SITE}${pathOf(l, slug)}</loc>\n    <lastmod>${day}</lastmod>\n${alt}\n  </url>`
       }),
     )
+    .concat(placePages().map((p) => `  <url>\n    <loc>${SITE}${p.path}</loc>\n    <lastmod>${day}</lastmod>\n  </url>`))
     .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`
 }
@@ -255,6 +294,13 @@ export function seoLanding(): Plugin {
         for (const slug of SECTION_SLUGS) {
           this.emitFile({ type: 'asset', fileName: `${lang === 'es' ? '' : `${lang}/`}${slug}/index.html`, source: fill(html, lang, slug) })
         }
+      }
+      // v0.46: the fixed places' own pages.
+      for (const p of placePages()) {
+        const page = html
+          .replace(/<!--seo-head-->[\s\S]*?<!--\/seo-head-->/, `<!--seo-head-->\n    ${placeHead(p)}\n    <!--/seo-head-->`)
+          .replace(/<!--seo-body-->[\s\S]*?<!--\/seo-body-->/, `<!--seo-body-->${placeBody(p)}<!--/seo-body-->`)
+        this.emitFile({ type: 'asset', fileName: `${p.path.slice(1)}/index.html`, source: page })
       }
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(new Date().toISOString().slice(0, 10)) })
     },

@@ -1,3 +1,4 @@
+import { path } from '../../lib/paths'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { dayKey } from '../../lib/feed'
 import { toPath } from '../../lib/paths'
@@ -255,6 +256,32 @@ export const filmItem = (f: Film, s: Session, cinemaName: string): SavedItem => 
   time: s.time,
   url: f.url,
 })
+/**
+ * v0.46 — a shared link to something that has gone (a film no longer showing, a show off the agenda): one line and its
+ * section, never a dead end.
+ */
+export function Gone({ text, view }: { text: string; view: 'cine' | 'escena' | 'musica' | 'comer' | 'libros' }) {
+  const { t } = useTranslation()
+  return (
+    <div className="city-empty city-gone">
+      <p>{text}</p>
+      <a className="btn-quiet" href={path(`city/${view}`)}>{t('cityTab.goneSee', { section: t(`cityTab.views.${view}`) })}</a>
+    </div>
+  )
+}
+
+/** v0.46: what a detail page shares. */
+export interface Shared {
+  title: string
+  text: string
+}
+export const shareLine = (parts: (string | undefined | null | false)[]) => parts.filter(Boolean).join(' · ')
+/** The next session from today on, as "vie 18, 20:00" (none when they've all passed). */
+export function nextSession(sessions: { day: string; time?: string }[], today: string, f: Fmt): string | undefined {
+  const s = [...sessions].filter((x) => x.day >= today).sort((a, b) => (a.day + (a.time ?? '')).localeCompare(b.day + (b.time ?? '')))[0]
+  return s ? [f.day(s.day).toLowerCase(), s.time].filter(Boolean).join(', ') : undefined
+}
+
 /** v0.43.1: a saved concert opens its room's page (a full address, so the shared plan and the calendar carry it too), else the source's page. */
 export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time, url: g.venueId ? SITE + toPath(['city', 'sala', g.venueId]) : g.url })
 /** Our own pages open in place, whether written as a path or as a full www.balco.app address. */

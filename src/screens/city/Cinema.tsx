@@ -12,7 +12,9 @@ import { Glide } from '../../components/Glide'
 import { reducedMotion } from '../../lib/motion'
 import { claimMoment } from '../../lib/moments'
 import { isNightAt } from '../../lib/daytime'
-import { type Data, type Fmt, cinemaName, filmItem, Bookmark } from './shared'
+import { type Data, type Fmt, cinemaName, filmItem, Bookmark, Gone, nextSession, shareLine } from './shared'
+import { ShareIcon } from '../../components/bits'
+import { SITE } from '../../lib/share'
 
 export function Times({ film, sessions, data }: { film: Film; sessions: Session[]; data: Data }) {
   const { t } = useTranslation()
@@ -236,7 +238,7 @@ export function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f:
     return (
       <>
         <Header title={t('cityTab.views.cine')} onBack={() => go('city', 'cine')} />
-        <main className="city-main"><p className="city-empty">{t('cityTab.filmGone')}</p></main>
+        <main className="city-main"><Gone text={t('cityTab.filmGone')} view="cine" /></main>
       </>
     )
   }
@@ -244,7 +246,7 @@ export function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f:
   const cin = CINEMAS[data.city!]?.find((c) => c.id === film.cinema)
   return (
     <>
-      <Header title={film.title} onBack={() => go('city', 'cine')} />
+      <Header title={film.title} onBack={() => go('city', 'cine')} right={<ShareIcon title={film.title} text={shareLine([`«${film.title}»`, cin?.name, nextSession(film.sessions, data.today, f)])} url={SITE + toPath(['city', 'film', film.id])} />} />
       <main className="city-main city-stack">
         <section className="card city-film-page">
           <span className="city-pick-tags">

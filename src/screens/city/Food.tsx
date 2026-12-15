@@ -8,7 +8,7 @@ import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood,
 import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
 import type { TFunction } from 'i18next'
-import { type Data, type Fmt, Row, SaveButton, SaveWide, agendaItem, foodItem } from './shared'
+import { type Data, type Fmt, Row, SaveButton, SaveWide, agendaItem, foodItem, Gone } from './shared'
 
 /**
  * v0.25 — Comer: the week's two places near you and, every other week, one exceptional place further away
@@ -106,7 +106,7 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
   const { t, i18n } = useTranslation()
   const { settings } = useApp()
   const p = FOOD.find((x) => x.id === id)
-  if (!p) return <p className="city-empty">{t('cityTab.food.gone')}</p>
+  if (!p) return <Gone text={t('cityTab.food.gone')} view="comer" />
   const from = fromPoint(settings.foodFrom)
   const item = foodItem(p)
   const saved = isSaved(data.plan, item.id)
@@ -197,7 +197,7 @@ export function BarPageView({ data, id }: { data: Data; id: string }) {
   const { t } = useTranslation()
   const { settings } = useApp()
   const b = findBar(id)
-  if (!b) return <p className="city-empty">{t('cityTab.food.gone')}</p>
+  if (!b) return <Gone text={t('cityTab.food.gone')} view="comer" />
   const from = fromPoint(settings.foodFrom)
   const item = barItem(b)
   const saved = isSaved(data.plan, item.id)

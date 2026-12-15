@@ -247,6 +247,7 @@ export const ca: typeof es = {
       allAgendas: 'Veure les {{count}} agendes',
     },
     live: {
+      gone: 'Aquesta sala ja no és a la llista.',
       genre: 'Estil',
       genres: { rock: 'Rock i metal', punk: 'Punk i hardcore', indie: 'Indie i garatge', jazz: 'Jazz i blues', soul: 'Funk i soul', other: 'Experimental i altres' },
       small: 'Sala petita',
@@ -383,6 +384,7 @@ export const ca: typeof es = {
     pairNear: 'Al costat: {{name}}.',
     seeFood: 'Veure a Menjar',
     cinemaSource: 'Phenomena · SensaCine',
+    goneSee: 'Veure què hi ha a {{section}}',
     filmGone: 'Aquesta pel·lícula ja no és a la cartellera aquesta setmana.',
     synopsisFrom: 'Sinopsi: {{site}}',
     sessions: 'Sessions',

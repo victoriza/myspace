@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { path } from '../lib/paths'
+import { path, toPath } from '../lib/paths'
+import { SITE } from '../lib/share'
+import { ShareIcon } from '../components/bits'
 import { firstInVisit, navigateToTitle } from '../lib/motion'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader, WaitCards } from '../components/Cosy'
@@ -65,12 +67,14 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     return v === 'finde' ? <WeekendView week={week} data={data} f={f} ctx={ctx} /> : <WeekView week={week} data={data} f={f} days={days} ctx={ctx} />
   })()
 
+  // v0.46: a detail page (a show, a room, a place, a bar, a book) can be shared from its header.
+  const shared = section?.share && week ? section.share(arg ?? '', data, f) : null
   // Sub-pages have a back header; the week and the weekend have the tab's own header.
   if (section?.bare) return <div className="screen with-nav city">{body}</div>
   if (section) {
     return (
       <div className="screen with-nav city">
-        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} art={section.art} />
+        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} art={section.art} right={shared ? <ShareIcon title={shared.title} text={shared.text} url={SITE + toPath(['city', section.view, ...(arg ? [arg] : [])])} /> : undefined} />
         <main className={`city-main${firstOpen ? ' first-open' : ''}`}>{body}</main>
       </div>
     )

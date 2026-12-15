@@ -245,6 +245,7 @@ export const es = {
       allAgendas: 'Ver las {{count}} agendas',
     },
     live: {
+      gone: 'Esta sala ya no está en la lista.',
       genre: 'Estilo',
       genres: { rock: 'Rock y metal', punk: 'Punk y hardcore', indie: 'Indie y garage', jazz: 'Jazz y blues', soul: 'Funk y soul', other: 'Experimental y otros' },
       small: 'Sala pequeña',
@@ -381,6 +382,7 @@ export const es = {
     pairNear: 'Al lado: {{name}}.',
     seeFood: 'Ver en Comer',
     cinemaSource: 'Phenomena · SensaCine',
+    goneSee: 'Ver qué hay en {{section}}',
     filmGone: 'Esta película ya no está en cartelera esta semana.',
     synopsisFrom: 'Sinopsis: {{site}}',
     sessions: 'Sesiones',

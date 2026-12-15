@@ -11,7 +11,7 @@ import { type CityWeek, type GigSource } from '../../lib/cityweek'
 import type { Lang } from '../../lib/types'
 import { forecastFor } from '../../lib/weather'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, type MoreGroup, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../../lib/venues'
-import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, gigItem, tomorrowOf } from './shared'
+import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, gigItem, tomorrowOf, Gone } from './shared'
 
 export type LiveRow = {
   key: string
@@ -330,7 +330,7 @@ export function VenueView({ week, data, f, days, id }: { week: CityWeek; data: D
   const { starred, toggle } = useStarred()
   const v = venuesFor(data.city).find((x) => x.id === id)
   const rows = useMemo(() => liveRows(week, days, data.city!, f.lang), [week, days, data.city, f.lang])
-  if (!v) return <p className="city-empty">{t('cityTab.live.none')}</p>
+  if (!v) return <Gone text={t('cityTab.live.gone')} view="musica" />
   const gigs = rows.filter((r) => r.venue?.id === v.id && !r.regular)
   const sourceNames = [...new Set(gigs.flatMap((g) => g.sources ?? []))].map((s) => t(`cityTab.live.sources.${s}`))
   return (

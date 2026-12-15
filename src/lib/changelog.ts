@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.47.1',
+    quiet: true,
+    notes: {
+      es: ['«Actualizar» responde aunque el sol quede justo detrás.'],
+      en: ['“Update” responds even when the sun sits right behind it.'],
+      ca: ['«Actualitzar» respon encara que el sol quedi just al darrere.'],
+    },
+  },
+  {
     version: '0.47.0',
     notes: {
       es: ['La primera pestaña se llama Hoy: lo de cada mañana, que se acaba.', 'Ciudad se titula Tu ciudad, y la palabra «feed» deja paso a «tu Balcó».'],

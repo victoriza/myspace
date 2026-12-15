@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.46.1',
+    quiet: true,
+    notes: {
+      es: ['Palabras nuevas para lo que es Balcó: un rato tranquilo por la mañana y una razón para salir.'],
+      en: ['New words for what Balcó is: a calm moment in the morning, and a reason to go out.'],
+      ca: ['Paraules noves per al que és Balcó: una estona tranquil·la al matí i una raó per sortir.'],
+    },
+  },
+  {
     version: '0.46.0',
     notes: {
       es: ['Comparte un plan de Ciudad: una película, una función, una sala, un sitio o un libro, con qué, dónde y cuándo.', 'Quien recibe el enlace lo ve tal cual, sin instalar nada.'],

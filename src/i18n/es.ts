@@ -74,13 +74,13 @@ export const es = {
   },
   why: {
     title: 'Por qué existe Balcó',
-    intro: 'Casi todos los feeds están hechos para que sigas haciendo scroll. Este está hecho para que puedas parar: lo bueno del mundo y, con tu ciudad, qué hacer cerca.',
+    intro: 'Las redes están hechas para que sigas mirando. Balcó es un rato tranquilo por la mañana: lo bueno del mundo, con pruebas, y después una razón para dejar el móvil y salir por tu ciudad.',
     madeBy: 'Hecho por Victor',
     feedback: '¿Ideas o comentarios? Me encantará leerlos.',
     sayHi: 'Saluda en LinkedIn',
     start: 'Empezar mi feed tranquilo',
     principles: [
-      ['Se acaba', 'Recibes el feed de hoy y se termina. La meta es acabar, no pasar más tiempo en la pantalla.'],
+      ['Se acaba, y te invita a salir', 'Lees lo de hoy y se termina. Lo que queda está fuera: un concierto, una función, un paseo.'],
       ['Tú eliges qué hay', 'Tus temas, tus fuentes, tu mezcla. Ningún algoritmo decide por ti.'],
       ['Buenas noticias, sin ruido', 'Sin política, sin salseo, sin sensacionalismo. Historias positivas, ciencia y cultura.'],
       ['Nada que venderte', 'Sin anuncios ni rastreo: solo un recuento anónimo de visitas, sin cookies. Tus datos se quedan en tu móvil.'],
@@ -723,7 +723,7 @@ export const es = {
     via: 'visto en Balcó',
     app: 'Compartir Balcó',
     appHint: 'Envíaselo a alguien que lo disfrute.',
-    appText: 'Te paso mi Balcó: lo bueno del mundo y planes en Barcelona. Tranquilo, y se acaba hasta mañana.',
+    appText: 'Te paso mi Balcó: lo bueno del mundo para empezar el día, y planes en Barcelona para salir. Sin clickbait, y se acaba hasta mañana.',
   },
   contact: {
     title: 'Escríbeme',

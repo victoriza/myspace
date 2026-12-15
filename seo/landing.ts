@@ -25,10 +25,10 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
   es: {
     title: 'Balcó · Buenas noticias y planes tranquilos en Barcelona',
     tagline: 'Tu balcón al mundo y a tu ciudad',
-    description: 'Buenas noticias, ciencia e imágenes en un feed diario que se termina; y planes en Barcelona para la semana. Sin política, sin salseo, sin anuncios. Gratis, en español, catalán e inglés.',
+    description: 'Empieza el día con buenas noticias, ciencia e imágenes en un feed que se acaba, y encuentra planes en Barcelona para salir. Sin política, sin salseo, sin clickbait ni anuncios. Gratis, en español, catalán e inglés.',
     open: 'Abrir Balcó',
     whatYouGet: 'Qué encontrarás',
-    items: ['Buenas noticias, progreso y soluciones', 'Ciencia, imágenes del día y vídeos tranquilos', 'Unos 10, 20 o 30 minutos, y se acaba', 'En Barcelona: cine, comedia e impro, música, exposiciones y dónde comer'],
+    items: ['Buenas noticias, progreso y soluciones', 'Ciencia, imágenes del día y vídeos tranquilos', 'Un rato por la mañana: 10, 20 o 30 minutos, y se acaba', 'En Barcelona: cine, comedia e impro, música, exposiciones y dónde comer'],
     about: [
       ['El Feed: noticias positivas, ciencia e imágenes', 'Buenas noticias con datos, progreso y soluciones, ciencia, espacio y naturaleza, e imágenes del día, de fuentes como Positive News, Reasons to be Cheerful, Agencia SINC, la NASA o la ESA. Tú eliges los temas y las fuentes; el feed de cada día dura unos minutos y se acaba.'],
       ['Ciudad: planes en Barcelona esta semana', 'Cine, comedia, impro y teatro en salas pequeñas, conciertos y jam sessions en salas pequeñas, exposiciones y ferias, un libro de una librería de la ciudad, y dónde comer o tomar un vermut. Pocos planes al día, con sus horas y precios, y un plan para el finde que puedes compartir.'],
@@ -38,10 +38,10 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
   en: {
     title: 'Balcó · Good news and calm plans in Barcelona',
     tagline: 'Your balcony on the world and your city',
-    description: 'Good news, science and pictures in a daily feed that ends; and plans in Barcelona for the week. No politics, no gossip, no ads. Free, in English, Spanish and Catalan.',
+    description: 'Start the day with good news, science and pictures in a feed that ends, then find plans in Barcelona to go out. No politics, no gossip, no clickbait, no ads. Free, in English, Spanish and Catalan.',
     open: 'Open Balcó',
     whatYouGet: 'What you’ll find',
-    items: ['Good news, progress and solutions', 'Science, pictures of the day and calm videos', 'About 10, 20 or 30 minutes, then it ends', 'In Barcelona: films, comedy and impro, music, exhibitions and where to eat'],
+    items: ['Good news, progress and solutions', 'Science, pictures of the day and calm videos', 'A moment in the morning: 10, 20 or 30 minutes, then it ends', 'In Barcelona: films, comedy and impro, music, exhibitions and where to eat'],
     about: [
       ['The Feed: positive news, science and pictures', 'Good news with evidence, progress and solutions, science, space and nature, and pictures of the day, from sources like Positive News, Reasons to be Cheerful, Our World in Data, NASA and ESA. You choose the topics and the sources; each day’s feed takes a few minutes, then it ends.'],
       ['City: things to do in Barcelona this week', 'Films, stand-up comedy, impro and theatre in small rooms, gigs and jam sessions in small venues, exhibitions and fairs, a book from a local bookshop, and where to eat or have a vermouth. A few plans a day, with their times and prices, and a weekend plan you can share.'],
@@ -51,10 +51,10 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
   ca: {
     title: 'Balcó · Bones notícies i plans tranquils a Barcelona',
     tagline: 'El teu balcó al món i a la ciutat',
-    description: 'Bones notícies, ciència i imatges en un feed diari que s’acaba; i plans a Barcelona per a la setmana. Sense política, sense xafarderies, sense anuncis. Gratis, en català, castellà i anglès.',
+    description: 'Comença el dia amb bones notícies, ciència i imatges en un feed que s’acaba, i troba plans a Barcelona per sortir. Sense política, sense xafarderies, sense clickbait ni anuncis. Gratis, en català, castellà i anglès.',
     open: 'Obre Balcó',
     whatYouGet: 'Què hi trobaràs',
-    items: ['Bones notícies, progrés i solucions', 'Ciència, imatges del dia i vídeos tranquils', 'Uns 10, 20 o 30 minuts, i s’acaba', 'A Barcelona: cinema, comèdia i impro, música, exposicions i on menjar'],
+    items: ['Bones notícies, progrés i solucions', 'Ciència, imatges del dia i vídeos tranquils', 'Una estona al matí: 10, 20 o 30 minuts, i s’acaba', 'A Barcelona: cinema, comèdia i impro, música, exposicions i on menjar'],
     about: [
       ['El Feed: notícies positives, ciència i imatges', 'Bones notícies amb dades, progrés i solucions, ciència, espai i natura, i imatges del dia, de fonts com Positive News, Reasons to be Cheerful, Revista Mètode, la NASA o l’ESA. Tu tries els temes i les fonts; el feed de cada dia dura uns minuts i s’acaba.'],
       ['Ciutat: plans a Barcelona aquesta setmana', 'Cinema, comèdia, impro i teatre en sales petites, concerts i jam sessions en sales petites, exposicions i fires, un llibre d’una llibreria de la ciutat, i on menjar o fer un vermut. Pocs plans al dia, amb les hores i els preus, i un pla per al cap de setmana que pots compartir.'],

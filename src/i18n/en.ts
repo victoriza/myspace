@@ -76,13 +76,13 @@ export const en: typeof es = {
   },
   why: {
     title: 'Why Balcó exists',
-    intro: 'Most feeds are built to keep you scrolling. This one is built so you can stop: the good in the world and, with your city, what to do nearby.',
+    intro: 'Social media is built to keep you looking. Balcó is a calm moment in the morning: the good in the world, with evidence, and then a reason to put the phone down and go out in your city.',
     madeBy: 'Made by Victor',
     feedback: 'Ideas or feedback? I’d love to hear them.',
     sayHi: 'Say hi on LinkedIn',
     start: 'Start my calm feed',
     principles: [
-      ['It ends', 'You get today’s feed, then it stops. Finishing is the goal, not more screen time.'],
+      ['It ends, and invites you out', 'You read today’s, then it stops. What’s left is outside: a concert, a show, a walk.'],
       ['You choose what’s in it', 'Your topics, your sources, your mix. No algorithm deciding for you.'],
       ['Good news, no noise', 'No politics, no gossip, no sensationalism. Positive stories, science and culture.'],
       ['Nothing to sell you', 'No ads, no tracking: just an anonymous visit count, no cookies. Your data stays on your phone.'],
@@ -725,7 +725,7 @@ export const en: typeof es = {
     via: 'seen on Balcó',
     app: 'Share Balcó',
     appHint: 'Send it to someone who’d enjoy it.',
-    appText: 'Here’s my Balcó: the good in the world and plans in Barcelona. Calm, and it ends until tomorrow.',
+    appText: 'Here’s my Balcó: the good in the world to start the day, and plans in Barcelona to go out. No clickbait, and it ends until tomorrow.',
   },
   contact: {
     title: 'Write to me',

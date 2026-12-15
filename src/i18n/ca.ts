@@ -76,13 +76,13 @@ export const ca: typeof es = {
   },
   why: {
     title: 'Per què existeix Balcó',
-    intro: 'Gairebé tots els feeds estan fets perquè continuïs fent scroll. Aquest està fet perquè puguis parar: el bo del món i, amb la teva ciutat, què fer a prop.',
+    intro: 'Les xarxes estan fetes perquè continuïs mirant. Balcó és una estona tranquil·la al matí: el bo del món, amb proves, i després una raó per deixar el mòbil i sortir per la teva ciutat.',
     madeBy: 'Fet per Victor',
     feedback: 'Idees o comentaris? M’encantarà llegir-los.',
     sayHi: 'Saluda a LinkedIn',
     start: 'Començar el meu feed tranquil',
     principles: [
-      ['S’acaba', 'Reps el feed d’avui i s’acaba. L’objectiu és acabar, no passar més temps a la pantalla.'],
+      ['S’acaba, i et convida a sortir', 'Llegeixes el d’avui i s’acaba. El que queda és fora: un concert, una funció, un passeig.'],
       ['Tu tries què hi ha', 'Els teus temes, les teves fonts, la teva barreja. Cap algoritme decideix per tu.'],
       ['Bones notícies, sense soroll', 'Sense política, sense xafarderies, sense sensacionalisme. Històries positives, ciència i cultura.'],
       ['Res a vendre’t', 'Sense anuncis ni seguiment: només un recompte anònim de visites, sense galetes. Les teves dades es queden al mòbil.'],
@@ -725,7 +725,7 @@ export const ca: typeof es = {
     via: 'vist a Balcó',
     app: 'Compartir Balcó',
     appHint: 'Envia’l a algú que el gaudeixi.',
-    appText: 'Et passo el meu Balcó: el bo del món i plans a Barcelona. Tranquil, i s’acaba fins demà.',
+    appText: 'Et passo el meu Balcó: el bo del món per començar el dia, i plans a Barcelona per sortir. Sense clickbait, i s’acaba fins demà.',
   },
   contact: {
     title: 'Escriu-me',

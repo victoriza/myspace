@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.47.0',
+    notes: {
+      es: ['La primera pestaña se llama Hoy: lo de cada mañana, que se acaba.', 'Ciudad se titula Tu ciudad, y la palabra «feed» deja paso a «tu Balcó».'],
+      en: ['The first tab is called Today: the morning’s calm moment, which ends.', 'City is titled Your city, and the word “feed” makes way for “your Balcó”.'],
+      ca: ['La primera pestanya es diu Avui: el de cada matí, que s’acaba.', 'Ciutat es titula La teva ciutat, i la paraula «feed» deixa pas a «el teu Balcó».'],
+    },
+  },
+  {
     version: '0.46.2',
     quiet: true,
     notes: {

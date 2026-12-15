@@ -26,7 +26,7 @@ async function pickBarcelona(page: Page) {
   await page.goto('/en/tu/ciudad')
   await page.getByRole('radio', { name: 'Barcelona' }).click()
   await expect(page.getByRole('switch', { name: 'Sources from Barcelona' })).toBeVisible()
-  await page.getByRole('navigation').getByRole('link', { name: 'Feed' }).or(page.getByRole('navigation').getByRole('button', { name: 'Feed' })).first().click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Today' }).or(page.getByRole('navigation').getByRole('button', { name: 'Today' })).first().click()
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await page.waitForTimeout(800)
   await expect(page.locator('.preparing')).toHaveCount(0, { timeout: 15_000 }) // the calm "preparing" scene

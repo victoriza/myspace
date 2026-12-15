@@ -28,7 +28,7 @@ test('City keeps its page, chips and scroll when you come back from the Feed; ta
   await page.waitForTimeout(400)
   const y = await paneScroll(page)
   expect(y).toBeGreaterThan(20) // v0.23.1: Música is shorter now
-  await nav(page).getByRole('button', { name: 'Feed' }).click()
+  await nav(page).getByRole('button', { name: 'Today' }).click()
   await expect(page.locator('.card').first()).toBeVisible()
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
@@ -52,7 +52,7 @@ test('the Feed keeps its chip and the cinema keeps its day', async ({ page }) =>
   const third = page.locator('.city-days button').nth(2)
   await third.click()
   await expect(third).toHaveAttribute('aria-pressed', 'true')
-  await nav(page).getByRole('button', { name: 'Feed' }).click()
+  await nav(page).getByRole('button', { name: 'Today' }).click()
   await expect(page.getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true')
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Cinema' })).toBeVisible()

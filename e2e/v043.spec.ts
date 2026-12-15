@@ -23,7 +23,7 @@ async function axe(page: Page) {
 
 test('City: "Don’t miss" can be saved; the sign leads to Your plan, where it sits on its day', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 12), '/en/ciudad/')
-  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
   const pick = page.locator('.city-pick.with-save').first()
   await expect(pick).toBeVisible({ timeout: 20_000 })
   const title = (await pick.locator('.city-pick-title').textContent())!.trim()

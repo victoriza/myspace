@@ -82,10 +82,10 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const r = f.range(days[0], days[days.length - 1])
   return (
     <div className="screen with-nav city">
-      <SkyStrip height={236} skyline windowsOn={!data.week} className="with-skyline" bar={{ title: t('cityTab.title') }}>
+      <SkyStrip height={236} skyline windowsOn={!data.week} className="with-skyline" bar={{ title: t('cityTab.title', { context: ctx }) }}>
       <header className="city-hero on-strip">
         <button className="city-place" onClick={() => go('you', 'city')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
-        <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title')}</h1>
+        <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title', { context: ctx })}</h1>
         <p className="city-sub-hero">{v === 'finde' ? t('cityTab.planSub', { context: ctx }) : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
       </header>
       </SkyStrip>

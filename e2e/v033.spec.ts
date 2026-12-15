@@ -25,11 +25,11 @@ test('switching tabs keeps each tab as it was (same DOM, same place); one tab ba
   expect(y).toBeGreaterThan(300)
   await page.evaluate(() => document.querySelector('.feed-main')!.setAttribute('data-mark', 'kept'))
   await nav(page).getByRole('button', { name: 'City' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible()
   expect(await paneScroll(page)).toBe(0)
   await nav(page).getByRole('button', { name: 'You' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
-  await nav(page).getByRole('button', { name: 'Feed' }).click()
+  await nav(page).getByRole('button', { name: 'Today' }).click()
   await expect(page.locator('.feed-main[data-mark="kept"]')).toBeVisible()
   expect(await paneScroll(page)).toBe(y)
   await expect(page.locator('.bottom-nav')).toHaveCount(1)
@@ -37,7 +37,7 @@ test('switching tabs keeps each tab as it was (same DOM, same place); one tab ba
   await expect(page.locator('.pane.pane-away')).toHaveCount(2)
   await expect(page.locator('.pane.pane-away').first()).toHaveAttribute('inert', '')
   // Tapping Feed while on it: back to the top.
-  await nav(page).getByRole('button', { name: 'Feed' }).click()
+  await nav(page).getByRole('button', { name: 'Today' }).click()
   await expect.poll(() => paneScroll(page)).toBeLessThan(5)
 })
 
@@ -59,7 +59,7 @@ test('the Feed remembers its place for the day when the app opens again', async 
 test('switching back to the Feed has no frozen frame (phone-speed CPU)', async ({ page }) => {
   await open(page)
   await nav(page).getByRole('button', { name: 'City' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible()
   await page.waitForTimeout(1500)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
@@ -74,7 +74,7 @@ test('switching back to the Feed has no frozen frame (phone-speed CPU)', async (
     }
     requestAnimationFrame(tick)
   })
-  await nav(page).getByRole('button', { name: 'Feed' }).click()
+  await nav(page).getByRole('button', { name: 'Today' }).click()
   await page.waitForTimeout(1500)
   const frames = await page.evaluate(() => (window as unknown as { __f: number[] }).__f.slice(1))
   console.log(`TABFRAMES ${frames.slice(0, 14).map(Math.round).join(',')}`)
@@ -96,7 +96,7 @@ test('v0.33.1: phone in dark mode under a day sky, the Feed tab bar keeps readab
 test('v0.33.1: on a wide window (Mac) every tab stays in the centred 520 px column', async ({ page }) => {
   await open(page)
   await page.setViewportSize({ width: 1200, height: 900 })
-  for (const tab of ['Feed', 'City', 'You']) {
+  for (const tab of ['Today', 'City', 'You']) {
     await nav(page).getByRole('button', { name: tab }).click()
     await page.waitForTimeout(400)
     const box = await page.locator('.pane:not(.pane-away) > .page').boundingBox()

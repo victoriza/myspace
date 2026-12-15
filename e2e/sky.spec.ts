@@ -148,7 +148,7 @@ test('the morning goes on by itself a moment after the feed is ready', async ({ 
 test('Hecho por hoy: the sun sets into the sea, then tomorrow appears', async ({ page }) => {
   await open(page, at(21), 'overcast', { path: '/en/hecho' })
   await expect(page.getByRole('heading', { level: 1, name: 'Done for today' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.done-tomorrow')).toContainText('Your feed opens again tomorrow at 7:00.')
+  await expect(page.locator('.done-tomorrow')).toContainText('Tomorrow’s will be ready at 7:00.')
   await page.waitForTimeout(5000)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])

@@ -26,7 +26,7 @@ async function axe(page: Page) {
 for (const scheme of ['light', 'dark'] as const) {
   test(`${scheme}: the week shows at most 3 today and 2 tomorrow; other days are one line that opens in place`, async ({ page }) => {
     await open(page, 11, '/en/ciudad/', scheme)
-    await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
     const days = page.locator('section.city-day:not(.city-food-mini)').filter({ has: page.locator('.city-day-label') })
     // Only today and tomorrow are open blocks (plus "all week" if there is one), never more than 3 rows each.
     for (const block of await days.all()) expect(await block.locator('.city-row').count()).toBeLessThanOrEqual(3)

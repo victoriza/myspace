@@ -37,7 +37,7 @@ for (const scheme of ['light', 'dark'] as const) {
   for (const h of [11, 21]) {
     test(`${scheme} mode at ${h}:00: week, cinema, music, food and the weekend plan`, async ({ page }) => {
       await open(page, h, scheme)
-      await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toHaveAttribute('aria-current', 'page')
       // Week: highlights (the one-off 70 mm print), today's films and concerts, the week's 2 places to eat (+1 every other week).
       await expect(page.locator('.city-pick').first()).toContainText('La Odisea')
@@ -82,7 +82,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('saved things make the weekend plan; "for two" changes the words', async ({ page }) => {
   await open(page, 11, 'light', '/en/ciudad/', { cityCompany: 'pair' })
-  await expect(page.getByRole('heading', { level: 1, name: 'City' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
   await revealRow(page, 'Love of Lesbian')
   await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()
   await page.getByRole('radio', { name: 'Your plan' }).click()

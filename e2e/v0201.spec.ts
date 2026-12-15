@@ -33,7 +33,7 @@ test('v0.20.2: from Música, Tú opens Tú itself, and Back on a Tú page goes u
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
   await page.goto('/en/tu/feed')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your feed' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible({ timeout: 20_000 })
   await goInApp(page, '/musica/')
   await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).tap()

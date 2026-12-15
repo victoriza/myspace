@@ -48,7 +48,7 @@ export default defineConfig({
         ],
         // v0.29: long-press the app icon (one language only in a manifest: Spanish, the app's default).
         shortcuts: [
-          { name: 'Feed', short_name: 'Feed', url: '/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Hoy', short_name: 'Hoy', url: '/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'Ciudad', short_name: 'Ciudad', url: '/ciudad/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'Música esta noche', short_name: 'Esta noche', url: '/musica/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
           { name: 'El cielo de esta noche', short_name: 'El cielo', url: '/cielo', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },

@@ -1,6 +1,6 @@
 import { isPastEvent } from './pastevent'
 import { explain, politicalMatch, scoreText, threshold, type HiddenKind } from './filters'
-import { interestOf, isLocalSource, sourceMeta } from './sources'
+import { inNewsLangs, interestOf, isLocalSource, sourceMeta } from './sources'
 import type { FeedItem, Settings, Topic } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -81,11 +81,15 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
   const hidden: FilterOutcome['hidden'] = []
   const seenIds = new Set<string>()
   const topicFor = sourceTopics(settings)
+  const custom = new Map(settings.customSources.map((s) => [s.id, s]))
   for (const item of items) {
     if (seenIds.has(item.id)) continue
     seenIds.add(item.id)
     const topic = topicFor(item.sourceId)
+    const src = sourceMeta(item.sourceId) ?? custom.get(item.sourceId)
     if (!settings.types[item.type]) hidden.push({ item, reason: 'type' })
+    // v0.48: news in a language the person turned off (pictures show in any).
+    else if (item.type !== 'picture' && src && !inNewsLangs(src, settings)) hidden.push({ item, reason: 'type' })
     else if (topic && !isLocalSource(item.sourceId) && settings.topicsOff?.includes(interestOf(topic))) hidden.push({ item, reason: 'type' })
     else if (now - item.date > MAX_AGE[item.type]) hidden.push({ item, reason: 'old' })
     else if (seen[item.id]) hidden.push({ item, reason: 'seen' })

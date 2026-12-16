@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Header, Icon, Segmented, Switch } from '../components/ui'
 import { hasCityTab } from '../lib/cityweek'
 import { useState } from 'react'
-import { cityPatch, citySourceIds, interestPatch, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
+import { allSources, cityPatch, citySourceIds, interestPatch, NEWS_LANGS, newsLangs, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
 import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
-import { CONTENT_TYPES, INTEREST_GROUPS, type Topic } from '../lib/types'
+import { CONTENT_TYPES, INTEREST_GROUPS, type Lang, type Topic } from '../lib/types'
 import { go } from '../router'
 import { useApp } from '../state'
 import { TonightSheet } from '../components/SkySheet'
@@ -29,6 +29,13 @@ export function YouFeed() {
   const toggleInterest = (interest: Topic) => change(interestPatch(settings, interest))
   // How many suggested sources (that you can read) each interest brings.
   const available = (topic: Topic) => SUGGESTED_SOURCES.filter((s) => s.topic === topic && !s.city && readableIn(s.lang, settings.lang)).length
+  // v0.48: news languages — at least one stays on; each row counts the news sources you follow in it.
+  const langsOn = newsLangs(settings)
+  const following = allSources(settings.customSources).filter((s) => s.type !== 'picture' && settings.enabledSources.includes(s.id))
+  const toggleLang = (l: Lang, on: boolean) => {
+    const next = NEWS_LANGS.filter((x) => (x === l ? on : langsOn.includes(x)))
+    if (next.length) change({ newsLangs: next })
+  }
 
   return (
     <div className="screen with-nav">
@@ -47,6 +54,22 @@ export function YouFeed() {
               />
             </div>
           ))}
+        </div>
+
+        <h2 className="section-label" id="news-langs">{t('newsLangs.title')}</h2>
+        <div className="card list" role="group" aria-labelledby="news-langs">
+          {NEWS_LANGS.map((l) => {
+            const on = langsOn.includes(l)
+            const n = following.filter((s) => s.lang === l).length
+            const detail = [n ? t('newsLangs.count', { count: n }) : '', l === 'en' && !on ? t('newsLangs.pictures') : ''].filter(Boolean).join(' · ')
+            return (
+              <div key={l} className="row news-lang">
+                <span className="news-lang-name" lang={l}>{t(`langs.${l}`)}</span>
+                <span className="muted small grow">{detail}</span>
+                <Switch label={t(`langs.${l}`)} checked={on} onChange={(v) => toggleLang(l, v)} />
+              </div>
+            )
+          })}
         </div>
 
         <h2 className="section-label">{t('interests.title')}</h2>

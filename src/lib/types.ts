@@ -99,6 +99,8 @@ export type Appearance = 'sky' | 'light' | 'dark'
 
 export interface Settings {
   lang: Lang
+  /** v0.48: the languages of the news in Hoy (pictures show in any). Missing or empty = all three. */
+  newsLangs?: Lang[]
   onboarded: boolean
   types: Record<ContentType, boolean>
   /** Daily time budget in minutes; the feed is filled up to this estimated reading/watching time. */

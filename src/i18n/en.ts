@@ -589,6 +589,7 @@ export const en: typeof es = {
   },
   sources: {
     title: 'Sources',
+    otherLangs: 'In other languages',
     yours: 'Your sources',
     browse: 'Browse suggested',
     addOwn: '+ Add your own',
@@ -653,6 +654,7 @@ export const en: typeof es = {
     addSource: 'Add a source',
   },
   langs: { es: 'Español', en: 'English', ca: 'Català' },
+  newsLangs: { title: 'News languages', count_one: '{{count}} source', count_other: '{{count}} sources', pictures: 'pictures still show' },
   inLang: { es: 'in Spanish', en: 'in English', ca: 'in Catalan' },
   often: { daily: 'daily', few: 'a few a week', weekly: 'weekly' },
   onboard: {

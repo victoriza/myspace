@@ -1,4 +1,4 @@
-import { defaultEnabledSources, SUGGESTED_SOURCES, V01_SOURCE_IDS } from './sources'
+import { defaultEnabledSources, NEWS_LANGS, SUGGESTED_SOURCES, V01_SOURCE_IDS } from './sources'
 import type { HiddenItem } from './feed'
 import type { CityWeek } from './cityweek'
 import type { SavedPlan } from './cityplan'
@@ -55,10 +55,26 @@ export function detectLang(): Lang {
   return 'es'
 }
 
+/**
+ * v0.48: the news languages someone new starts with, from the browser: any English → all three (English readers
+ * usually read the rest too, and most sources are in English); otherwise the Spanish/Catalan ones it lists; none → Spanish.
+ */
+export function detectNewsLangs(): Lang[] {
+  const path = typeof location !== 'undefined' ? location.pathname : '/'
+  if (path.startsWith('/en')) return [...NEWS_LANGS]
+  const langs = typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : []
+  const codes = new Set(langs.map((l) => (l || '').slice(0, 2).toLowerCase()))
+  if (path.startsWith('/ca')) codes.add('ca')
+  if (codes.has('en')) return [...NEWS_LANGS]
+  const on = NEWS_LANGS.filter((l) => codes.has(l))
+  return on.length ? on : ['es']
+}
+
 export function defaultSettings(): Settings {
   const lang = detectLang()
   return {
     lang,
+    newsLangs: detectNewsLangs(),
     onboarded: false,
     types: { news: true, video: true, newsletter: true, tech: false, picture: true },
     minutesPerDay: 20,
@@ -101,6 +117,8 @@ export function loadSettings(): Settings {
     merged.topicsOff = [...off]
     merged.knownInterests = [...INTERESTS]
   }
+  // v0.48: people who already use Balcó keep news in all three languages.
+  if (s.enabledSources && !s.newsLangs) merged.newsLangs = [...NEWS_LANGS]
   // v0.2: "Hide channel" became "Remove source" — hidden channels are now simply switched-off sources.
   if (merged.blockedChannels.length) {
     merged.enabledSources = merged.enabledSources.filter((id) => !merged.blockedChannels.includes(id))

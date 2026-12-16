@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import { SourceIcon } from '../components/bits'
 import { Header, hostOf, Switch, TypeTag } from '../components/ui'
 import { sourceTopics } from '../lib/feed'
+import { inNewsLangs, newsLangs, NEWS_LANGS } from '../lib/sources'
 import { cityById } from '../lib/sun'
 import { loadCache, type SourceCache } from '../lib/storage'
 import { timeAgo } from '../lib/time'
@@ -29,6 +30,7 @@ export function Sources() {
   const lang = i18n.language as Lang
   const { settings, updateSettings, refresh, sources } = useApp()
   const [query, setQuery] = useState('')
+  const [otherOpen, setOtherOpen] = useState(false)
   const enabled = new Set(settings.enabledSources)
   const cache = loadCache()
   const mine = sources.filter((s) => enabled.has(s.id) || s.custom)
@@ -50,7 +52,11 @@ export function Sources() {
 
   // Grouped by interest; pictures of the day and your own sources get their own groups.
   const q = query.trim().toLowerCase()
-  const shown = q ? mine.filter((s) => s.name.toLowerCase().includes(q) || (s.url && hostOf(s.url).includes(q))) : mine
+  const found = q ? mine.filter((s) => s.name.toLowerCase().includes(q) || (s.url && hostOf(s.url).includes(q))) : mine
+  // v0.48: sources in a news language that's off fold into one line («En otros idiomas · N»).
+  const shown = found.filter((s) => inNewsLangs(s, settings))
+  const elsewhere = found.filter((s) => !inNewsLangs(s, settings))
+  const offLangs = NEWS_LANGS.filter((l) => !newsLangs(settings).includes(l))
   type Group = { id: string; label: string; list: Source[] }
   const groups: Group[] = []
   const add = (id: string, label: string, list: Source[]) => list.length && groups.push({ id, label, list })
@@ -62,6 +68,41 @@ export function Sources() {
   add('pictures', t('interests.pictures'), shown.filter((s) => s.type === 'picture'))
   const placed = new Set(groups.flatMap((g) => g.list.map((s) => s.id)))
   add('other', t('interests.yours'), shown.filter((s) => !placed.has(s.id)))
+  // The fold sits before the pictures (which show in any language).
+  const foldAt = groups.findIndex((g) => g.id === 'pictures')
+  const fold = elsewhere.length ? foldAt < 0 ? groups.length : foldAt : -1
+
+  const sourceRow = (s: Source) => {
+    const h = health(s, cache, t, lang)
+    const on = enabled.has(s.id)
+    return (
+      <div key={s.id} className={`row source-row${on ? '' : ' is-off'}`}>
+        <SourceIcon name={s.name} host={s.kind === 'youtube' ? undefined : s.site ? hostOf(s.site) : s.url ? hostOf(s.url) : undefined} size={20} />
+        <span className="row-text">
+          <span className="source-name">
+            <strong>{s.name}</strong>
+            {s.type === 'video' || s.type === 'newsletter' ? <TypeTag type={s.type} /> : null}
+            {s.type !== 'picture' ? <abbr className="lang-tag" title={t(`langs.${s.lang}`)}>{s.lang.toUpperCase()}</abbr> : null}
+          </span>
+          <span className={`small ${h.down ? 'warn' : 'muted'}`}>{on ? h.text : t('sources.off')}</span>
+        </span>
+        {s.custom ? <button className="pill" onClick={() => remove(s.id)}>{t('sources.remove')}</button> : null}
+        <Switch label={s.name} checked={on} onChange={(v) => toggle(s.id, v)} />
+      </div>
+    )
+  }
+  const otherLangs = (
+    <section key="other-langs" className="stack-tight">
+      <button className="card other-langs" aria-expanded={otherOpen} onClick={() => setOtherOpen((o) => !o)}>
+        <span className="row-text grow">
+          <strong>{t('sources.otherLangs')} · {elsewhere.length}</strong>
+          <span className="small muted">{offLangs.map((l) => t(`langs.${l}`)).join(' · ')}</span>
+        </span>
+        <span className={`other-langs-chev${otherOpen ? ' open' : ''}`} aria-hidden="true">›</span>
+      </button>
+      {otherOpen ? <div className="card list">{elsewhere.map(sourceRow)}</div> : null}
+    </section>
+  )
 
   return (
     <div className="screen">
@@ -74,29 +115,15 @@ export function Sources() {
           </div>
         ) : null}
 
-        {groups.map((g) => (
+        {groups.map((g, i) => [
+          i === fold ? otherLangs : null,
           <section key={g.id} className="stack-tight" aria-labelledby={`sg-${g.id}`}>
             <h2 className="section-label" id={`sg-${g.id}`}>{g.label}</h2>
-            <div className="card list">
-              {g.list.map((s) => {
-                const h = health(s, cache, t, lang)
-                const on = enabled.has(s.id)
-                return (
-                  <div key={s.id} className={`row source-row${on ? '' : ' is-off'}`}>
-                    <SourceIcon name={s.name} host={s.kind === 'youtube' ? undefined : s.site ? hostOf(s.site) : s.url ? hostOf(s.url) : undefined} size={20} />
-                    <span className="row-text">
-                      <span className="source-name"><strong>{s.name}</strong>{s.type === 'video' || s.type === 'newsletter' ? <TypeTag type={s.type} /> : null}</span>
-                      <span className={`small ${h.down ? 'warn' : 'muted'}`}>{on ? h.text : t('sources.off')}</span>
-                    </span>
-                    {s.custom ? <button className="pill" onClick={() => remove(s.id)}>{t('sources.remove')}</button> : null}
-                    <Switch label={s.name} checked={on} onChange={(v) => toggle(s.id, v)} />
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-        ))}
-        {q && !shown.length ? <p className="muted small center">{t('sources.noMatch')}</p> : null}
+            <div className="card list">{g.list.map(sourceRow)}</div>
+          </section>,
+        ])}
+        {fold === groups.length ? otherLangs : null}
+        {q && !found.length ? <p className="muted small center">{t('sources.noMatch')}</p> : null}
 
         <div className="grid-2">
           <button className="btn-primary" onClick={() => go('suggested')}>{t('sources.browse')}</button>

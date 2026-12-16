@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.48.0',
+    notes: {
+      es: ['Elige en qué idiomas llegan las noticias: Tú → Hoy → Idiomas de las noticias.', 'Las imágenes del día salen en cualquier idioma.'],
+      en: ['Choose which languages your news comes in: You → Today → News languages.', 'The pictures of the day show in any language.'],
+      ca: ['Tria en quins idiomes arriben les notícies: Tu → Avui → Idiomes de les notícies.', 'Les imatges del dia surten en qualsevol idioma.'],
+    },
+  },
+  {
     version: '0.47.1',
     quiet: true,
     notes: {

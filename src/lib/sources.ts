@@ -130,6 +130,20 @@ export function allSources(custom: Source[]): Source[] {
   return [...SUGGESTED_SOURCES, ...custom]
 }
 
+/** v0.48: the languages news can come in (Tú → Hoy → Idiomas de las noticias), in the order they're listed. */
+export const NEWS_LANGS: Lang[] = ['es', 'ca', 'en']
+
+/** The news languages that are on (never none: an empty or broken list means all three). */
+export function newsLangs(s: Pick<Settings, 'newsLangs'>): Lang[] {
+  const on = NEWS_LANGS.filter((l) => s.newsLangs?.includes(l))
+  return on.length ? on : [...NEWS_LANGS]
+}
+
+/** Whether a source's items reach Hoy with these news languages. Pictures show in any language. */
+export function inNewsLangs(src: Pick<Source, 'lang' | 'type'> | undefined, s: Pick<Settings, 'newsLangs'>): boolean {
+  return !src || src.type === 'picture' || newsLangs(s).includes(src.lang)
+}
+
 /** A source in this language can be read by someone using the app in `appLang` (English is for everyone; Catalan users read Spanish too). */
 export const readableIn = (sourceLang: Lang, appLang: Lang) => sourceLang === 'en' || sourceLang === appLang || (appLang === 'ca' && sourceLang === 'es')
 

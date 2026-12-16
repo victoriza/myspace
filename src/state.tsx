@@ -6,7 +6,7 @@ import { fetchSource } from './lib/fetchers'
 import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
 import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
-import { allSources } from './lib/sources'
+import { allSources, inNewsLangs } from './lib/sources'
 import {
   clearAll,
   dropOldPlansCard,
@@ -26,7 +26,7 @@ import type { FeedItem, Settings, Source } from './lib/types'
 
 const CACHE_FRESH_MS = 30 * 60 * 1000
 /** Settings that change what's in the feed. */
-const FEED_KEYS: (keyof Settings)[] = ['types', 'topicsOff', 'enabledSources', 'customSources', 'minutesPerDay', 'strictness', 'hidePolitics', 'skipShorts', 'blockWords', 'city']
+const FEED_KEYS: (keyof Settings)[] = ['types', 'topicsOff', 'enabledSources', 'customSources', 'minutesPerDay', 'strictness', 'hidePolitics', 'skipShorts', 'blockWords', 'city', 'newsLangs']
 
 /** The sky follows the city's real sun when Tu ciudad → "Tu cielo de verdad" is on. */
 function applySky(s: Settings) {
@@ -162,7 +162,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       setLoading(true)
       const cache = loadCache()
-      const enabled = allSources(s.customSources).filter((src) => s.enabledSources.includes(src.id))
+      // Sources in a news language that's off aren't fetched (v0.48); they come back when it's on again.
+      const enabled = allSources(s.customSources).filter((src) => s.enabledSources.includes(src.id) && inNewsLangs(src, s))
       const failed: string[] = []
       // Offline: build the day from what's saved instead of reporting every source as failed.
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false

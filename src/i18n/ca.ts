@@ -589,6 +589,7 @@ export const ca: typeof es = {
   },
   sources: {
     title: 'Fonts',
+    otherLangs: 'En altres idiomes',
     yours: 'Les teves fonts',
     browse: 'Veure suggerides',
     addOwn: '+ Afegir-ne una',
@@ -653,6 +654,7 @@ export const ca: typeof es = {
     addSource: 'Afegir una font',
   },
   langs: { es: 'Español', en: 'English', ca: 'Català' },
+  newsLangs: { title: 'Idiomes de les notícies', count_one: '{{count}} font', count_other: '{{count}} fonts', pictures: 'les imatges surten igualment' },
   inLang: { es: 'en castellà', en: 'en anglès', ca: 'en català' },
   often: { daily: 'cada dia', few: 'uns quants cops per setmana', weekly: 'setmanal' },
   onboard: {

@@ -587,6 +587,7 @@ export const es = {
   },
   sources: {
     title: 'Fuentes',
+    otherLangs: 'En otros idiomas',
     yours: 'Tus fuentes',
     browse: 'Ver sugeridas',
     addOwn: '+ Añadir la tuya',
@@ -651,6 +652,7 @@ export const es = {
     addSource: 'Añadir una fuente',
   },
   langs: { es: 'Español', en: 'English', ca: 'Català' },
+  newsLangs: { title: 'Idiomas de las noticias', count_one: '{{count}} fuente', count_other: '{{count}} fuentes', pictures: 'las imágenes salen igualmente' },
   inLang: { es: 'en español', en: 'en inglés', ca: 'en catalán' },
   often: { daily: 'a diario', few: 'varias por semana', weekly: 'semanal' },
   onboard: {

@@ -1,7 +1,7 @@
-import { BarTodayLine } from './Food'
+import { AfterLine, BarTodayLine } from './Food'
 import { toPath } from '../../lib/paths'
 import { Fragment, useEffect, useState } from 'react'
-import { CAP_FINDE, capFor, pickCalm, rank, weekendAhead } from '../../lib/calm'
+import { CAP_FINDE, capFor, nudge, pickCalm, rank, weekendAhead } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/ui'
 import { isSaved, planIcs, planText, type SavedItem } from '../../lib/cityplan'
@@ -11,11 +11,12 @@ import { shareUrl } from '../../lib/familyshare'
 import { moreLinks } from '../../lib/plans'
 import { cityById, clock, sunTimes } from '../../lib/sun'
 import type { Lang } from '../../lib/types'
-import { forecastFor } from '../../lib/weather'
+import { forecastFor, isWet } from '../../lib/weather'
 import { sunsetSpot, weekendWalk, type Outdoor } from '../../lib/outdoors'
 import { type CalmItem, CalmDay, CityIcon, type Data, DayBlock, EndMark, Failed, type Fmt, Row, SaveButton, TodayBadge, agendaItem, cinemaName, dayItems, filmItem, tomorrowOf } from './shared'
 import { readingItem } from './Books'
 import { SECTIONS } from './sections'
+import { useApp } from '../../state'
 
 export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: Data; f: Fmt; days: string[]; ctx?: string }) {
   const { t } = useTranslation()
@@ -104,6 +105,7 @@ export function WeekView({ week, data, f, days, ctx }: { week: CityWeek; data: D
  */
 function ThisWeekend({ week, data, f, finde, openDay, onToggle }: { week: CityWeek; data: Data; f: Fmt; finde: string[]; openDay: string | null; onToggle: (day: string) => void }) {
   const { t } = useTranslation()
+  const { settings } = useApp()
   if (!finde.length) return null
   const walk = weekendWalk(data.city, data.weather, finde.filter((d) => new Date(`${d}T12:00:00`).getDay() !== 5))
   const picked = new Set<string>()
@@ -114,7 +116,8 @@ function ThisWeekend({ week, data, f, finde, openDay, onToggle }: { week: CityWe
     if (walk?.day === day) items.push(walkItem(walk.walk, day, data))
     if (friday) items = items.filter((i) => !i.at || i.at >= '17:00') // the evening, and what runs all day
     items = items.map((i) => (picked.has(same(i.key)) && i.rank > 1 ? { ...i, rank: i.rank + 3 } : i))
-    for (const i of pickCalm(items, CAP_FINDE)) picked.add(same(items[i].key))
+    const nudged = nudge(items, { wet: isWet(forecastFor(data.weather, day)), company: settings.cityCompany })
+    for (const i of pickCalm(nudged, CAP_FINDE)) picked.add(same(items[i].key))
     return { day, friday, items }
   })
   if (!blocks.some((b) => b.items.length)) return null
@@ -239,7 +242,10 @@ export function WeekendView({ data, f, ctx }: { week: CityWeek; data: Data; f: F
     setTimeout(() => URL.revokeObjectURL(a.href), 4000)
   }
   const savedRow = (i: SavedItem) => (
-    <Row key={i.id} kind={i.kind} when={i.time ?? ''} title={i.title} place={i.place} saved onSave={() => data.toggle(i)} href={i.url} />
+    <Fragment key={i.id}>
+      <Row kind={i.kind} when={i.time ?? ''} title={i.title} place={i.place} saved onSave={() => data.toggle(i)} href={i.url} />
+      <AfterLine item={i} />
+    </Fragment>
   )
   return (
     <div className="city-stack">

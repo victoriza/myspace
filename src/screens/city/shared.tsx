@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { dayKey } from '../../lib/feed'
 import { toPath } from '../../lib/paths'
 import { calmCase, lineup } from '../../lib/titles'
-import { pickCalm, rank, type Candidate } from '../../lib/calm'
+import { nudge, pickCalm, rank, type Candidate } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
 import { Glyph, weatherIconFor } from '../../components/Cosy'
 import { useOnline } from '../../components/bits'
@@ -283,7 +283,7 @@ export function nextSession(sessions: { day: string; time?: string }[], today: s
 }
 
 /** v0.43.1: a saved concert opens its room's page (a full address, so the shared plan and the calendar carry it too), else the source's page. */
-export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, day: g.day, time: g.time, url: g.venueId ? SITE + toPath(['city', 'sala', g.venueId]) : g.url })
+export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'musica', title: g.title, place: g.venue, placeId: g.venueId, day: g.day, time: g.time, url: g.venueId ? SITE + toPath(['city', 'sala', g.venueId]) : g.url })
 /** Our own pages open in place, whether written as a path or as a full www.balco.app address. */
 const inApp = (href: string) => (href.startsWith(SITE + '/') ? href.slice(SITE.length) : href.startsWith('/') && !href.startsWith('//') ? href : null)
 /** v0.31: a Barcelona Secreta plan, saved for the day it's shown on. */
@@ -383,8 +383,11 @@ export function dayRows(week: CityWeek, day: string, data: Data, _f: Fmt, caps =
  * v0.22 — a day with a cap: the picked few (in time order) and "Ver N más", which opens the whole day in place.
  * With cap 0 the day is one quiet line ("Jue 11 · 6 planes ›") that opens it.
  */
-export function CalmDay({ label, badge, fc, items, cap, unit, open, onToggle, foot }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs' | 'shows'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
+export function CalmDay({ label, badge, fc, items: given, cap, unit, open, onToggle, foot }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs' | 'shows'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
   const { t } = useTranslation()
+  const { settings } = useApp()
+  // v0.49: the day's weather and «Planes para» nudge the order a little (never hide anything).
+  const items = nudge(given, { wet: isWet(fc), company: settings.cityCompany })
   if (!items.length && !foot) return null
   const all = pickCalm(items, items.length)
   if (cap === 0 && !open) {

@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.49.0',
+    notes: {
+      es: ['Antes o después: en una película, una función o una sala, el bar y el restaurante más cerca a pie.', 'En Tu plan, bajo un plan de tarde, adónde ir después.', 'Con lluvia, primero los planes a cubierto; «Planes para» también ordena un poco.'],
+      en: ['Before or after: on a film, a show or a room, the closest bar and restaurant on foot.', 'In Your plan, under an evening plan, where to go after.', 'When it rains, indoor plans come first; «Plans for» also nudges the order a little.'],
+      ca: ['Abans o després: en una pel·lícula, una funció o una sala, el bar i el restaurant més a prop a peu.', 'Al teu pla, sota un pla de tarda, on anar després.', 'Amb pluja, primer els plans a cobert; «Plans per a» també ordena una mica.'],
+    },
+  },
+  {
     version: '0.48.0',
     notes: {
       es: ['Elige en qué idiomas llegan las noticias: Tú → Hoy → Idiomas de las noticias.', 'Las imágenes del día salen en cualquier idioma.'],

@@ -383,6 +383,7 @@ export const ca: typeof es = {
     cinemaFailed: 'Aquesta vegada no s’han pogut llegir els horaris. Són al seu web.',
     noFilms: 'Aquest dia no hi ha sessions.',
     pairNear: 'Al costat: {{name}}.',
+    near: { title: 'Abans o després', after: 'Després:' },
     seeFood: 'Veure a Menjar',
     cinemaSource: 'Phenomena · SensaCine',
     goneSee: 'Veure què hi ha a {{section}}',

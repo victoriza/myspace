@@ -381,6 +381,7 @@ export const es = {
     cinemaFailed: 'Esta vez no se han podido leer los horarios. Están en su web.',
     noFilms: 'Este día no hay sesiones.',
     pairNear: 'Al lado: {{name}}.',
+    near: { title: 'Antes o después', after: 'Después:' },
     seeFood: 'Ver en Comer',
     cinemaSource: 'Phenomena · SensaCine',
     goneSee: 'Ver qué hay en {{section}}',

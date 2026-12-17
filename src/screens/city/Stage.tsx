@@ -12,6 +12,8 @@ import { useDayState } from '../../lib/remember'
 import { STAGE_KINDS, stageMap, stageVenue, type Show, type StageKind } from '../../lib/stage'
 import { forecastFor } from '../../lib/weather'
 import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf, Bookmark, Gone } from './shared'
+import { spotOf } from '../../lib/spots'
+import { NearSpot } from './Food'
 
 /**
  * v0.37 — Escena: stand-up, impro and theatre in small rooms, from the city's open agenda (stage.ts). Shaped like
@@ -200,6 +202,7 @@ export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data
           </ul>
         </section>
       ) : null}
+      <NearSpot spot={spotOf('escena', s.venueId)} />
     </div>
   )
 }

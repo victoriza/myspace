@@ -12,6 +12,8 @@ import type { Lang } from '../../lib/types'
 import { forecastFor } from '../../lib/weather'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, type MoreGroup, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../../lib/venues'
 import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, gigItem, tomorrowOf, Gone } from './shared'
+import { spotOf } from '../../lib/spots'
+import { NearSpot } from './Food'
 
 export type LiveRow = {
   key: string
@@ -373,6 +375,7 @@ export function VenueView({ week, data, f, days, id }: { week: CityWeek; data: D
         )}
       </section>
       {sourceNames.length ? <p className="city-source">{t('cityTab.live.venueSources', { list: sourceNames.join(', ') })}</p> : null}
+      {v.pending ? null : <NearSpot spot={spotOf('musica', v.id)} />}
     </div>
   )
 }

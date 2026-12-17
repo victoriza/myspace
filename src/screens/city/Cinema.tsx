@@ -15,6 +15,8 @@ import { isNightAt } from '../../lib/daytime'
 import { type Data, type Fmt, cinemaName, filmItem, Bookmark, Gone, nextSession, shareLine } from './shared'
 import { ShareIcon } from '../../components/bits'
 import { SITE } from '../../lib/share'
+import { spotOf } from '../../lib/spots'
+import { NearSpot } from './Food'
 
 export function Times({ film, sessions, data }: { film: Film; sessions: Session[]; data: Data }) {
   const { t } = useTranslation()
@@ -270,6 +272,7 @@ export function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f:
           ))}
         </section>
         <a className="btn-secondary city-btn" href={film.url} target="_blank" rel="noopener noreferrer">{t('cityTab.tickets')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
+        <NearSpot spot={spotOf('cine', film.cinema)} />
       </main>
     </>
   )

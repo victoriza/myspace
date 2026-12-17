@@ -383,6 +383,7 @@ export const en: typeof es = {
     cinemaFailed: 'Couldn’t read the showtimes this time. They’re on its website.',
     noFilms: 'No screenings this day.',
     pairNear: 'Next door: {{name}}.',
+    near: { title: 'Before or after', after: 'After:' },
     seeFood: 'See in Food',
     cinemaSource: 'Phenomena · SensaCine',
     goneSee: 'See what’s on in {{section}}',

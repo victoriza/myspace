@@ -7,6 +7,7 @@ import { BAR_GUIDES, barDirections, barMap, findBar, nearBars, type Bar } from '
 import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood, weekStart, type FoodPlace } from '../../lib/food'
 import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
+import { nearSpot, spotOf, type Spot } from '../../lib/spots'
 import type { TFunction } from 'i18next'
 import { type Data, type Fmt, Row, SaveButton, SaveWide, agendaItem, foodItem, Gone } from './shared'
 
@@ -45,6 +46,8 @@ export const refLabel = (r: FoodPlace['refs'][number], t: TFunction) =>
 export const FoodIcon = {
   /** v0.36: a small glass, for the bars. */
   glass: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 4h11l-1.4 15.2a1.8 1.8 0 0 1-1.8 1.6H9.7a1.8 1.8 0 0 1-1.8-1.6z" /><path d="M7.1 9h9.8" /></svg>,
+  /** v0.49: a plate with a fork, for a restaurant near a plan. */
+  plate: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="14" cy="12" r="6.5" /><circle cx="14" cy="12" r="3.2" /><path d="M4 4v6.5M2.5 4v4a1.5 1.5 0 0 0 3 0V4M4 10.5V20" /></svg>,
   walk: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8" /><path d="M10 21l2-6-3-3 1-5 4 3 3 1M9 12l-3 2" /></svg>,
 }
 
@@ -189,6 +192,66 @@ export function BarsNear() {
         ))}
       </ul>
     </section>
+  )
+}
+
+/**
+ * v0.49 — «Antes o después» under a film, a show or a music room: the closest classic bar and the closest restaurant
+ * from our lists, each only within a short walk (`NEAR_WALK`). «Planes para» decides which comes first: with friends
+ * the bar, in a pair the restaurant. Nothing near → nothing shown.
+ */
+export function NearSpot({ spot }: { spot?: Spot }) {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  const { bar, food } = nearSpot(spot, settings.city)
+  if (!bar && !food) return null
+  const rows = [
+    bar ? { key: 'bar', href: path(`city/bar/${bar.bar.id}`), name: bar.bar.name, meta: [t(`cityTab.bars.kind.${bar.bar.kind}`), bar.bar.barrio].join(' · '), min: bar.min } : null,
+    food ? { key: 'food', href: path(`city/comer/${food.place.id}`), name: food.place.name, meta: [t(`cityTab.food.cuisine.${food.place.cuisine}`), food.place.barrio].join(' · '), min: food.min } : null,
+  ].filter((r): r is NonNullable<typeof r> => !!r)
+  if (settings.cityCompany === 'pair') rows.reverse()
+  return (
+    <section className="city-bars city-near" aria-labelledby="city-near-h">
+      <h2 className="city-h2" id="city-near-h">{t('cityTab.near.title')}</h2>
+      <ul className="card city-bars-list">
+        {rows.map((r) => (
+          <li key={r.key}>
+            <a href={r.href}>
+              <span className="city-bar-icon">{r.key === 'bar' ? FoodIcon.glass : FoodIcon.plate}</span>
+              <span className="city-bar-text">
+                <span className="city-bar-name">{r.name}</span>
+                <span className="city-bar-meta">{r.meta}</span>
+              </span>
+              <span className="city-bar-walk">{t('cityTab.food.walk', { min: r.min })}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * v0.49 — in Tu plan, under a saved evening film, show or gig: one quiet line to the closest bar (the restaurant first
+ * in a pair), within a short walk. Nothing near → no line.
+ */
+export function AfterLine({ item }: { item: SavedItem }) {
+  const { t } = useTranslation()
+  const { settings } = useApp()
+  if (!item.time || item.time < '17:00') return null
+  const { bar, food } = nearSpot(spotOf(item.kind, item.placeId), settings.city)
+  const pick = settings.cityCompany === 'pair' ? food ?? bar : bar ?? food
+  if (!pick) return null
+  const isBar = 'bar' in pick
+  const name = isBar ? pick.bar.name : pick.place.name
+  const href = isBar ? path(`city/bar/${pick.bar.id}`) : path(`city/comer/${pick.place.id}`)
+  return (
+    <li className="city-after">
+      <a href={href}>
+        <span className="city-after-icon">{isBar ? FoodIcon.glass : FoodIcon.plate}</span>
+        <span>{t('cityTab.near.after')} <strong>{name}</strong> · <span className="city-after-walk">{t('cityTab.food.walk', { min: pick.min })}</span></span>
+      </a>
+    </li>
   )
 }
 

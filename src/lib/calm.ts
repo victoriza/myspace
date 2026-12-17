@@ -38,6 +38,27 @@ export function rank(p: { saved?: boolean; starred?: boolean; once?: boolean; sm
   return r
 }
 
+/**
+ * v0.49 — two quiet nudges to the order, never a filter (nothing is hidden, saved plans and your rooms stay first):
+ * - Rain that day: indoor plans (cine, escena, expos, books) a little earlier, the walk later.
+ * - «Planes para»: in a pair, films and shows a little earlier; with friends, gigs a little earlier; alone, as it is.
+ */
+export type Company = 'solo' | 'pair' | 'friends'
+const INDOOR = new Set(['cine', 'escena', 'expo', 'libro'])
+const OUTDOOR = new Set(['walk'])
+const LEANS: Record<Company, Set<string>> = { solo: new Set(), pair: new Set(['cine', 'escena']), friends: new Set(['musica']) }
+export function nudge<T extends Candidate>(items: T[], o: { wet?: boolean; company?: Company }): T[] {
+  const lean = LEANS[o.company ?? 'solo'] ?? LEANS.solo
+  return items.map((i) => {
+    if (i.rank <= 1) return i
+    let r = i.rank
+    if (o.wet && INDOOR.has(i.kind)) r -= 0.5
+    if (o.wet && OUTDOOR.has(i.kind)) r += 2
+    if (lean.has(i.kind)) r -= 0.25
+    return r === i.rank ? i : { ...i, rank: r }
+  })
+}
+
 /** How many to show for a day: 3 today, 2 tomorrow and the coming weekend, 0 (one line) for the rest. */
 export function capFor(day: string, today: string, tomorrow: string): number {
   if (day === today) return CAP_TODAY

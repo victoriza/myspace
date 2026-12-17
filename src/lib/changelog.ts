@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.49.1',
+    quiet: true,
+    notes: {
+      es: ['Poblenou, más cerca: Bodega Marieta, Vermut & Sifó, Can Recasens, El Menjador de la Beckett y Els Tres Porquets, para antes o después de Razzmatazz, VOL o la Beckett.'],
+      en: ['Poblenou, closer: Bodega Marieta, Vermut & Sifó, Can Recasens, El Menjador de la Beckett and Els Tres Porquets, for before or after Razzmatazz, VOL or the Beckett.'],
+      ca: ['El Poblenou, més a prop: Bodega Marieta, Vermut & Sifó, Can Recasens, El Menjador de la Beckett i Els Tres Porquets, per abans o després de Razzmatazz, VOL o la Beckett.'],
+    },
+  },
+  {
     version: '0.49.0',
     notes: {
       es: ['Antes o después: en una película, una función o una sala, el bar y el restaurante más cerca a pie.', 'En Tu plan, bajo un plan de tarde, adónde ir después.', 'Con lluvia, primero los planes a cubierto; «Planes para» también ordena un poco.'],

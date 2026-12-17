@@ -61,6 +61,10 @@ export const BARS: Bar[] = [
   // Sant Martí and Horta
   { id: 'bodega-sopena', city: 'barcelona', name: 'Bodega Sopena', kind: 'bodega', address: 'Clot 5', barrio: 'El Clot', lat: 41.4096, lon: 2.188, refs: [TO('restaurants/bodega-sopena')] },
   { id: 'bodega-j-cala', city: 'barcelona', name: 'Bodega J. Cala', kind: 'bodega', address: 'Pere IV 460', barrio: 'Poblenou', lat: 41.4105, lon: 2.205, refs: [TO('bars-and-pubs/bodega-j-cala')] },
+  // v0.49.1 — Poblenou, near Razzmatazz, VOL and Bóveda. Coordinates between two numbers of the same street in the
+  // city's terraces list (Badajoz 67 and 83) and culture list (Bilbao 12 and 30): estimates.
+  { id: 'bodega-marieta', city: 'barcelona', name: 'Bodega Marieta', kind: 'bodega', address: 'Badajoz 36', barrio: 'Poblenou', lat: 41.39608, lon: 2.1986, refs: [TOES('bares-y-pubs/bodega-marieta')] },
+  { id: 'vermut-sifo', city: 'barcelona', name: 'Vermut & Sifó', kind: 'vermuteria', address: 'Bilbao 19', barrio: 'Poblenou', lat: 41.4015, lon: 2.2059, refs: [TOES('bares-y-pubs/vermut-sifo')] },
   { id: 'bodega-lluis', city: 'barcelona', name: 'Bodega Lluís', kind: 'bodega', address: 'Pinar del Río 74', barrio: 'Horta-Guinardó', lat: 41.4226, lon: 2.181, refs: [TO('restaurants/bodega-lluis')] },
 ]
 

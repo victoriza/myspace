@@ -73,9 +73,9 @@ export function nearSpot(spot: Spot | undefined, city?: string): Near {
   const closest = <T extends Spot & { city: string }>(list: T[]) =>
     list
       .filter((x) => x.city === city && typeof x.lat === 'number')
-      .map((x) => ({ x, min: walkMinutes(spot, x) }))
+      .map((x) => ({ x, min: walkMinutes(spot, x), d: (x.lat - spot.lat) ** 2 + ((x.lon - spot.lon) * 0.75) ** 2 }))
       .filter((r) => r.min <= NEAR_WALK)
-      .sort((a, b) => a.min - b.min)[0]
+      .sort((a, b) => a.d - b.d)[0]
   const b = closest(BARS)
   const f = closest(FOOD as (FoodPlace & Spot)[])
   return { ...(b ? { bar: { bar: b.x, min: b.min } } : {}), ...(f ? { food: { place: f.x, min: f.min } } : {}) }

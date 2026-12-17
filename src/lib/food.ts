@@ -102,6 +102,11 @@ export const FOOD: FoodPlace[] = [
     refs: [{ guide: 'timeout', url: TO50, tag: 'top50', rank: 4 }, { guide: 'michelin', url: 'https://guide.michelin.com/en/catalunya/barcelona/restaurant/alkimia', tag: 'star' }],
     note: { es: 'En la antigua fábrica Moritz, en el primer piso.', en: 'On the first floor of the old Moritz brewery.', ca: 'A l’antiga fàbrica Moritz, al primer pis.' },
   },
+  // v0.49.1 — Poblenou, so the rooms there (Razzmatazz, VOL, Bóveda, Sala Beckett) have somewhere close for
+  // «Antes o después». Coordinates from the city's restaurant list (Recasens, Tres Porquets) and agenda (Pere IV 228).
+  { id: 'can-recasens', city: 'barcelona', name: 'Celler Can Recasens', address: 'Rambla del Poblenou 102', barrio: 'Poblenou', lat: 41.40235, lon: 2.1998, cuisine: 'catalan', price: 2, refs: [{ guide: 'timeout', url: 'https://www.timeout.com/barcelona/restaurants/celler-can-recasens' }] },
+  { id: 'menjador-beckett', city: 'barcelona', name: 'El Menjador de la Beckett', address: 'Pere IV 228', barrio: 'Poblenou', lat: 41.40473, lon: 2.19945, cuisine: 'tapas', price: 2, refs: [{ guide: 'timeout', url: 'https://www.timeout.es/barcelona/es/restaurantes/el-menjador-de-la-beckett' }] },
+  { id: 'tres-porquets', city: 'barcelona', name: 'Els Tres Porquets', address: 'Rambla del Poblenou 165', barrio: 'Poblenou', lat: 41.40712, lon: 2.19311, cuisine: 'catalan', refs: [{ guide: 'timeout', url: 'https://www.timeout.com/barcelona/things-to-do/poblenou-barcelona-guide' }] },
   // Further away: only as the week's third, when it's worth the walk.
   {
     id: 'xemei', city: 'barcelona', name: 'Xemei', address: 'Passeig de l’Exposició 85', barrio: 'Poble-sec', lat: 41.3725, lon: 2.162, cuisine: 'italian', price: 3, exceptional: true,

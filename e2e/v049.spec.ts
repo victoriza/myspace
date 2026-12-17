@@ -49,7 +49,7 @@ test('A film page offers a bar a short walk away; a saved evening session shows 
   await axe(page)
 })
 
-test('In a pair the restaurant comes first; with friends the bar; nothing near â†’ no list', async ({ page }) => {
+test('In a pair the restaurant comes first; with friends the bar; Poblenou rooms have somewhere close (v0.49.1)', async ({ page }) => {
   await open(page, '/musica/sala/soda-acustic', { cityCompany: 'pair' })
   const rows = pane(page).locator('.city-near li a')
   await expect(rows).toHaveCount(2, { timeout: 20_000 })
@@ -63,5 +63,5 @@ test('In a pair the restaurant comes first; with friends the bar; nothing near â
   await expect(pane(page).locator('.city-near li a').first()).toHaveAttribute('href', /^\/comer-y-beber\/bar\//, { timeout: 20_000 })
   await goInApp(page, '/musica/sala/razzmatazz')
   await expect(pane(page).getByRole('heading', { level: 1 })).toContainText('Razzmatazz', { timeout: 20_000 })
-  await expect(pane(page).locator('.city-near')).toHaveCount(0)
+  await expect(pane(page).locator('.city-near a[href="/comer-y-beber/bar/bodega-marieta"]')).toBeVisible()
 })

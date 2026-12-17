@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.49.2',
+    quiet: true,
+    notes: {
+      es: ['Los planes en la calle también tienen su «Después»: ferias de la agenda y planes en Plaça de Catalunya, el Arc de Triomf y otras plazas.'],
+      en: ['Plans out in the city get their «After» too: the agenda’s fairs and plans in Plaça de Catalunya, the Arc de Triomf and other squares.'],
+      ca: ['Els plans al carrer també tenen el seu «Després»: fires de l’agenda i plans a la plaça de Catalunya, l’Arc de Triomf i altres places.'],
+    },
+  },
+  {
     version: '0.49.1',
     quiet: true,
     notes: {

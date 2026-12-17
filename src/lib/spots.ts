@@ -52,9 +52,29 @@ export const SPOTS: Record<string, Spot> = {
   'escena:villarroel': { lat: 41.38455, lon: 2.15752 }, // Villarroel 87
 }
 
+/**
+ * v0.49.2 — the big public places where the city's free plans happen (Barcelona Secreta's Christmas festival in
+ * Plaça de Catalunya, fairs at the Arc de Triomf…). A plan whose title names one of them is placed there.
+ */
+export const LANDMARKS: { id: string; name: RegExp; spot: Spot }[] = [
+  { id: 'placa-catalunya', name: /pla[çc]a (de )?catalu(ny|ñ)a/i, spot: { lat: 41.387, lon: 2.17 } },
+  { id: 'arc-de-triomf', name: /arc de tri[oa]mf|arco de triunfo|passeig de llu[ií]s companys|paseo de llu[ií]s companys/i, spot: { lat: 41.3911, lon: 2.1806 } },
+  { id: 'placa-sant-jaume', name: /pla[çc]a (de )?sant jaume|plaza (de )?sant jaume/i, spot: { lat: 41.3826, lon: 2.177 } },
+  { id: 'catedral', name: /pla de la seu|catedral de barcelona|fira de santa ll[uú]cia/i, spot: { lat: 41.384, lon: 2.1762 } },
+  { id: 'placa-reial', name: /pla[çc]a reial|plaza real/i, spot: { lat: 41.3801, lon: 2.1752 } },
+  { id: 'placa-espanya', name: /pla[çc]a (d['’]|de )espa(ny|ñ)a/i, spot: { lat: 41.375, lon: 2.1491 } },
+]
+export const landmarkIn = (text: string) => LANDMARKS.find((l) => l.name.test(text))
+
+/** A spot written into a saved plan's place id: `@lat,lon` (agenda rows) or `lloc:<landmark>`. */
+export const spotId = (s: Spot) => `@${s.lat.toFixed(5)},${s.lon.toFixed(5)}`
+
 /** A plan's kind and place id → where it is (a saved plan carries both). */
 export function spotOf(kind: string, placeId?: string): Spot | undefined {
   if (!placeId) return undefined
+  const at = /^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(placeId)
+  if (at) return { lat: +at[1], lon: +at[2] }
+  if (placeId.startsWith('lloc:')) return LANDMARKS.find((l) => l.id === placeId.slice(5))?.spot
   const ns = kind === 'cine' ? 'cine' : kind === 'escena' ? 'escena' : kind === 'musica' ? 'sala' : ''
   return ns ? SPOTS[`${ns}:${placeId}`] : undefined
 }

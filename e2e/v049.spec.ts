@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { goInApp, mockNetwork, seedReturningUser } from './fixtures'
+import { goInApp, mockNetwork, revealRow, seedReturningUser } from './fixtures'
 
 /** v0.49 — «Before or after»: the closest bar / restaurant on a film, show or room page, and a line under an evening plan in Tu plan. */
 const madrid = (y: number, mo: number, d: number, h: number) => Date.UTC(y, mo - 1, d, h - 1, 0)
@@ -64,4 +64,15 @@ test('In a pair the restaurant comes first; with friends the bar; Poblenou rooms
   await goInApp(page, '/musica/sala/razzmatazz')
   await expect(pane(page).getByRole('heading', { level: 1 })).toContainText('Razzmatazz', { timeout: 20_000 })
   await expect(pane(page).locator('.city-near a[href="/comer-y-beber/bar/bodega-marieta"]')).toBeVisible()
+})
+
+test('A free plan in Plaça de Catalunya, saved, gets a bar nearby in Tu plan (v0.49.2)', async ({ page }) => {
+  await open(page, '/ciudad/', { lang: 'es' })
+  const row = await revealRow(page, 'El mercado de las luces')
+  await row.locator('.city-save').click()
+  await goInApp(page, '/ciudad/tu-plan')
+  const after = pane(page).locator('.city-after')
+  await expect(after).toHaveCount(1, { timeout: 10_000 })
+  await expect(after).toContainText(/^Después: .+ · ≈ \d+ min a pie/)
+  await axe(page)
 })

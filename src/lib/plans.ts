@@ -7,7 +7,7 @@ import type { Lang } from './types'
 
 const AGENDA_RESOURCE = '877ccf66-9106-4ae2-be51-95a9f6469e4c'
 const API = 'https://opendata-ajuntament.barcelona.cat/data/api/action'
-const FIELDS = ['register_id', 'name', 'institution_name', 'addresses_neighborhood_name', 'secondary_filters_name', 'start_date', 'end_date']
+const FIELDS = ['register_id', 'name', 'institution_name', 'addresses_neighborhood_name', 'secondary_filters_name', 'start_date', 'end_date', 'geo_epgs_4326_lat', 'geo_epgs_4326_lon']
 
 /** v0.36.1: how many short entries (≤ 6 days) and long ones (exhibitions) to ask for. */
 export const SHORT_ROWS = 900

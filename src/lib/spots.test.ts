@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { nudge, pickCalm } from './calm'
 import { CINEMAS } from './cityweek'
-import { NEAR_WALK, nearSpot, SPOTS, spotOf } from './spots'
+import { geoOf } from './cityweek'
+import { landmarkIn, NEAR_WALK, nearSpot, SPOTS, spotId, spotOf } from './spots'
 import { STAGE_VENUES } from './stage'
 import { VENUES } from './venues'
 
@@ -55,5 +56,25 @@ describe('nudges (v0.49)', () => {
     expect(nudge(day, { company: 'pair' }).map((i) => i.rank)).toEqual([2.5, 2.75, 3, 0])
     expect(nudge(day, { company: 'friends' }).map((i) => i.rank)).toEqual([2.5, 3, 2.75, 0])
     expect(nudge(day, { company: 'solo' })).toEqual(day)
+  })
+})
+
+describe('plans without a room (v0.49.2)', () => {
+  it('a landmark in the title places the plan there', () => {
+    expect(landmarkIn('El Festival de Nadal vuelve a Plaça de Catalunya: doce días gratis')?.id).toBe('placa-catalunya')
+    expect(landmarkIn('40a Mostra de Vins i Caves de Catalunya a l’Arc de Triomf')?.id).toBe('arc-de-triomf')
+    expect(landmarkIn('Fira de Santa Llúcia')?.id).toBe('catedral')
+    expect(landmarkIn('Concierto en el Born')).toBeUndefined()
+    expect(spotOf('plan', 'lloc:placa-catalunya')).toEqual({ lat: 41.387, lon: 2.17 })
+    expect(nearSpot(spotOf('plan', 'lloc:arc-de-triomf'), 'barcelona').bar?.bar.name).toBe('Bodega Jané')
+  })
+  it('an agenda row carries its own coordinates, written into the saved plan', () => {
+    expect(geoOf({ geo_epgs_4326_lat: '41.3911234', geo_epgs_4326_lon: '2.18061' })).toEqual({ lat: 41.39112, lon: 2.18061 })
+    expect(geoOf({ geo_epgs_4326_lat: '', geo_epgs_4326_lon: '' })).toBeUndefined()
+    expect(geoOf({ geo_epgs_4326_lat: '0', geo_epgs_4326_lon: '0' })).toBeUndefined()
+    const id = spotId({ lat: 41.39112, lon: 2.18061 })
+    expect(id).toBe('@41.39112,2.18061')
+    expect(id.length).toBeLessThanOrEqual(40) // family links keep place ids up to 40 characters
+    expect(spotOf('feria', id)).toEqual({ lat: 41.39112, lon: 2.18061 })
   })
 })

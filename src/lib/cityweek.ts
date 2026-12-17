@@ -86,6 +86,8 @@ export interface AgendaItem {
   notable?: boolean
   /** v0.36.1: a fair about wine, cava, beer or food (also shown in Comer y beber). */
   food?: boolean
+  /** v0.49.2: where it is, from the agenda's own coordinates (for «Después» in Tu plan). */
+  at?: { lat: number; lon: number }
 }
 
 /**
@@ -141,6 +143,13 @@ export const CINEMAS: Record<string, Cinema[]> = {
     { id: 'phenomena', name: 'Phenomena', area: 'Sant Antoni M. Claret 168', url: 'https://phenomena-experience.com/index?pag=programacion-dias' },
     { id: 'glories', name: 'Glòries', area: 'Diagonal 208', url: 'https://www.sensacine.com/cines/cine/E0442/' },
   ],
+}
+
+/** v0.49.2: a row's own coordinates, when the agenda gives sensible ones (Barcelona and around). */
+export function geoOf(r: Record<string, unknown>): { lat: number; lon: number } | undefined {
+  const lat = Number(r.geo_epgs_4326_lat)
+  const lon = Number(r.geo_epgs_4326_lon)
+  return lat > 41.2 && lat < 41.6 && lon > 1.9 && lon < 2.4 ? { lat: +lat.toFixed(5), lon: +lon.toFixed(5) } : undefined
 }
 
 /** Cities with a Ciudad tab (cinemas and an agenda wired in). */
@@ -493,6 +502,7 @@ export function pickAgenda(rows: Record<string, unknown>[], from: string, lang: 
       url: `https://guia.barcelona.cat/${lang}/detall/${slug(title)}_${id}.html`,
       notable,
       food,
+      at: geoOf(r),
       // Exhibitions and fairs first; the city's own short fairs (an edition number, a few days on a street) above
       // everything else; things ending soon before months-long ones.
       score: (kind === 'plan' ? 0 : 2) + (notable ? 2 : 0) + (food ? 1 : 0) + (runs && e - start < 10 * DAY ? 1.5 : 0) + (runs && e - s > 120 * DAY ? -1 : 0),

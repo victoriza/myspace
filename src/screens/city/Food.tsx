@@ -232,13 +232,15 @@ export function NearSpot({ spot }: { spot?: Spot }) {
 }
 
 /**
- * v0.49 — in Tu plan, under a saved evening film, show or gig: one quiet line to the closest bar (the restaurant first
+ * v0.49 — in Tu plan, under a saved evening film, show or gig (v0.49.2: and a plan at a known place — the agenda's
+ * coordinates or a landmark like Plaça de Catalunya): one quiet line to the closest bar (the restaurant first
  * in a pair), within a short walk. Nothing near → no line.
  */
 export function AfterLine({ item }: { item: SavedItem }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  if (!item.time || item.time < '17:00') return null
+  // An evening plan, or a dated plan with no time (a festival, a fair): somewhere for before or after.
+  if (!item.day || (item.time && item.time < '17:00')) return null
   const { bar, food } = nearSpot(spotOf(item.kind, item.placeId), settings.city)
   const pick = settings.cityCompany === 'pair' ? food ?? bar : bar ?? food
   if (!pick) return null

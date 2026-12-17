@@ -22,6 +22,7 @@ import i18n from '../../i18n'
 import { toast } from '../../components/Toast'
 import { go } from '../../router'
 import { SITE } from '../../lib/share'
+import { landmarkIn, spotId } from '../../lib/spots'
 import type { TFunction } from 'i18next'
 import { useApp } from '../../state'
 
@@ -287,8 +288,10 @@ export const gigItem = (g: Gig): SavedItem => ({ id: `gig-${g.id}`, kind: 'music
 /** Our own pages open in place, whether written as a path or as a full www.balco.app address. */
 const inApp = (href: string) => (href.startsWith(SITE + '/') ? href.slice(SITE.length) : href.startsWith('/') && !href.startsWith('//') ? href : null)
 /** v0.31: a Barcelona Secreta plan, saved for the day it's shown on. */
-export const secretaItem = (s: SecretaPlan, day: string, t: TFunction): SavedItem => ({ id: `secreta-${s.id}-${day}`, kind: 'plan', title: s.title, place: [t('cityTab.free'), s.booking ? t('cityTab.booking') : '', SECRETA_NAME].filter(Boolean).join(' · '), day, url: s.url })
-export const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, day: a.until ? day : a.day, time: a.time, url: a.url })
+/** v0.49.2: where a plan without a room is — the agenda's own coordinates, else a landmark its title names. */
+const placeOf = (title: string, at?: { lat: number; lon: number }) => (at ? spotId(at) : landmarkIn(title) ? `lloc:${landmarkIn(title)!.id}` : undefined)
+export const secretaItem = (s: SecretaPlan, day: string, t: TFunction): SavedItem => ({ id: `secreta-${s.id}-${day}`, kind: 'plan', title: s.title, place: [t('cityTab.free'), s.booking ? t('cityTab.booking') : '', SECRETA_NAME].filter(Boolean).join(' · '), placeId: placeOf(s.title), day, url: s.url })
+export const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, placeId: placeOf(`${a.title} ${a.place ?? ''}`, a.at), day: a.until ? day : a.day, time: a.time, url: a.url })
 export const foodItem = (p: FoodPlace): SavedItem => ({ id: `food-${p.id}`, kind: 'comer', title: p.name, place: p.address, url: foodMap(p) })
 
 export const cinemaName = (city: string, id: string) => CINEMAS[city]?.find((c) => c.id === id)?.name ?? id

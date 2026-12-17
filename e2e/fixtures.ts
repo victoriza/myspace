@@ -267,7 +267,7 @@ function secretaFeed(now: number): string {
   const it = (slug: string, title: string, cats: string[], body: string) =>
     `<item><title>${title}</title><link>https://barcelonasecreta.com/${slug}/</link><pubDate>${new Date(now - 86_400_000).toUTCString()}</pubDate>${cats.map((c) => `<category><![CDATA[${c}]]></category>`).join('')}<content:encoded><![CDATA[<p>${body}</p>]]></content:encoded></item>`
   return `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
-${it('mercat-de-llum', 'El mercado de las luces llega al Born', ['Qué hacer'], `Gratis, el ${enPalabras(now + 86_400_000)}, con música y talleres.`)}
+${it('mercat-de-llum', 'El mercado de las luces llega a Plaça de Catalunya', ['Qué hacer'], `Gratis, el ${enPalabras(now + 86_400_000)}, con música y talleres.`)}
 ${it('fabrica-reyes', 'La fábrica de juguetes de los Reyes abre sus puertas', ['Navidad'], `Visitas gratuitas el ${enPalabras(sat)}, con reserva previa.`)}
 ${it('drones', 'Espectáculo de drones en Montjuïc', ['Qué hacer'], `El ${enPalabras(now + 2 * 86_400_000)}. Preventa: entradas desde 25 €.`)}
 </channel></rss>`

@@ -1,7 +1,7 @@
 /* v0.52 — Hoy as a front page: pictures edge to edge, stories straight on the page, the good news on the only tint,
    the short ones together. The text takes the page's own inks (picked for the hour, AA), since the ground follows the sky. */
 .sky-home { --title: var(--sea-strong); --rule: color-mix(in srgb, var(--sea-strong) 13%, transparent); --good: #dce9e0; --good-ink: #172036; --good-sub: #3f5a4e; }
-.sky-home.sky-dark { --title: color-mix(in srgb, var(--sea-strong) 88%, var(--home-ground)); /* off-white: white serif on navy reads bolder than it is */ --good: #1c3a45; --good-ink: #f4fbf7; --good-sub: #c3dfd2; }
+.sky-home.sky-dark { --title: var(--sea-ink); /* off-white, checked for every hour in sky.ts: white serif on navy reads bolder than it is */ --good: #1c3a45; --good-ink: #f4fbf7; --good-sub: #c3dfd2; }
 .sky-home .stack { gap: 0; padding: 0; }
 .sky-home .stack > :not(.story, .briefs) { margin-top: 14px; margin-inline: 12px; }
 .sky-home .status-row { padding-bottom: 12px; }

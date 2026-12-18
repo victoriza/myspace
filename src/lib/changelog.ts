@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.50.1',
+    quiet: true,
+    notes: {
+      es: ['Desde el balcón de Ciudad se ve mejor Barcelona, y ahora también la Casa Batlló.'],
+      en: ['You can see more of Barcelona from City’s balcony, now with Casa Batlló too.'],
+      ca: ['Des del balcó de Ciutat es veu millor Barcelona, i ara també la Casa Batlló.'],
+    },
+  },
+  {
     version: '0.50.0',
     notes: {
       es: ['Balcó ya tiene su balcón: Hoy mira al mar y Ciudad a Barcelona, con una maceta que cambia con los meses.', 'En Ciudad, las secciones se quedan arriba al bajar y «Tu plan» es un botón en el cielo.'],

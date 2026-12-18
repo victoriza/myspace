@@ -22,7 +22,7 @@
 /* The veil sits just behind the dates and fades before the roofs. */
 .with-balcony .sky-strip-veil { top: 30px; bottom: auto; height: 100px; background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .34) 35% 55%, rgba(255, 255, 255, 0)); }
 .sky-strip.with-balcony.on-dark .sky-strip-veil { background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, .34) 35% 55%, rgba(10, 14, 34, 0)); }
-.with-balcony .sky-skyline { bottom: 66px; height: 70px; }
+.with-balcony .sky-skyline { bottom: 51px; height: 70px; }
 .with-balcony .city-hero.on-strip { position: relative; gap: 2px; padding: 24px 20px 106px; }
 .with-balcony .city-h1 { font-size: 34px; line-height: 40px; letter-spacing: -.5px; }
 /* A longer title («Vuestra ciudad», «La teva ciutat») leaves room for «Tu plan» beside it. */

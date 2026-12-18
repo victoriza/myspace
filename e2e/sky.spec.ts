@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
 import { measure } from './contrast'
-import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock } from './fixtures'
+import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock, still, settled } from './fixtures'
 
 /**
  * v0.16 — a living sky everywhere: Barcelona's real weather on the sky (Open-Meteo, mocked here), a sky strip
@@ -24,12 +24,15 @@ async function open(page: Page, when: number, weather: WeatherMock, opts: { sche
 
 async function feedReady(page: Page) {
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await page.waitForTimeout(3200) // the weather fades in over ≈2.6 s
+  await expect(page.locator('.sky-weather').first()).toBeAttached()
+  await page.waitForTimeout(150) // the (mocked) weather answers
+  await settled(page) // …and fades in over ≈2.6 s
 }
 
 for (const weather of ['overcast', 'rain', 'fog'] as const) {
   for (const [h, m] of [[9, 0], [13, 15], [17, 10], [23, 0]] as const) {
     test(`${weather} at ${h}:${String(m).padStart(2, '0')}: the sky shows it and every text on it stays readable`, async ({ page }) => {
+      await still(page)
       await open(page, at(h, m), weather)
       await feedReady(page)
       await expect(page.locator('.sky-weather').first()).toHaveCSS('opacity', '1')
@@ -41,7 +44,7 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       // The same sky on another screen, as a strip.
       await page.goto('/en/tu')
       await expect(page.locator('.sky-strip h1')).toBeVisible()
-      await page.waitForTimeout(800)
+      await settled(page)
       {
         const r = await measure(page.locator('.sky-strip h1').first())
         expect(r.ratio, `.sky-strip h1 ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
@@ -49,7 +52,7 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       // v0.23.1: Tú has no subtitle any more; the strip's second line is checked on Ciudad (its dates).
       await page.goto('/en/ciudad/')
       await expect(page.locator('.sky-strip .city-sub-hero')).toBeVisible({ timeout: 20_000 })
-      await page.waitForTimeout(800)
+      await settled(page)
       for (const sel of ['.sky-strip h1', '.sky-strip .city-sub-hero']) {
         const r = await measure(page.locator(sel).first())
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)

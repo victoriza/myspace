@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { revealRow, mockNetwork, seedReturningUser } from './fixtures'
+import { revealRow, mockNetwork, seedReturningUser, morningSeen, settled, still } from './fixtures'
 
 /**
  * v0.15 — Ciudad: with Barcelona picked, a "City" tab shows the week (films at Phenomena and Glòries,
@@ -12,17 +12,19 @@ import { revealRow, mockNetwork, seedReturningUser } from './fixtures'
 const at = (h: number) => Date.UTC(2026, 11, 6, h - 1, 0)
 
 async function open(page: Page, h: number, scheme: 'light' | 'dark', path = '/en/ciudad/', settings: Record<string, unknown> = {}) {
+  await still(page)
   await page.emulateMedia({ colorScheme: scheme })
   await page.clock.setFixedTime(new Date(at(h)))
   await mockNetwork(page, at(h))
   await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
+  await morningSeen(page)
   await page.goto(path)
 }
 
 async function axe(page: Page) {
   // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
   await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
-  await page.waitForTimeout(900) // let the soft page fade-in finish
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

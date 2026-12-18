@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { axeReady, mockNetwork, revealRow, seedReturningUser } from './fixtures'
+import { axeReady, mockNetwork, revealRow, seedReturningUser, settled } from './fixtures'
 
 /** v0.23 — more cosy: settle-in, the strip's slim bar, unfolding days, sky moments, warmer feel, calm waiting. */
 const at = (h: number, m = 0) => Date.UTC(2026, 11, 6, h - 1, m)
@@ -17,7 +17,7 @@ async function open(page: Page, h: number, path: string, opts: { scheme?: 'light
 async function axe(page: Page) {
   // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
   await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
-  await page.waitForTimeout(900)
+  await settled(page)
   await axeReady(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])

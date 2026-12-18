@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
 import { measure } from './contrast'
-import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock } from './fixtures'
+import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock, still, weatherIn } from './fixtures'
 
 /** v0.50 — the balcony: the sky, the sea or the city over a railing, and Ciudad's sections in one row that stays. */
 const madrid = (mo: number, d: number, h: number, m = 0) => Date.UTC(2026, mo - 1, d, h - 1, m)
@@ -104,11 +104,11 @@ for (const width of [360, 390, 412])
 
 for (const weather of ['clear', 'overcast', 'rain', 'fog'] as const)
   test(`${weather}: Ciudad's title and dates are readable over the city at any hour`, async ({ page }) => {
-    test.setTimeout(120_000)
+    await still(page)
     const bad: string[] = []
     for (const [h, m] of [[7, 45], [11, 0], [16, 30], [17, 20], [17, 45], [22, 0]]) {
       await open(page, madrid(12, 18, h, m), '/en/ciudad/', { weather })
-      await page.waitForTimeout(3200) // the weather's sky fades in
+      await weatherIn(page)
       for (const sel of ['.city-h1', '.city-sub-hero']) {
         const r = await measure(page.locator(sel))
         if (r.ratio < r.needed) bad.push(`${h}:${m} ${sel} ${r.ratio.toFixed(2)} (needs ${r.needed})`)
@@ -119,9 +119,11 @@ for (const weather of ['clear', 'overcast', 'rain', 'fog'] as const)
 
 for (const appearance of ['light', 'dark'])
   test(`${appearance}: Ciudad and Hoy pass axe`, async ({ page }) => {
+    await still(page)
     for (const path of ['/en/', '/en/ciudad/', '/en/ciudad/tu-plan']) {
       await open(page, madrid(12, 18, 13), path, { settings: { appearance } })
-      await page.waitForTimeout(2500)
+      await expect(page.locator(path === '/en/' ? '.card' : '.city-main > *').first()).toBeVisible({ timeout: 20_000 })
+      await weatherIn(page)
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(r.violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
     }

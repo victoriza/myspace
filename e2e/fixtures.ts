@@ -83,8 +83,22 @@ export function stageRows(now: number): string {
   return JSON.stringify({ success: true, result: { records } })
 }
 
+/**
+ * The opening scene stays at least 1.8 s (App's SPLASH_MIN_MS), on every load: hundreds of times in one run. Here it
+ * leaves as soon as the day is ready. First-run tests (no seeded person) still see it at its real length.
+ */
+const shortSplash = (page: Page) =>
+  page.addInitScript(() => {
+    const real = window.setTimeout.bind(window)
+    window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => real(fn, ms === 1800 ? 0 : ms, ...args)) as typeof window.setTimeout
+  })
+
+/** Buenos días has already played today (call it after the clock is set): the app opens straight on its page. */
+export const morningSeen = (page: Page) => page.addInitScript(() => localStorage.setItem('sf.morning.v1', new Date().toDateString()))
+
 /** Skip onboarding: an existing person, in English, who has already seen what's new. */
 export async function seedReturningUser(page: Page, version: string, extra: Record<string, unknown> = {}) {
+  await shortSplash(page)
   await page.addInitScript(([v, more]) => {
     if (localStorage.getItem('sf.e2e.seeded')) return
     localStorage.setItem('sf.e2e.seeded', '1')
@@ -287,4 +301,27 @@ export async function goInApp(page: Page, path: string) {
     history.pushState(null, '', p)
     dispatchEvent(new PopStateEvent('popstate'))
   }, path)
+}
+
+/**
+ * Waits for the page to be still: every play-once animation and fade has finished (the sky's endless loops and the
+ * scroll-driven ones don't count). Use it instead of a fixed wait before axe or a contrast check: it takes only as long as needed.
+ */
+export async function settled(page: Page) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))) // let what just changed start moving
+  await page
+    .waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity || !(a.timeline instanceof DocumentTimeline)), undefined, { timeout: 6000 })
+    .catch(() => {})
+}
+
+/**
+ * "Reduce motion" from the start: the same final colours and places, with no fades to sit through. For tests that
+ * check what a screen looks like at rest. Tests about the motion itself must not use it.
+ */
+export const still = (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' })
+
+/** The sky has its weather: the (mocked) answer is in, so the colours are the final ones. */
+export async function weatherIn(page: Page) {
+  await page.waitForFunction(() => !!localStorage.getItem('sf.weather.v1'), undefined, { timeout: 10_000 })
+  await settled(page)
 }

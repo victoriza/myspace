@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { mockNetwork, seedReturningUser, settled } from './fixtures'
 
 /** v0.45 — Libros: a Goodreads turn (hand-picked Choice Awards winners), a short synopsis, «See on Goodreads» on every book. */
 const madrid = (y: number, mo: number, d: number, h: number) => Date.UTC(y, mo - 1, d, h - 1, 0)
@@ -19,7 +19,7 @@ async function open(page: Page, when: number, scheme: 'light' | 'dark' = 'light'
   await expect(page.locator('.city-book-page')).toBeVisible()
 }
 async function axe(page: Page) {
-  await page.waitForTimeout(900)
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

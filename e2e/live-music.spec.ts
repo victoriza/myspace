@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, revealRow, seedReturningUser } from './fixtures'
+import { mockNetwork, revealRow, seedReturningUser, settled } from './fixtures'
 
 /**
  * v0.19 — Música en directo: small rooms, their weekly nights (as "Regular night", never as made-up dates),
@@ -22,7 +22,7 @@ async function open(page: Page, h: number, path: string, scheme: 'light' | 'dark
 async function axe(page: Page) {
   // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
   await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
-  await page.waitForTimeout(800)
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

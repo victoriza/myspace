@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { goInApp, mockNetwork, revealRow, seedReturningUser } from './fixtures'
+import { goInApp, mockNetwork, revealRow, seedReturningUser, settled } from './fixtures'
 
 /** v0.49 — «Before or after»: the closest bar / restaurant on a film, show or room page, and a line under an evening plan in Tu plan. */
 const madrid = (y: number, mo: number, d: number, h: number) => Date.UTC(y, mo - 1, d, h - 1, 0)
@@ -16,7 +16,7 @@ async function open(page: Page, path: string, extra: Record<string, unknown> = {
 }
 async function axe(page: Page) {
   await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {})
-  await page.waitForTimeout(700)
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock } from './fixtures'
+import { mockNetwork, mockWeather, seedReturningUser, type WeatherMock, settled } from './fixtures'
 
 /** v0.24 — un poco más mágico: tonight's sky, sky events, festes, outdoors in Ciudad, the tide, modo vela (the sea sound was removed in v0.28.8). */
 // Madrid time: UTC+1 in winter, UTC+2 from the last Sunday of March to the last Sunday of October (enough for these dates).
@@ -20,7 +20,7 @@ async function open(page: Page, when: number, path: string, opts: { scheme?: 'li
 async function axe(page: Page) {
   // v0.43: saving shows a short sign; check the page once it has gone (it fades in and out).
   await page.locator('.toast-host .toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => undefined)
-  await page.waitForTimeout(900)
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

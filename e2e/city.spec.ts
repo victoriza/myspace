@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
 import { measure } from './contrast'
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { mockNetwork, seedReturningUser, morningSeen, still, settled } from './fixtures'
 
 /**
  * v0.14 — Tu ciudad: picking Barcelona brings its local sources, the City tab (v0.15.1: plans live there, not in the Feed),
@@ -14,9 +14,11 @@ const at = (h: number, m = 0) => Date.UTC(2026, 11, 5, h - 1, m)
 
 async function open(page: Page, when: number, scheme: 'light' | 'dark', settings: Record<string, unknown> = {}) {
   await page.emulateMedia({ colorScheme: scheme })
+  await still(page)
   await page.clock.setFixedTime(new Date(when))
   await mockNetwork(page, when)
   await seedReturningUser(page, pkg.version, settings)
+  await morningSeen(page)
   await page.goto('/en/')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
 }
@@ -28,9 +30,9 @@ async function pickBarcelona(page: Page) {
   await expect(page.getByRole('switch', { name: 'Sources from Barcelona' })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Today' }).or(page.getByRole('navigation').getByRole('button', { name: 'Today' })).first().click()
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await page.waitForTimeout(800)
+  await settled(page)
   await expect(page.locator('.preparing')).toHaveCount(0, { timeout: 15_000 }) // the calm "preparing" scene
-  await page.waitForTimeout(600)
+  await settled(page)
 }
 
 test('at 18:00 in December the sky follows Barcelona’s real sunset (17:23): evening theme', async ({ page }) => {
@@ -73,7 +75,7 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
     await page.goto('/en/tu/cielo')
     await expect(page.getByRole('switch', { name: 'Your real sky' })).toBeVisible()
-    await page.waitForTimeout(800) // let the soft page fade-in finish
+    await settled(page)
     const r2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(r2.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   })
@@ -85,7 +87,7 @@ test('You → Your city: the City tab switch and "Plans for"', async ({ page }) 
   await page.getByRole('radio', { name: 'Barcelona' }).click()
   await page.getByRole('radio', { name: 'For two' }).click()
   await expect(page.getByRole('radio', { name: 'For two' })).toHaveAttribute('aria-checked', 'true')
-  await page.waitForTimeout(800) // v0.18: let the segment's glide settle before checking contrast
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   await page.getByRole('switch', { name: 'City tab' }).click()

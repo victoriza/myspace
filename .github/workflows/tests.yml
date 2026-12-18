@@ -45,8 +45,12 @@ jobs:
       - run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      # Every 4th test, not the 1st, 2nd… quarter of the list: the slow ones sit together, so quarters left one
+      # machine working long after the others had finished.
       - name: Browser tests
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+        run: |
+          npx playwright test --list | grep ' › ' | awk 'NR % 4 == ${{ matrix.shard }} % 4' > /tmp/mine.txt
+          npx playwright test --test-list=/tmp/mine.txt
       - name: Keep the failure details
         if: failure()
         uses: actions/upload-artifact@v4

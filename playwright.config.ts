@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
   fullyParallel: true,
+  // Tests mostly wait for the page, not the processor: on GitHub's 4-core machines four at a time instead of two.
+  workers: process.env.CI ? 4 : undefined,
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:4174',

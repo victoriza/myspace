@@ -415,6 +415,7 @@ export const es = {
     home: 'Tu Balcó',
     finishToday: 'Terminar por hoy',
     show: 'Mostrar igualmente',
+    briefs: 'En un minuto',
     newCount: '{{count}} nuevas',
     todayTime: '≈ {{count}} min hoy',
     seenCount: '{{count}} vistas',
@@ -433,7 +434,6 @@ export const es = {
     seenToggle_one: '{{count}} ya visto',
     seenToggle_other: '{{count}} ya vistos',
     seenHide: 'Ocultar lo ya visto',
-    brief: 'Breve',
     minRead: '{{count}} min',
   },
   article: {

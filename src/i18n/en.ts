@@ -417,6 +417,7 @@ export const en: typeof es = {
     home: 'Your Balcó',
     finishToday: 'Finish for today',
     show: 'Show anyway',
+    briefs: 'In under a minute',
     newCount: '{{count}} new',
     todayTime: '≈ {{count}} min today',
     seenCount: '{{count}} seen',
@@ -435,7 +436,6 @@ export const en: typeof es = {
     seenToggle_one: '{{count}} already seen',
     seenToggle_other: '{{count}} already seen',
     seenHide: 'Hide what you’ve seen',
-    brief: 'Short',
     minRead: '{{count}} min',
   },
   article: {

@@ -417,6 +417,7 @@ export const ca: typeof es = {
     home: 'El teu Balcó',
     finishToday: 'Acabar per avui',
     show: 'Mostra-ho igualment',
+    briefs: 'En un minut',
     newCount: '{{count}} noves',
     todayTime: '≈ {{count}} min avui',
     seenCount: '{{count}} vistes',
@@ -435,7 +436,6 @@ export const ca: typeof es = {
     seenToggle_one: '{{count}} ja vist',
     seenToggle_other: '{{count}} ja vistos',
     seenHide: 'Amagar el que ja has vist',
-    brief: 'Breu',
     minRead: '{{count}} min',
   },
   article: {

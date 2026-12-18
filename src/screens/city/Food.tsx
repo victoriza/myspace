@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { path } from '../../lib/paths'
 import { useTranslation } from 'react-i18next'
-import { Awning } from '../../components/Poster'
 import { Icon } from '../../components/ui'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
 import { BAR_GUIDES, barDirections, barMap, findBar, nearBars, type Bar } from '../../lib/bars'
@@ -10,20 +9,20 @@ import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
 import { nearSpot, spotOf, type Spot } from '../../lib/spots'
 import type { TFunction } from 'i18next'
-import { type Data, type Fmt, Row, SaveButton, SaveWide, agendaItem, foodItem, shareLine, Gone } from './shared'
+import { type Data, type Fmt, Row, SaveButton, SaveWide, agendaItem, foodItem, Gone } from './shared'
 
 /**
  * v0.25 — Comer: the week's two places near you and, every other week, one exceptional place further away
  * (never more than 3), from the guides in food.ts. Each says who recommends it; no ratings, no reviews.
  */
-export function FoodCard({ p, data, far, lead }: { p: FoodPlace; data: Data; far?: boolean; lead?: boolean }) {
+export function FoodCard({ p, data, far }: { p: FoodPlace; data: Data; far?: boolean }) {
   const { t, i18n } = useTranslation()
   const { settings } = useApp()
   const from = fromPoint(settings.foodFrom)
   const item = foodItem(p)
   const saved = isSaved(data.plan, item.id)
   return (
-    <section className={`city-food${far ? ' far' : ''}${far || lead ? ' lead' : ''}`} aria-labelledby={`food-${p.id}`}>
+    <section className={`card city-food${far ? ' far' : ''}`} aria-labelledby={`food-${p.id}`}>
       <span className="city-food-kind">
         {far ? <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.3 5.6 6 .5-4.6 3.9 1.4 5.9L12 15.8 6.9 18.9l1.4-5.9L3.7 9.1l6-.5z" /></svg> : null}
         {t(`cityTab.food.cuisine.${p.cuisine}`)}
@@ -71,8 +70,7 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
       <FoodFairs data={data} f={f} />
       <BarsNear />
       <h2 className="city-h2 city-food-h2">{t('cityTab.food.week')} <span>{(() => { const r = f.range(monday, sunday); return r.month ? t('cityTab.weekRange', r) : t('cityTab.weekRangeX', r) })()}</span></h2>
-      {/* v0.51: one tint on the page — the place worth the walk, else the first of the week. */}
-      {food.near.map((p, i) => <FoodCard key={p.id} p={p} data={data} lead={!food.far && i === 0} />)}
+      {food.near.map((p) => <FoodCard key={p.id} p={p} data={data} />)}
       {food.far ? (
         <>
           <h2 className="city-h2">{t('cityTab.food.far')}</h2>
@@ -81,10 +79,10 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
       ) : null}
       {past.length ? (
         open ? (
-          <section className="city-day" aria-labelledby="food-past">
+          <section className="card city-day" aria-labelledby="food-past">
             <button className="calm-line city-food-past" aria-expanded onClick={() => setOpen(false)} id="food-past">
               <span className="calm-line-day">{t('cityTab.food.past')}</span>
-              <span className="calm-line-count">{t('cityTab.food.places', { count: past.length })}</span>
+              <span className="calm-line-count"> · {t('cityTab.food.places', { count: past.length })}</span>
               <span className="calm-line-chev open">{Icon.chevron}</span>
             </button>
             <ul className="city-rows-list calm-unfold">
@@ -95,9 +93,9 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
             </ul>
           </section>
         ) : (
-          <button className="calm-line" aria-expanded={false} onClick={() => setOpen(true)}>
+          <button className="card calm-line" aria-expanded={false} onClick={() => setOpen(true)}>
             <span className="calm-line-day">{t('cityTab.food.past')}</span>
-            <span className="calm-line-count">{t('cityTab.food.places', { count: past.length })}</span>
+            <span className="calm-line-count"> · {t('cityTab.food.places', { count: past.length })}</span>
             <span className="calm-line-chev">{Icon.chevron}</span>
           </button>
         )
@@ -123,11 +121,11 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
         <span className="city-food-price"> · {p.barrio}</span>
       </p>
       {p.note ? <p className="city-food-note">{p.note[i18n.language as Lang]}</p> : null}
-      <ul className="city-food-facts">
+      <ul className="card city-food-facts">
         <li>{FoodIcon.walk}<span className="city-food-where"><span>{p.address}</span>{from ? <span className="muted small">{t('cityTab.food.walkFrom', { min: walkMinutes(from, p), place: from.name })}</span> : null}</span></li>
       </ul>
       <h2 className="city-h2">{t('cityTab.food.recommended')}</h2>
-      <ul className="city-food-refs">
+      <ul className="card city-food-refs">
         {p.refs.map((r) => (
           <li key={r.guide}>
             <a href={r.url} target="_blank" rel="noopener noreferrer">
@@ -145,23 +143,19 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
   )
 }
 
-/** The week's places under the awning (v0.27: Comer's `WeekExtra` in sections.tsx): the first one large, the others as rows. */
+/** The week view's short list: this week's places (v0.27: Comer's `WeekExtra` in sections.tsx). */
 export function FoodWeekMini({ data }: { data: Data }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { settings } = useApp()
   const food = weekFood(data.weekDay, { from: settings.foodFrom, far: settings.foodFar })
   const from = fromPoint(settings.foodFrom)
-  const list = [...food.near, ...(food.far ? [food.far] : [])]
   return (
-    <section className="city-food-mini" aria-labelledby="city-food-mini">
-      <Awning />
-      <h2 className="city-h2" id="city-food-mini">{t('cityTab.food.mini')}</h2>
+    <section className="card city-day city-food-mini" aria-labelledby="city-food-mini">
+      <h3 className="city-day-label" id="city-food-mini">{t('cityTab.food.mini')}</h3>
       <ul className="city-rows-list">
-        {list.map((p, i) => {
+        {[...food.near, ...(food.far ? [food.far] : [])].map((p) => {
           const item = foodItem(p)
-          const walk = from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : p.barrio
-          const note = i === 0 ? p.note?.[i18n.language as Lang] : undefined
-          return <Row key={p.id} kind="comer" when="" title={p.name} place={[t(`cityTab.food.cuisine.${p.cuisine}`), walk].join(' · ')} extra={note ? <span className="city-food-mini-note">{note}</span> : undefined} href={path(`city/comer/${p.id}`)} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+          return <Row key={p.id} kind="comer" when="" title={p.name} place={[t(`cityTab.food.cuisine.${p.cuisine}`), from ? t('cityTab.food.walk', { min: walkMinutes(from, p) }) : p.barrio].join(' · ')} href={path(`city/comer/${p.id}`)} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
         })}
       </ul>
     </section>
@@ -183,7 +177,7 @@ export function BarsNear() {
   return (
     <section className="city-bars" aria-labelledby="city-bars-h">
       <h2 className="city-h2" id="city-bars-h">{t('cityTab.bars.near')}</h2>
-      <ul className="city-bars-list">
+      <ul className="card city-bars-list">
         {bars.map(({ bar, min }) => (
           <li key={bar.id}>
             <a href={path(`city/bar/${bar.id}`)}>
@@ -219,7 +213,7 @@ export function NearSpot({ spot }: { spot?: Spot }) {
   return (
     <section className="city-bars city-near" aria-labelledby="city-near-h">
       <h2 className="city-h2" id="city-near-h">{t('cityTab.near.title')}</h2>
-      <ul className="city-bars-list">
+      <ul className="card city-bars-list">
         {rows.map((r) => (
           <li key={r.key}>
             <a href={r.href}>
@@ -254,12 +248,12 @@ export function AfterLine({ item }: { item: SavedItem }) {
   const name = isBar ? pick.bar.name : pick.place.name
   const href = isBar ? path(`city/bar/${pick.bar.id}`) : path(`city/comer/${pick.place.id}`)
   return (
-    <span className="city-after">
+    <li className="city-after">
       <a href={href}>
         <span className="city-after-icon">{isBar ? FoodIcon.glass : FoodIcon.plate}</span>
         <span>{t('cityTab.near.after')} <strong>{name}</strong> · <span className="city-after-walk">{t('cityTab.food.walk', { min: pick.min })}</span></span>
       </a>
-    </span>
+    </li>
   )
 }
 
@@ -276,18 +270,18 @@ export function BarPageView({ data, id }: { data: Data; id: string }) {
   return (
     <div className="city-stack city-food-page">
       <p className="city-food-kind">{t(`cityTab.bars.kind.${b.kind}`)}<span className="city-food-price"> · {b.barrio}</span></p>
-      <ul className="city-food-facts">
+      <ul className="card city-food-facts">
         <li>{FoodIcon.walk}<span className="city-food-where"><span>{b.address}</span>{from ? <span className="muted small">{t('cityTab.food.walkFrom', { min: walkMinutes(from, b), place: from.name })}</span> : null}</span></li>
       </ul>
       <h2 className="city-h2">{t('cityTab.food.recommended')}</h2>
-      <ul className="city-food-refs">
+      <ul className="card city-food-refs">
         {b.refs.map((r) => (
           <li key={r.url}>
             <a href={r.url} target="_blank" rel="noopener noreferrer"><span><strong>{BAR_GUIDES[r.guide]}</strong></span>{ext}</a>
           </li>
         ))}
       </ul>
-      <ul className="city-food-refs">
+      <ul className="card city-food-refs">
         <li><a href={barDirections(b)} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.bars.directions')}</span>{ext}</a></li>
         <li><a href={barMap(b)} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.bars.hours')}</span>{ext}</a></li>
       </ul>
@@ -321,10 +315,10 @@ export function FoodFairs({ data, f }: { data: Data; f: Fmt }) {
   return (
     <section className="city-food-fairs" aria-labelledby="city-food-fairs-h">
       <h2 className="city-h2" id="city-food-fairs-h">{t('cityTab.bars.fairs')}</h2>
-      <ul className="city-rows-list">
+      <ul className="card city-rows-list">
         {fairs.map((a) => {
           const item = agendaItem(a, data.today)
-          return <Row key={a.id} kind={a.kind} when="" title={a.title} place={shareLine([a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : f.day(a.day), a.place])} href={a.url} lang="ca" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+          return <Row key={a.id} kind={a.kind} when={a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : f.day(a.day)} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
         })}
       </ul>
     </section>

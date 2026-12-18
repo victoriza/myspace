@@ -234,27 +234,6 @@ export function orderMixed(items: FeedItem[]): FeedItem[] {
   return out
 }
 
-const isText = (i: FeedItem) => i.type !== 'picture' && i.type !== 'video'
-/** Under a minute: one of the stories «En un minuto» gathers (v0.52). */
-export const isBrief = (i: FeedItem) => isText(i) && estimateMinutes(i) < 1
-export const isGoodNews = (i: FeedItem) => isText(i) && sourceMeta(i.sourceId)?.angle === 'good'
-export const BRIEFS_TOGETHER = 3
-
-/**
- * v0.52 — Hoy opens like a front page: the newest picture, the newest good news, one story to read (with a photo if
- * there is one), up to 3 short ones together; then everything else in the usual order. The same items, only arranged.
- * It's the day's own order, so «Siguiente» in the reader follows what you see.
- */
-export function frontPage(ordered: FeedItem[]): FeedItem[] {
-  const picture = ordered.find((i) => i.type === 'picture')
-  const good = ordered.find(isGoodNews)
-  const longer = ordered.filter((i) => isText(i) && i !== good && !isBrief(i) && i.sourceId !== good?.sourceId)
-  const story = longer.find((i) => i.image) ?? longer[0]
-  const briefs = ordered.filter((i) => isBrief(i) && i !== good).slice(0, BRIEFS_TOGETHER)
-  const front = [picture, good, story, ...(briefs.length > 1 ? briefs : [])].filter((i): i is FeedItem => !!i)
-  return [...front, ...afterLast(front, orderMixed(ordered.filter((i) => !front.includes(i))))]
-}
-
 /** An item the calm or politics filter set aside today (shown in Filters → "Hidden today"). */
 export interface HiddenItem {
   item: FeedItem
@@ -282,7 +261,7 @@ export function buildDailyFeed(all: FeedItem[], settings: Settings, seen: Record
   // Local items have their own cap (LOCAL_PER_DAY).
   const picked = keep
     ? [...keep, ...afterLast(keep, orderMixed(pickDaily(kept, settings.minutesPerDay, getTopic, undefined, keep)))]
-    : frontPage(orderMixed(pickDaily(kept, settings.minutesPerDay, getTopic)))
+    : orderMixed(pickDaily(kept, settings.minutesPerDay, getTopic))
   const filtered: HiddenItem[] = hidden
     .filter((h) => h.kind)
     .sort((a, b) => b.item.date - a.item.date)

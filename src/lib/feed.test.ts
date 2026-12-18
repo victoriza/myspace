@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readableWords, buildDailyFeed, filterItems, estimateMinutes, frontPage, nextItem, orderMixed, pickDaily, totalMinutes } from './feed'
+import { readableWords, buildDailyFeed, filterItems, estimateMinutes, nextItem, orderMixed, pickDaily, totalMinutes } from './feed'
 import { compareVersions, notesSince } from './changelog'
 import { findDurationSeconds, findLanguage, parseFeed } from './parse'
 import { defaultEnabledSources, interestPatch, sourcesForTopic, SUGGESTED_SOURCES } from './sources'
@@ -98,8 +98,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.52.1', '0.52.0'])
-    expect(notesSince('0.52.1')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.53.0', '0.52.1'])
+    expect(notesSince('0.53.0')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -204,31 +204,6 @@ describe('feed pipeline', () => {
   })
 })
 
-describe('the front page (v0.52)', () => {
-  const long = { words: TWO_MIN }
-  const short = { words: 60 }
-  it('opens with the newest picture, the newest good news, a story with a photo and up to 3 short ones; nothing is lost', () => {
-    const items = orderMixed([
-      item(1, { sourceId: 'a', ...long }),
-      item(2, { sourceId: 'positive-news', ...long }),
-      item(3, { sourceId: 'pic1', type: 'picture' }),
-      item(4, { sourceId: 'b', image: 'https://x/4.jpg', ...long }),
-      ...[5, 6, 7, 8].map((n) => item(n, { sourceId: 's' + n, ...short })),
-      item(9, { sourceId: 'pic2', type: 'picture' }),
-      item(10, { sourceId: 'vid', type: 'video', minutes: 5 }),
-    ])
-    const out = frontPage(items)
-    expect(out.slice(0, 6).map((i) => i.id)).toEqual(['i3', 'i2', 'i4', 'i5', 'i6', 'i7'])
-    expect(out.map((i) => i.id).sort()).toEqual(items.map((i) => i.id).sort())
-    for (let k = 1; k < out.length; k++) expect(['picture', 'video'].includes(out[k].type) && out[k].type === out[k - 1].type).toBe(false)
-  })
-  it('one short story alone is an ordinary one, and a day without pictures or good news still opens', () => {
-    const items = [item(1, { sourceId: 'a', ...short }), item(2, { sourceId: 'b', ...long }), item(3, { sourceId: 'c', ...long })]
-    expect(frontPage(items).map((i) => i.id)).toEqual(['i2', 'i1', 'i3'])
-    expect(frontPage([])).toEqual([])
-  })
-})
-
 describe('parsing', () => {
   const src: Source = { id: 'src', name: 'Src', lang: 'en', type: 'news', kind: 'rss' }
   it('parses RSS 2.0', () => {
@@ -277,13 +252,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.52.1 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.53.0 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.52.1', '0.52.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.53.0', '0.52.1'])
   })
 })
 

@@ -30,7 +30,7 @@
 .day-arc .arc-sun { fill: #F2B84B; }
 .day-arc .arc-halo { fill: rgba(246, 195, 90, 0.32); }
 .day-arc .arc-moon { fill: #EDEAD8; }
-:root[data-theme='night'] .day-arc path { stroke: rgba(255, 255, 255, 0.22); }
+.sky-home.sky-dark .day-arc path, :root[data-theme='night'] .day-arc path { stroke: rgba(255, 255, 255, 0.22); }
 .bottom-nav { overflow: visible; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,7 +130,7 @@
 
 /* ------------------------------------------------------------------ v0.17 */
 /* Fewer pills: "Listen to today's feed" is a quiet line on the sea, in the same ink as the time line above it. */
-:root:root .sky-home .listen-pill.feed-listen { background: none; border: 0; padding: 0 8px; margin-left: -8px; color: var(--ink); font-weight: 600; }
+:root:root .sky-home .listen-pill.feed-listen { background: none; border: 0; padding: 0 8px; margin-left: -8px; color: var(--sea-strong); font-weight: 600; }
 :root:root .sky-home .listen-pill.feed-listen svg { opacity: 0.85; }
 .sky-home .feed-listen-row { padding: 0 20px 6px; margin-top: -6px; }
 

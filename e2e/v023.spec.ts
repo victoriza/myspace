@@ -54,7 +54,7 @@ test('a folded day unfolds in place; saved bookmarks are gold', async ({ page })
   const save = page.locator('section.city-day.calm-unfold .city-save').first()
   await save.click()
   await expect(save).toHaveClass(/\bon\b/)
-  expect(await save.evaluate((el) => getComputedStyle(el).color)).toMatch(/^rgb\((154, 106, 12|138, 92, 8)\)$/) // a touch darker on a tint
+  expect(await save.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(154, 106, 12)')
   await axe(page)
 })
 

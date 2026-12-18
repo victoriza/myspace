@@ -31,6 +31,8 @@ describe('home sky', () => {
   it('switches text and page colours so they stay readable', () => {
     expect(sceneAt(at(13), 200).lightText).toBe(false)
     expect(sceneAt(at(19, 30), 200).lightText).toBe(true)
+    expect(sceneAt(at(23), 200).darkGround).toBe(true)
+    expect(sceneAt(at(13), 200).darkGround).toBe(false)
     expect(luminance('#ffffff')).toBeCloseTo(1)
   })
 })

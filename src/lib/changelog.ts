@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.51.0',
+    notes: {
+      es: ['Ciudad y todas sus secciones estrenan aspecto: números grandes para los días y un color suave para el plan de cada día.', 'Lo que no se te puede pasar es ahora un cartel, y desde las 17:00 «Esta noche» va lo primero.'],
+      en: ['City and all its sections have a new look: big numbers for the days and a soft colour for each day’s plan.', 'What you shouldn’t miss is now a poster, and from 17:00 “Tonight” comes first.'],
+      ca: ['Ciutat i totes les seves seccions estrenen aspecte: números grans per als dies i un color suau per al pla de cada dia.', 'El que no se’t pot escapar és ara un cartell, i des de les 17:00 «Aquesta nit» va el primer.'],
+    },
+  },
+  {
     version: '0.50.1',
     quiet: true,
     notes: {

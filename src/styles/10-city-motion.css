@@ -19,9 +19,6 @@
 .city-main.first-open .city-cinema .city-film { animation: sf-arrive .55s var(--ease-soft) backwards; animation-delay: .18s; }
 .city-main.first-open .city-cinema .city-film:nth-child(2) { animation-delay: .26s; }
 .city-main.first-open .city-cinema .city-film:nth-child(n+3) { animation-delay: .34s; }
-.city-main.first-open .city-cycle { animation: sf-arrive .55s var(--ease-soft) backwards; }
-.city-main.first-open .city-cycle:nth-child(2) { animation-delay: .06s; }
-.city-main.first-open .city-cycle:nth-child(n+3) { animation-delay: .12s; }
 
 /* 3 · The slim bar says which cinema you're in; the next one rises in softly. */
 .strip-bar-sub { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: sf-bar-sub .42s var(--ease-soft) both; }
@@ -46,11 +43,6 @@
 .city-synopsis-btn { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
 .city-synopsis.open { display: block; -webkit-line-clamp: unset; overflow: hidden; }
 
-/* 7 · Series cards settle where you leave them; the row's edges melt into the page. */
-.city-cycles { scroll-snap-type: x mandatory; scroll-padding-inline: 4px; scroll-behavior: smooth;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent); }
-.city-cycle { scroll-snap-align: start; }
 
 /* 8 · Música: the genre glides, the lists change the same way, Tonight's moon glows in once a visit. */
 .live-chips.has-glide { position: relative; display: flex; gap: 8px; }
@@ -60,10 +52,7 @@
 .list-change .city-row, .list-change .calm-line, .list-change .city-day, .list-change > .city-empty, .list-change .live-tonight-sub { animation: sf-arrive .5s var(--ease-soft) backwards; }
 .list-change li:nth-child(2), .list-change .city-day:nth-of-type(2) { animation-delay: .08s; }
 .list-change li:nth-child(n+3), .list-change .city-day:nth-of-type(n+3) { animation-delay: .16s; }
-.moon-glow h2 svg { animation: sf-moon-glow 1.6s ease .3s both; }
-@keyframes sf-moon-glow { from { opacity: .2; filter: drop-shadow(0 0 0 rgba(244, 200, 96, 0)); } 60% { opacity: 1; filter: drop-shadow(0 0 7px rgba(244, 200, 96, .85)); } to { opacity: 1; filter: drop-shadow(0 0 3px rgba(244, 200, 96, .45)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .city-cycles { scroll-behavior: auto; }
   .city-time { transition: none; }
 }

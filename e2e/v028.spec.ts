@@ -81,7 +81,6 @@ test('v0.28: no lights down in the morning or with reduce motion', async ({ page
 test('v0.28: Música glides between genres and keeps one Tonight', async ({ page }) => {
   await open(page, '/musica/', 20, 'dark')
   await expect(page.locator('.live-tonight')).toHaveCount(1)
-  await expect(page.locator('.moon-glow')).toHaveCount(1)
   const glide = page.locator('.live-chips .chip-glide')
   const x0 = (await glide.boundingBox())!.x
   await page.locator('.live-chips .chip:not(.chip-glide)').nth(2).click()

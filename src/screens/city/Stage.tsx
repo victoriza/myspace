@@ -4,14 +4,14 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Glide } from '../../components/Glide'
 import { Icon } from '../../components/ui'
-import { CAP_TONIGHT, pickCalm, rank } from '../../lib/calm'
+import { rank } from '../../lib/calm'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
 import type { CityWeek } from '../../lib/cityweek'
 import { firstInVisit } from '../../lib/motion'
 import { useDayState } from '../../lib/remember'
 import { STAGE_KINDS, stageMap, stageVenue, type Show, type StageKind } from '../../lib/stage'
 import { forecastFor } from '../../lib/weather'
-import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf, Bookmark, Gone } from './shared'
+import { CalmDay, DayHead, Tonight, type CalmItem, type Data, EndMark, type Fmt, Row, tomorrowOf, Bookmark, Gone } from './shared'
 import { spotOf } from '../../lib/spots'
 import { NearSpot } from './Food'
 
@@ -44,7 +44,7 @@ export function KindTag({ kind }: { kind: StageKind }) {
 }
 
 /** One row per show and day: the first time, and the others after the place ("también 22:30"). */
-function ShowRow({ s, day, data, now }: { s: Show; day: string; data: Data; now?: string }) {
+function ShowRow({ s, day, data, now, lead }: { s: Show; day: string; data: Data; now?: string; lead?: boolean }) {
   const { t } = useTranslation()
   const times = s.sessions.filter((x) => x.day === day && (!now || x.time > now)).map((x) => x.time)
   if (!times.length) return null
@@ -55,7 +55,7 @@ function ShowRow({ s, day, data, now }: { s: Show; day: string; data: Data; now?
       {times.length > 1 ? <span>{t('cityTab.stage.also', { times: times.slice(1).join(' · ') })}</span> : null}
     </span>
   )
-  return <Row kind="escena" when={times[0]} title={s.title} place={showPlace(s, t)} extra={extra} href={toPath(['city', 'funcion', s.id])} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+  return <Row kind="escena" lead={lead} when={times[0]} title={s.title} place={showPlace(s, t)} extra={extra} href={toPath(['city', 'funcion', s.id])} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
 }
 
 const nowHM = () => {
@@ -75,7 +75,7 @@ export function stageItems(shows: Show[], day: string, data: Data, now?: string)
         at: first.time,
         // Stand-up and impro first (the page's point), then the one-off nights, then the long runs.
         rank: rank({ saved: isSaved(data.plan, item.id), small: stageVenue(s.venueId)?.small, once: new Set(s.sessions.map((x) => x.day)).size === 1 || s.kind !== 'teatro' }),
-        node: <ShowRow key={`${s.id}@${day}`} s={s} day={day} data={data} now={now} />,
+        node: (lead) => <ShowRow lead={lead} key={`${s.id}@${day}`} s={s} day={day} data={data} now={now} />,
       }
     })
 }
@@ -91,7 +91,6 @@ export function StageView({ week, data, f, days }: { week: CityWeek; data: Data;
   const now = nowHM()
   const tonightFrom = now > '17:00' ? now : '17:00'
   const tonight = stageItems(shows, data.today, data, tonightFrom)
-  const [tonightOpen, setTonightOpen] = useState(false)
   const [openDay, setOpenDay] = useState<string | null>(null)
   const listKey = `${kind}|${smallOnly}`
   const [lastKey, setLastKey] = useState(listKey)
@@ -103,7 +102,6 @@ export function StageView({ week, data, f, days }: { week: CityWeek; data: Data;
   const change = changedOnce ? ' list-change' : ''
   // The spotlight comes on once a visit, softly.
   const [spot] = useState(() => firstInVisit('city/escena/spot'))
-  const picked = tonightOpen ? pickCalm(tonight, tonight.length) : pickCalm(tonight, CAP_TONIGHT)
   return (
     <div className="city-stack">
       <div className="live-filters">
@@ -119,29 +117,15 @@ export function StageView({ week, data, f, days }: { week: CityWeek; data: Data;
         </div>
       </div>
 
-      <section key={`tonight-${listKey}`} className={`live-tonight stage-tonight${change}${spot ? ' spot-on' : ''}`} aria-labelledby="stage-tonight">
-        <span className="stage-spot" aria-hidden="true" />
-        <h2 id="stage-tonight">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 15.9l-5 2.8 1.2-5.6L4 9.3l5.6-.6z" /></svg>
-          {t('cityTab.live.tonight')}
-        </h2>
-        <p className="live-tonight-sub">{tonight.length ? t('cityTab.stage.tonightSub', { day: f.dayLong(data.today), count: tonight.length }) : t('cityTab.stage.tonightNone', { day: f.dayLong(data.today) })}</p>
-        {tonight.length ? <ul className="city-rows-list">{picked.map((i) => tonight[i].node)}</ul> : null}
-        {tonight.length > CAP_TONIGHT ? (
-          <button className="calm-more on-dark" aria-expanded={tonightOpen} onClick={() => setTonightOpen((v) => !v)}>
-            {tonightOpen ? t('cityTab.calm.less') : t('cityTab.calm.tonightMore', { count: tonight.length - CAP_TONIGHT })} {tonightOpen ? null : <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span>}
-          </button>
-        ) : null}
-      </section>
+      <Tonight key={`tonight-${listKey}`} id="stage-tonight" className={` stage-tonight${change}${spot ? ' spot-on' : ''}`} items={tonight} none={t('cityTab.stage.tonightNone', { day: f.dayLong(data.today) })} deco={<span className="stage-spot" aria-hidden="true" />} />
 
       <div key={`days-${listKey}`} className={`live-days${change}`}>
-        <h2 className="city-h3 live-week-title">{t('cityTab.live.weekTitle')}</h2>
+        <h2 className="city-h2">{t('cityTab.live.weekTitle')}</h2>
         {days.map((day) => {
           // Today: what's on before the evening (the evening is above).
           const items = day === data.today ? stageItems(shows, day, data, now).filter((i) => i.at < tonightFrom || i.at <= '17:00') : stageItems(shows, day, data)
-          const label = day === data.today ? t('cityTab.live.todayDay', { day: f.day(day) }) : day === tomorrowOf(data.today) ? t('cityTab.live.tomorrowDay', { day: f.day(day) }) : f.day(day)
           const cap = day === data.today || day === tomorrowOf(data.today) ? 2 : 0
-          return <CalmDay key={day} label={label} fc={forecastFor(data.weather, day)} items={items} cap={cap} unit="shows" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
+          return <CalmDay key={day} day={day} today={data.today} f={f} fc={forecastFor(data.weather, day)} items={items} cap={cap} unit="shows" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
         })}
         {!shows.length ? <p className="city-empty">{kind === 'all' ? t('cityTab.stage.empty') : t('cityTab.stage.emptyKind', { kind: t(`cityTab.stage.kinds.${kind}`) })}</p> : null}
       </div>
@@ -168,12 +152,12 @@ export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data
         {s.until > (week.from ?? data.today) ? <span className="show-until">{t('cityTab.stage.until', { date: f.date(s.until) })}</span> : null}
       </div>
       {meta ? <p className="show-meta">{meta}</p> : null}
-      <section className="card city-day">
-        <h2 className="city-day-label">{t('cityTab.stage.thisWeek')}</h2>
+      <section className="city-day">
+        <h2 className="city-h2">{t('cityTab.stage.thisWeek')}</h2>
         <ul className="show-sessions">
           {[...byDay.entries()].map(([day, times]) => (
             <li key={day} className="show-session">
-              <span className="show-session-day">{day === data.today ? t('cityTab.live.todayDay', { day: f.day(day) }) : day === tomorrowOf(data.today) ? t('cityTab.live.tomorrowDay', { day: f.day(day) }) : f.day(day)}</span>
+              <DayHead day={day} today={data.today} f={f} />
               <span className="show-session-times">
                 {/* Like Cine's times: tapping a time saves that session (it fills in, with the gold bookmark). */}
                 {times.map((time) => {
@@ -194,8 +178,8 @@ export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data
       {s.free || s.from != null ? <p className="show-price">{s.free ? t('cityTab.free') : t('cityTab.stage.from', { price: formatPrice(s.from!) })}</p> : null}
       {v ? (
         <section>
-          <h2 className="city-h3">{t('cityTab.stage.room')}</h2>
-          <ul className="card show-links">
+          <h2 className="city-h2">{t('cityTab.stage.room')}</h2>
+          <ul className="show-links">
             <li><a href={stageMap(v)} target="_blank" rel="noopener noreferrer"><span><strong>{v.name}</strong><span className="muted small">{v.address} · {v.barrio}</span></span>{Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a></li>
             <li><a href={v.site} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.stage.tickets')}</span>{Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a></li>
             <li><a href={s.url} target="_blank" rel="noopener noreferrer"><span>{t('cityTab.stage.guide')}</span>{Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a></li>

@@ -85,16 +85,6 @@ html.tide-page { overscroll-behavior-y: contain; }
 :root[data-theme='night'] .reader-content .pull-quote { border-color: rgba(244, 200, 96, .4); }
 
 /* 5, 6 · Outdoors in Ciudad: one sunset spot on a clear day, one walk on a good weekend. */
-.city-outdoor { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: linear-gradient(160deg, color-mix(in srgb, #f6c35a 18%, var(--surface)) 0%, var(--surface) 70%); }
-.city-outdoor.k-walk { background: linear-gradient(160deg, color-mix(in srgb, #7fb48a 16%, var(--surface)) 0%, var(--surface) 70%); }
-.city-outdoor-label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #8a5d08; font-variant-numeric: tabular-nums; }
-.city-outdoor.k-walk .city-outdoor-label { color: #2f6b4f; }
-:root[data-theme='night'] .city-outdoor-label { color: #f4c860; }
-:root[data-theme='night'] .city-outdoor.k-walk .city-outdoor-label { color: #9fd3ae; }
-.city-outdoor-name { margin: 2px 0 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--ink); }
-.city-outdoor-area { font-family: 'Inter Variable', system-ui, sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
-.city-outdoor p { margin: 2px 0 4px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
-.city-outdoor-map { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--teal); text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .sky-home.tide-pulling > :is(.sky-hero, .feed-main), .sky-home.tide-pulling :is(.sky-waves, .sky-sea) { transform: none; }

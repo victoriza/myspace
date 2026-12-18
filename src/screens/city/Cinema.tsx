@@ -8,11 +8,12 @@ import { isSaved } from '../../lib/cityplan'
 import { FOOD } from '../../lib/food'
 import { CINEMAS, dateOf, type CityWeek, type Film, type Session } from '../../lib/cityweek'
 import { go } from '../../router'
+import { Poster } from '../../components/Poster'
 import { Glide } from '../../components/Glide'
 import { reducedMotion } from '../../lib/motion'
 import { claimMoment } from '../../lib/moments'
 import { isNightAt } from '../../lib/daytime'
-import { type Data, type Fmt, cinemaName, filmItem, Bookmark, Gone, nextSession, shareLine } from './shared'
+import { type Data, DayHead, type Fmt, cinemaName, filmItem, Bookmark, Gone, nextSession, shareLine } from './shared'
 import { ShareIcon } from '../../components/bits'
 import { SITE } from '../../lib/share'
 import { spotOf } from '../../lib/spots'
@@ -174,17 +175,20 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
           </button>
         ))}
       </div>
+      {/* v0.51: the first season or preview is the page's poster; any others, a line each. */}
       {cycles.length ? (
-        <section aria-labelledby="city-cycles">
-          <h2 id="city-cycles" className="city-h3">{t('cityTab.cycles')}</h2>
-          <div className="city-cycles">
-            {cycles.map((c) => (
-              <a key={c.name} className="card city-cycle" href={toPath(['city', 'film', c.film.id])}>
-                <strong>{c.name}</strong>
-                <span>{c.first === c.last ? f.day(c.first) : `${f.day(c.first)} – ${f.day(c.last)}`}</span>
+        <section aria-labelledby="city-cycles" className="city-picks">
+          <h2 id="city-cycles" className="sr-only">{t('cityTab.cycles')}</h2>
+          {cycles.map((c, i) => {
+            const link = (
+              <a className="city-pick-link" href={toPath(['city', 'film', c.film.id])}>
+                <h3 className={`city-pick-title${c.name.length > 64 ? ' is-long' : ''}`}>{c.name}</h3>
+                <span className="city-pick-when">{c.first === c.last ? f.dayLong(c.first) : `${f.day(c.first)} – ${f.day(c.last)}`}</span>
+                <span className="city-pick-meta">{cinemaName(data.city!, c.film.cinema)}</span>
               </a>
-            ))}
-          </div>
+            )
+            return i === 0 ? <Poster key={c.name} kind="cine">{link}</Poster> : <div key={c.name} className="city-pick">{link}</div>
+          })}
         </section>
       ) : null}
       {cinemas.map((cin) => {
@@ -195,7 +199,7 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
           .sort((a, b) => a.sessions[0].time.localeCompare(b.sessions[0].time))
         const pair = nearFood.find((r) => r.near?.includes(cin.id))
         return (
-          <section key={cin.id + (changed ? `-${changed}` : '')} data-name={cin.name} className={`card city-cinema${leaving ? ' day-leaving' : changed ? ' day-arriving' : ''}`} aria-labelledby={`cin-${cin.id}`}>
+          <section key={cin.id + (changed ? `-${changed}` : '')} data-name={cin.name} className={`city-cinema${leaving ? ' day-leaving' : changed ? ' day-arriving' : ''}`} aria-labelledby={`cin-${cin.id}`}>
             <h2 id={`cin-${cin.id}`} className="city-cinema-name">
               <span>{cin.name}</span>
               <a href={cin.url} target="_blank" rel="noopener noreferrer">{t('cityTab.tickets')} {Icon.external}<span className="sr-only"> {t('cityTab.opensSite')}</span></a>
@@ -210,12 +214,14 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
                     <a className="city-film-title" href={toPath(['city', 'film', film.id])}>
                       {film.label ? <span className="city-badge">{film.label}</span> : null}
                       <span>{film.title}</span>
-                      {film.original ? <span className="city-film-orig" lang="en"> · {film.original}</span> : null}
                     </a>
+                    {film.original ? <span className="city-film-orig" lang="en">{film.original}</span> : null}
                     <FilmMeta film={film} />
-                    {film.tags.length ? <span className="city-film-tags">{film.tags.map((x) => <span key={x} className={`city-fmt${isPrint(x) ? ' print' : ''}`}>{x}</span>)}</span> : null}
                     {film.synopsis ? <Synopsis text={film.synopsis} /> : null}
-                    <Times film={film} sessions={sessions} data={data} />
+                    <div className="city-film-when">
+                      <Times film={film} sessions={sessions} data={data} />
+                      {film.tags.length ? <span className="city-film-tags">{film.tags.map((x) => <span key={x} className={`city-fmt${isPrint(x) ? ' print' : ''}`}>{x}</span>)}</span> : null}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -250,7 +256,7 @@ export function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f:
     <>
       <Header title={film.title} onBack={() => go('city', 'cine')} right={<ShareIcon title={film.title} text={shareLine([`«${film.title}»`, cin?.name, nextSession(film.sessions, data.today, f)])} url={SITE + toPath(['city', 'film', film.id])} />} />
       <main className="city-main city-stack">
-        <section className="card city-film-page">
+        <section className="city-film-page">
           <span className="city-pick-tags">
             <span className="city-tag k-cine">{cin?.name}</span>
             {film.label ? <span className="city-badge">{film.label}</span> : null}
@@ -262,11 +268,11 @@ export function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f:
           {film.synopsis ? <p className="city-synopsis full">{film.synopsis}</p> : null}
           {film.synopsis ? <span className="city-source">{t('cityTab.synopsisFrom', { site: film.cinema === 'phenomena' ? 'Phenomena' : 'SensaCine' })}</span> : null}
         </section>
-        <section className="card city-film-page" aria-labelledby="film-sessions">
-          <h2 id="film-sessions" className="city-h3">{t('cityTab.sessions')}</h2>
+        <section className="city-film-page" aria-labelledby="film-sessions">
+          <h2 id="film-sessions" className="city-h2">{t('cityTab.sessions')}</h2>
           {days.map((d) => (
             <div key={d} className="city-session-day">
-              <span className="city-session-label">{d === data.today ? t('cityTab.today') : f.dayLong(d)}</span>
+              <DayHead day={d} today={data.today} f={f} />
               <Times film={film} sessions={film.sessions.filter((s) => s.day === d)} data={data} />
             </div>
           ))}

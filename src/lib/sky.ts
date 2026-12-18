@@ -246,11 +246,15 @@ export function skyText(scene: SkyScene, horizon: number) {
   const greetingBg = skyColorAt(scene.look, 100, H)
   const heroInk = bestInk(skyColorAt(scene.look, 60, H))
   const seaInk = bestInk(scene.look.sea)
+  const groundInk = bestInk(scene.look.ground)
   return {
     heroInk,
     heroSub: softInk(bestInk(greetingBg), greetingBg),
     seaStrong: seaInk,
     seaInk: softInk(seaInk, scene.look.sea),
+    // v0.50: the chips and the status line sit on the page, under the balcony.
+    groundStrong: groundInk,
+    groundInk: softInk(groundInk, scene.look.ground),
     light: heroInk === LIGHT_INK,
   }
 }

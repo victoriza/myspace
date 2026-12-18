@@ -6,6 +6,8 @@ import { layersOf, moonPath } from '../lib/weather'
 import { useApp } from '../state'
 import { festaAt, hasFireworks, type Festa } from '../lib/festes'
 import { meteorsTonight } from '../lib/skyevents-light'
+import { BALCONY_H, SEA_H, catTonight, nightOf, plantFor } from '../lib/balcony'
+import { Balcony } from './Balcony'
 
 const STARS: [number, number, number, number][] = [
   [9, 40, 3, 0], [24, 96, 2, 1.2], [38, 28, 3, 2.1], [54, 70, 2, 0.6], [67, 22, 3, 1.8], [12, 150, 2, 2.6], [31, 170, 2, 0.9], [59, 140, 2.5, 1.5], [94, 120, 2, 0.3], [90, 180, 2, 2.2], [46, 118, 2, 3], [72, 96, 2, 1.1],
@@ -36,7 +38,9 @@ export function useSkyScene(horizon: number, now: Date): SkyScene {
 const grad = (s: string[]) => `linear-gradient(180deg, ${s[0]} 0%, ${s[1]} 40%, ${s[2]} 80%, ${s[3]} 100%)`
 
 /** Sky, sun or moon, stars, clouds, rain and fog for a box `height` tall. Shared by the home sky and the strips. */
-function SkyLayers({ scene, height }: { scene: SkyScene; height: number }) {
+/** `aside` (v0.50): Ciudad keeps the sky's right corner for «Tu plan», so its sun and moon sit elsewhere. */
+function SkyLayers({ scene, height, aside = false }: { scene: SkyScene; height: number; aside?: boolean }) {
+  const sunRight = aside ? 172 : 78
   const L = scene.look
   const w = scene.weather
   const hasWeather = w.cover > 0.05 || w.rain > 0 || w.fog > 0
@@ -61,13 +65,13 @@ function SkyLayers({ scene, height }: { scene: SkyScene; height: number }) {
       {scene.sun ? (
         scene.sun.diffuse ? (
           // Behind clouds the sun is a soft halo; at dusk (light text on the sky) a smaller, fainter one, so the text stays readable.
-          <span className="sky-sun diffuse" style={{ width: scene.sun.r * (dark ? 3 : 5), height: scene.sun.r * (dark ? 3 : 5), top: scene.sun.y - scene.sun.r * (dark ? 1.5 : 2.5), right: 78 - scene.sun.r * (dark ? 1.5 : 2.5), opacity: dark ? 0.35 : 1 }} />
+          <span className="sky-sun diffuse" style={{ width: scene.sun.r * (dark ? 3 : 5), height: scene.sun.r * (dark ? 3 : 5), top: scene.sun.y - scene.sun.r * (dark ? 1.5 : 2.5), right: sunRight - scene.sun.r * (dark ? 1.5 : 2.5), opacity: dark ? 0.35 : 1 }} />
         ) : (
-          <span className="sky-sun" style={{ width: scene.sun.r * 2, height: scene.sun.r * 2, top: scene.sun.y - scene.sun.r, right: 78 - scene.sun.r, background: scene.sun.color, boxShadow: `0 0 ${scene.sun.r * 1.6}px ${scene.sun.r * 0.5}px ${scene.sun.color}66` }} />
+          <span className="sky-sun" style={{ width: scene.sun.r * 2, height: scene.sun.r * 2, top: scene.sun.y - scene.sun.r, right: sunRight - scene.sun.r, background: scene.sun.color, boxShadow: `0 0 ${scene.sun.r * 1.6}px ${scene.sun.r * 0.5}px ${scene.sun.color}66` }} />
         )
       ) : null}
       {scene.moon && scene.stars + (1 - w.cover) > 0.4 ? (
-        <svg className="sky-moon" width="30" height="30" viewBox="0 0 30 30" style={{ top: Math.min(40, height * 0.25), right: 56, opacity: 1 - w.cover * 0.8 }}>
+        <svg className="sky-moon" width="30" height="30" viewBox="0 0 30 30" style={{ top: aside ? 60 : Math.min(40, height * 0.25), right: aside ? 150 : 56, opacity: 1 - w.cover * 0.8 }}>
           <circle cx="15" cy="15" r="15" fill="rgba(243,230,190,0.12)" />
           {/* v0.24.1: around new moon (under 5% lit) only the faint disc shows, like the real sky. */}
           {(1 - Math.cos(2 * Math.PI * scene.moonPhase)) / 2 >= 0.05 ? <path d={moonPath(scene.moonPhase, 15)} fill="#F3E6BE" /> : <circle cx="15" cy="15" r="14.4" fill="none" stroke="rgba(243,230,190,0.22)" strokeWidth="1" />}
@@ -90,8 +94,15 @@ function SkyLayers({ scene, height }: { scene: SkyScene; height: number }) {
   )
 }
 
-function Waves({ top, scene }: { top: number; scene: SkyScene }) {
-  const L = scene.look
+/** v0.50: seen from the balcony the day's sea is a soft blue, paler under cloud; at night it's the sky's own. */
+function balconySea(scene: SkyScene): { sea: string; wave1: string; wave2: string } {
+  const { sea, wave1, wave2 } = scene.look
+  const t = 0.8 * (1 - nightOf(scene.look)) * (1 - 0.55 * Math.max(scene.weather.cover, scene.weather.fog))
+  return { sea: mix(sea, '#8DB9CF', t), wave1: mix(wave1, '#7DADC6', t), wave2: mix(wave2, '#89B6CC', t) }
+}
+
+function Waves({ top, scene, balcony = false }: { top: number; scene: SkyScene; balcony?: boolean }) {
+  const L = balcony ? balconySea(scene) : scene.look
   return (
     <div className="sky-waves" style={{ top }}>
       <svg className="sky-wave a" viewBox="0 0 780 60" preserveAspectRatio="none">
@@ -105,7 +116,7 @@ function Waves({ top, scene }: { top: number; scene: SkyScene }) {
 }
 
 /**
- * The sky behind the home screen: fixed in place, so the cards slide over it as you scroll.
+ * The sky behind the home screen's header. v0.50: it scrolls away with the page, balcony and all.
  * Gradient sky, sun or moon (in its real phase), stars at night, slow clouds by day, the city's weather,
  * drifting waves on the horizon, and a "sea" that fades into the page colour.
  */
@@ -146,18 +157,10 @@ export function pickSkyMoment(scene: SkyScene, now: Date, reduce: boolean, city?
 const FIREWORKS: [number, number, string, number][] = [[66, 30, '#F6C35A', 0.4], [80, 64, '#F4A3B8', 1.6], [58, 86, '#A8D8F0', 2.8], [76, 14, '#F6C35A', 4], [64, 58, '#F4A3B8', 5.2], [82, 100, '#FFF1C9', 6.4]]
 
 /**
- * v0.24 — what a festa leaves on the sky (static, it settles once): Nadal's string of warm lights across the evening
- * sky, Reis' three stars in the east, Sant Joan's bonfire glow on the horizon. Only with Barcelona as the city.
+ * v0.24 — what a festa leaves on the sky (static, it settles once): Reis' three stars in the east, Sant Joan's bonfire glow on the horizon. Only with Barcelona as the city.
  */
 export function FestaLayer({ festa, scene, height }: { festa: Festa | null; scene: SkyScene; height: number }) {
   const dark = scene.lightText || !scene.sun
-  if (festa === 'nadal' && dark)
-    return (
-      <svg className="festa-lights" viewBox="0 0 390 26" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-5 2 Q 97 20 195 6 T 395 4" fill="none" stroke="rgba(243,230,190,0.28)" strokeWidth="1" />
-        {LIGHTS.map(([x, y, c], i) => <circle key={i} className="festa-bulb" cx={x} cy={y} r="2.6" fill={c} style={{ animationDelay: `${0.5 + i * 0.18}s` }} />)}
-      </svg>
-    )
   if (festa === 'reis' && dark)
     return (
       <div className="festa-kings" aria-hidden="true">
@@ -167,15 +170,6 @@ export function FestaLayer({ festa, scene, height }: { festa: Festa | null; scen
   if (festa === 'santjoan') return <div className="festa-bonfire" aria-hidden="true" style={{ top: height - 90 }} />
   return null
 }
-/** Bulbs along the garland: [x, y, colour]. */
-const LIGHTS: [number, number, string][] = Array.from({ length: 16 }, (_, i) => {
-  const x = 6 + i * 25
-  const q = (p0: number, c: number, p1: number, t: number) => (1 - t) ** 2 * p0 + 2 * (1 - t) * t * c + t * t * p1
-  // The garland, high above the title: M-5 2 Q 97 20 195 6 T 395 4 (the second control point mirrors the first: 293, -8).
-  const y = x <= 195 ? q(2, 20, 6, (x + 5) / 200) : q(6, -8, 4, (x - 195) / 200)
-  return [x, Math.round(y + 2.5), ['#F6C35A', '#F4A3B8', '#FFF1C9', '#A8D8F0'][i % 4]]
-})
-
 function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) {
   if (moment === 'birds')
     return (
@@ -222,18 +216,26 @@ function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) 
   return null
 }
 
-export function SkyBackdrop({ scene, horizon, moment = null, festa = null }: { scene: SkyScene; horizon: number; moment?: SkyMoment; festa?: Festa | null }) {
+/** A little more sea under the balcony, seen when you pull the Feed down (the tide). */
+const PULL_ROOM = 120
+export function SkyBackdrop({ scene, horizon, now, moment = null, festa = null }: { scene: SkyScene; horizon: number; now: Date; moment?: SkyMoment; festa?: Festa | null }) {
   const L = scene.look
   const skyH = horizon + 20
+  const { sea } = balconySea(scene)
+  const cat = !scene.sun && scene.lightText && scene.weather.rain < 0.1 && catTonight(now)
   return (
-    <div className="sky-backdrop" aria-hidden="true">
+    <div className="sky-backdrop" aria-hidden="true" style={{ height: horizon + SEA_H + PULL_ROOM }}>
       <div className="sky-top" style={{ height: skyH }}>
         <SkyLayers scene={scene} height={skyH} />
         <FestaLayer festa={festa} scene={scene} height={skyH} />
         <SkyMomentLayer moment={moment} dark={scene.lightText} />
       </div>
-      <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${L.sea} 0px, ${mix(L.sea, L.ground, 0.5)} 90px, ${L.ground} 260px)` }} />
-      <Waves top={horizon} scene={scene} />
+      <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${sea} 0px, ${sea} 60px, ${L.ground} ${SEA_H + PULL_ROOM - 18}px)` }} />
+      <Waves top={horizon} scene={scene} balcony />
+      {/* v0.50: the balcony over the sea, at the header's foot. */}
+      <div className="balcony-place" style={{ top: horizon + SEA_H - BALCONY_H }}>
+        <Balcony night={nightOf(L)} plant={plantFor(now)} garland={festa === 'nadal' && scene.lightText} cat={cat} boat={!cat} />
+      </div>
     </div>
   )
 }
@@ -292,13 +294,53 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
 }
 
 /**
+ * v0.50 — the same city in soft colour, seen from the balcony (Ciudad): plaster walls under tiled roofs, the hills, the
+ * Arc de Triomf, the Sagrada Família and the Torre Glòries. `night` (0–1) takes the colours into the dark and `haze`
+ * greys them on cloudy days; after dark the same windows light up, once.
+ */
+const HOUSES: [number, number, number, number][] = [[0, 26, 24, 0], [26, 22, 33, 1], [48, 28, 27, 2], [76, 20, 37, 3], [96, 24, 30, 4], ...BLOCKS.map(([x, w, h], i) => [x, w, h, i + 5] as [number, number, number, number])]
+const WALLS = ['#E3BFA3', '#EAD3B4', '#DDB39C', '#EFDFC8', '#E5C9A4', '#E8CBB8']
+const HOUSE_WINDOWS = HOUSES.flatMap(([x, w, h]) => {
+  const out: [number, number][] = []
+  for (let y = 70 - h + 7; y < 64; y += 8) for (let xx = x + 4; xx < x + w - 4; xx += 6.5) out.push([xx, y])
+  return out
+})
+const HOUSE_PANES = HOUSE_WINDOWS.map(([x, y]) => `M${x} ${y}h2.4v4h-2.4z`).join('')
+const LIT = (() => {
+  const rnd = seeded(11)
+  return HOUSE_WINDOWS.filter(() => rnd() < 0.2).map(([x, y]) => [x, y, rnd()] as const)
+})()
+export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['look']; night: number; haze: number; windows: boolean }) {
+  const dark = mix(look.sky[0], '#000000', 0.2)
+  const c = (day: string) => mix(mix(day, look.sky[3], haze * 0.45), dark, night * 0.94)
+  return (
+    <svg className="sky-skyline in-colour" viewBox="0 0 390 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 70V44Q40 22 92 34T170 42V70Z" fill={mix(c('#A3C2B1'), look.sky[2], night * 0.25)} />
+      <path d="M210 70Q300 4 390 24V70Z" fill={mix(c('#B3CDBB'), look.sky[2], night * 0.25)} />
+      {HOUSES.map(([x, w, h, i]) => (
+        <g key={x}><rect x={x} y={70 - h} width={w} height={h} fill={c(WALLS[i % WALLS.length])} /><rect x={x} y={70 - h} width={w} height="2.4" fill={c('#C99683')} /></g>
+      ))}
+      {night < 0.6 ? <path d={HOUSE_PANES} fill="#6F8398" opacity={0.4 * (1 - night / 0.6)} /> : null}
+      {[[236, 50], [244, 62], [252, 55]].map(([x, h]) => <path key={x} d={`M${x - 5} 70V${70 - h + 16}Q${x} ${70 - h - 2} ${x + 5} ${70 - h + 16}V70Z`} fill={c('#D3B48E')} />)}
+      <path d="M262 70V12Q262-14 274-18Q286-14 286 12V70Z" fill={c('#86A9C2')} />
+      <path className="sky-arc" d={ARC.d} fill={c('#CF9A80')} fillRule="evenodd" />
+      {windows ? <path className="sky-window sky-arc-glow" d={ARC.glow} fill="#F6D28A" style={{ animationDelay: '1.2s' }} /> : null}
+      {windows ? LIT.map(([x, y, d]) => <rect key={`${x}-${y}`} className="sky-window" x={x} y={y} width="2.4" height="3.4" fill="#F6D28A" style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
+    </svg>
+  )
+}
+
+/**
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
  */
-export function SkyStrip({ height, children, className = '', skyline = false, windowsOn = false, bar, art }: { height: number; children?: ReactNode; className?: string; skyline?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null }; art?: SectionArtKind }) {
+export function SkyStrip({ height, children, className = '', balcony = false, windowsOn = false, bar, art }: { height: number; children?: ReactNode; className?: string; /** v0.50: Ciudad's strip — the city in colour, seen over the sea from the balcony. */ balcony?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null }; art?: SectionArtKind }) {
   const now = useNow()
-  const scene = useSkyScene(height - 18, now)
-  const ink = skyText(scene, height - 18)
+  const { settings } = useApp()
+  const horizon = height - (balcony ? SEA_H : 18)
+  const scene = useSkyScene(horizon, now)
+  const ink = skyText(scene, horizon)
+  const night = nightOf(scene.look)
   // The strip is short, so its second line sits low over clouds or rain: it uses the full-strength colour.
   // v0.37: Escena's strip is a velvet curtain, not the sky: always light ink on it.
   const velvet = art === 'escena'
@@ -306,11 +348,20 @@ export function SkyStrip({ height, children, className = '', skyline = false, wi
   return (
     <div className={`sky-strip${ink.light || velvet ? ' on-dark' : ''}${art ? ` with-art art-on-${art}` : ''} ${className}`} style={style}>
       <div className="sky-strip-sky" aria-hidden="true">
-        {velvet ? null : <SkyLayers scene={scene} height={height} />}
+        {velvet ? null : <SkyLayers scene={scene} height={balcony ? horizon + 20 : height} aside={balcony} />}
         {/* A soft veil behind the lines lower in the strip, where clouds, rain or dusk can lighten the sky. */}
         <div className="sky-strip-veil" />
-        {skyline ? <Skyline ink={ink.light ? mix(scene.look.sky[0], '#000000', 0.35) : mix(scene.look.sky[3], '#4A5A70', 0.35)} windows={ink.light || windowsOn} /> : null}
-        {art === 'escena' || art === 'cine' || art === 'comer' ? null : <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>}
+        {balcony ? (
+          <>
+            <div className="balcony-sea" style={{ top: horizon, background: balconySea(scene).sea }} />
+            <ColourSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} />
+            <Waves top={horizon} scene={scene} balcony />
+            <div className="balcony-place" style={{ bottom: 0 }}>
+              <Balcony night={night} plant={plantFor(now)} garland={ink.light && festaAt(now, settings.city) === 'nadal'} />
+            </div>
+          </>
+        ) : null}
+        {balcony || art === 'escena' || art === 'cine' || art === 'comer' ? null : <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>}
         {art ? <SectionArt kind={art} night={ink.light} /> : null}
       </div>
       <div className="sky-strip-content">{children}</div>

@@ -289,7 +289,6 @@ export const ca: typeof es = {
     waiting: 'Mirant què hi ha aquesta setmana…',
     noCity: 'Tria la teva ciutat a Tu → La teva ciutat per veure què fer a prop. De moment, Barcelona.',
     pickCity: 'Triar ciutat',
-    changeCity: 'canviar de ciutat',
     weekendTitle: 'El teu pla',
     weekendTitle_group: 'El nostre pla',
     weekRange: 'Del {{from}} al {{to}} de {{month}}',

@@ -11,14 +11,15 @@ import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
-import { Greeting, LivingLogo, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
+import { Greeting, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
 import { SkyBackdrop, pickSkyMoment, useSkyScene } from '../components/Sky'
+import { SEA_H } from '../lib/balcony'
 import { TonightSheet, useTonightSky } from '../components/SkySheet'
 import type { SkyEvent } from '../lib/skyevents'
 import { festaAt, festaDay } from '../lib/festes'
 import { useTidePull } from '../lib/tide'
 import { scroller, useScrollRoot } from '../lib/scrollRoot'
-import { skyColorAt, skyText } from '../lib/sky'
+import { skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
 import { estimateMinutes, totalMinutes } from '../lib/feed'
 import { cityById, clock, skyPlace, sunTimes } from '../lib/sun'
@@ -116,7 +117,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const allFresh = items.filter((i) => !seen[i.id])
   const allDone = items.length > 0 && allFresh.length === 0
 
-  const { heroRef, chipsRef, sentinelRef, horizon, stuck, chipsH } = useHorizon(`${presentTypes.length > 1}-${items.length > 0}`)
+  const { heroRef, sentinelRef, horizon, stuck } = useHorizon(`${presentTypes.length > 1}-${items.length > 0}`)
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 5 * 60 * 1000)
@@ -152,24 +153,19 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const skyVars = {
     '--hero-ink': ink.heroInk,
     '--hero-sub': ink.heroSub,
-    '--sea-ink': ink.seaInk,
-    '--sea-strong': ink.seaStrong,
-    '--stuck-bg': `linear-gradient(180deg, ${skyColorAt(L, 0, horizon + 20)}, ${skyColorAt(L, chipsH, horizon + 20)})`,
+    '--sea-ink': ink.groundInk,
+    '--sea-strong': ink.groundStrong,
+    '--home-ground': L.ground,
   } as CSSProperties
 
   return (
     <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${scene.darkGround ? ' sky-dark' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
-      <SkyBackdrop scene={scene} horizon={horizon} moment={moment} festa={festa} />
-      {hasCity ? <SunMoonButton scene={scene} onOpen={() => setSkyOpen(true)} maxBottom={horizon - (presentTypes.length > 1 ? chipsH : 0) - 6} /> : null}
+      <SkyBackdrop scene={scene} horizon={horizon} now={now} moment={moment} festa={festa} />
+      {hasCity ? <SunMoonButton scene={scene} onOpen={() => setSkyOpen(true)} maxBottom={horizon - 6} /> : null}
       <TonightSheet open={skyOpen} onClose={() => setSkyOpen(false)} />
       <header ref={heroRef} className="sky-hero">
-      <div className="feed-header">
-        <div className="brand">
-          <LivingLogo />
-          <h1>{t('feed.home')}</h1>
-        </div>
-      </div>
-
+      {/* v0.50: the greeting is the page's big title; the name stays as the heading screen readers get. */}
+      <h1 className="sr-only">{t('feed.home')}</h1>
       <Greeting
         place={placeLine(settings.city, now, t, weather, skyEvent)}
         almanac={almanacText(almanacFor(now, cityById(settings.city)), t, i18n.language)}
@@ -185,7 +181,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       <main className="feed-main">
       <div ref={sentinelRef} className="chips-sentinel" aria-hidden="true" />
       {presentTypes.length > 1 ? (
-        <div ref={chipsRef} className={`chips sky-chips has-glide${stuck ? ' stuck' : ''}`} role="radiogroup" aria-label={t('feed.show')}>
+        <div className={`chips sky-chips has-glide${stuck ? ' stuck' : ''}`} role="radiogroup" aria-label={t('feed.show')}>
           <Glide active={filter} />
           {(['all', ...presentTypes] as const).map((type) => (
             <button key={type} data-chip={type} data-glide={type} role="radio" aria-checked={filter === type} className={`chip ${filter === type ? 'on' : ''}`} onClick={() => setFilter(type)}>
@@ -277,33 +273,27 @@ function SunMoonButton({ scene, onOpen, maxBottom }: { scene: ReturnType<typeof 
 }
 
 /**
- * Where the horizon goes: just under the chips (or the greeting when there are no chips).
- * Also tells when the chips have stuck to the top, so they get a sky-coloured background.
+ * Where the sea meets the sky: the balcony stands at the foot of the header (v0.50), the horizon a little above it.
+ * Also tells when the chips have stuck to the top, so they get a soft shadow.
  */
 function useHorizon(layoutKey: string) {
   const heroRef = useRef<HTMLElement | null>(null)
-  const chipsRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const scrollRoot = useScrollRoot()
   const [horizon, setHorizon] = useState(200)
-  const [chipsH, setChipsH] = useState(52)
   const [stuck, setStuck] = useState(false)
 
   useLayoutEffect(() => {
     const measure = () => {
       const hero = heroRef.current
       if (!hero) return
-      const chips = chipsRef.current
-      const box = (chips ?? hero).getBoundingClientRect()
-      const bottom = box.bottom + scroller(scrollRoot).el.scrollTop
-      setHorizon(Math.round(bottom + 4))
-      if (chips) setChipsH(chips.offsetHeight)
+      const bottom = hero.getBoundingClientRect().bottom + scroller(scrollRoot).el.scrollTop
+      setHorizon(Math.round(bottom) - SEA_H)
     }
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(measure)
     if (heroRef.current) ro.observe(heroRef.current)
-    if (chipsRef.current) ro.observe(chipsRef.current)
     return () => ro.disconnect()
   }, [layoutKey, scrollRoot])
 
@@ -315,7 +305,7 @@ function useHorizon(layoutKey: string) {
     return () => io.disconnect()
   }, [])
 
-  return { heroRef, chipsRef, sentinelRef, horizon, stuck, chipsH }
+  return { heroRef, sentinelRef, horizon, stuck }
 }
 
 /** "Put it on your home screen?" — once, at the end of the first day. */

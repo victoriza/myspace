@@ -47,7 +47,6 @@
 .sky-shoot.meteor { animation-duration: 1.6s; }
 
 /* 4 · Festes on the sky (only with Barcelona). */
-.festa-lights { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 26px; pointer-events: none; }
 .festa-bulb { filter: drop-shadow(0 0 4px currentColor); animation: sf-bulb-on 1.2s ease backwards; }
 @keyframes sf-bulb-on { from { opacity: 0; } to { opacity: 1; } }
 .festa-kings span { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff4d0; box-shadow: 0 0 10px 3px rgba(255, 236, 180, .55); animation: sf-bulb-on 2.4s ease backwards; }

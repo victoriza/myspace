@@ -1,34 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { dayPart, sunY, themeAt } from '../lib/daytime'
+import { dayPart, themeAt } from '../lib/daytime'
 import type { WeatherKind } from '../lib/weather'
-
-/** The header logo, alive: the sun's height follows the time of day and it glows very slowly. */
-export function LivingLogo() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 10 * 60 * 1000)
-    return () => clearInterval(id)
-  }, [])
-  const part = dayPart(now)
-  const y = sunY(now)
-  const sun = part === 'evening' ? '#E8913A' : '#E9B949'
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="living-logo">
-      <defs>
-        <clipPath id="logo-clip"><rect width="28" height="28" rx="7" /></clipPath>
-        <radialGradient id="logo-glow"><stop offset="0" stopColor={sun} stopOpacity="0.55" /><stop offset="1" stopColor={sun} stopOpacity="0" /></radialGradient>
-      </defs>
-      <g clipPath="url(#logo-clip)">
-        <rect width="28" height="28" fill="#1E2952" />
-        <circle className="logo-glow" cx="14" cy={y} r="9" fill="url(#logo-glow)" />
-        <circle cx="14" cy={y} r="5" fill={sun} />
-        <rect x="0" y="16.5" width="28" height="12" fill="#1E2952" />
-        <path d="M6 18c2.7-2 5.3 2 8 0s5.3 2 8 0M6 22c2.7-2 5.3 2 8 0s5.3 2 8 0" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      </g>
-    </svg>
-  )
-}
 
 /** "Good morning ☀️" + a short line, by time of day. */
 /** Small line icons for the city line: the weather when we know it, else the pin. */

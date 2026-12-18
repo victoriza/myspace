@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.50.0',
+    notes: {
+      es: ['Balcó ya tiene su balcón: Hoy mira al mar y Ciudad a Barcelona, con una maceta que cambia con los meses.', 'En Ciudad, las secciones se quedan arriba al bajar y «Tu plan» es un botón en el cielo.'],
+      en: ['Balcó has its balcony now: Today looks out to sea and City over Barcelona, with a flower pot that changes with the months.', 'In City, the sections stay at the top as you scroll, and “Your plan” is a button on the sky.'],
+      ca: ['Balcó ja té el seu balcó: Avui mira al mar i Ciutat a Barcelona, amb un test que canvia amb els mesos.', 'A Ciutat, les seccions es queden a dalt quan baixes i «El teu pla» és un botó al cel.'],
+    },
+  },
+  {
     version: '0.49.2',
     quiet: true,
     notes: {

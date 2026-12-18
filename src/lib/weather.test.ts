@@ -104,6 +104,9 @@ describe('the sky with weather', () => {
         // Same spots the app checks: the title at 60 px, the greeting at 100 px.
         expect(contrast(ink.heroInk, skyColorAt(scene.look, 60, 260))).toBeGreaterThanOrEqual(4.5)
         expect(contrast(ink.heroSub, skyColorAt(scene.look, 100, 260))).toBeGreaterThanOrEqual(4.5)
+        // v0.50: the kinds and the status line, on the page under the balcony.
+        expect(contrast(ink.groundInk, scene.look.ground)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(ink.groundStrong, scene.look.ground)).toBeGreaterThanOrEqual(4.5)
         // (The city line below it has its own soft backing; it's checked on real pixels in e2e/sky.spec.ts.)
       }
   })
@@ -159,6 +162,9 @@ describe('v0.34 — Aspecto "Oscura": the dimmed day sky', () => {
           const ink = skyText(scene, 240)
           expect(contrast(ink.heroInk, skyColorAt(scene.look, 60, 260))).toBeGreaterThanOrEqual(4.5)
           expect(contrast(ink.heroSub, skyColorAt(scene.look, 100, 260))).toBeGreaterThanOrEqual(4.5)
+        // v0.50: the kinds and the status line, on the page under the balcony.
+        expect(contrast(ink.groundInk, scene.look.ground)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(ink.groundStrong, scene.look.ground)).toBeGreaterThanOrEqual(4.5)
         }
   })
   it('leaves the night sky as it is, with its stars', () => {

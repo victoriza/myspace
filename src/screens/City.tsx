@@ -6,12 +6,11 @@ import { firstInVisit, navigateToTitle } from '../lib/motion'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader, WaitCards } from '../components/Cosy'
 import { SkyStrip } from '../components/Sky'
-import { Header, Segmented } from '../components/ui'
+import { Header } from '../components/ui'
 import { hasCityTab, windowDays } from '../lib/cityweek'
-import { cityById } from '../lib/sun'
 import { go } from '../router'
 import { useApp } from '../state'
-import { CityIcon, type View, useCity, useFormats } from './city/shared'
+import { Bookmark, type View, useCity, useFormats } from './city/shared'
 import { WeekView, WeekendView } from './city/Week'
 import { SECTIONS, sectionOf } from './city/sections'
 
@@ -19,9 +18,9 @@ function Chips({ view }: { view: View }) {
   const { t } = useTranslation()
   const chips: { id: View; label: string }[] = [{ id: '', label: t('cityTab.chips.all') }, ...SECTIONS.filter((x) => x.chip).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`) }))]
   return (
-    <nav className="chips city-chips" aria-label={t('cityTab.chips.label')}>
+    <nav className="chips city-chips is-sticky" aria-label={t('cityTab.chips.label')}>
       {chips.map((c) => (
-        <a key={c.id} href={path(c.id ? `city/${c.id}` : 'city')} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
+        <a key={c.id} data-view={c.id || 'all'} href={path(c.id ? `city/${c.id}` : 'city')} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
           onClick={(e) => {
             // v0.23: the chip grows into the page's title.
             if (!c.id || view === c.id || e.metaKey || e.ctrlKey) return
@@ -38,7 +37,6 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const { settings } = useApp()
   const data = useCity()
   const f = useFormats()
-  const cityName = cityById(data.city)?.name ?? ''
   const section = sectionOf(view)
   const v = (section ? section.view : view === 'finde' ? 'finde' : '') as View
   const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
@@ -79,24 +77,22 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
       </div>
     )
   }
+  const title = t(v === 'finde' ? 'cityTab.weekendTitle' : 'cityTab.title', { context: ctx })
+  const saved = data.plan?.items.length ?? 0
   const r = f.range(days[0], days[days.length - 1])
   return (
     <div className="screen with-nav city">
-      <SkyStrip height={236} skyline windowsOn={!data.week} className="with-skyline" bar={{ title: t('cityTab.title', { context: ctx }) }}>
-      <header className="city-hero on-strip">
-        <button className="city-place" onClick={() => go('you', 'city')}>{CityIcon.pin}{cityName}<span className="sr-only"> · {t('cityTab.changeCity')}</span></button>
-        <h1 className="city-h1">{v === 'finde' ? t('cityTab.weekendTitle', { context: ctx }) : t('cityTab.title', { context: ctx })}</h1>
-        <p className="city-sub-hero">{v === 'finde' ? t('cityTab.planSub', { context: ctx }) : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
-      </header>
+      {/* v0.50: the city from the balcony. «Tu plan» is a button on the sky; the week's sections stay at the top as you
+          scroll (so no slim bar there), and Tu plan keeps its slim bar. */}
+      <SkyStrip height={206} balcony windowsOn={!data.week} className="with-balcony" bar={v === 'finde' ? { title } : undefined}>
+        <header className="city-hero on-strip">
+          <h1 className={`city-h1${title.length > 11 ? ' is-long' : ''}`}>{title}</h1>
+          <p className="city-sub-hero">{v === 'finde' ? t('cityTab.planSub', { context: ctx }) : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
+          {v === 'finde' ? <a className="plan-link" href={path('city')}>{t('cityTab.thisWeek')}</a> : (
+            <a className="plan-link" href={path('city/finde')}><Bookmark filled={saved > 0} size={17} />{saved ? t('cityTab.weekendCount', { label: t('cityTab.weekend'), count: saved }) : t('cityTab.weekend')}</a>
+          )}
+        </header>
       </SkyStrip>
-      <div className="city-switch">
-        <Segmented
-          label={t('cityTab.when')}
-          value={v === 'finde' ? 'finde' : 'week'}
-          onChange={(x) => go(...(x === 'finde' ? ['city', 'finde'] : ['city']))}
-          options={[{ value: 'week', label: t('cityTab.thisWeek') }, { value: 'finde', label: data.plan?.items.length ? t('cityTab.weekendCount', { label: t('cityTab.weekend'), count: data.plan.items.length }) : t('cityTab.weekend') }]}
-        />
-      </div>
       {v !== 'finde' ? <Chips view={v} /> : null}
       <main className={`city-main${firstOpen ? ' first-open' : ''}`}>
         {data.loading && week ? <MiniLoader /> : null}

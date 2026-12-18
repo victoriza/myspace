@@ -1,0 +1,52 @@
+/* v0.50 — the balcony: where the sky meets the page on Hoy and Ciudad (Balcony.tsx), and what sits right under it. */
+.balcony-place { position: absolute; left: 0; right: 0; line-height: 0; }
+.balcony { display: block; }
+.balcony-sea { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* Hoy: the greeting is the title, the sea below it, then the page. */
+.sky-home .sky-hero { padding-bottom: 78px; }
+.sky-home .greeting { padding: 24px 20px 0; min-height: 104px; }
+.sky-home .greeting-hello { margin: 0; font-size: 34px; font-weight: 700; line-height: 40px; letter-spacing: -.5px; }
+.sky-home .greeting-pill { margin-top: 6px; }
+.sky-home .feed-main { flex: 1; background: var(--home-ground); transition: background-color 2.6s ease; }
+/* The kinds: plain words, with a short line under the one you're on (it glides). */
+.sky-home .sky-chips { gap: 22px; padding: 2px 20px 0; background: var(--home-ground); }
+.sky-home .chip, .sky-home.sky-light .chip { height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--sea-ink); font-size: 15px; font-weight: 500; }
+/* (written as strongly as the evening theme's own chip rules) */
+:root:root .sky-home .sky-chips .chip.on { background: none; color: var(--sea-strong); font-weight: 600; }
+:root:root .sky-home .sky-chips .chip.chip-glide { border-radius: 0; background: linear-gradient(#b57860, #b57860) 0 100% / 100% 3px no-repeat; }
+:root:root .sky-home.sky-dark .sky-chips .chip.chip-glide { background: linear-gradient(#f4c860, #f4c860) 0 100% / 100% 3px no-repeat; }
+.sky-home .sky-chips.stuck { box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
+
+/* Ciudad */
+/* The veil sits just behind the dates and fades before the roofs. */
+.with-balcony .sky-strip-veil { top: 30px; bottom: auto; height: 100px; background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .34) 35% 55%, rgba(255, 255, 255, 0)); }
+.sky-strip.with-balcony.on-dark .sky-strip-veil { background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, .34) 35% 55%, rgba(10, 14, 34, 0)); }
+.with-balcony .sky-skyline { bottom: 66px; height: 70px; }
+.with-balcony .city-hero.on-strip { position: relative; gap: 2px; padding: 24px 20px 106px; }
+.with-balcony .city-h1 { font-size: 34px; line-height: 40px; letter-spacing: -.5px; }
+/* A longer title («Vuestra ciudad», «La teva ciutat») leaves room for «Tu plan» beside it. */
+.with-balcony .city-h1 { max-width: calc(100% - 118px); }
+.with-balcony .city-h1.is-long { font-size: clamp(22px, 6.9vw, 28px); letter-spacing: -.3px; }
+.with-balcony .city-sub-hero { font-size: 14px; font-weight: 600; }
+.plan-link { position: absolute; right: 14px; top: 22px; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 14px 0 11px; border-radius: 22px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: transform var(--t-tap) var(--ease-soft); }
+.plan-link:active { transform: scale(.97); }
+.plan-link .bookmark { color: #9a6a0c; }
+:root[data-theme='night'] .plan-link .bookmark { color: #f4c860; }
+/* The sections: one slim row, a pale tint each, kept at the top as you scroll. */
+.city-chips.is-sticky { position: sticky; top: 0; z-index: 6; gap: 6px; padding: 10px 16px; margin-bottom: 4px; background: var(--ground); }
+.city-chips.is-sticky::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: linear-gradient(var(--ground), transparent); pointer-events: none; }
+.city-chips.is-sticky .chip { flex: none; padding: 0 14px; border: 0; font-weight: 600; font-size: 14.5px; }
+.city-chips .chip[data-view='cine'] { background: #dfe4f0; }
+.city-chips .chip[data-view='escena'] { background: #f0ddd6; }
+.city-chips .chip[data-view='musica'] { background: #e7deee; }
+.city-chips .chip[data-view='comer'] { background: #f5e5c8; }
+.city-chips .chip[data-view='libros'] { background: #dce9e0; }
+.city-chips .chip[data-view='expos'] { background: #f2dfd0; }
+:root[data-theme='night'] .city-chips .chip[data-view='cine'] { background: #2a3766; }
+:root[data-theme='night'] .city-chips .chip[data-view='escena'] { background: #46324c; }
+:root[data-theme='night'] .city-chips .chip[data-view='musica'] { background: #3a3668; }
+:root[data-theme='night'] .city-chips .chip[data-view='comer'] { background: #433c55; }
+:root[data-theme='night'] .city-chips .chip[data-view='libros'] { background: #264856; }
+:root[data-theme='night'] .city-chips .chip[data-view='expos'] { background: #44364e; }
+@media (prefers-reduced-motion: reduce) { .plan-link, .sky-home .feed-main { transition: none; } }

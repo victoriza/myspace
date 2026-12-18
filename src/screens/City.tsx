@@ -77,7 +77,8 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
       </div>
     )
   }
-  const title = t(v === 'finde' ? 'cityTab.weekendTitle' : 'cityTab.title', { context: ctx })
+  const planName = t('cityTab.weekendTitle', { context: ctx }) // the button and its page say the same: «Tu plan» / «Nuestro plan»
+  const title = v === 'finde' ? planName : t('cityTab.title', { context: ctx })
   const saved = data.plan?.items.length ?? 0
   const r = f.range(days[0], days[days.length - 1])
   return (
@@ -89,7 +90,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
           <h1 className={`city-h1${title.length > 11 ? ' is-long' : ''}`}>{title}</h1>
           <p className="city-sub-hero">{v === 'finde' ? t('cityTab.planSub', { context: ctx }) : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
           {v === 'finde' ? <a className="plan-link" href={path('city')}>{t('cityTab.thisWeek')}</a> : (
-            <a className="plan-link" href={path('city/finde')}><Bookmark filled={saved > 0} size={17} />{saved ? t('cityTab.weekendCount', { label: t('cityTab.weekend'), count: saved }) : t('cityTab.weekend')}</a>
+            <a className="plan-link" href={path('city/finde')}><Bookmark filled={saved > 0} size={17} />{saved ? t('cityTab.weekendCount', { label: planName, count: saved }) : planName}</a>
           )}
         </header>
       </SkyStrip>

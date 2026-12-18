@@ -85,7 +85,7 @@ test('saved things make the weekend plan; "for two" changes the words', async ({
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
   await revealRow(page, 'Love of Lesbian')
   await page.getByRole('button', { name: 'Save “Love of Lesbian” to the plan' }).click()
-  await page.getByRole('link', { name: 'Your plan' }).click()
+  await page.getByRole('link', { name: 'Our plan' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Our plan' })).toBeVisible()
   await expect(page.locator('.city-day').first()).toContainText('Love of Lesbian')
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()

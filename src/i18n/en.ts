@@ -301,7 +301,6 @@ export const en: typeof es = {
     },
     when: 'When',
     thisWeek: 'This week',
-    weekend: 'Your plan',
     weekendCount: '{{label}} · {{count}}',
     chips: {
       label: 'Kind of plan',
@@ -406,6 +405,7 @@ export const en: typeof es = {
     saveBtn: 'Save',
     savedBtn: 'Saved',
     savedToast: 'Saved to Your plan',
+    savedToast_group: 'Saved to Our plan',
     savedToastSee: 'See',
     planSub: 'What you’ve saved',
     planSub_group: 'What you’ve saved',

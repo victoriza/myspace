@@ -301,7 +301,6 @@ export const ca: typeof es = {
     },
     when: 'Quan',
     thisWeek: 'Aquesta setmana',
-    weekend: 'El teu pla',
     weekendCount: '{{label}} · {{count}}',
     chips: {
       label: 'Tipus de pla',
@@ -406,6 +405,7 @@ export const ca: typeof es = {
     saveBtn: 'Desar',
     savedBtn: 'Desat',
     savedToast: 'Desat a El teu pla',
+    savedToast_group: 'Desat a El nostre pla',
     savedToastSee: 'Veure',
     planSub: 'El que has desat',
     planSub_group: 'El que heu desat',

@@ -76,6 +76,14 @@ test('«Your plan» is a button on the sky, with how many you keep; its page lea
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible()
 })
 
+test('planning with someone, the button, its page and the save message all say «El nostre pla»', async ({ page }) => {
+  await open(page, madrid(12, 18, 13), '/ciudad/', { settings: { lang: 'ca', cityCompany: 'pair' } })
+  await page.locator('.city-save').first().click({ timeout: 20_000 })
+  await expect(page.locator('.toast.with-action')).toContainText('Desat a El nostre pla')
+  await page.getByRole('link', { name: 'El nostre pla · 1' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'El nostre pla' })).toBeVisible()
+})
+
 for (const width of [360, 390, 412])
   for (const lang of ['es', 'ca', 'en'])
     test(`${lang} at ${width}: the title and «Tu plan» never touch`, async ({ page }) => {

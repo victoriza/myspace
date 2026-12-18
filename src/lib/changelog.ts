@@ -10,9 +10,9 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
     version: '0.50.1',
     quiet: true,
     notes: {
-      es: ['Desde el balcón de Ciudad se ve mejor Barcelona, y ahora también la Casa Batlló.'],
-      en: ['You can see more of Barcelona from City’s balcony, now with Casa Batlló too.'],
-      ca: ['Des del balcó de Ciutat es veu millor Barcelona, i ara també la Casa Batlló.'],
+      es: ['Desde el balcón de Ciudad se ve mejor Barcelona, y ahora también la Casa Batlló.', 'Si planeáis en pareja o con amigos, el botón también dice «Nuestro plan».'],
+      en: ['You can see more of Barcelona from City’s balcony, now with Casa Batlló too.', 'If you plan with someone, the button says “Our plan” too.'],
+      ca: ['Des del balcó de Ciutat es veu millor Barcelona, i ara també la Casa Batlló.', 'Si planegeu en parella o amb amics, el botó també diu «El nostre pla».'],
     },
   },
   {

@@ -110,9 +110,9 @@ export function useCity() {
         return next
       })
       // v0.43: a gentle sign that it went to Tu plan, with a way there (not on Tu plan itself).
-      if (adding && !window.location.pathname.startsWith('/ciudad/tu-plan')) toast(i18n.t('cityTab.savedToast'), { label: i18n.t('cityTab.savedToastSee'), onClick: () => go('city', 'finde') })
+      if (adding && !window.location.pathname.startsWith('/ciudad/tu-plan')) toast(i18n.t('cityTab.savedToast', { context: settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined }), { label: i18n.t('cityTab.savedToastSee'), onClick: () => go('city', 'finde') })
     },
-    [city],
+    [city, settings.cityCompany],
   )
   const { weather } = useApp()
   // v0.42.1: Comer and Libros turn on Monday at the hour the feed opens (7:00 by default), with the feed.

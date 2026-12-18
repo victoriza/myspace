@@ -5,18 +5,18 @@
 :root[data-daypart='evening'] .screen.city { --line: #ddd6e2; --line-2: #cdc4d4; }
 :root[data-theme='night'] .screen.city { --line: rgba(255, 255, 255, .12); --line-2: rgba(255, 255, 255, .24); --link: #a5d3dc; }
 /* The same colour says the same section everywhere: the chips, the times, the tints. */
-.k-cine { --k: #2e3a7a; --kbg: #dfe4f0; }
-.k-escena { --k: #7e2e2a; --kbg: #f0ddd6; }
-.k-musica { --k: #5e2a5e; --kbg: #e7deee; }
-.k-comer { --k: #6b4a10; --kbg: #f5e5c8; }
-.k-libro { --k: #2b5a48; --kbg: #dce9e0; }
-.k-expo, .k-feria, .k-plan { --k: #7a4420; --kbg: #f2dfd0; }
-:root[data-theme='night'] .k-cine { --k: #c3cbf6; --kbg: #2a3766; }
-:root[data-theme='night'] .k-escena { --k: #f0bfba; --kbg: #46324c; }
-:root[data-theme='night'] .k-musica { --k: #efc6e5; --kbg: #3a3668; }
-:root[data-theme='night'] .k-comer { --k: #f1d9a2; --kbg: #433c55; }
-:root[data-theme='night'] .k-libro { --k: #b5e0cb; --kbg: #264856; }
-:root[data-theme='night'] :is(.k-expo, .k-feria, .k-plan) { --k: #f5cdb4; --kbg: #44364e; }
+.k-cine { --k: #2e3a7a; --kbg: var(--t-cine); }
+.k-escena { --k: #7e2e2a; --kbg: var(--t-escena); }
+.k-musica { --k: #5e2a5e; --kbg: var(--t-musica); }
+.k-comer { --k: #6b4a10; --kbg: var(--t-comer); }
+.k-libro { --k: #2b5a48; --kbg: var(--t-libros); }
+.k-expo, .k-feria, .k-plan { --k: #7a4420; --kbg: var(--t-expos); }
+:root[data-theme='night'] .k-cine { --k: #b9c2e6; }
+:root[data-theme='night'] .k-escena { --k: #e2bbb6; }
+:root[data-theme='night'] .k-musica { --k: #d8bfd9; }
+:root[data-theme='night'] .k-comer { --k: #e0cb9e; }
+:root[data-theme='night'] .k-libro { --k: #b0d0c1; }
+:root[data-theme='night'] :is(.k-expo, .k-feria, .k-plan) { --k: #e2c3ae; }
 
 .city .city-main { padding: 0 var(--edge); }
 .city :is(.city-main > .city-stack, .city-main.city-stack) { gap: 24px; }
@@ -32,7 +32,7 @@
 :root:root .city .city-day { padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .city .city-finde { gap: 24px; }
 .screen.city:has(.plan-link):not(:has(.city-chips)) > .city-main { padding-top: 26px; }
-.city .city-day-label { align-items: flex-end; gap: 11px; margin: 0 0 6px; font-size: var(--fs-s); font-weight: 600; line-height: 1; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.city .city-day-label { align-items: flex-end; gap: 11px; margin: 0 0 12px; font-size: var(--fs-s); font-weight: 600; line-height: 1; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .day-num { font-family: var(--serif); font-size: 28px; font-weight: 600; line-height: .8; letter-spacing: -.03em; font-variant-numeric: lining-nums; }
 .city .city-list-label { margin: 0; font-family: var(--serif); font-size: var(--fs-m); font-weight: 600; }
 .city .city-day-label .city-day-weather { margin-left: auto; font-size: var(--fs-text); font-weight: 500; line-height: 1; color: var(--muted); }
@@ -65,7 +65,7 @@
 :root[data-theme='night'] .city .city-save.on { color: #f4c860; }
 .city :is(.k-comer, .k-libro, .k-plan, .k-feria, .k-expo):not(.lead) > .city-row-when[aria-hidden] { display: none; }
 /* the day's one plan, on its tint */
-.city .city-row.lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; margin: 8px -6px; padding: 12px 18px 13px; border: 0; border-radius: 16px; background: var(--kbg); }
+.city .city-row.lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; margin: 0 0 8px; padding: 14px 16px; border: 0; border-radius: var(--radius-panel); background: var(--kbg); }
 .city .city-row.lead + .city-row { border-top: 0; }
 .city .city-row.lead > :is(.city-row-link, .city-row-text) { grid-column: 1; }
 .city .city-row.lead > .city-row-when { grid-column: 1; width: auto; }
@@ -94,7 +94,7 @@
 .city .city-pick-title.is-long { font-size: var(--fs-s); }
 .city-pick-when { font-size: var(--fs-text); font-weight: 600; }
 .city .city-pick-meta { color: var(--muted); }
-.poster { position: relative; overflow: hidden; align-items: flex-end; margin: 12px calc(var(--edge) * -1) 0; padding: 40px var(--edge) 20px; border: 0; color: #fff; }
+.poster { position: relative; overflow: hidden; align-items: flex-end; margin: 12px 0 0; padding: 32px 16px 18px; border: 0; border-radius: var(--radius-panel); color: #fff; }
 .city .poster.with-save { align-items: flex-end; }
 .poster > .city-pick-link { position: relative; }
 .poster .city-pick-title { font-size: var(--fs-xl); font-weight: 600; }
@@ -104,9 +104,14 @@
 .city .poster .city-save { position: relative; color: #fff; }
 .city .poster .city-save.on { color: #f4c860; }
 .poster :focus-visible { outline-color: #fff; }
-.p-feria { --poster-sub: #fff1ea; padding-top: 56px; background: #9b5b48; }
-.p-cine { --poster-sub: #dce1f2; padding-bottom: 36px; background: #2e3b66; }
-.p-expo { --poster-sub: #ddebe3; background: #46665b; }
+.p-feria { --poster-sub: #fff1ea; padding-top: 52px; background: #9b5f4e; }
+.p-cine { --poster-sub: #dce1f2; padding-bottom: 34px; background: #3b4770; }
+.p-expo { --poster-sub: #e4efe9; background: #4f6e63; }
+/* at night the drawing stays and the colour steps back */
+:root[data-theme='night'] .p-feria { background: #39293a; }
+:root[data-theme='night'] .p-cine { background: #212b50; }
+:root[data-theme='night'] .p-expo { background: #20344a; }
+:root[data-theme='night'] .poster { box-shadow: inset 0 0 0 1px var(--hair); }
 .p-expo .city-pick-link { padding-right: 78px; }
 .poster-art { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
 .poster-art.top { top: 0; }
@@ -115,14 +120,14 @@
 .poster-frames { position: absolute; right: -8px; top: 26px; pointer-events: none; }
 
 /* ---------- «Esta noche», edge to edge */
-.city .live-tonight { position: relative; margin: 0 calc(var(--edge) * -1); padding: 24px var(--edge) 12px; border-radius: 0; background: #2b2a55; box-shadow: none; overflow: hidden; }
-:root[data-theme='night'] .city .live-tonight { background: #2d2a56; }
-.city .live-tonight.stage-tonight { background: #5e2428; }
-:root[data-theme='night'] .city .live-tonight.stage-tonight { background: #4a1d23; }
-.city .week-tonight { padding-top: 46px; }
+.city .live-tonight { position: relative; margin: 0; padding: 20px 16px 10px; border-radius: var(--radius-panel); background: var(--panel-dark); box-shadow: none; overflow: hidden; }
+:root[data-theme='night'] .city .live-tonight { background: var(--panel-dark); box-shadow: inset 0 0 0 1px var(--hair); }
+.city .live-tonight.stage-tonight { background: #5a3238; }
+:root[data-theme='night'] .city .live-tonight.stage-tonight { background: #2c2038; }
+.city .week-tonight { margin-top: 8px; padding-top: 44px; }
 .city .live-tonight h2 { margin-bottom: 4px; font-size: var(--fs-xl); font-weight: 600; line-height: 1.15; }
 .city .live-tonight .city-row + .city-row { border-top-color: rgba(255, 255, 255, .16); }
-.city .live-tonight .city-row-when { color: #f4c860; }
+.city .live-tonight .city-row-when { color: #ecc877; }
 .city .live-tonight :is(.city-row-place, .city-row-flags) { color: #d3d5ea; }
 .city .stage-tonight :is(.city-row-place, .city-row-flags) { color: #f0d6cf; }
 :root:root .city .live-tonight .stage-kind { color: inherit; }
@@ -135,8 +140,8 @@
 .city .live-filters + .live-tonight { margin-top: -10px; }
 
 /* ---------- Comer under its awning, and the week's book */
-.city-food-mini { --awning-a: #fbf1de; --awning-b: #dba896; position: relative; margin: 0 calc(var(--edge) * -1); padding: 40px var(--edge) 12px; background: #f5e5c8; }
-:root[data-theme='night'] .city .city-food-mini { --awning-a: #4b4560; --awning-b: #7a4a44; background: #332f49; }
+.city-food-mini { --awning-a: #fbf1de; --awning-b: #e3bfb0; position: relative; margin: 0; padding: 36px 16px 8px; border-radius: var(--radius-panel); overflow: hidden; background: var(--t-comer); }
+:root[data-theme='night'] .city .city-food-mini { --awning-a: #35344f; --awning-b: #54404f; background: var(--t-comer); }
 .city-food-mini { --line: #e0cba3; --muted: #5f4e39; }
 :root[data-theme='night'] .city-food-mini { --line: rgba(255, 255, 255, .14); --muted: #cfc8d6; }
 .city .city-food-mini .city-h2 { font-size: var(--fs-m); }
@@ -155,10 +160,9 @@
 
 /* ---------- filters and days on the section pages */
 .city .live-filters { margin: 0 calc(var(--edge) * -1); padding: 0 16px; }
-.city .live-filters .chip, .city .live-chips .chip { border: 0; background: var(--chip, #e7deee); color: var(--ink); font-weight: 600; }
-.city .live-filters:has(+ .stage-tonight) { --chip: #f0ddd6; }
-:root[data-theme='night'] .city :is(.live-filters, .live-chips) .chip { background: var(--chip, #3a3668); color: var(--ink); }
-:root[data-theme='night'] .city .live-filters:has(+ .stage-tonight) { --chip: #46324c; }
+.city .live-filters .chip, .city .live-chips .chip { border: 0; background: var(--chip, var(--t-musica)); color: var(--ink); font-weight: 600; }
+.city .live-filters:has(+ .stage-tonight) { --chip: var(--t-escena); }
+:root[data-theme='night'] .city :is(.live-filters, .live-chips) .chip { background: var(--chip, var(--t-musica)); color: var(--ink); }
 :root:root .city :is(.live-filters, .live-chips) .chip.on { background: var(--navy); color: #fff; }
 :root:root[data-theme='night'] .city :is(.live-filters, .live-chips) .chip.on { background: #f1d27a; color: #141c3d; }
 .city .city-days { margin: 0 calc(var(--edge) * -1) -8px; padding: 0 14px; gap: 2px; }
@@ -169,7 +173,7 @@
 
 /* ---------- Cine */
 .city .city-cinema { padding: 0; gap: 0; }
-.city .city-cinema + .city-cinema { margin: 0 calc(var(--edge) * -1); padding: 26px var(--edge) 0; border-top: 10px solid color-mix(in srgb, var(--line) 60%, var(--ground)); }
+.city .city-cinema + .city-cinema { margin-top: 10px; padding-top: 26px; border-top: 1px solid var(--line-2); }
 .city .city-cinema-name { font-size: var(--fs-l); line-height: 1.15; }
 .city .city-cinema-name a { font-size: var(--fs-text); color: var(--link); text-decoration: none; }
 .city .city-cinema-area { margin: -4px 0 0; font-size: var(--fs-note); color: var(--muted); }
@@ -183,12 +187,11 @@
 .city .city-fmt { padding: 0; border: 0; font-size: var(--fs-note); color: var(--ink); }
 .city .city-fmt:not(:last-child)::after { content: ' ·'; }
 .city .city-fmt.print:not(:last-child)::after { position: static; width: auto; background: none; transform: none; animation: none; }
-.city .city-pair { margin: 0 0 4px; padding: 12px 16px; border-radius: 16px; background: #f5e5c8; font-size: var(--fs-text); }
-:root[data-theme='night'] .city .city-pair { background: #433c55; }
-.city .city-time { --kbg: #dfe4f0; min-width: 64px; }
-:root[data-theme='night'] .city .city-time { --kbg: #2a3766; --k: #c3cbf6; }
-.city .show-page .city-time { --kbg: #f0ddd6; }
-:root[data-theme='night'] .city .show-page .city-time { --kbg: #46324c; --k: #f0bfba; }
+.city .city-pair { margin: 0 0 4px; padding: 12px 16px; border-radius: var(--radius-panel); background: var(--t-comer); font-size: var(--fs-text); }
+.city .city-time { --kbg: var(--t-cine); min-width: 64px; }
+:root[data-theme='night'] .city .city-time { --k: #b9c2e6; }
+.city .show-page .city-time { --kbg: var(--t-escena); }
+:root[data-theme='night'] .city .show-page .city-time { --k: #e2bbb6; }
 .city .city-film-page { padding: 0; }
 .city .city-session-day { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .city .city-h2 + .city-session-day, .city .show-session:first-child { border-top: 0; }
@@ -218,8 +221,8 @@
 /* ---------- Comer */
 .city .city-food { padding: 0 0 22px; border-bottom: 1px solid var(--line); background: none; }
 .city .city-food-name { margin-top: 0; font-size: var(--fs-l); font-weight: 500; line-height: 1.15; }
-.city .city-food.lead { margin: 0 -6px; padding: 16px 18px 18px; border: 0; border-radius: 16px; background: #f5e5c8; box-shadow: none; }
-:root[data-theme='night'] .city .city-food.lead { background: #433c55; box-shadow: none; }
+.city .city-food.lead { margin: 0; padding: 14px 16px 16px; border: 0; border-radius: var(--radius-panel); background: var(--t-comer); box-shadow: none; }
+:root[data-theme='night'] .city :is(.city-food.lead, .city-row.lead, .city-food-mini) { box-shadow: inset 0 0 0 1px var(--hair); }
 .city .city-food.lead :is(.city-food-price, .city-food-area) { color: var(--ink-2); }
 .city .city-food-src { gap: 2px 12px; }
 .city .city-food-src span, :root[data-theme='night'] .city .city-food-src span { padding: 0; background: none; color: var(--ink-2); font-size: var(--fs-note); }

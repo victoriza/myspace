@@ -14,8 +14,8 @@ function Pennants() {
   const y = (x: number) => 9 + 8 * Math.sin((x / W) * Math.PI)
   return (
     <svg className="poster-art top" width={W} height="46" aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => <path key={i} d={`M${i * 33 + 3} ${y(i * 33 + 3).toFixed(1)}h26l-13 25Z`} fill={['#B57663', '#AC6C58', '#BD826F'][i % 3]} />)}
-      <path d={`M0 9Q${W / 2} 25 ${W} 9`} fill="none" stroke="#D6A795" strokeWidth="1.5" />
+      {Array.from({ length: n }, (_, i) => <path key={i} d={`M${i * 33 + 3} ${y(i * 33 + 3).toFixed(1)}h26l-13 25Z`} fill="#fff" opacity={[0.15, 0.1, 0.2][i % 3]} />)}
+      <path d={`M0 9Q${W / 2} 25 ${W} 9`} fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.2" />
     </svg>
   )
 }
@@ -24,14 +24,14 @@ function SeatsAndBeam() {
     <>
       <svg className="poster-beam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 6 0 34V100Z" fill="#FFE9A8" opacity=".09" /></svg>
       <svg className="poster-art foot" width={W} height="24" aria-hidden="true">
-        {Array.from({ length: Math.ceil(W / 32) }, (_, i) => <path key={i} d={`M${i * 32 + 3} 24V9a7 7 0 0 1 7-7h12a7 7 0 0 1 7 7v15Z`} fill="#3A4875" />)}
+        {Array.from({ length: Math.ceil(W / 32) }, (_, i) => <path key={i} d={`M${i * 32 + 3} 24V9a7 7 0 0 1 7-7h12a7 7 0 0 1 7 7v15Z`} fill="#fff" opacity=".07" />)}
       </svg>
     </>
   )
 }
 function Frames() {
   return (
-    <svg className="poster-frames" width="134" height="140" viewBox="0 0 134 140" fill="none" stroke="#5C7D71" strokeWidth="5" aria-hidden="true">
+    <svg className="poster-frames" width="134" height="140" viewBox="0 0 134 140" fill="none" stroke="#fff" strokeOpacity=".13" strokeWidth="5" aria-hidden="true">
       <path d="M3 3h50v62H3zM67 17h80v50H67zM13 81h92v54H13z" />
     </svg>
   )

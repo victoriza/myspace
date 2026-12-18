@@ -16,12 +16,12 @@ async function open(page: Page, when: number, path: string, { width = 390, setti
   await page.goto(path)
 }
 
-test('by day one poster, edge to edge; from 17:00 «Tonight» comes first and the poster is a line', async ({ page }) => {
+test('by day one poster, inside the margins; from 17:00 «Tonight» comes first and the poster is a line', async ({ page }) => {
   await open(page, madrid(17, 12), '/en/ciudad/')
   const poster = page.locator('.poster')
   await expect(poster).toHaveCount(1, { timeout: 20_000 })
   const box = (await poster.boundingBox())!
-  expect([Math.round(box.x), Math.round(box.width)]).toEqual([0, 390])
+  expect([Math.round(box.x), Math.round(box.width)]).toEqual([20, 350])
   await expect(page.locator('.week-tonight')).toHaveCount(0)
   await page.clock.setFixedTime(new Date(madrid(17, 18, 10)))
   await page.reload()

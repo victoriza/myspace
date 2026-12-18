@@ -132,17 +132,19 @@ export function CinemaView({ week, data, f, days, onBarSub }: { week: CityWeek; 
   const scrollRoot = useScrollRoot()
   useEffect(() => {
     if (!onBarSub) return
+    const { el, target } = scroller(scrollRoot) // v0.33: Ciudad scrolls inside its tab
     let frame = 0
     const update = () => {
       frame = 0
-      // The cinema whose card has reached the bar (the top third of the screen) is the one you're in.
+      // The cinema whose card has reached the bar (the top third of the screen) is the one you're in;
+      // at the end of a short page, the last one.
+      const atEnd = el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2
       const sections = [...(stack.current?.querySelectorAll<HTMLElement>('.city-cinema') ?? [])]
-      const passed = sections.filter((el) => el.getBoundingClientRect().top <= innerHeight * 0.35)
+      const passed = sections.filter((s) => atEnd || s.getBoundingClientRect().top <= innerHeight * 0.35)
       onBarSub(passed.length ? passed[passed.length - 1].dataset.name ?? null : null)
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
     update()
-    const { target } = scroller(scrollRoot) // v0.33: Ciudad scrolls inside its tab
     target.addEventListener('scroll', onScroll, { passive: true })
     return () => { target.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); onBarSub(null) }
   }, [onBarSub, shown, scrollRoot])

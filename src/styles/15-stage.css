@@ -47,8 +47,6 @@
 }
 
 /* ---------- Escena */
-.k-escena { --k: #7e2e2a; --kbg: #f2dcda; }
-:root[data-theme='night'] .k-escena { --k: #ebb0aa; --kbg: rgba(235, 150, 140, .16); }
 .stage-kind { display: inline-block; padding: 1px 7px; border-radius: 7px; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .sk-comedia { background: #f6e7c4; color: #6e4c0e; }
 .sk-impro { background: #dcedea; color: #1c574e; }

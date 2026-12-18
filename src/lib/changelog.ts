@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.53.0',
+    quiet: true,
+    notes: {
+      es: ['Colores más suaves en Hoy y en Ciudad, sobre todo de noche, e imágenes con su marco.'],
+      en: ['Softer colours in Today and City, above all at night, and pictures back in their frames.'],
+      ca: ['Colors més suaus a Avui i a Ciutat, sobretot de nit, i imatges amb el seu marc.'],
+    },
+  },
+  {
     version: '0.52.1',
     quiet: true,
     notes: {

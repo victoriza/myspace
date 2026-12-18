@@ -15,6 +15,9 @@
   --shadow: 0 1px 2px rgba(23, 32, 54, 0.04), 0 8px 24px -12px rgba(23, 32, 54, 0.12);
   /* v0.52 — one type scale for content (the usual phone sizes): strong title, heading, title, small title, row, text, note. */
   --fs-xl: 20px; --fs-l: 18px; --fs-m: 17px; --fs-s: 16px; --fs-row: 15px; --fs-text: 14px; --fs-note: 13px;
+  /* v0.53 — the sections' colours, once: a hint of tint, the same on chips, panels and times (night: 02-evening). */
+  --t-cine: #e8ebf3; --t-escena: #f4e6e0; --t-musica: #ede7f1; --t-comer: #f7ecd8; --t-libros: #e5eee7; --t-expos: #f5e8dc;
+  --good: #e5eee7; --panel-dark: #2c355c; --radius-panel: 18px; --hair: rgba(23, 32, 54, 0.07);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);

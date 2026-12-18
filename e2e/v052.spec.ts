@@ -31,12 +31,12 @@ async function open(page: Page, h: number, { width = 390, dark = false, images =
   await weatherIn(page)
 }
 
-test('the page opens with the picture edge to edge, then the good news on the only tint, then the short ones together', async ({ page }) => {
+test('the page opens with the picture framed inside the margins, then the good news on the only tint, then the short ones together', async ({ page }) => {
   await open(page, 13)
   const first = page.locator('.story').first()
   await expect(first).toHaveClass(/picture-card is-lead/)
   const img = (await first.locator('.picture').boundingBox())!
-  expect([Math.round(img.x), Math.round(img.width)]).toEqual([0, 390])
+  expect([Math.round(img.x), Math.round(img.width)]).toEqual([20, 350])
   await expect(page.locator('.story').nth(1)).toHaveClass(/is-good/)
   await expect(page.locator('.is-good')).toHaveCount(1)
   // The photo sits beside its story's title.

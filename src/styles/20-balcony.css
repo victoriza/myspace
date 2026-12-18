@@ -39,16 +39,10 @@
 .city-chips.is-sticky { position: sticky; top: 0; z-index: 6; gap: 6px; padding: 10px 16px; margin-bottom: 4px; background: var(--ground); }
 .city-chips.is-sticky::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: linear-gradient(var(--ground), transparent); pointer-events: none; }
 .city-chips.is-sticky .chip { flex: none; padding: 0 14px; border: 0; font-weight: 600; font-size: 14.5px; }
-.city-chips .chip[data-view='cine'] { background: #dfe4f0; }
-.city-chips .chip[data-view='escena'] { background: #f0ddd6; }
-.city-chips .chip[data-view='musica'] { background: #e7deee; }
-.city-chips .chip[data-view='comer'] { background: #f5e5c8; }
-.city-chips .chip[data-view='libros'] { background: #dce9e0; }
-.city-chips .chip[data-view='expos'] { background: #f2dfd0; }
-:root[data-theme='night'] .city-chips .chip[data-view='cine'] { background: #2a3766; }
-:root[data-theme='night'] .city-chips .chip[data-view='escena'] { background: #46324c; }
-:root[data-theme='night'] .city-chips .chip[data-view='musica'] { background: #3a3668; }
-:root[data-theme='night'] .city-chips .chip[data-view='comer'] { background: #433c55; }
-:root[data-theme='night'] .city-chips .chip[data-view='libros'] { background: #264856; }
-:root[data-theme='night'] .city-chips .chip[data-view='expos'] { background: #44364e; }
+.city-chips .chip[data-view='cine'] { background: var(--t-cine); }
+.city-chips .chip[data-view='escena'] { background: var(--t-escena); }
+.city-chips .chip[data-view='musica'] { background: var(--t-musica); }
+.city-chips .chip[data-view='comer'] { background: var(--t-comer); }
+.city-chips .chip[data-view='libros'] { background: var(--t-libros); }
+.city-chips .chip[data-view='expos'] { background: var(--t-expos); }
 @media (prefers-reduced-motion: reduce) { .plan-link, .sky-home .feed-main { transition: none; } }

@@ -1,9 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { path } from '../../lib/paths'
 import { Glide } from '../../components/Glide'
-import { firstInVisit } from '../../lib/motion'
 import { useDayState } from '../../lib/remember'
-import { CAP_TONIGHT, pickCalm, rank } from '../../lib/calm'
+import { rank } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/ui'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
@@ -11,7 +10,7 @@ import { type CityWeek, type GigSource } from '../../lib/cityweek'
 import type { Lang } from '../../lib/types'
 import { forecastFor } from '../../lib/weather'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, type MoreGroup, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../../lib/venues'
-import { CalmDay, type CalmItem, type Data, EndMark, type Fmt, Row, gigItem, tomorrowOf, Gone } from './shared'
+import { CalmDay, Tonight, type CalmItem, type Data, EndMark, type Fmt, Row, gigItem, tomorrowOf, Gone } from './shared'
 import { spotOf } from '../../lib/spots'
 import { NearSpot } from './Food'
 
@@ -95,7 +94,7 @@ export function liveRows(week: CityWeek, days: string[], city: string, lang: Lan
   return rows
 }
 
-export function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean; compact?: boolean; longHint?: boolean }) {
+export function LiveRowView({ r, data, starred, toSource, lead }: { r: LiveRow; data: Data; starred?: boolean; toSource?: boolean; lead?: boolean }) {
   const { t } = useTranslation()
   // v0.23.1: two lines a row — the title, then "Soda Acústic · Gràcia · Habitual · 5 €". Genres and sources live in
   // the filters, the venue page and the sources line, not on every row.
@@ -108,7 +107,7 @@ export function LiveRowView({ r, data, starred, toSource }: { r: LiveRow; data: 
   const extra = starred ? <span className="live-star" aria-label={t('cityTab.live.mine')}>★</span> : undefined
   // In the lists a row opens its room; on the room's own page it opens the source's page.
   const href = !toSource && r.venue ? path(`city/sala/${r.venue.id}`) : r.url
-  return <Row kind="musica" when={r.time ?? ''} title={r.title} place={where} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
+  return <Row kind="musica" lead={lead} when={r.time ?? ''} title={r.title} place={where} extra={extra} href={href} saved={isSaved(data.plan, r.item.id)} onSave={() => data.toggle(r.item)} />
 }
 
 export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
@@ -127,18 +126,15 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
   const tonight = rows.filter((r) => r.day === data.today && (!r.time || r.time >= '18:00'))
   const rest = rows.filter((r) => !tonight.includes(r))
   const [openDay, setOpenDay] = useState<string | null>(null)
-  const [tonightOpen, setTonightOpen] = useState(false)
-  const liveItem = (r: LiveRow, compact = false): CalmItem => ({
+  const liveItem = (r: LiveRow): CalmItem => ({
     key: r.key,
     kind: r.genres[0] ?? 'other',
     at: r.time ?? '',
     rank: rank({ saved: isSaved(data.plan, r.item.id), starred: starred.includes(r.venue?.id ?? ''), once: !r.regular, small: r.venue?.small, free: r.free, regular: r.regular }),
-    // v0.22: days open one at a time, so the full "Habitual · confírmalo…" goes on each day's first weekly night.
-    node: <LiveRowView key={r.key} r={r} data={data} compact={compact} longHint={!compact && r === rest.find((x) => x.regular && x.day === r.day)} starred={starred.includes(r.venue?.id ?? '')} />,
+    node: (lead) => <LiveRowView key={r.key} lead={lead} r={r} data={data} starred={starred.includes(r.venue?.id ?? '')} />,
   })
-  const tonightItems = tonight.map((r) => liveItem(r, true))
   const genreVenues = genre === 'all' ? [] : venuesFor(data.city).filter((v) => v.genres.includes(genre) && !v.pending)
-  // v0.28: changing a filter changes the lists calmly (the same rise as Cine's days); Tonight's moon glows in once a visit.
+  // v0.28: changing a filter changes the lists calmly (the same rise as Cine's days).
   const listKey = `${genre}|${freeOnly}|${smallOnly}`
   const [lastKey, setLastKey] = useState(listKey)
   const [changedOnce, setChangedOnce] = useState(false)
@@ -147,7 +143,6 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
     setChangedOnce(true)
   }
   const change = changedOnce ? ' list-change' : ''
-  const [moonGlow] = useState(() => firstInVisit('city/musica/moon'))
   return (
     <div className="city-stack">
       {/* v0.23.1: one swipeable row: Gratis · Sala pequeña | the genres | Salas. */}
@@ -167,28 +162,18 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
       </div>
 
       {/* v0.20: Tonight is always there, so today and the days after are easy to tell apart. */}
-      <section key={`tonight-${listKey}`} className={`live-tonight${change}${moonGlow ? ' moon-glow' : ''}`} aria-labelledby="live-tonight">
-        {new Date().getHours() >= 18 ? (
+      <Tonight key={`tonight-${listKey}`} id="live-tonight" className={change} items={tonight.map(liveItem)} none={t('cityTab.live.tonightNone', { day: f.dayLong(data.today) })}
+        deco={new Date().getHours() >= 18 ? (
           <svg className="tonight-stars" width="80" height="30" viewBox="0 0 80 30" aria-hidden="true"><g fill="#F4C860"><circle cx="10" cy="20" r="1.8" /><circle cx="30" cy="8" r="1.4" /><circle cx="52" cy="18" r="2" /><circle cx="72" cy="6" r="1.4" /></g></svg>
-        ) : null}
-        <h2 id="live-tonight"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>{t('cityTab.live.tonight')}</h2>
-        <p className="live-tonight-sub">{tonight.length ? t('cityTab.live.tonightSub', { day: f.dayLong(data.today), count: tonight.length }) : t('cityTab.live.tonightNone', { day: f.dayLong(data.today) })}</p>
-        {tonight.length ? <ul className="city-rows-list">{(tonightOpen ? pickCalm(tonightItems, tonightItems.length) : pickCalm(tonightItems, CAP_TONIGHT)).map((i) => tonightItems[i].node)}</ul> : null}
-        {tonight.length > CAP_TONIGHT ? (
-          <button className="calm-more on-dark" aria-expanded={tonightOpen} onClick={() => setTonightOpen((v) => !v)}>
-            {tonightOpen ? t('cityTab.calm.less') : t('cityTab.calm.tonightMore', { count: tonight.length - CAP_TONIGHT })} {tonightOpen ? null : <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span>}
-          </button>
-        ) : null}
-      </section>
+        ) : null} />
 
       <div key={`days-${listKey}`} className={`live-days${change}`}>
-      {rest.length ? <h2 className="city-h3 live-week-title">{t('cityTab.live.weekTitle')}</h2> : null}
+      {rest.length ? <h2 className="city-h2">{t('cityTab.live.weekTitle')}</h2> : null}
       {days.map((day) => {
         const list = rest.filter((r) => r.day === day)
-        const label = day === data.today ? t('cityTab.live.todayDay', { day: f.day(day) }) : day === tomorrowOf(data.today) ? t('cityTab.live.tomorrowDay', { day: f.day(day) }) : f.day(day)
         // v0.22: today's daytime and tomorrow get 2; the other days one line.
         const cap = day === data.today || day === tomorrowOf(data.today) ? 2 : 0
-        return <CalmDay key={day} label={label} fc={forecastFor(data.weather, day)} items={list.map((r) => liveItem(r))} cap={cap} unit="gigs" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
+        return <CalmDay key={day} day={day} today={data.today} f={f} fc={forecastFor(data.weather, day)} items={list.map(liveItem)} cap={cap} unit="gigs" open={openDay === day} onToggle={() => setOpenDay((d) => (d === day ? null : day))} />
       })}
 
       {!rest.length ? (
@@ -280,7 +265,7 @@ export function VenuesView({ week, data, f, days }: { week: CityWeek; data: Data
     const n = next(v)
     const nights = (v.regular ?? []).map((r) => `${weekdayName(f.lang, r.weekday).slice(0, 3).toLowerCase()} ${r.time ?? ''} ${r.title}`.replace(/\s+/g, ' ').trim())
     return (
-      <li key={v.id} className="card live-venue">
+      <li key={v.id} className="live-venue">
         <span className="live-venue-top">
           <a className="live-venue-name" href={path(`city/sala/${v.id}`)}>{v.name}</a>
           <StarButton venue={v} on={starred.includes(v.id)} onToggle={() => toggle(v.id)} />
@@ -355,7 +340,7 @@ export function VenueView({ week, data, f, days, id }: { week: CityWeek; data: D
       {v.regular?.length ? (
         <section aria-labelledby="live-regular">
           <h2 id="live-regular" className="city-h3">{t('cityTab.live.regularTitle')}</h2>
-          <ul className="card live-regular">
+          <ul className="live-regular">
             {v.regular.map((n) => (
               <li key={`${n.weekday}-${n.time}`}>
                 <strong>{weekdayName(f.lang, n.weekday)}{n.time ? ` ${n.time}` : ''}</strong>
@@ -369,7 +354,7 @@ export function VenueView({ week, data, f, days, id }: { week: CityWeek; data: D
       <section aria-labelledby="live-upcoming">
         <h2 id="live-upcoming" className="city-h3">{t('cityTab.live.upcoming')}</h2>
         {gigs.length ? (
-          <ul className="card city-day city-rows-list">{gigs.map((r) => <LiveRowView key={r.key} r={{ ...r, place: f.day(r.day) }} data={data} toSource />)}</ul>
+          <ul className="city-rows-list">{gigs.map((r) => <LiveRowView key={r.key} r={{ ...r, place: f.day(r.day) }} data={data} toSource />)}</ul>
         ) : (
           <p className="city-note">{t('cityTab.live.none')}</p>
         )}

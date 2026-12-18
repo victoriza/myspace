@@ -56,7 +56,7 @@ test('Christmas evenings hang the lights on the railing', async ({ page }) => {
 
 test('Ciudad: the first plan starts higher than before, and the sections stay at the top as you scroll', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/en/ciudad/')
-  const first = page.locator('.city-main .card').first()
+  const first = page.locator('.city-main :is(.city-sunset, .poster)').first()
   await expect(first).toBeVisible({ timeout: 20_000 })
   expect((await first.boundingBox())!.y).toBeLessThan(340)
   await page.mouse.move(195, 500)

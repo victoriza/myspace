@@ -85,7 +85,7 @@ test('Sant Joan: a bonfire glow and fireworks, once a day', async ({ page }) => 
 test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', async ({ page }) => {
   // Thursday 10 Dec 2026, 14:00: the weekend is Sat 12 – Sun 13.
   await open(page, madrid(2026, 12, 10, 14, 0), '/en/ciudad/', { weather: 'sunny' })
-  const card = page.locator('.city-outdoor.k-sunset')
+  const card = page.locator('.city-sunset')
   await expect(card).toBeVisible({ timeout: 20_000 })
   await expect(card).toContainText(/Sunset at 17:\d\d/)
   await shot(page, 'city-sunset')
@@ -103,10 +103,10 @@ test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', asy
 test('Ciudad: no sunset spot when it’s cloudy or after sunset', async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 14, 0), '/en/ciudad/', { weather: 'overcast' })
   await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-outdoor')).toHaveCount(0)
+  await expect(page.locator('.city-sunset')).toHaveCount(0)
   await open(page, madrid(2026, 12, 10, 18, 0), '/en/ciudad/', { weather: 'sunny' })
   await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-outdoor.k-sunset')).toHaveCount(0)
+  await expect(page.locator('.city-sunset')).toHaveCount(0)
 })
 
 test('v0.28.8: the sea sound is gone (no switches in Tu cielo, no button in Hecho por hoy)', async ({ page }) => {

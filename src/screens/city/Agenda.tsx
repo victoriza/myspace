@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { isSaved } from '../../lib/cityplan'
 import { type CityWeek } from '../../lib/cityweek'
-import { type Data, DayBlock, type Fmt, Row, agendaItem } from './shared'
+import { type Data, DayBlock, type Fmt, Row, agendaItem, shareLine } from './shared'
 
 export function AgendaView({ week, data, f, days }: { week: CityWeek; data: Data; f: Fmt; days: string[] }) {
   const { t } = useTranslation()
@@ -17,9 +17,9 @@ export function AgendaView({ week, data, f, days }: { week: CityWeek; data: Data
               <Row
                 key={a.id}
                 kind={a.kind}
-                when={a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : `${f.day(a.day)}${a.time ? ` ${a.time}` : ''}`}
+                when=""
                 title={a.title}
-                place={a.place}
+                place={shareLine([a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : shareLine([f.day(a.day), a.time]), a.place])}
                 href={a.url}
                 lang="ca"
                 saved={isSaved(data.plan, item.id)}

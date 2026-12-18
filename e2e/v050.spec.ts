@@ -35,6 +35,16 @@ test('Hoy: the balcony looks out to sea, and the page starts right under it', as
   expect(pill.y + pill.height).toBeLessThan(rail.y + 55)
 })
 
+test('Hoy: the sky and the balcony scroll with the page', async ({ page }) => {
+  await open(page, madrid(12, 18, 13), '/en/')
+  await expect(page.locator('.card').nth(4)).toBeAttached({ timeout: 20_000 })
+  const top = () => page.evaluate(() => ['.balcony', '.sky-sun', '.greeting-hello', '.feed-main'].map((s) => document.querySelector(s)!.getBoundingClientRect().top))
+  const before = await top()
+  await page.evaluate(() => document.querySelector('.pane:not(.pane-away)')!.scrollTo(0, 90))
+  await page.waitForTimeout(400)
+  for (const [i, y] of (await top()).entries()) expect(Math.abs(before[i] - y - 90)).toBeLessThanOrEqual(1)
+})
+
 test('Christmas evenings hang the lights on the railing', async ({ page }) => {
   await open(page, madrid(12, 18, 20), '/en/ciudad/')
   await expect(page.locator('.balcony .festa-bulb').first()).toBeAttached()

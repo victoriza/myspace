@@ -55,13 +55,13 @@
 .chip.interest svg { width: 13px; height: 13px; }
 
 /* ---------- home sky (v0.7) ---------- */
-.sky-home { position: relative; background: transparent; }
+.sky-home { position: relative; background: var(--home-ground); }
 /* v0.24: the sun or the moon opens tonight's sky (scrolls with the page, so it never sits over the cards). */
 .sky-tap { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sky-home > :is(.sky-hero, .feed-main) { position: relative; z-index: 1; }
 /* v0.47.1: while the "New version · Update" bar shows, the header sits above the sun's tap target, so the tap reaches the bar. */
 .sky-home > .sky-hero:has(.update-bar) { z-index: 3; }
-.sky-backdrop { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; z-index: 0; overflow: hidden; pointer-events: none; will-change: transform; /* v0.28.8: its own layer, so it never drops out during a fast fling */ }
+.sky-backdrop { position: absolute; top: 0; left: 0; right: 0; /* v0.50: the sky and its balcony scroll with the page; only as tall as the header (Sky.tsx) */ z-index: 0; overflow: hidden; pointer-events: none; will-change: transform; /* v0.28.8: its own layer, so it never drops out during a fast fling */ }
 .sky-top { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; transition: background 2s ease; }
 .sky-sea { position: absolute; left: 0; right: 0; bottom: 0; }
 .sky-sun { position: absolute; border-radius: 50%; animation: sf-sun 8s ease-in-out infinite; }

@@ -116,7 +116,7 @@ function Waves({ top, scene, balcony = false }: { top: number; scene: SkyScene; 
 }
 
 /**
- * The sky behind the home screen: fixed in place, so the cards slide over it as you scroll.
+ * The sky behind the home screen's header. v0.50: it scrolls away with the page, balcony and all.
  * Gradient sky, sun or moon (in its real phase), stars at night, slow clouds by day, the city's weather,
  * drifting waves on the horizon, and a "sea" that fades into the page colour.
  */
@@ -216,21 +216,23 @@ function SkyMomentLayer({ moment, dark }: { moment: SkyMoment; dark: boolean }) 
   return null
 }
 
+/** A little more sea under the balcony, seen when you pull the Feed down (the tide). */
+const PULL_ROOM = 120
 export function SkyBackdrop({ scene, horizon, now, moment = null, festa = null }: { scene: SkyScene; horizon: number; now: Date; moment?: SkyMoment; festa?: Festa | null }) {
   const L = scene.look
   const skyH = horizon + 20
   const { sea } = balconySea(scene)
   const cat = !scene.sun && scene.lightText && scene.weather.rain < 0.1 && catTonight(now)
   return (
-    <div className="sky-backdrop" aria-hidden="true">
+    <div className="sky-backdrop" aria-hidden="true" style={{ height: horizon + SEA_H + PULL_ROOM }}>
       <div className="sky-top" style={{ height: skyH }}>
         <SkyLayers scene={scene} height={skyH} />
         <FestaLayer festa={festa} scene={scene} height={skyH} />
         <SkyMomentLayer moment={moment} dark={scene.lightText} />
       </div>
-      <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${sea} 0px, ${sea} 60px, ${L.ground} 260px)` }} />
+      <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${sea} 0px, ${sea} 60px, ${L.ground} ${SEA_H + PULL_ROOM - 18}px)` }} />
       <Waves top={horizon} scene={scene} balcony />
-      {/* v0.50: the balcony over the sea; the page slides up over it. */}
+      {/* v0.50: the balcony over the sea, at the header's foot. */}
       <div className="balcony-place" style={{ top: horizon + SEA_H - BALCONY_H }}>
         <Balcony night={nightOf(L)} plant={plantFor(now)} garland={festa === 'nadal' && scene.lightText} cat={cat} boat={!cat} />
       </div>

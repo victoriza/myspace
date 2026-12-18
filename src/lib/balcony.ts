@@ -5,6 +5,8 @@ import { luminance } from './sky'
 export const BALCONY_H = 102
 /** The sea's horizon, above the balcony's foot. */
 export const SEA_H = 68
+/** Ciudad: the city stands right behind the handrail, with only a thread of sea in front (v0.50.1). */
+export const CITY_SEA_H = 52
 
 /** The pot on the balcony follows the year: what's usually in flower on a Barcelona balcony that month. */
 export type Plant = 'poinsettia' | 'narcissus' | 'geranium' | 'lavender' | 'chrysanthemum'

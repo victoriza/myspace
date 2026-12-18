@@ -299,7 +299,6 @@ export const es = {
     },
     when: 'Cuándo',
     thisWeek: 'Esta semana',
-    weekend: 'Tu plan',
     weekendCount: '{{label}} · {{count}}',
     chips: {
       label: 'Tipo de plan',
@@ -404,6 +403,7 @@ export const es = {
     saveBtn: 'Guardar',
     savedBtn: 'Guardado',
     savedToast: 'Guardado en Tu plan',
+    savedToast_group: 'Guardado en Nuestro plan',
     savedToastSee: 'Ver',
     planSub: 'Lo que has guardado',
     planSub_group: 'Lo que habéis guardado',

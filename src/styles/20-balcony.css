@@ -22,14 +22,16 @@
 /* The veil sits just behind the dates and fades before the roofs. */
 .with-balcony .sky-strip-veil { top: 30px; bottom: auto; height: 100px; background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .34) 35% 55%, rgba(255, 255, 255, 0)); }
 .sky-strip.with-balcony.on-dark .sky-strip-veil { background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, .34) 35% 55%, rgba(10, 14, 34, 0)); }
-.with-balcony .sky-skyline { bottom: 66px; height: 70px; }
+.with-balcony .sky-skyline { bottom: 51px; height: 70px; }
 .with-balcony .city-hero.on-strip { position: relative; gap: 2px; padding: 24px 20px 106px; }
 .with-balcony .city-h1 { font-size: 34px; line-height: 40px; letter-spacing: -.5px; }
 /* A longer title («Vuestra ciudad», «La teva ciutat») leaves room for «Tu plan» beside it. */
 .with-balcony .city-h1 { max-width: calc(100% - 118px); }
-.with-balcony .city-h1.is-long { font-size: clamp(22px, 6.9vw, 28px); letter-spacing: -.3px; }
+.with-balcony .city-h1.is-long { font-size: clamp(22px, 6.6vw, 28px); letter-spacing: -.3px; }
 .with-balcony .city-sub-hero { font-size: 14px; font-weight: 600; }
 .plan-link { position: absolute; right: 14px; top: 22px; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 14px 0 11px; border-radius: 22px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: transform var(--t-tap) var(--ease-soft); }
+/* v0.50.1: room for «Nuestro plan · 12» beside «Vuestra ciudad» on narrow phones. */
+@media (max-width: 400px) { .plan-link { right: 12px; gap: 3px; padding: 0 11px 0 8px; font-size: 13px; } }
 .plan-link:active { transform: scale(.97); }
 .plan-link .bookmark { color: #9a6a0c; }
 :root[data-theme='night'] .plan-link .bookmark { color: #f4c860; }

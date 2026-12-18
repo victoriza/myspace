@@ -6,7 +6,7 @@ import { layersOf, moonPath } from '../lib/weather'
 import { useApp } from '../state'
 import { festaAt, hasFireworks, type Festa } from '../lib/festes'
 import { meteorsTonight } from '../lib/skyevents-light'
-import { BALCONY_H, SEA_H, catTonight, nightOf, plantFor } from '../lib/balcony'
+import { BALCONY_H, CITY_SEA_H, SEA_H, catTonight, nightOf, plantFor } from '../lib/balcony'
 import { Balcony } from './Balcony'
 
 const STARS: [number, number, number, number][] = [
@@ -294,11 +294,15 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
 }
 
 /**
- * v0.50 — the same city in soft colour, seen from the balcony (Ciudad): plaster walls under tiled roofs, the hills, the
- * Arc de Triomf, the Sagrada Família and the Torre Glòries. `night` (0–1) takes the colours into the dark and `haze`
+ * v0.50 — the same city in soft colour, seen from the balcony (Ciudad): plaster walls under tiled roofs, the hills,
+ * Casa Batlló, the Arc de Triomf, the Sagrada Família and the Torre Glòries. `night` (0–1) takes the colours into the dark and `haze`
  * greys them on cloudy days; after dark the same windows light up, once.
  */
-const HOUSES: [number, number, number, number][] = [[0, 26, 24, 0], [26, 22, 33, 1], [48, 28, 27, 2], [76, 20, 37, 3], [96, 24, 30, 4], ...BLOCKS.map(([x, w, h], i) => [x, w, h, i + 5] as [number, number, number, number])]
+const HOUSES: [number, number, number, number][] = [
+  [0, 26, 28, 0], [26, 22, 39, 1], [48, 28, 32, 2], [76, 20, 44, 3], [96, 20, 35, 4],
+  [150, 18, 34, 5], [168, 13, 42, 1],
+  [292, 20, 33, 0], [312, 26, 25, 4], [338, 24, 41, 3], [362, 28, 30, 2],
+]
 const WALLS = ['#E3BFA3', '#EAD3B4', '#DDB39C', '#EFDFC8', '#E5C9A4', '#E8CBB8']
 const HOUSE_WINDOWS = HOUSES.flatMap(([x, w, h]) => {
   const out: [number, number][] = []
@@ -310,6 +314,31 @@ const LIT = (() => {
   const rnd = seeded(11)
   return HOUSE_WINDOWS.filter(() => rnd() < 0.2).map(([x, y]) => [x, y, rnd()] as const)
 })()
+/**
+ * v0.50.1 — Casa Batlló, 30 wide on the skyline's floor: the dragon's back for a roof, the little tower with its
+ * cross, balconies like masks and the wide rounded windows of the main floor.
+ */
+function CasaBatllo({ c, lit }: { c: (day: string) => string; lit: boolean }) {
+  const glass = lit ? '#F6D28A' : c('#7F98A6')
+  return (
+    <g className="casa-batllo" transform="translate(117 0)">
+      <path d="M0 70V31Q15 27 30 31V70Z" fill={c('#BCD2CF')} />
+      {/* Broken-tile mosaic, a few soft specks. */}
+      {[[4, 36, '#D9B7A0'], [14.5, 34.5, '#E6D3A6'], [25.5, 38, '#A9BFD6'], [9.8, 44, '#A9BFD6'], [20.4, 43, '#D9B7A0'], [3, 51, '#E6D3A6'], [27, 50, '#D9B7A0']].map(([x, y, f]) => <circle key={`${x}`} cx={x} cy={y} r="1" fill={c(f as string)} />)}
+      <path d="M-1 32C0 23 7 19 14 21C19 22.5 22 20 26 22C30 24 31 28 31 32Q15 27.5 -1 32Z" fill={c('#86AFA5')} />
+      <path d="M-1 31C0 23 7 19 14 21C19 22.5 22 20 26 22C30 24 31 28 31 31" fill="none" stroke={c('#CF9A80')} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M5 30V15Q6.8 11 8.6 15V30Z" fill={c('#EFE3CF')} />
+      <path d="M6.8 12.500V6.500M4.8 8.800H8.8" stroke={c('#CF9A80')} strokeWidth="1.3" strokeLinecap="round" />
+      {[37.5, 46].map((y) => [6, 15, 24].map((x) => (
+        <g key={`${x}-${y}`}><rect x={x - 1.7} y={y - 2.6} width="3.4" height="4" rx="1.2" fill={glass} /><path d={`M${x - 3.2} ${y + 1}Q${x} ${y + 5.4} ${x + 3.2} ${y + 1}Z`} fill={c('#F4EBDA')} /></g>
+      )))}
+      <path d="M2.5 62V58Q3 54 7 54Q10 54 10.5 57Q11 53 15 53Q19 53 19.5 57Q20 54 23 54Q27 54 27.5 58V62Z" fill={glass} stroke={c('#EFE3CF')} strokeWidth="1.4" />
+      <path d="M8.5 54.500V62M21.5 54.500V62" stroke={c('#EFE3CF')} strokeWidth="1.4" />
+      <path d="M5 70V66.500Q7 64.5 9 66.500V70ZM13 70V66.500Q15 64.5 17 66.500V70ZM21 70V66.500Q23 64.5 25 66.500V70Z" fill={c('#93A9AE')} />
+    </g>
+  )
+}
+
 export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['look']; night: number; haze: number; windows: boolean }) {
   const dark = mix(look.sky[0], '#000000', 0.2)
   const c = (day: string) => mix(mix(day, look.sky[3], haze * 0.45), dark, night * 0.94)
@@ -321,10 +350,14 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
         <g key={x}><rect x={x} y={70 - h} width={w} height={h} fill={c(WALLS[i % WALLS.length])} /><rect x={x} y={70 - h} width={w} height="2.4" fill={c('#C99683')} /></g>
       ))}
       {night < 0.6 ? <path d={HOUSE_PANES} fill="#6F8398" opacity={0.4 * (1 - night / 0.6)} /> : null}
-      {[[236, 50], [244, 62], [252, 55]].map(([x, h]) => <path key={x} d={`M${x - 5} 70V${70 - h + 16}Q${x} ${70 - h - 2} ${x + 5} ${70 - h + 16}V70Z`} fill={c('#D3B48E')} />)}
+      {[[230, 52], [238, 64], [246, 57]].map(([x, h]) => <path key={x} d={`M${x - 5} 70V${70 - h + 16}Q${x} ${70 - h - 2} ${x + 5} ${70 - h + 16}V70Z`} fill={c('#D3B48E')} />)}
       <path d="M262 70V12Q262-14 274-18Q286-14 286 12V70Z" fill={c('#86A9C2')} />
-      <path className="sky-arc" d={ARC.d} fill={c('#CF9A80')} fillRule="evenodd" />
-      {windows ? <path className="sky-window sky-arc-glow" d={ARC.glow} fill="#F6D28A" style={{ animationDelay: '1.2s' }} /> : null}
+      <CasaBatllo c={c} lit={night > 0.6} />
+      {/* A little further left than on the one-ink skyline, so the sky shows between it and the Sagrada Família. */}
+      <g transform="translate(-20 0)">
+        <path className="sky-arc" d={ARC.d} fill={c('#CF9A80')} fillRule="evenodd" />
+        {windows ? <path className="sky-window sky-arc-glow" d={ARC.glow} fill="#F6D28A" style={{ animationDelay: '1.2s' }} /> : null}
+      </g>
       {windows ? LIT.map(([x, y, d]) => <rect key={`${x}-${y}`} className="sky-window" x={x} y={y} width="2.4" height="3.4" fill="#F6D28A" style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
     </svg>
   )
@@ -337,7 +370,7 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
 export function SkyStrip({ height, children, className = '', balcony = false, windowsOn = false, bar, art }: { height: number; children?: ReactNode; className?: string; /** v0.50: Ciudad's strip — the city in colour, seen over the sea from the balcony. */ balcony?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null }; art?: SectionArtKind }) {
   const now = useNow()
   const { settings } = useApp()
-  const horizon = height - (balcony ? SEA_H : 18)
+  const horizon = height - (balcony ? CITY_SEA_H : 18)
   const scene = useSkyScene(horizon, now)
   const ink = skyText(scene, horizon)
   const night = nightOf(scene.look)

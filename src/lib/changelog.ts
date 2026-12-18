@@ -10,9 +10,9 @@ export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?
     version: '0.53.0',
     quiet: true,
     notes: {
-      es: ['Colores más suaves en Hoy y en Ciudad, sobre todo de noche, e imágenes con su marco.'],
-      en: ['Softer colours in Today and City, above all at night, and pictures back in their frames.'],
-      ca: ['Colors més suaus a Avui i a Ciutat, sobretot de nit, i imatges amb el seu marc.'],
+      es: ['Vuelven las tarjetas: Hoy, Ciudad y Tú comparten ahora la misma forma y las mismas distancias, con colores más suaves de noche.'],
+      en: ['The cards are back: Today, City and You now share the same shape and spacing, with softer colours at night.'],
+      ca: ['Tornen les targetes: Avui, Ciutat i Tu comparteixen ara la mateixa forma i les mateixes distàncies, amb colors més suaus de nit.'],
     },
   },
   {

@@ -13,11 +13,10 @@
   --teal: #2f6f7e;
   --radius: 20px;
   --shadow: 0 1px 2px rgba(23, 32, 54, 0.04), 0 8px 24px -12px rgba(23, 32, 54, 0.12);
-  /* v0.52 — one type scale for content (the usual phone sizes): strong title, heading, title, small title, row, text, note. */
-  --fs-xl: 20px; --fs-l: 18px; --fs-m: 17px; --fs-s: 16px; --fs-row: 15px; --fs-text: 14px; --fs-note: 13px;
-  /* v0.53 — the sections' colours, once: a hint of tint, the same on chips, panels and times (night: 02-evening). */
+  /* v0.53 — one system. Distances: page margin, between cards, inside a card, above a heading. Nothing else. */
+  --edge: 16px; --gap: 12px; --pad: 16px; --section: 28px;
+  /* The sections' tints, once, for chips, tags, times and bands (night: 02-evening). */
   --t-cine: #e8ebf3; --t-escena: #f4e6e0; --t-musica: #ede7f1; --t-comer: #f7ecd8; --t-libros: #e5eee7; --t-expos: #f5e8dc;
-  --good: #e5eee7; --panel-dark: #2c355c; --radius-panel: 18px; --hair: rgba(23, 32, 54, 0.07);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
@@ -40,8 +39,8 @@ h1, h2, h3, p { margin: 0; }
 .screen { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: 24px; }
 .screen.with-nav { padding-bottom: calc(96px + var(--safe-bottom)); }
 .center-screen { align-items: center; justify-content: center; }
-.stack { display: flex; flex-direction: column; gap: 10px; padding: 0 12px; }
-.stack.pad { padding: 8px 16px; }
+.stack { display: flex; flex-direction: column; gap: var(--gap); padding: 0 var(--edge); }
+.stack.pad { padding: 8px var(--edge); }
 .stack-tight { display: flex; flex-direction: column; gap: 8px; }
 .pad-x { padding: 0 20px 8px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -56,11 +55,12 @@ h1, h2, h3, p { margin: 0; }
 .strong { font-weight: 600; }
 .warn { color: #8a4a12; }
 .screen-intro { padding: 0 20px 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.section-label { margin: 6px 6px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.section-label { margin: calc(var(--section) - var(--gap)) 0 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.stack-tight:has(> .section-label) { gap: var(--gap); }
 .section-label.light { color: #c9d0e3; margin: 0; }
 .card { background: var(--surface); border-radius: var(--radius); border: 0; text-align: left; box-shadow: var(--shadow); }
-.card.list { padding: 0 14px; display: flex; flex-direction: column; }
-.pad-card { padding: 14px 16px; }
+.card.list { padding: 0 var(--pad); display: flex; flex-direction: column; }
+.pad-card { padding: var(--pad); }
 .card-title { font-size: 15px; font-weight: 600; }
 .row { min-height: 56px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 6px 0; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; font-size: 15px; }
 .row:last-child { border-bottom: 0; }
@@ -71,9 +71,9 @@ h1, h2, h3, p { margin: 0; }
 .reader .sticky-bottom { background: linear-gradient(to top, var(--paper) 70%, transparent); }
 
 /* ---------- headers & nav ---------- */
-.top-header { padding: 20px 20px 10px; display: flex; flex-direction: column; gap: 6px; }
+.top-header { padding: 20px var(--edge) 10px; display: flex; flex-direction: column; gap: 6px; }
 .top-header h1, .sub-header h1, .feed-header h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-.sub-header { display: flex; align-items: center; gap: 4px; padding: 14px 12px 10px; }
+.sub-header { display: flex; align-items: center; gap: 4px; padding: 14px var(--edge) 10px; }
 .sub-header h1 { flex: 1; min-width: 0; }
 .feed-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 10px; }
 .brand { display: flex; align-items: center; gap: 10px; }

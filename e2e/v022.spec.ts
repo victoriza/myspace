@@ -30,6 +30,7 @@ for (const scheme of ['light', 'dark'] as const) {
     const days = page.locator('section.city-day:not(.city-food-mini)').filter({ has: page.locator('.city-day-label') })
     // Only today and tomorrow are open blocks (plus "all week" if there is one), never more than 3 rows each.
     for (const block of await days.all()) expect(await block.locator('.city-row').count()).toBeLessThanOrEqual(3)
+    await expect(page.getByRole('heading', { name: 'Rest of the week' })).toBeVisible()
     const line = page.locator('.calm-line').first()
     await expect(line).toHaveAttribute('aria-expanded', 'false')
     await expect(line).toContainText(/\d+ plans?/)

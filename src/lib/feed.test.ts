@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readableWords, buildDailyFeed, filterItems, estimateMinutes, frontPage, nextItem, orderMixed, pickDaily, totalMinutes } from './feed'
+import { readableWords, buildDailyFeed, filterItems, estimateMinutes, nextItem, orderMixed, pickDaily, totalMinutes } from './feed'
 import { compareVersions, notesSince } from './changelog'
 import { findDurationSeconds, findLanguage, parseFeed } from './parse'
 import { defaultEnabledSources, interestPatch, sourcesForTopic, SUGGESTED_SOURCES } from './sources'
@@ -201,31 +201,6 @@ describe('feed pipeline', () => {
     const { items: out, hidden } = buildDailyFeed(items, settings, { i5: now }, now)
     expect(out.map((i) => i.id)).toEqual(['i1'])
     expect(hidden.map((h) => h.reason).sort()).toEqual(['calm', 'old', 'politics', 'seen'])
-  })
-})
-
-describe('the front page (v0.52)', () => {
-  const long = { words: TWO_MIN }
-  const short = { words: 60 }
-  it('opens with the newest picture, the newest good news, a story with a photo and up to 3 short ones; nothing is lost', () => {
-    const items = orderMixed([
-      item(1, { sourceId: 'a', ...long }),
-      item(2, { sourceId: 'positive-news', ...long }),
-      item(3, { sourceId: 'pic1', type: 'picture' }),
-      item(4, { sourceId: 'b', image: 'https://x/4.jpg', ...long }),
-      ...[5, 6, 7, 8].map((n) => item(n, { sourceId: 's' + n, ...short })),
-      item(9, { sourceId: 'pic2', type: 'picture' }),
-      item(10, { sourceId: 'vid', type: 'video', minutes: 5 }),
-    ])
-    const out = frontPage(items)
-    expect(out.slice(0, 6).map((i) => i.id)).toEqual(['i3', 'i2', 'i4', 'i5', 'i6', 'i7'])
-    expect(out.map((i) => i.id).sort()).toEqual(items.map((i) => i.id).sort())
-    for (let k = 1; k < out.length; k++) expect(['picture', 'video'].includes(out[k].type) && out[k].type === out[k - 1].type).toBe(false)
-  })
-  it('one short story alone is an ordinary one, and a day without pictures or good news still opens', () => {
-    const items = [item(1, { sourceId: 'a', ...short }), item(2, { sourceId: 'b', ...long }), item(3, { sourceId: 'c', ...long })]
-    expect(frontPage(items).map((i) => i.id)).toEqual(['i2', 'i1', 'i3'])
-    expect(frontPage([])).toEqual([])
   })
 })
 

@@ -1,0 +1,63 @@
+/* v0.53 — one system for the three tabs (Victor, 18 Dec 2026: "it has to be super unified and consistent").
+   Everything is a card; the same margin (--edge), the same gap between cards (--gap), the same padding inside (--pad),
+   the same space above a heading (--section), one heading style, one row. e2e/v053.spec.ts measures it. */
+
+/* ---------- the page */
+.sky-home .status-row { padding-inline: var(--edge); padding-bottom: var(--gap); }
+.tide { left: var(--edge); right: var(--edge); }
+.city .city-main { padding: 0 var(--edge); }
+.city-stack, .live-days, .live-venues, .city-stack > :is(section, nav):not(.card, .live-tonight), .city-main > .city-stack > div > section:not(.card) { display: flex; flex-direction: column; gap: var(--gap); }
+.city-stack :is(.city-bars, .city-near, .live-venues, .live-regular, .live-more-group, .city-food-refs, .calm-line, .city-book-hero, .city-gone) { margin-block: 0; }
+
+/* ---------- headings: one style, --section above, --gap below */
+.city :is(.city-h2, .city-h3, .live-week-title, .calm-rest, .live-more-title) { margin: calc(var(--section) - var(--gap)) 0 0; padding: 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.city .city-food-h2 span { font-size: 13.5px; }
+.city .card :is(.city-h3, .city-day-label), .city .live-more-title { margin: 0; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.city .live-more-title { font-family: 'Inter Variable', sans-serif; }
+
+/* ---------- cards: the same padding, the same corners */
+.city .card:is(.city-day, .city-pick, .city-outdoor, .city-food, .city-book, .city-cinema, .city-film-page, .city-cycle, .live-venue, .city-readings), .city .live-tonight { padding: var(--pad); }
+.city .live-tonight { border-radius: var(--radius); }
+.city .card:is(.city-food-facts, .city-food-refs, .live-regular, .city-bars-list, .show-links, .city-food-fairs .city-rows-list) { padding: 0 var(--pad); }
+.city .card:is(.city-food-refs, .city-bars-list, .show-links) a { padding-inline: 0; }
+.city .card.calm-line { padding: 0 var(--pad); min-height: 52px; }
+.city .card.city-food-past { padding: var(--pad); }
+.city .city-food-mini, .city .city-book-mini { background: var(--surface); }
+
+/* ---------- rows: the same everywhere */
+.city .city-rows-list { margin: var(--gap) 0 0; }
+.city .card.city-rows-list { margin: 0; }
+.city .city-row { min-height: 44px; padding: var(--gap) 0; }
+.city .city-rows-list > .city-row:first-child { padding-top: 0; }
+.city .city-rows-list > .city-row:last-child { padding-bottom: 0; }
+.city .city-row > .city-save { margin: -12px -12px -12px 0; }
+.city .calm-more { min-height: 44px; margin: var(--gap) 0 calc(var(--pad) * -1 + 4px); border-top: 1px solid var(--line); }
+.city .live-tonight .calm-more { border-top-color: rgba(255, 255, 255, .14); }
+.city .stage-flags { margin-top: 4px; }
+
+/* ---------- night: one quiet surface; the colour is only in the words */
+.live-tonight.stage-tonight { background: #53303a; }
+:root[data-theme='night'] .city .live-tonight, :root[data-theme='night'] .city .live-tonight.stage-tonight { background: var(--surface); box-shadow: var(--shadow); }
+:root[data-theme='night'] .sky-home :is(.picture, .thumb)::after { content: ''; position: absolute; inset: 0; background: rgba(19, 26, 53, .14); pointer-events: none; }
+:root[data-theme='night'] .card .title { color: #dcdee6; }
+
+/* ---------- Hoy's cards */
+.sky-home .text-card, .sky-home .picture-text { padding: var(--pad); gap: 8px; }
+.sky-home .video-card { padding: var(--pad); gap: var(--gap); }
+
+/* ---------- strays: pieces that brought their own margins */
+.city :is(.city-days, .city-cycles) { margin-inline: calc(var(--edge) * -1); padding: 2px var(--edge); margin-block: -2px; }
+.city :is(.city-note, .city-source, .city-empty, .city-outside, .live-venue-text, .city-book-hero) { padding-inline: 0; margin-inline: 0; }
+.city :is(.city-food, .city-bars-list, .city-book, .live-venue, .city-cycle) { margin: 0; }
+.city .city-pick.with-save .city-save { margin: -12px -12px 0 0; }
+.city .city-outdoor-map { margin-bottom: -12px; }
+.city .city-cinema-name { min-height: 24px; }
+.city .city-cinema-name a { margin-block: -10px; }
+.city .city-cinema-area { margin-top: 2px; }
+.city .city-films { margin-top: var(--pad); }
+.city .city-film { padding: var(--pad) 0; }
+.city .city-film:first-child { padding-top: 0; }
+.city .city-film:last-child { padding-bottom: 0; }
+.city .stage-tonight .city-row-bar { background: #f0d6cf; }
+.card .group-label { font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.sky-strip + .stack:has(> .search-row:first-child), .sky-strip + .stack:has(> :first-child > .search-row) { padding-top: var(--gap); }

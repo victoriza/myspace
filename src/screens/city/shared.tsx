@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { dayKey } from '../../lib/feed'
 import { toPath } from '../../lib/paths'
 import { calmCase, lineup } from '../../lib/titles'
-import { CAP_TONIGHT, nudge, pickCalm, rank, type Candidate } from '../../lib/calm'
+import { nudge, pickCalm, rank, type Candidate } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
 import { Glyph, weatherIconFor } from '../../components/Cosy'
 import { useOnline } from '../../components/bits'
@@ -131,13 +131,9 @@ export function useFormats() {
     const dayLong = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric' })
     const dateShort = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short' })
     const wd = new Intl.DateTimeFormat(loc, { weekday: 'short' })
-    const wdLong = new Intl.DateTimeFormat(loc, { weekday: 'long' })
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
     return {
       lang,
-      /** v0.51: the big number of a day, and its name («Sábado»). */
-      num: (d: string) => String(dateOf(d).getDate()),
-      name: (d: string) => cap(wdLong.format(dateOf(d))),
       day: (d: string) => cap(dayShort.format(dateOf(d)).replace('.', '')),
       dayLong: (d: string) => cap(dayLong.format(dateOf(d))),
       date: (d: string) => dateShort.format(dateOf(d)).replace('.', ''),
@@ -196,11 +192,7 @@ export function SaveButton({ saved, title, onClick }: { saved: boolean; title: s
 
 /** v0.18: the week's day blocks come in one by one only the first time Ciudad opens in a visit. */
 
-/**
- * One plan. v0.51: plain rows with a thin line between them; `lead` is the day's one plan on its section's pale tint
- * (the time above, a bigger title), with room for a line under it (`foot`).
- */
-export function Row({ kind, when, title, place, extra, saved, onSave, href, lang, lead, foot }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string; lead?: boolean; foot?: ReactNode }) {
+export function Row({ kind, when, title, place, extra, saved, onSave, href, lang }: { kind: string; when?: string; title: string; place?: string; extra?: ReactNode; saved: boolean; onSave: () => void; href?: string; lang?: string }) {
   const { t } = useTranslation()
   // v0.23.1: calmer titles — normal case instead of capitals; a long line-up shows two names and "y N más".
   const up = lineup(title)
@@ -213,7 +205,8 @@ export function Row({ kind, when, title, place, extra, saved, onSave, href, lang
     </span>
   )
   return (
-    <li className={`city-row k-${kind}${lead ? ' lead' : ''}`}>
+    <li className={`city-row k-${kind}`}>
+      <span className="city-row-bar" aria-hidden="true" />
       {when === '' ? <span className="city-row-when" aria-hidden="true" /> : <span className="city-row-when">{when ?? t('cityTab.anyTime')}</span>}
       {href ? (
         inApp(href) ? (
@@ -225,7 +218,6 @@ export function Row({ kind, when, title, place, extra, saved, onSave, href, lang
         text
       )}
       <SaveButton saved={saved} title={shown} onClick={onSave} />
-      {foot}
     </li>
   )
 }
@@ -245,49 +237,11 @@ export function DayWeather({ fc }: { fc?: DayForecast }) {
   )
 }
 
-/** v0.51 — a day, everywhere in Ciudad: its big number, its name («Sábado, mañana») and its weather. */
-export function DayHead({ day, today, f, fc, evening }: { day: string; today: string; f: Fmt; fc?: DayForecast; evening?: boolean }) {
-  const { t } = useTranslation()
+export function DayBlock({ label, badge, fc, children }: { label: string; badge?: ReactNode; fc?: DayForecast; children: ReactNode }) {
   return (
-    <h3 className="city-day-label">
-      <span className="day-num">{f.num(day)}</span> <span className="day-name">{dayName(day, today, f, t, evening)}</span>
-      <DayWeather fc={fc} />
-    </h3>
-  )
-}
-export function dayName(day: string, today: string, f: Fmt, t: TFunction, evening?: boolean) {
-  if (day === today) return t('cityTab.today')
-  const tomorrow = day === tomorrowOf(today)
-  const key = tomorrow ? (evening ? 'tomorrowNight' : 'tomorrow') : evening ? 'night' : ''
-  return key ? t(`cityTab.dayNames.${key}`, { day: f.name(day) }) : f.name(day)
-}
-
-/** A list under a day's head, or under plain words («Toda la semana», «Cuando quieras»). */
-export function DayBlock({ head, label, children }: { head?: ReactNode; label?: string; children: ReactNode }) {
-  return (
-    <section className="city-day">
-      {head ?? <h3 className="city-list-label">{label}</h3>}
+    <section className="card city-day">
+      <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
       <ul className="city-rows-list">{children}</ul>
-    </section>
-  )
-}
-
-/** v0.51 — «Esta noche»: an edge-to-edge band, up to 3 plans and "Ver N más" (the week after 17:00, Música, Escena). */
-export function Tonight({ id, className = '', items, none, deco, foot }: { id: string; className?: string; items: CalmItem[]; none?: string; deco?: ReactNode; foot?: ReactNode }) {
-  const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const picked = pickCalm(items, open ? items.length : CAP_TONIGHT)
-  return (
-    <section className={`live-tonight${className}`} aria-labelledby={id}>
-      {deco}
-      <h2 id={id}>{t('cityTab.live.tonight')}</h2>
-      {items.length ? <ul className="city-rows-list">{picked.map((i) => items[i].node(false))}</ul> : none ? <p className="live-tonight-sub">{none}</p> : null}
-      {items.length > CAP_TONIGHT ? (
-        <button className="calm-more on-dark" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? t('cityTab.calm.less') : t('cityTab.calm.tonightMore', { count: items.length - CAP_TONIGHT })}
-        </button>
-      ) : null}
-      {foot}
     </section>
   )
 }
@@ -362,6 +316,12 @@ export function filmsForDay(films: Film[], day: string, max: number): { film: Fi
 export type Data = ReturnType<typeof useCity>
 export type Fmt = ReturnType<typeof useFormats>
 
+export function TodayBadge({ day, today }: { day: string; today: string }) {
+  const { t } = useTranslation()
+  if (day === today) return <span className="city-badge today">{t('cityTab.today')}</span>
+  return day === tomorrowOf(today) ? <span className="city-badge">{t('cityTab.tomorrow')}</span> : null // v0.20
+}
+
 export function Failed({ week }: { week: CityWeek }) {
   const { t } = useTranslation()
   if (!week.failed.length) return null
@@ -380,8 +340,7 @@ export function EndMark({ title, text }: { title: string; text?: string }) {
 
 /* ---------- week overview */
 
-/** `node(lead)` draws the row; `lead` = the day's one plan on a tint. */
-export type CalmItem = Candidate & { key: string; node: (lead: boolean) => ReactNode }
+export type CalmItem = Candidate & { key: string; node: ReactNode }
 
 /** A day's plans with what the calm caps need (kind, rank, time). */
 export function dayItems(week: CityWeek, day: string, data: Data, caps = { films: 2, gigs: 3 }, onlyFirst = true, t: TFunction = i18n.t.bind(i18n)): CalmItem[] {
@@ -393,14 +352,14 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
   for (const { film, session } of filmsForDay(fresh, day, caps.films)) {
     const item = filmItem(film, session, cinemaName(city!, film.cinema))
     const once = /preestreno|preestrena|preview/i.test(film.label ?? '') || film.tags.some((tg) => /mm$/.test(tg)) || film.sessions.length === 1
-    out.push({ key: item.id, kind: 'cine', at: session.time, rank: rank({ saved: isSaved(plan, item.id), once }), node: (lead) => (
-      <Row key={item.id} lead={lead} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={toPath(['city', 'film', film.id])} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
+    out.push({ key: item.id, kind: 'cine', at: session.time, rank: rank({ saved: isSaved(plan, item.id), once }), node: (
+      <Row key={item.id} kind="cine" when={session.time} title={film.title} place={`${item.place} · ${film.tags.join(', ')}`} href={toPath(['city', 'film', film.id])} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} />
     ) })
   }
   for (const g of week.gigs.filter((x) => x.day === day).slice(0, caps.gigs)) {
     const item = gigItem(g)
     const small = !!VENUES.find((v) => v.id === g.venueId)?.small
-    out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: (lead) => <Row key={item.id} lead={lead} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} href={item.url} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+    out.push({ key: item.id, kind: 'musica', at: g.time ?? '', rank: rank({ saved: isSaved(plan, item.id), once: true, small, free: g.free }), node: <Row key={item.id} kind="musica" when={g.time ?? ''} title={g.title} place={g.venue} extra={<GigFlags g={g} />} href={item.url} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   // v0.37: Escena — two shows a day at most in the overview, on their first day ahead (every day in Finde).
   out.push(...stageWeekItems(week, day, data, onlyFirst))
@@ -409,50 +368,53 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
     const ahead = s.days.filter((d) => d >= data.today)
     if (!(onlyFirst ? ahead[0] === day : ahead.includes(day))) continue
     const item = secretaItem(s, day, t)
-    out.push({ key: item.id, kind: 'plan', at: '', rank: rank({ saved: isSaved(plan, item.id), once: s.days.length === 1, free: true }), node: (lead) => <Row key={item.id} lead={lead} kind="plan" when="" title={s.title} place={item.place} href={s.url} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+    out.push({ key: item.id, kind: 'plan', at: '', rank: rank({ saved: isSaved(plan, item.id), once: s.days.length === 1, free: true }), node: <Row key={item.id} kind="plan" when="" title={s.title} place={item.place} href={s.url} saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   for (const a of week.agenda.filter((x) => !x.until && x.day === day)) {
     const item = agendaItem(a, day)
-    out.push({ key: item.id, kind: a.kind, at: a.time ?? '', rank: rank({ saved: isSaved(plan, item.id) }), node: (lead) => <Row key={item.id} lead={lead} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
+    out.push({ key: item.id, kind: a.kind, at: a.time ?? '', rank: rank({ saved: isSaved(plan, item.id) }), node: <Row key={item.id} kind={a.kind} when={a.time} title={a.title} place={a.place} href={a.url} lang="ca" saved={isSaved(plan, item.id)} onSave={() => toggle(item)} /> })
   }
   return out
+}
+
+/** Every plan of a day, in time order (things with no time after). */
+export function dayRows(week: CityWeek, day: string, data: Data, _f: Fmt, caps = { films: 2, gigs: 3 }, onlyFirst = true) {
+  return dayItems(week, day, data, caps, onlyFirst).sort((a, b) => (a.at || '99').localeCompare(b.at || '99')).map((r) => r.node)
 }
 
 /**
  * v0.22 — a day with a cap: the picked few (in time order) and "Ver N más", which opens the whole day in place.
  * With cap 0 the day is one quiet line ("Jue 11 · 6 planes ›") that opens it.
  */
-export function CalmDay({ day, today, f, evening, fc, items: given, cap, unit, open, onToggle, foot }: { day: string; today: string; f: Fmt; evening?: boolean; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs' | 'shows'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
+export function CalmDay({ label, badge, fc, items: given, cap, unit, open, onToggle, foot }: { label: string; badge?: ReactNode; fc?: DayForecast; items: CalmItem[]; cap: number; unit: 'plans' | 'gigs' | 'shows'; open: boolean; onToggle: () => void; foot?: ReactNode }) {
   const { t } = useTranslation()
   const { settings } = useApp()
   // v0.49: the day's weather and «Planes para» nudge the order a little (never hide anything).
   const items = nudge(given, { wet: isWet(fc), company: settings.cityCompany })
   if (!items.length && !foot) return null
+  const all = pickCalm(items, items.length)
   if (cap === 0 && !open) {
     return (
-      <button className="calm-line" aria-expanded={false} onClick={onToggle}>
-        <span className="calm-line-day"><span className="day-num small">{f.num(day)}</span> {dayName(day, today, f, t)}</span>
+      <button className="card calm-line" aria-expanded={false} onClick={onToggle}>
+        <span className="calm-line-day">{label}</span>
+        <span className="calm-line-count"> · {t(`cityTab.calm.${unit}`, { count: items.length })}</span>
         <DayWeather fc={fc} />
-        <span className="calm-line-count">{t(`cityTab.calm.${unit}`, { count: items.length })}</span>
         <span className="calm-line-chev" aria-hidden="true">{Icon.chevron}</span>
       </button>
     )
   }
-  const picked = pickCalm(items, cap || items.length)
-  // v0.51: one plan a day on its tint — a saved one, else the day's best pick. It keeps its place in the time order,
-  // and stays the same one when the day opens.
-  const lead = picked.reduce((best, i) => (items[i].rank < items[best].rank ? i : best), picked[0])
-  const shown = open ? pickCalm(items, items.length) : picked
+  const showAll = open || items.length <= cap
+  const shown = showAll ? all : pickCalm(items, cap)
   const hidden = items.length - shown.length
   // v0.23: a folded day unfolds in place; "Ver más" lets its rows come in one by one.
   const motion = open ? (cap === 0 ? ' calm-unfold' : ' calm-more-open') : ''
   return (
-    <section className={`city-day${motion}`}>
-      <DayHead day={day} today={today} f={f} fc={fc} evening={evening} />
-      {shown.length ? <ul className="city-rows-list">{shown.map((i) => items[i].node(i === lead))}</ul> : null}
+    <section className={`card city-day${motion}`}>
+      <h3 className="city-day-label">{label}{badge}<DayWeather fc={fc} /></h3>
+      {shown.length ? <ul className="city-rows-list">{shown.map((i) => items[i].node)}</ul> : null}
       {hidden > 0 ? (
-        <button className="calm-more" aria-expanded={false} onClick={onToggle}>{t('cityTab.calm.more', { count: hidden })}</button>
-      ) : open && items.length > cap ? (
+        <button className="calm-more" aria-expanded={false} onClick={onToggle}>{t('cityTab.calm.more', { count: hidden })} <span aria-hidden="true" className="calm-more-chev">{Icon.chevron}</span></button>
+      ) : open ? (
         <button className="calm-more" aria-expanded={true} onClick={onToggle}>{cap === 0 ? t('cityTab.calm.fold') : t('cityTab.calm.less')}</button>
       ) : null}
       {foot}

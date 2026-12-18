@@ -5,8 +5,7 @@
   --ground: #131a35; --paper: #141c39; --surface: #1d2647; --ink: #eceef6; --ink-2: #c9cfe2; --muted: #a4adc8;
   --line: rgba(255, 255, 255, 0.08); --line-2: rgba(255, 255, 255, 0.2); --teal: #8fd0dc; --reader-ink: #dde1ee;
   --shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
-  --t-cine: #1c2547; --t-escena: #252141; --t-musica: #212246; --t-comer: #25253f; --t-libros: #1a2945; --t-expos: #252440;
-  --good: #1a2945; --panel-dark: #1d2548; --hair: rgba(255, 255, 255, 0.09);
+  --t-cine: #2a3358; --t-escena: #362f52; --t-musica: #312f58; --t-comer: #343350; --t-libros: #253a58; --t-expos: #353151;
   --frame: linear-gradient(155deg, #4a4677 0%, #6a4f73 50%, #2f3b66 100%); --frame-ink: #f4e9f2; --ok: #a8e0c4;
 }
 :root[data-theme='night'] .sky-home .card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 28px -16px rgba(0, 0, 0, 0.6); }

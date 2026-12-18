@@ -43,9 +43,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toHaveAttribute('aria-current', 'page')
       // Week: highlights (the one-off 70 mm print), today's films and concerts, the week's 2 places to eat (+1 every other week).
       await expect(page.locator('.city-pick').first()).toContainText('La Odisea')
-      // v0.51: from 17:00 the evening's plans sit in «Tonight», at the top.
-      if (h < 17) await expect(page.locator('.city-day').filter({ hasText: 'Today' }).first()).toContainText('Dune: Parte dos')
-      else await expect(page.locator('.week-tonight .city-row').first()).toBeVisible()
+      await expect(page.locator('.city-day').filter({ hasText: 'Today' }).first()).toContainText('Dune: Parte dos')
       await expect(page.locator('.city-food-mini .city-row').first()).toBeVisible()
       expect(await page.locator('.city-food-mini .city-row').count()).toBeLessThanOrEqual(3)
       await expect(page.getByRole('radio', { name: 'For two' })).toHaveCount(0) // "plans for" lives in Personalizar

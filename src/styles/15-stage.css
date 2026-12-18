@@ -47,13 +47,7 @@
 }
 
 /* ---------- Escena */
-.stage-kind { display: inline-block; padding: 1px 7px; border-radius: 7px; font-size: 12px; font-weight: 600; line-height: 1.5; }
-.sk-comedia { background: #f6e7c4; color: #6e4c0e; }
-.sk-impro { background: #dcedea; color: #1c574e; }
-.sk-teatro { background: #f2dcda; color: #7a2c28; }
-:root[data-theme='night'] .sk-comedia { background: rgba(240, 207, 124, .16); color: #f0cf7c; }
-:root[data-theme='night'] .sk-impro { background: rgba(159, 216, 204, .14); color: #9fd8cc; }
-:root[data-theme='night'] .sk-teatro { background: rgba(235, 176, 170, .14); color: #ebb0aa; }
+.stage-kind { background: var(--kbg); color: var(--k); display: inline-block; padding: 1px 7px; border-radius: 7px; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .stage-flags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 
 /* Tonight on the velvet (the same card as Música's, another cloth). */

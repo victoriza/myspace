@@ -67,9 +67,9 @@ test('Música: Tonight on top (even when empty), then Tomorrow, then the other d
   await expect(tonight).toContainText('Trío Nocturno')
   await expect(tonight.locator('.live-tag')).toHaveCount(0) // short rows
   await expect(page.getByRole('heading', { name: 'The next few days' })).toBeVisible()
-  await expect(page.locator('.city-day-label').filter({ hasText: /tomorrow/ })).toHaveCount(0)
+  await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · / })).toHaveCount(0)
   // v0.22: Tuesday is not today or tomorrow → one folded line.
-  await expect(page.locator('.calm-line').first()).toContainText('8 Tuesday')
+  await expect(page.locator('.calm-line').first()).toContainText('Tue 8')
   // No kind chips on this page (as designed): only the genre chips.
   await expect(page.getByRole('navigation', { name: 'Kind of plan' })).toHaveCount(0)
   // A genre with nothing tonight still shows Tonight, saying so.
@@ -110,6 +110,6 @@ test('Música on a Monday: Tuesday reads "Tomorrow"', async ({ page }) => {
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(mon).toDateString())
   await page.goto('/en/musica/')
-  await expect(page.locator('.city-day-label').filter({ hasText: /^8 Tuesday, tomorrow/ })).toHaveCount(1, { timeout: 20_000 })
-  await expect(page.locator('.city-day-label').filter({ hasText: /^8 Tuesday, tomorrow/ }).locator('xpath=ancestor::section[1]')).toContainText('Martes Manouche')
+  await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · Tue 8/ })).toHaveCount(1, { timeout: 20_000 })
+  await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · Tue 8/ }).locator('xpath=ancestor::section[1]')).toContainText('Martes Manouche')
 })

@@ -7,7 +7,7 @@ import { CLEAR, moonPhase, type WeatherLayers } from './weather'
 export interface SkyLook {
   sky: [string, string, string, string] // top → horizon
   sea: string // just under the horizon
-  ground: string // decides when night falls (isNightAt); the page itself takes the theme's colour (v0.52.1)
+  ground: string // page colour further down
   wave1: string
   wave2: string
   card: string
@@ -93,6 +93,8 @@ export interface SkyScene {
   moonPhase: number
   /** Text on the sky should be light (sunset, night). */
   lightText: boolean
+  /** The page under the horizon is dark (night). */
+  darkGround: boolean
   /** Sun position in a 390-wide box whose horizon is at `horizon`; null when it's below the horizon. */
   sun: { x: number; y: number; r: number; color: string; diffuse: boolean } | null
   moon: boolean
@@ -196,6 +198,7 @@ export function sceneAt(date: Date, horizon: number, weather: WeatherLayers = CL
     weather,
     moonPhase: moonPhase(date),
     lightText: luminance(look.sky[1]) < 0.3,
+    darkGround: luminance(look.ground) < 0.3,
     sun,
     moon: !up,
     // Clouds hide the stars.
@@ -243,11 +246,15 @@ export function skyText(scene: SkyScene, horizon: number) {
   const greetingBg = skyColorAt(scene.look, 100, H)
   const heroInk = bestInk(skyColorAt(scene.look, 60, H))
   const seaInk = bestInk(scene.look.sea)
+  const groundInk = bestInk(scene.look.ground)
   return {
     heroInk,
     heroSub: softInk(bestInk(greetingBg), greetingBg),
     seaStrong: seaInk,
     seaInk: softInk(seaInk, scene.look.sea),
+    // v0.50: the chips and the status line sit on the page, under the balcony.
+    groundStrong: groundInk,
+    groundInk: softInk(groundInk, scene.look.ground),
     light: heroInk === LIGHT_INK,
   }
 }

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.53.0',
+    quiet: true,
+    notes: {
+      es: ['Hoy y Ciudad vuelven al diseño de antes: el balcón y las tarjetas.'],
+      en: ['Today and City are back to the earlier design: the balcony and the cards.'],
+      ca: ['Avui i Ciutat tornen al disseny d’abans: el balcó i les targetes.'],
+    },
+  },
+  {
     version: '0.52.1',
     quiet: true,
     notes: {

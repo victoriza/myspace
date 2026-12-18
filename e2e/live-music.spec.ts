@@ -75,7 +75,7 @@ test('Venues: star a room and it comes first; its page has the weekly nights, th
   await expect(page.locator('.live-regular')).toContainText('Tuesday 22:30')
   await expect(page.locator('.live-regular')).toContainText('Blues Jam Session')
   await expect(page.getByRole('link', { name: /Getting there/ })).toHaveAttribute('href', /google\.com\/maps/)
-  await expect(page.locator('.city-rows-list')).toContainText('Trío Nocturno')
+  await expect(page.locator('.city-day')).toContainText('Trío Nocturno')
   await axe(page)
   // Back to the list, the star stays.
   await page.goto('/en/musica/salas')

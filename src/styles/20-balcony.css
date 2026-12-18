@@ -6,16 +6,16 @@
 /* Hoy: the greeting is the title, the sea below it, then the page. */
 .sky-home .sky-hero { padding-bottom: 78px; }
 .sky-home .greeting { padding: 24px 20px 0; min-height: 104px; }
-.sky-home .greeting-hello { margin: 0; font-size: 34px; font-weight: 600; line-height: 40px; letter-spacing: -.5px; }
+.sky-home .greeting-hello { margin: 0; font-size: 34px; font-weight: 700; line-height: 40px; letter-spacing: -.5px; }
 .sky-home .greeting-pill { margin-top: 6px; }
-.sky-home .feed-main { flex: 1; background: var(--ground); transition: background-color .9s ease; }
+.sky-home .feed-main { flex: 1; background: var(--home-ground); transition: background-color 2.6s ease; }
 /* The kinds: plain words, with a short line under the one you're on (it glides). */
-.sky-home .sky-chips { gap: 22px; padding: 2px 20px 0; background: var(--ground); }
-.sky-home .chip, .sky-home.sky-light .chip { height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink-2); font-size: 15px; font-weight: 500; }
+.sky-home .sky-chips { gap: 22px; padding: 2px 20px 0; background: var(--home-ground); }
+.sky-home .chip, .sky-home.sky-light .chip { height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--sea-ink); font-size: 15px; font-weight: 500; }
 /* (written as strongly as the evening theme's own chip rules) */
-:root:root .sky-home .sky-chips .chip.on { background: none; color: var(--ink); font-weight: 600; }
+:root:root .sky-home .sky-chips .chip.on { background: none; color: var(--sea-strong); font-weight: 600; }
 :root:root .sky-home .sky-chips .chip.chip-glide { border-radius: 0; background: linear-gradient(#b57860, #b57860) 0 100% / 100% 3px no-repeat; }
-:root:root[data-theme='night'] .sky-home .sky-chips .chip.chip-glide { background: linear-gradient(#f4c860, #f4c860) 0 100% / 100% 3px no-repeat; }
+:root:root .sky-home.sky-dark .sky-chips .chip.chip-glide { background: linear-gradient(#f4c860, #f4c860) 0 100% / 100% 3px no-repeat; }
 .sky-home .sky-chips.stuck { box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
 
 /* Ciudad */
@@ -24,7 +24,7 @@
 .sky-strip.with-balcony.on-dark .sky-strip-veil { background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, .34) 35% 55%, rgba(10, 14, 34, 0)); }
 .with-balcony .sky-skyline { bottom: 51px; height: 70px; }
 .with-balcony .city-hero.on-strip { position: relative; gap: 2px; padding: 24px 20px 106px; }
-.with-balcony .city-h1 { font-size: 34px; font-weight: 600; line-height: 40px; letter-spacing: -.5px; }
+.with-balcony .city-h1 { font-size: 34px; line-height: 40px; letter-spacing: -.5px; }
 /* A longer title («Vuestra ciudad», «La teva ciutat») leaves room for «Tu plan» beside it. */
 .with-balcony .city-h1 { max-width: calc(100% - 118px); }
 .with-balcony .city-h1.is-long { font-size: clamp(22px, 6.6vw, 28px); letter-spacing: -.3px; }

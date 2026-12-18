@@ -6,7 +6,7 @@ import { useDayState } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Icon, TypeTag } from '../components/ui'
-import { Picture, useOnline, videoLength } from '../components/bits'
+import { Picture, SourceIcon, sourceSite, useOnline, videoLength } from '../components/bits'
 import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
@@ -21,7 +21,7 @@ import { useTidePull } from '../lib/tide'
 import { scroller, useScrollRoot } from '../lib/scrollRoot'
 import { skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
-import { BRIEFS_TOGETHER, estimateMinutes, isBrief, isGoodNews, totalMinutes } from '../lib/feed'
+import { estimateMinutes, totalMinutes } from '../lib/feed'
 import { cityById, clock, skyPlace, sunTimes } from '../lib/sun'
 import { timeAgo } from '../lib/time'
 import type { ContentType, FeedItem } from '../lib/types'
@@ -88,7 +88,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       setJustRead(null)
     }
     const start = setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(`.story[data-item="${CSS.escape(id)}"]`)
+      const el = document.querySelector<HTMLElement>(`.stack > [data-item="${CSS.escape(id)}"]`)
       if (!el) return done()
       // Fix the height first, so it can ease down to nothing.
       el.style.height = `${el.offsetHeight}px`
@@ -111,12 +111,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const presentTypes = useMemo(() => [...new Set(items.map((i) => i.type))], [items])
   const inFilter = items.filter((i) => filter === 'all' || i.type === filter)
   const foldedAway = (id: string) => folded.has(id)
-  // v0.52: what the front page looks like is settled by what was new when it opened, so reading one story never
-  // rearranges the others.
-  const visit = inFilter.filter((i) => !seenAtOpen[i.id])
-  const fresh = visit.filter((i) => !foldedAway(i.id))
-  const good = visit.find(isGoodNews)
-  const together = briefRun(visit, good)
+  const fresh = inFilter.filter((i) => !seenAtOpen[i.id] && !foldedAway(i.id))
   const old = inFilter.filter((i) => seenAtOpen[i.id] || foldedAway(i.id))
   const newCount = inFilter.filter((i) => !seen[i.id]).length
   const allFresh = items.filter((i) => !seen[i.id])
@@ -147,20 +142,24 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
   useEffect(() => {
     try {
-      localStorage.setItem('sf.paint.v1', JSON.stringify({ at: Date.now(), sky: scene.look.sky }))
+      localStorage.setItem('sf.paint.v1', JSON.stringify({ at: Date.now(), sky: scene.look.sky, ground: scene.look.ground }))
     } catch {
       /* storage can be unavailable */
     }
   }, [scene.look])
+  const L = scene.look
   // Text colours are picked for contrast at this exact time (tested every 15 min of the day).
   const ink = skyText(scene, horizon)
   const skyVars = {
     '--hero-ink': ink.heroInk,
     '--hero-sub': ink.heroSub,
+    '--sea-ink': ink.groundInk,
+    '--sea-strong': ink.groundStrong,
+    '--home-ground': L.ground,
   } as CSSProperties
 
   return (
-    <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
+    <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${scene.darkGround ? ' sky-dark' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
       <SkyBackdrop scene={scene} horizon={horizon} now={now} moment={moment} festa={festa} />
       {hasCity ? <SunMoonButton scene={scene} onOpen={() => setSkyOpen(true)} maxBottom={horizon - 6} /> : null}
       <TonightSheet open={skyOpen} onClose={() => setSkyOpen(false)} />
@@ -210,21 +209,9 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       {preparing ? <Preparing busy={loading} onDone={() => { setRevealed(true); setPreparing(false) }} /> : null}
       <div className="stack" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
-        {fresh.map((item, i) => {
-          const card = (it: FeedItem, n: number, look?: StoryLook) => (
-            <Card key={it.id} item={it} look={look} isSeen={!!seen[it.id]} arriveIndex={arrive ? n : undefined} justRead={it.id === justRead} onOpen={onOpen} />
-          )
-          if (!together.includes(item)) return card(item, i, item === good ? 'good' : item === visit[0] && item.type === 'picture' ? 'lead' : undefined)
-          // The short ones share one heading, where the first of them was.
-          const rest = fresh.filter((it) => together.includes(it))
-          if (item !== rest[0]) return null
-          return (
-            <section key="briefs" className="briefs" aria-labelledby="briefs-h">
-              <h2 id="briefs-h">{t('feed.briefs')}</h2>
-              {rest.map((it, k) => card(it, i + k, 'brief'))}
-            </section>
-          )
-        })}
+        {fresh.map((item, i) => (
+          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} onOpen={onOpen} />
+        ))}
         {old.length ? (
           <>
             <button className="seen-toggle" aria-expanded={showOld} aria-controls="seen-earlier" onClick={() => setShowOld((v) => !v)}>
@@ -235,7 +222,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
             </button>
             {/* v0.28.6: already seen = a light list (title, source, small picture), not full cards: opening it no
                 longer drops every big picture of the day onto the page at once. */}
-            <ul id="seen-earlier" className="seen-list" hidden={!showOld}>
+            <ul id="seen-earlier" className="card seen-list" hidden={!showOld}>
               {showOld ? old.map((item) => <SeenRow key={item.id} item={item} onOpen={onOpen} />) : null}
             </ul>
           </>
@@ -369,23 +356,7 @@ const SeenRow = memo(function SeenRow({ item, onOpen }: { item: FeedItem; onOpen
   )
 })
 
-/** The first run of short stories next to each other (2 or 3): they go together under «En un minuto». */
-function briefRun(items: FeedItem[], good?: FeedItem): FeedItem[] {
-  const short = (i?: FeedItem) => !!i && i !== good && isBrief(i)
-  const from = items.findIndex((x, i) => short(x) && short(items[i + 1]))
-  if (from < 0) return []
-  const run = items.slice(from, from + BRIEFS_TOGETHER)
-  return run.every(short) ? run : run.slice(0, 2)
-}
-
-/** v0.52: how a story sits on the front page: the opening picture, the good news on its tint, one of the short ones. */
-type StoryLook = 'lead' | 'good' | 'brief'
-
-/**
- * One story on the page (v0.52: no card around it): its picture edge to edge or a small photo beside it, the title,
- * a few words, and one quiet line — what it is, who tells it, how long or how long ago.
- */
-const Card = memo(function Card({ item, look, isSeen, arriveIndex, justRead, onOpen }: { item: FeedItem; look?: StoryLook; isSeen: boolean; arriveIndex?: number; justRead?: boolean; onOpen: (id: string) => void }) {
+const Card = memo(function Card({ item, isSeen, arriveIndex, seenBefore, justRead, onOpen }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean; onOpen: (id: string) => void }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as 'es' | 'en' | 'ca'
   // v0.33: the item opens as a layer that slides in over the Feed (one animation, no page snapshot).
@@ -393,40 +364,67 @@ const Card = memo(function Card({ item, look, isSeen, arriveIndex, justRead, onO
     onOpen(item.id)
     go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
   }
-  const media = item.type === 'picture' || item.type === 'video'
-  const angle = media ? undefined : sourceMeta(item.sourceId)?.angle
+  const angle = sourceMeta(item.sourceId)?.angle
   const textLang = itemLang(item.sourceId, lang)
+  const arriveCls = arriveIndex !== undefined ? ' arrive' : ''
+  const arriveStyle = arriveIndex !== undefined ? { animationDelay: `${Math.min(arriveIndex, 7) * 70}ms` } : undefined
+  const seenMark = isSeen ? (
+    <span className={`seen-mark${seenBefore ? '' : ' just-seen'}`}>{Icon.check}{t('feed.seen')}</span>
+  ) : (
+    <span className="new-dot" role="img" aria-label={t('feed.new')} />
+  )
+  // One quiet label per card: the angle for news (good news · progress · solution), otherwise the type.
+  const tag = angle && item.type !== 'video' && item.type !== 'picture' ? <span className={`angle angle-${angle}`}>{t(`angles.${angle}`)}</span> : <TypeTag type={item.type} />
   // Local sources (Tu ciudad) also carry the city's name.
   const city = cityById(sourceMeta(item.sourceId)?.city)
-  const mins = media ? 0 : estimateMinutes(item)
-  const when = mins >= 1 ? t('feed.minRead', { count: Math.round(mins) }) : timeAgo(item.date, lang)
-  const meta = (
-    <span className="card-top">
-      {isSeen ? <span className="seen-mark just-seen">{Icon.check}{t('feed.seen')}</span> : <span className="new-dot" role="img" aria-label={t('feed.new')} />}
-      {city ? <span className="angle angle-city">{city.name}</span> : null}
-      {look === 'brief' ? null : angle ? <span className={`angle angle-${angle}`}>{t(`angles.${angle}`)}</span> : <TypeTag type={item.type} />}
-      <span className="byline-text">{item.sourceName} ·{'\u00a0'}{when.replace(/ /g, '\u00a0')}</span>
+  const cityTag = city ? <span className="angle angle-city">{city.name}</span> : null
+  // Reading time for text: "Breve" for a short preview, otherwise minutes (v0.14).
+  const mins = item.type === 'video' || item.type === 'picture' ? null : estimateMinutes(item)
+  const length = mins === null ? null : <span className="card-len">{mins < 1 ? t('feed.brief') : t('feed.minRead', { count: Math.round(mins) })}</span>
+  const top = <span className="card-top">{cityTag}{tag}{length}{seenMark}</span>
+  const byline = (
+    <span className="byline">
+      <SourceIcon name={item.sourceName} host={sourceSite(item)} />
+      <span className="byline-text">{item.sourceName} · {timeAgo(item.date, lang)}</span>
     </span>
   )
-  const title = <span className="title" lang={textLang}>{item.title}</span>
-  const photo = !media && look === undefined && item.image
-  const kind = item.type === 'video' ? 'video-card' : item.type === 'picture' ? 'picture-card' : 'text-card'
-  const length = item.type === 'video' ? videoLength(item) : null
-  return (
-    <button data-item={item.id} className={`card story ${kind}${look ? ` is-${look}` : ''}${isSeen ? ' is-seen' : ''}${justRead ? ' just-read' : ''}${arriveIndex !== undefined ? ' arrive' : ''}`} style={arriveIndex !== undefined ? { animationDelay: `${Math.min(arriveIndex, 7) * 70}ms` } : undefined} onClick={open}>
-      {item.type === 'picture' ? <Picture src={item.image} title={item.title} className="picture" /> : null}
-      {item.type === 'video' ? (
+
+  if (item.type === 'video') {
+    const length = videoLength(item)
+    return (
+      <button data-item={item.id} className={`card video-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
         <Picture src={item.image} className="thumb">
           <span className="play">{Icon.play}</span>
           {length ? <span className="duration">{length}</span> : null}
         </Picture>
-      ) : null}
-      <span className="story-text">
-        {title}
-        {!media && !photo && look !== 'brief' && item.summary ? <span className="summary" lang={textLang}>{item.summary}</span> : null}
-        {meta}
-      </span>
-      {photo ? <Picture src={item.image} className="story-photo" /> : null}
+        <span className="video-text">
+          {top}
+          <span className="title" lang={textLang}>{item.title}</span>
+          {byline}
+        </span>
+      </button>
+    )
+  }
+
+  if (item.type === 'picture') {
+    return (
+      <button data-item={item.id} className={`card picture-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
+        <Picture src={item.image} title={item.title} className="picture" />
+        <span className="picture-text">
+          {top}
+          <span className="title" lang={textLang}>{item.title}</span>
+          {byline}
+        </span>
+      </button>
+    )
+  }
+
+  return (
+    <button data-item={item.id} className={`card text-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
+      {top}
+      <span className="title" lang={textLang}>{item.title}</span>
+      {item.summary ? <span className="summary" lang={textLang}>{item.summary}</span> : null}
+      {byline}
     </button>
   )
 })

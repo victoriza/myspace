@@ -66,7 +66,7 @@ export function BookCard({ b, data }: { b: Book; data: Data }) {
   const { t } = useTranslation()
   const item = bookItem(b)
   return (
-    <section className="city-book" aria-labelledby={`book-${b.id}`}>
+    <section className="card city-book" aria-labelledby={`book-${b.id}`}>
       <Spine b={b} />
       <div className="city-book-text">
         <span className="city-food-kind">
@@ -85,7 +85,7 @@ export function BookCard({ b, data }: { b: Book; data: Data }) {
 function Readings({ data, f, list }: { data: Data; f: Fmt; list: Gig[] }) {
   if (!list.length) return null
   return (
-    <ul className="city-rows-list city-readings">
+    <ul className="card city-rows-list city-readings">
       {list.map((g) => {
         const item = readingItem(g)
         return <Row key={g.id} kind="libro" when={f.day(g.day)} title={g.title} place={g.time ? `${g.time} · ${g.venue}` : g.venue} href={g.url} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
@@ -114,7 +114,7 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
   return (
     <div className="city-stack">
       <h2 className="city-h2 city-food-h2">{t('cityTab.books.week')} <span>{range.month ? t('cityTab.weekRange', range) : t('cityTab.weekRangeX', range)}</span></h2>
-      {current ? <BookCard b={current.book} data={data} /> : waiting ? <div className="city-book wait" aria-hidden="true"><span className="book-spine ghost" /></div> : <p className="city-empty">{t('cityTab.books.none')}</p>}
+      {current ? <BookCard b={current.book} data={data} /> : waiting ? <div className="card city-book wait" aria-hidden="true"><span className="book-spine ghost" /></div> : <p className="city-empty">{t('cityTab.books.none')}</p>}
       {readings.length ? (
         <>
           <h2 className="city-h2">{t('cityTab.books.readings')}</h2>
@@ -123,10 +123,10 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
       ) : null}
       {past.length ? (
         open ? (
-          <section className="city-day" aria-labelledby="books-past">
+          <section className="card city-day" aria-labelledby="books-past">
             <button className="calm-line city-food-past" aria-expanded onClick={() => setOpen(false)} id="books-past">
               <span className="calm-line-day">{t('cityTab.books.past')}</span>
-              <span className="calm-line-count">{t('cityTab.books.books', { count: past.length })}</span>
+              <span className="calm-line-count"> · {t('cityTab.books.books', { count: past.length })}</span>
               <span className="calm-line-chev open">{Icon.chevron}</span>
             </button>
             <ul className="city-rows-list calm-unfold">
@@ -137,9 +137,9 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
             </ul>
           </section>
         ) : (
-          <button className="calm-line" aria-expanded={false} onClick={() => setOpen(true)}>
+          <button className="card calm-line" aria-expanded={false} onClick={() => setOpen(true)}>
             <span className="calm-line-day">{t('cityTab.books.past')}</span>
-            <span className="calm-line-count">{t('cityTab.books.books', { count: past.length })}</span>
+            <span className="calm-line-count"> · {t('cityTab.books.books', { count: past.length })}</span>
             <span className="calm-line-chev">{Icon.chevron}</span>
           </button>
         )
@@ -170,7 +170,7 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
       {/* v0.45: a short synopsis — ours for the hand-picked lists, the publisher's from the shop's page otherwise. */}
       {b.blurb ? <Synopsis text={b.blurb[lang] ?? b.blurb.es} /> : b.synopsis ? <Synopsis text={b.synopsis} lang={b.synopsisLang} /> : null}
       <h2 className="city-h2">{t('cityTab.books.where')}</h2>
-      <ul className="city-food-refs">
+      <ul className="card city-food-refs">
         <li>
           <a href={b.url} target="_blank" rel="noopener noreferrer">
             <span><strong>{b.prize ? b.prize : shop}</strong>{b.category ? <span className="muted small">{b.category[lang] ?? b.category.es}</span> : null}</span>
@@ -179,7 +179,7 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
         </li>
       </ul>
       <h2 className="city-h2">{t('cityTab.books.read')}</h2>
-      <ul className="city-food-refs">
+      <ul className="card city-food-refs">
         <li>
           <a href={libraryUrl(b)} target="_blank" rel="noopener noreferrer">
             <span><strong>{t('cityTab.books.library')}</strong><span className="muted small">{t('cityTab.books.libraryNote')}</span></span>
@@ -208,25 +208,20 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
   )
 }
 
-/** The week view: this week's book, drawn, with a few words about it. */
+/** The week view: one line, this week's book. */
 export function BooksWeekMini({ data }: { data: Data }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { current } = useBooks(data.weekDay)
   if (!current) return null
   const b = current.book
   const item = bookItem(b)
-  const about = b.blurb ? b.blurb[i18n.language as Lang] ?? b.blurb.es : b.synopsis
   return (
-    <section className="city-book city-book-mini" aria-labelledby="city-book-mini">
-      <Spine b={b} big />
-      <div className="city-book-text">
-        <h2 className="city-h2" id="city-book-mini">{t('cityTab.books.week')}</h2>
-        <h3 className="city-book-title"><a href={toPath(['city', 'libros', b.id])}>{b.title}</a></h3>
-        {b.author ? <span className="city-book-author">{b.author}</span> : null}
-        {about ? <p className="city-book-about" lang={b.blurb ? undefined : b.synopsisLang}>{about}</p> : null}
-        <span className="city-book-by">{b.prize ?? t('cityTab.books.by', { shop: SHOPS[b.shop].name })}</span>
-      </div>
-      <SaveButton saved={isSaved(data.plan, item.id)} title={b.title} onClick={() => data.toggle(item)} />
+    <section className="card city-day city-book-mini" aria-labelledby="city-book-mini">
+      <h3 className="city-day-label" id="city-book-mini">{t('cityTab.books.mini', { shop: SHOPS[b.shop].name })}</h3>
+      <ul className="city-rows-list">
+        <Row kind="libro" when="" title={b.title} place={b.author} href={toPath(['city', 'libros', b.id])} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+      </ul>
     </section>
   )
 }
+

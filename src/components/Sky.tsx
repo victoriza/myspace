@@ -230,7 +230,7 @@ export function SkyBackdrop({ scene, horizon, now, moment = null, festa = null }
         <FestaLayer festa={festa} scene={scene} height={skyH} />
         <SkyMomentLayer moment={moment} dark={scene.lightText} />
       </div>
-      <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${sea} 0px, ${sea} 60px, var(--ground) ${SEA_H + PULL_ROOM - 18}px)` }} />
+      <div className="sky-sea" style={{ top: horizon + 18, background: `linear-gradient(180deg, ${sea} 0px, ${sea} 60px, ${L.ground} ${SEA_H + PULL_ROOM - 18}px)` }} />
       <Waves top={horizon} scene={scene} balcony />
       {/* v0.50: the balcony over the sea, at the header's foot. */}
       <div className="balcony-place" style={{ top: horizon + SEA_H - BALCONY_H }}>

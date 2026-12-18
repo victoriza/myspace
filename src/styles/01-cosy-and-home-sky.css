@@ -55,7 +55,7 @@
 .chip.interest svg { width: 13px; height: 13px; }
 
 /* ---------- home sky (v0.7) ---------- */
-.sky-home { position: relative; background: var(--ground); }
+.sky-home { position: relative; background: var(--home-ground); }
 /* v0.24: the sun or the moon opens tonight's sky (scrolls with the page, so it never sits over the cards). */
 .sky-tap { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sky-home > :is(.sky-hero, .feed-main) { position: relative; z-index: 1; }
@@ -92,17 +92,22 @@
 
 /* The status line, on the page */
 .sky-home .status-row { padding-top: 16px; }
-.sky-home .status-row .muted, .sky-home .status-row .inline-switch, .feed-main > p.muted { color: var(--ink-2); }
-.sky-home .status-row .ink { color: var(--ink); }
+.sky-home .status-row .muted, .sky-home .status-row .inline-switch, .feed-main > p.muted { color: var(--sea-ink); }
+.sky-home .status-row .ink { color: var(--sea-strong); }
 
 /* Cards stay solid on top of the sky */
 .sky-home .card { background: var(--surface); box-shadow: 0 1px 2px rgba(23, 32, 54, 0.06), 0 10px 26px -14px rgba(23, 32, 54, 0.3); }
 
 /* Night: the page under the horizon is dark */
-:root[data-theme='night'] .sky-home .divider span { background: rgba(255, 255, 255, 0.14); }
+.sky-home.sky-dark .stack > .muted, .sky-home.sky-dark .feed-main > .muted, .sky-home.sky-dark .divider { color: #b9c2dc; }
+.sky-home.sky-dark .divider span { background: rgba(255, 255, 255, 0.14); }
+.sky-home.sky-dark .done-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav { background: rgba(19, 26, 53, 0.985); border-top-color: rgba(255, 255, 255, 0.08); }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button { color: #9ea8c7; }
+body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button.active { color: #fff; }
 /* v0.28.7: no blur under the Feed's bottom bar (it re-blurred the moving cards on every frame; the bar is
    92–94% opaque, so the blur was barely visible). */
-html:not([data-theme='night']) body:has(.pane:not(.pane-away) .sky-home) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
+body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
 
@@ -166,10 +171,12 @@ h1[tabindex='-1']:focus { outline: none; }
 .seen-toggle-line { flex: 1; height: 1px; background: var(--line-2); opacity: .7; }
 .seen-toggle-chev { display: inline-flex; transition: transform .25s ease; }
 .seen-toggle-chev.open { transform: rotate(90deg); }
+.sky-home.sky-dark .seen-toggle { color: #b9c2dc; }
+.sky-home.sky-dark .seen-toggle-line { background: rgba(255, 255, 255, 0.18); }
 
 /* Quiet lines (offline) */
 .quiet-line { margin: 0; padding: 0 20px 10px; color: var(--muted); }
-.sky-home .quiet-line { color: var(--ink-2); }
+.sky-home .quiet-line { color: var(--sea-ink); }
 .install-card { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 
 /* Reader */

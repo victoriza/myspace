@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.52.0',
+    notes: {
+      es: ['Hoy se abre como una portada: la imagen del día en grande, una buena noticia y las más cortas juntas en «En un minuto».', 'Las noticias que tienen foto ahora la enseñan. La cantidad es la de siempre, y se acaba.'],
+      en: ['Today opens like a front page: the day’s picture large, one good story, and the short ones together.', 'Stories that have a photo now show it. The same amount as always, and it still ends.'],
+      ca: ['Avui s’obre com una portada: la imatge del dia en gran, una bona notícia i les més curtes juntes a «En un minut».', 'Les notícies que tenen foto ara l’ensenyen. La quantitat és la de sempre, i s’acaba.'],
+    },
+  },
+  {
     version: '0.51.0',
     notes: {
       es: ['Ciudad y todas sus secciones estrenan aspecto: números grandes para los días y un color suave para el plan de cada día.', 'Lo que no se te puede pasar es ahora un cartel, y desde las 17:00 «Esta noche» va lo primero.'],

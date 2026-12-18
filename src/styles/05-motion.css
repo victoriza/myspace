@@ -108,7 +108,7 @@ body:has(.pane:not(.pane-away) .sky-home.sky-dark) .tab-dot, :root[data-theme='n
 .seen-mark { font-size: 12px; font-weight: 600; }
 
 /* v0.27.2 · the card you just read folds slowly into "already seen" (height fixed in JS, then eased to nothing). */
-.stack > .card.folding { overflow: hidden; pointer-events: none; transition: height .9s var(--ease-soft), opacity .6s ease, margin .9s var(--ease-soft), padding-block .9s var(--ease-soft), border-width .9s var(--ease-soft); height: 0 !important; opacity: 0; margin-bottom: -10px; padding-block: 0; border-block-width: 0; }
+.stack .story.folding { overflow: hidden; pointer-events: none; transition: height .9s var(--ease-soft), opacity .6s ease, margin .9s var(--ease-soft), padding-block .9s var(--ease-soft), border-width .9s var(--ease-soft); height: 0 !important; opacity: 0; padding-block: 0; border-block-width: 0; }
 
 /* v0.28.6 · "Already seen" as a light list: one card, a row per item (small picture, title, source · when). */
 .seen-list { list-style: none; margin: 0; padding: 4px 0; }

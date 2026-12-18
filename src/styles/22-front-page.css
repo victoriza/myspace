@@ -1,14 +1,14 @@
 /* v0.52 — Hoy as a front page: pictures edge to edge, stories straight on the page, the good news on the only tint,
-   the short ones together. The text takes the page's own inks (picked for the hour, AA), since the ground follows the sky. */
-.sky-home { --title: var(--sea-strong); --rule: color-mix(in srgb, var(--sea-strong) 13%, transparent); --good: #dce9e0; --good-ink: #172036; --good-sub: #3f5a4e; }
-.sky-home.sky-dark { --title: var(--sea-ink); /* off-white, checked for every hour in sky.ts: white serif on navy reads bolder than it is */ --good: #1c3a45; --good-ink: #f4fbf7; --good-sub: #c3dfd2; }
+   the short ones together. The text takes the page's own inks (picked for the hour, AA), . */
+.sky-home { --title: var(--ink); --rule: color-mix(in srgb, var(--ink) 13%, transparent); --good: #dce9e0; --good-ink: #172036; --good-sub: #3f5a4e; }
+:root[data-theme='night'] .sky-home { --title: #dcdee6; /* off-white: white serif on navy reads bolder than it is */ --good: #1c3a45; --good-ink: #f4fbf7; --good-sub: #c3dfd2; }
 .sky-home .stack { gap: 0; padding: 0; }
 .sky-home .stack > :not(.story, .briefs) { margin-top: 14px; margin-inline: 12px; }
 .sky-home .status-row { padding-bottom: 12px; }
 
 :root:root:root .sky-home .story { position: relative; display: flex; width: 100%; flex-direction: row; align-items: flex-start; margin: 0; padding: 16px 20px; gap: 14px; border-radius: 0; background: none; box-shadow: none !important; color: var(--title); font: inherit; text-align: left; cursor: pointer; }
 .sky-home .story:focus-visible { outline-offset: -3px; }
-:root:root .sky-home .story:active { transform: none; background: color-mix(in srgb, var(--sea-strong) 5%, transparent); }
+:root:root .sky-home .story:active { transform: none; background: color-mix(in srgb, var(--ink) 5%, transparent); }
 /* a thin line between stories; pictures and the tint already separate */
 .sky-home .story:is(.text-card, .video-card)::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: var(--rule); }
 .sky-home :is(.is-good, .briefs) + .story::before, .sky-home .story.is-good::before, .sky-home .stack > .story:first-child::before, .sky-home .briefs h2 + .story::before { display: none; }
@@ -16,7 +16,7 @@
 .story-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .sky-home .story .title { font-size: var(--fs-m); font-weight: 500; line-height: 1.25; letter-spacing: 0; color: inherit; overflow-wrap: anywhere; text-wrap: balance; }
 .sky-home .story .summary { font-size: var(--fs-text); line-height: 1.5; color: inherit; opacity: 1; -webkit-line-clamp: 3; }
-.sky-home .story .card-top { flex-wrap: wrap; gap: 2px 8px; min-height: 18px; font-size: var(--fs-note); line-height: 1.35; color: var(--sea-ink); }
+.sky-home .story .card-top { flex-wrap: wrap; gap: 2px 8px; min-height: 18px; font-size: var(--fs-note); line-height: 1.35; color: var(--ink-2); }
 .sky-home .story :is(.tag, .angle) { padding: 0; border-radius: 0; background: none; font-size: inherit; font-weight: 500; letter-spacing: 0; color: inherit; }
 .sky-home .story .byline-text { white-space: normal; }
 .sky-home .story :is(.new-dot, .seen-mark) { margin: 0; color: inherit; }
@@ -54,10 +54,10 @@
 /* already seen: the same plain rows */
 .sky-home .seen-list { margin: 6px 0 0 !important; }
 .sky-home .seen-list > li + li { border-top-color: var(--rule); }
-.sky-home .seen-row { padding: 10px 20px; border-radius: 0; color: var(--sea-strong); }
-.sky-home .seen-row :is(.seen-row-title) { color: var(--sea-strong); }
-.sky-home .seen-row .seen-row-by { color: var(--sea-ink); }
-.sky-home .seen-thumb-none { background: var(--rule); color: var(--sea-ink); }
+.sky-home .seen-row { padding: 10px 20px; border-radius: 0; color: var(--ink); }
+.sky-home .seen-row :is(.seen-row-title) { color: var(--ink); }
+.sky-home .seen-row .seen-row-by { color: var(--ink-2); }
+.sky-home .seen-thumb-none { background: var(--rule); color: var(--ink-2); }
 .sky-home .done-card { margin-top: 20px !important; }
 @media (max-width: 340px) { .story-photo { width: 84px; height: 84px; } }
 :root:root:root .sky-home .story.folding { padding-block: 0; }

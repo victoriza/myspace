@@ -22,7 +22,6 @@ test('with the sky (default): light at noon even with the phone in dark mode; ev
   await open(page, noon, { appearance: 'sky' })
   await page.locator('.card').first().waitFor({ timeout: 20_000 })
   expect(await theme(page)).toBe('day')
-  await expect(page.locator('.sky-home')).not.toHaveClass(/sky-dark/)
 })
 
 test('Oscura: the evening theme at noon, the Feed sky dimmed to match, text readable', async ({ page }) => {
@@ -30,7 +29,6 @@ test('Oscura: the evening theme at noon, the Feed sky dimmed to match, text read
   // Set before the app's code runs.
   expect(await theme(page)).toBe('night')
   await page.locator('.card').first().waitFor({ timeout: 20_000 })
-  await expect(page.locator('.sky-home')).toHaveClass(/sky-dark/)
   await page.waitForTimeout(3000)
   for (const sel of ['.greeting-hello', '.status-row .muted', '.feed-main .chip:not(.on)']) {
     const r = await measure(page.locator(sel).first())

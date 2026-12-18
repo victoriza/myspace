@@ -147,24 +147,20 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
   useEffect(() => {
     try {
-      localStorage.setItem('sf.paint.v1', JSON.stringify({ at: Date.now(), sky: scene.look.sky, ground: scene.look.ground }))
+      localStorage.setItem('sf.paint.v1', JSON.stringify({ at: Date.now(), sky: scene.look.sky }))
     } catch {
       /* storage can be unavailable */
     }
   }, [scene.look])
-  const L = scene.look
   // Text colours are picked for contrast at this exact time (tested every 15 min of the day).
   const ink = skyText(scene, horizon)
   const skyVars = {
     '--hero-ink': ink.heroInk,
     '--hero-sub': ink.heroSub,
-    '--sea-ink': ink.groundInk,
-    '--sea-strong': ink.groundStrong,
-    '--home-ground': L.ground,
   } as CSSProperties
 
   return (
-    <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${scene.darkGround ? ' sky-dark' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
+    <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
       <SkyBackdrop scene={scene} horizon={horizon} now={now} moment={moment} festa={festa} />
       {hasCity ? <SunMoonButton scene={scene} onOpen={() => setSkyOpen(true)} maxBottom={horizon - 6} /> : null}
       <TonightSheet open={skyOpen} onClose={() => setSkyOpen(false)} />

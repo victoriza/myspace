@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.52.1',
+    quiet: true,
+    notes: {
+      es: ['Con el aspecto «Clara», Hoy se queda claro también de noche, y al amanecer y al atardecer la página ya no se ve gris.'],
+      en: ['With the “Light” look, Today stays light at night too, and the page no longer turns grey at sunrise and sunset.'],
+      ca: ['Amb l’aspecte «Clara», Avui es queda clar també de nit, i a trenc d’alba i al capvespre la pàgina ja no es veu grisa.'],
+    },
+  },
+  {
     version: '0.52.0',
     notes: {
       es: ['Hoy se abre como una portada: la imagen del día en grande, una buena noticia y las más cortas juntas en «En un minuto».', 'Las noticias que tienen foto ahora la enseñan. La cantidad es la de siempre, y se acaba.'],

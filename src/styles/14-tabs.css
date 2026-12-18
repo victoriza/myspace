@@ -27,6 +27,3 @@ html, .pane, .item-layer { scroll-timeline: --page block; }
 .bottom-nav.visitor-nav .visitor-start:active { transform: scale(0.97); }
 :root[data-theme='night'] .visitor-brand { color: #f3efe6; }
 :root[data-theme='night'] .bottom-nav.visitor-nav .visitor-start { background: #f4c860; color: #1a2140; }
-/* (over the Feed's own bar inks, which are written stronger: the label was pale on gold at night) */
-:root:root:root:root .bottom-nav.visitor-nav .visitor-start { color: #fff; }
-:root:root:root:root[data-theme='night'] .bottom-nav.visitor-nav .visitor-start { color: #1a2140; }

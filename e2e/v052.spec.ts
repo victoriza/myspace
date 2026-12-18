@@ -81,3 +81,19 @@ for (const [h, width, dark] of [[8, 360, false], [13, 390, false], [18, 412, fal
     const r = await new AxeBuilder({ page }).include('.stack').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '')).join(' | ')}`)).toEqual([])
   })
+
+test('a visitor’s «Make it yours» is readable at night', async ({ page }) => {
+  await open(page, 22)
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('sf.settings.v1')!)
+    localStorage.setItem('sf.settings.v1', JSON.stringify({ ...s, onboarded: false }))
+  })
+  await page.addInitScript(() => {
+    const s = JSON.parse(localStorage.getItem('sf.settings.v1') ?? '{}')
+    localStorage.setItem('sf.settings.v1', JSON.stringify({ ...s, onboarded: false }))
+  })
+  await page.reload()
+  await page.locator('.visitor-start').waitFor({ timeout: 20_000 })
+  const r = await new AxeBuilder({ page }).include('.visitor-nav').withTags(['wcag2aa']).analyze()
+  expect(r.violations.map((v) => v.id)).toEqual([])
+})

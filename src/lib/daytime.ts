@@ -80,10 +80,3 @@ export function trackDayPart(): () => void {
   const id = setInterval(apply, 60 * 1000)
   return () => clearInterval(id)
 }
-
-/** Height of the logo's sun (y in a 28×28 box): low at dawn/dusk, highest around 14:00. */
-export function sunY(date = new Date()): number {
-  const h = date.getHours() + date.getMinutes() / 60
-  const t = Math.min(1, Math.abs(h - 14) / 8) // 0 at 14:00, 1 at 6:00 / 22:00
-  return Math.round((8 + t * 5) * 10) / 10 // 8 (high) … 13 (low)
-}

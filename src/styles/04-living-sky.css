@@ -20,7 +20,7 @@
 .sky-strip-sky { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; pointer-events: none; }
 .sky-strip-content { position: relative; z-index: 1; }
 .sky-strip-content h1, .sky-strip-content .strip-ink { color: var(--strip-ink); transition: color 2.6s ease; }
-.sky-strip-content .strip-sub, .sky-strip-content .screen-intro, .sky-strip-content .city-sub-hero, .sky-strip-content .city-place { color: var(--strip-sub); transition: color 2.6s ease; }
+.sky-strip-content .strip-sub, .sky-strip-content .screen-intro, .sky-strip-content .city-sub-hero { color: var(--strip-sub); transition: color 2.6s ease; }
 .sky-strip-content .sub-header .icon-btn { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
 .sky-strip.on-dark .sky-strip-content .sub-header .icon-btn { background: rgba(255, 255, 255, 0.14); }
 
@@ -40,7 +40,6 @@
 .top-header.on-strip { padding: 40px 20px 34px; }
 .sub-header.on-strip { padding: 34px 12px 26px; }
 .city-hero.on-strip { background: none; padding-bottom: 34px; }
-.city-hero.on-strip .city-place { color: var(--strip-sub); }
 .sky-strip { min-height: var(--strip-h); }
 .sky-strip-sky { bottom: 0; }
 .sky-strip-waves { position: absolute; left: 0; right: 0; bottom: -12px; height: 40px; }
@@ -91,7 +90,6 @@
 .sky-skyline { position: absolute; left: 0; bottom: 6px; width: 100%; height: 72px; overflow: visible; }
 .sky-window { opacity: 0; animation: sf-window-on 1.6s ease-out forwards; }
 @keyframes sf-window-on { to { opacity: .9 } }
-.with-skyline .city-hero.on-strip { padding-bottom: 92px; }
 @media (prefers-reduced-motion: reduce) { .sky-window { animation: none; opacity: .9; } }
 .read-pill { flex: 1; min-width: 0; margin: 0 6px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, #ffffff 62%, transparent); color: #22304A; font-size: 12.5px; font-weight: 600; }
 .sky-strip.on-dark .read-pill { background: rgba(255, 255, 255, 0.14); color: #ECEEF6; }

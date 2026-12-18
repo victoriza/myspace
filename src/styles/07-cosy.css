@@ -117,4 +117,4 @@ body { background-image: var(--grain); background-size: 160px 160px; }
 
 /* v0.28.5 · while scrolling, the sky's endless slow animations hold still (see holdSkyWhileScrolling).
    Rain keeps falling (its pause would show); the strip's scroll-linked parallax is not touched. */
-html.is-scrolling :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span, .logo-glow) { animation-play-state: paused; }
+html.is-scrolling :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span) { animation-play-state: paused; }

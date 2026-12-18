@@ -10,8 +10,6 @@
 .greeting-hello { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
 
 /* Living logo */
-.living-logo { flex: none; border-radius: 7px; }
-.logo-glow { transform-box: fill-box; transform-origin: center; animation: sf-breathe 7s ease-in-out infinite; }
 @keyframes sf-breathe { 0%, 100% { opacity: .5; transform: scale(.85) } 50% { opacity: 1; transform: scale(1.15) } }
 
 /* Cards rise in gently (first open of the day) */
@@ -88,18 +86,12 @@
 .sky-home .greeting { padding-bottom: 14px; }
 .sky-home .greeting-hello { font-size: 26px; }
 
-/* Chips on the sky; when they stick to the top they take the sky's colour */
+/* v0.50: under the balcony the kinds are plain words on the page (20-balcony.css). */
 .chips-sentinel { height: 1px; margin-bottom: -1px; }
 .sky-chips { position: sticky; top: 0; z-index: 4; padding-top: 6px; transition: background .25s ease; }
-.sky-chips.stuck { background: var(--stuck-bg); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.35); }
-.sky-home .chip { border: 0; background: rgba(255, 255, 255, 0.72); color: #172036; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.sky-home .chip.on { background: var(--navy); color: #fff; }
-.sky-home.sky-light .chip { background: rgba(20, 24, 60, 0.32); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.sky-home.sky-light .chip.on { background: #fff; color: #3f4380; }
-.sky-home.sky-dark .chip.on { background: #f1d27a; color: #141c3d; }
 
-/* The line just under the horizon, on the "sea" */
-.sky-home .status-row { padding-top: 22px; }
+/* The status line, on the page */
+.sky-home .status-row { padding-top: 16px; }
 .sky-home .status-row .muted, .sky-home .status-row .inline-switch, .feed-main > p.muted { color: var(--sea-ink); }
 .sky-home .status-row .ink { color: var(--sea-strong); }
 
@@ -115,10 +107,6 @@ body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button { color: #
 body:has(.pane:not(.pane-away) .sky-home.sky-dark) .bottom-nav button.active { color: #fff; }
 /* v0.28.7: no blur under the Feed's bottom bar (it re-blurred the moving cards on every frame; the bar is
    92–94% opaque, so the blur was barely visible). */
-/* v0.28.4: on touch phones a lighter blur on the sky's chips. */
-@media (pointer: coarse) {
-  .sky-home .chip { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-}
 body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
@@ -128,10 +116,8 @@ body:has(.pane:not(.pane-away) .sky-home:not(.sky-dark)) .bottom-nav { backgroun
 h1[tabindex='-1']:focus { outline: none; }
 /* Chips: 44 px touch targets */
 .chip { height: 44px; padding: 0 16px; border-radius: 22px; }
-/* More contrast asked for: solid chips and status on the sky */
+/* More contrast asked for */
 @media (prefers-contrast: more) {
-  .sky-home .chip, .sky-home.sky-light .chip { background: #fff; color: #172036; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .sky-home .chip.on, .sky-home.sky-light .chip.on, .sky-home.sky-dark .chip.on { background: #172036; color: #fff; }
   .sky-home .greeting-line { color: var(--hero-ink); }
   .is-seen { opacity: 1; }
 }

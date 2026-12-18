@@ -289,7 +289,6 @@ export const en: typeof es = {
     waiting: 'Looking at what’s on this week…',
     noCity: 'Pick your city in You → Your city to see what’s on nearby. For now, Barcelona.',
     pickCity: 'Pick a city',
-    changeCity: 'change city',
     weekendTitle: 'Your plan',
     weekendTitle_group: 'Our plan',
     weekRange: '{{from}}–{{to}} {{month}}',

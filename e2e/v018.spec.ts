@@ -84,7 +84,7 @@ test('City: saving lets out a small sun and Weekend shows how many are saved', a
   await save.click()
   await expect(save).toHaveClass(/just-saved/)
   await expect(save.locator('.save-rays')).toHaveCount(1)
-  await expect(page.getByRole('radio', { name: 'Your plan · 1' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Your plan · 1' })).toBeVisible()
 })
 
 test('Reduce motion: nothing glides, travels or rises', async ({ page }) => {

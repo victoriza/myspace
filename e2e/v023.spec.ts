@@ -80,7 +80,7 @@ test('Ciudad waits with warm placeholder cards (and the skyline’s windows), no
   await page.goto('/en/ciudad/')
   await expect(page.locator('.wait-card')).toHaveCount(3, { timeout: 10_000 })
   await expect(page.getByRole('status').filter({ hasText: 'Looking at what’s on this week' })).toHaveCount(1)
-  await expect(page.locator('.with-skyline .sky-window').first()).toBeAttached()
+  await expect(page.locator('.with-balcony .sky-window').first()).toBeAttached()
 })
 
 test('reduce motion stills everything new (no bar, no moments, no unfolding)', async ({ page }) => {

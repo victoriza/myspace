@@ -35,7 +35,7 @@ test('City: "Don’t miss" can be saved; the sign leads to Your plan, where it s
   await expect(page).toHaveURL(/\/ciudad\/tu-plan$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Your plan' })).toBeVisible()
   await expect(page.locator('.city-day', { hasText: title }).first()).toBeVisible()
-  await expect(page.getByRole('radio', { name: 'Your plan · 1' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Your plan · 1' })).toBeVisible()
   await axe(page)
 })
 

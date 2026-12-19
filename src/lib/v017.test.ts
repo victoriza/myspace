@@ -26,14 +26,14 @@ const plan = (items: SavedPlan['items']): SavedPlan => ({ city: 'barcelona', ite
 describe('v0.17 — one line on "Hecho por hoy"', () => {
   it('your plan for later today comes first', () => {
     const p = plan([{ id: 'a', kind: 'cine', title: 'Alien', place: 'Phenomena', day: '2026-12-06', time: '21:30' }])
-    expect(tonightPick(p, week, at(6, 18))).toEqual({ kind: 'plan', time: '21:30', title: 'Alien', place: 'Phenomena' })
+    expect(tonightPick(p, week, at(6, 18))).toEqual({ kind: 'plan', time: '21:30', title: 'Alien', place: 'Phenomena', of: 'cine' })
   })
   it('then your plan for tomorrow', () => {
     const p = plan([{ id: 'b', kind: 'musica', title: 'Concierto', day: '2026-12-07', time: '20:00' }])
     expect(tonightPick(p, week, at(6, 22))?.kind).toBe('planTomorrow')
   })
   it('else one film this evening: the first cinema in order, a session still ahead', () => {
-    expect(tonightPick(null, week, at(6, 18))).toEqual({ kind: 'film', time: '21:30', title: 'Alien', place: 'Phenomena' })
+    expect(tonightPick(null, week, at(6, 18))).toMatchObject({ kind: 'film', time: '21:30', title: 'Alien', place: 'Phenomena', of: 'cine' })
   })
   it('nothing in the morning, nothing that starts in under half an hour', () => {
     expect(tonightPick(null, week, at(6, 11))).toBeNull()

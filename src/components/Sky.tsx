@@ -255,47 +255,8 @@ function seeded(n: number) {
     return ((h ^= h >>> 16) >>> 0) / 4294967296
   }
 }
-const BLOCKS: [number, number, number][] = [[118, 22, 24], [142, 16, 38], [160, 26, 28], [190, 14, 32], [296, 18, 28], [316, 26, 20], [344, 22, 34], [368, 22, 18]]
 /**
- * v0.41.2 — the Arc de Triomf, between the centre and the Sagrada Família as seen from the sea: two piers, the open
- * arch (the sky shows through), the cornice and the four corner finials, to scale (lower than the blocks around it).
- */
-const ARC = (() => {
-  const x0 = 207, w = 24, t = 70 - 27, ox0 = x0 + 7, ox1 = x0 + w - 7, r = (ox1 - ox0) / 2, top = 55
-  const outer = `M${x0} 70 L${x0} ${t + 3} L${x0 - 1} ${t + 3} L${x0 - 1} ${t + 1} L${x0 + w + 1} ${t + 1} L${x0 + w + 1} ${t + 3} L${x0 + w} ${t + 3} L${x0 + w} 70 Z`
-  const finials = [x0 + 1.5, x0 + 7.5, x0 + w - 7.5, x0 + w - 1.5].map((fx) => `M${fx - 1.3} ${t + 1} L${fx - 1.3} ${t - 3} Q ${fx} ${t - 5.5} ${fx + 1.3} ${t - 3} L${fx + 1.3} ${t + 1} Z`).join('')
-  return { d: `${outer}${finials} M${ox0} 70 L${ox0} ${top} A ${r} ${r} 0 0 1 ${ox1} ${top} L${ox1} 70 Z`, glow: `M${ox0} 70 L${ox0} ${top} A ${r} ${r} 0 0 1 ${ox1} ${top} L${ox1} 70 Z` }
-})()
-const WINDOWS = (() => {
-  const rnd = seeded(7)
-  const out: [number, number, number][] = []
-  for (const [x, w, h] of [...BLOCKS, [262, 24, 58] as [number, number, number]])
-    for (let y = 70 - h + 6; y < 66; y += 7) for (let xx = x + 3; xx < x + w - 3; xx += 6) if (rnd() < 0.4) out.push([xx, y, rnd()])
-  return out
-})()
-
-/**
- * v0.16.1 — Barcelona's skyline at the foot of the City strip: Montjuïc and Collserola, a bullet tower, spires and
- * flat blocks. By day a soft silhouette; at dusk and night its windows light up one by one (once, then still).
- */
-export function Skyline({ ink, windows = false, className = '' }: { ink: string; windows?: boolean; className?: string }) {
-  return (
-    <svg className={`sky-skyline ${className}`} viewBox="0 0 390 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path d="M0 70 L0 44 Q 40 20 90 36 Q 120 42 140 40 L140 70 Z" fill={ink} opacity="0.7" />
-      <path d="M230 70 Q 300 4 390 24 L390 70 Z" fill={ink} opacity="0.55" />
-      {BLOCKS.map(([x, w, h], i) => <rect key={i} x={x} y={70 - h} width={w} height={h} fill={ink} />)}
-      <path d="M262 70 L262 12 Q 262 -14 274 -18 Q 286 -14 286 12 L286 70 Z" fill={ink} />
-      {[[236, 50], [244, 60], [252, 54]].map(([x, h]) => <path key={x} d={`M${x - 4} 70 L${x - 4} ${70 - h + 14} Q ${x} ${70 - h} ${x + 4} ${70 - h + 14} L${x + 4} 70 Z`} fill={ink} />)}
-      <path className="sky-arc" d={ARC.d} fill={ink} fillRule="evenodd" />
-      {/* At dusk and night the arch's opening glows softly, like the lamps on the promenade behind it; once. */}
-      {windows ? <path className="sky-window sky-arc-glow" d={ARC.glow} fill="#F6D28A" style={{ animationDelay: '1.2s' }} /> : null}
-      {windows ? WINDOWS.map(([x, y, d], i) => <rect key={i} className="sky-window" x={x} y={y} width="2.4" height="3" fill="#F6D28A" style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
-    </svg>
-  )
-}
-
-/**
- * v0.50 — the same city in soft colour, seen from the balcony (Ciudad): plaster walls under tiled roofs, the hills,
+ * v0.50 — Barcelona in soft colour, seen from the balcony (Ciudad): plaster walls under tiled roofs, the hills,
  * Casa Batlló, the Arc de Triomf, the Sagrada Família and the Torre Glòries. `night` (0–1) takes the colours into the dark and `haze`
  * greys them on cloudy days; after dark the same windows light up, once.
  */
@@ -468,8 +429,9 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
  */
-export function SkyStrip({ height, children, className = '', balcony, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; /** v0.5/v0.54: seen from the balcony — the open sea (Tú) or the city in colour (Ciudad). */ balcony?: 'sea' | 'city'; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
-  const now = useNow()
+export function SkyStrip({ height, children, className = '', balcony, windowsOn = false, at, bar }: { height: number; /** This moment's sky instead of now's (Hecho por hoy's dusk). */ at?: Date; children?: ReactNode; className?: string; /** v0.5/v0.54: seen from the balcony — the open sea (Tú) or the city in colour (Ciudad). */ balcony?: 'sea' | 'city'; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
+  const clock = useNow()
+  const now = at ?? clock
   const { settings } = useApp()
   const city = balcony === 'city'
   const horizon = height - (city ? CITY_SEA_H : balcony ? SEA_H : 18)

@@ -14,9 +14,10 @@ import { Article } from './screens/Article'
 import { Done } from './screens/Done'
 import { Feed } from './screens/Feed'
 import { Filters } from './screens/Filters'
-import { Loading } from './screens/Loading'
+import { GLIDE_MS, Opening, type Leaving } from './screens/Opening'
 import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
+import { hasCityTab } from './lib/cityweek'
 import { newVisit, reducedMotion } from './lib/motion'
 import { PaneHidden, ScrollRoot } from './lib/scrollRoot'
 import { lastPage, remember, saveScroll, tabOf, type Tab } from './lib/remember'
@@ -117,6 +118,21 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenKey, layer])
 
+  // v0.55: once today is ready the opening stays a moment longer, over the page: the balcony glides up to its place
+  // and the page comes with it. Then it's gone (`opened`) until the next new day.
+  const waiting = morningHold || splash || renewing || (loading && !today)
+  const [opened, setOpened] = useState(false)
+  const [morningScene, setMorningScene] = useState(morning)
+  if (waiting && opened) setOpened(false)
+  if (!waiting && !opened && reducedMotion()) setOpened(true) // nothing glides: straight to the page
+  if (waiting && morningScene !== morningHold) setMorningScene(morningHold)
+  const leaving: Leaving = tab && !shownItem && (tab !== 'city' || pageKey(base) === 'city') && (tab !== 'you' || base.length === 1) ? 'glide' : 'fade'
+  useEffect(() => {
+    if (waiting || opened) return
+    const id = setTimeout(() => setOpened(true), GLIDE_MS)
+    return () => clearTimeout(id)
+  }, [waiting, opened])
+
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
     const started = Date.now()
@@ -172,8 +188,12 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [refresh, settings.onboarded, settings.openHour, markFeedChanged])
 
-  if (morningHold) return <Morning ready={!splash && !renewing && !(loading && !today)} onContinue={endMorning} />
-  if (splash || (loading && !today)) return <Loading />
+  // One scene from the first moment to its last (the key keeps it), so nothing on it starts again as it leaves.
+  const keepWords = tab === 'feed'
+  const opening = opened && !waiting ? null : (waiting ? morningHold : morningScene)
+    ? <Morning key="opening" ready={!splash && !renewing && !(loading && !today)} leaving={waiting ? undefined : leaving} keepWords={keepWords} onContinue={endMorning} />
+    : <Opening key="opening" view={tab === 'city' && hasCityTab(settings.city) ? 'city' : 'sea'} leaving={waiting ? undefined : leaving} keepWords={keepWords} />
+  if (waiting) return <>{opening}</>
 
   // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tab pages only cross-fade their content.
   const isSub = ([name, arg]: string[]) => (name === 'you' && !!arg) || (name === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'how', 'changelog', 'join'].includes(name)
@@ -211,6 +231,7 @@ export default function App() {
           <ScrollRoot.Provider value={layer}>{shownItem[0] === 'video' ? <Video id={shownItem[1]} /> : <Article id={shownItem[1]} />}</ScrollRoot.Provider>
         </div>
       ) : null}
+      {opening}
       <ToastHost />
     </>
   )

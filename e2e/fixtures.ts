@@ -87,18 +87,18 @@ export function stageRows(now: number): string {
  * The opening scene stays at least 1.8 s (App's SPLASH_MIN_MS), on every load: hundreds of times in one run. Here it
  * leaves as soon as the day is ready. First-run tests (no seeded person) still see it at its real length.
  */
-const shortSplash = (page: Page) =>
-  page.addInitScript(() => {
+const shortSplash = (page: Page, glide: boolean) =>
+  page.addInitScript((keep) => {
     const real = window.setTimeout.bind(window)
-    window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => real(fn, ms === 1800 ? 0 : ms, ...args)) as typeof window.setTimeout
-  })
+    window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => real(fn, ms === 1800 || (ms === 1100 && !keep) ? 0 : ms, ...args)) as typeof window.setTimeout
+  }, glide)
 
 /** Buenos días has already played today (call it after the clock is set): the app opens straight on its page. */
 export const morningSeen = (page: Page) => page.addInitScript(() => localStorage.setItem('sf.morning.v1', new Date().toDateString()))
 
 /** Skip onboarding: an existing person, in English, who has already seen what's new. */
-export async function seedReturningUser(page: Page, version: string, extra: Record<string, unknown> = {}) {
-  await shortSplash(page)
+export async function seedReturningUser(page: Page, version: string, extra: Record<string, unknown> = {}, /** Keep the opening's 1.1 s glide (v0.55, `GLIDE_MS`): only for tests about it. */ { glide = false } = {}) {
+  await shortSplash(page, glide)
   await page.addInitScript(([v, more]) => {
     if (localStorage.getItem('sf.e2e.seeded')) return
     localStorage.setItem('sf.e2e.seeded', '1')

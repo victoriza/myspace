@@ -21,7 +21,6 @@
 .reader-content p, .card .summary { text-wrap: pretty; }
 .reader-content > p:first-of-type::first-letter, p.reader-content::first-letter { float: left; margin: .08em .12em 0 0; font-size: 3.1em; line-height: .82; font-weight: 600; color: #b07710; }
 :root[data-theme='night'] :is(.reader-content > p:first-of-type, p.reader-content)::first-letter { color: #f4c860; }
-.done-tomorrow-line { font-variant-numeric: tabular-nums; }
 .reader-end .end-sun { transform: translateY(-6px); transition: transform 1.6s var(--ease-soft); }
 .reader-end.is-in .end-sun { transform: none; }
 .next-bar { animation: sf-next-up var(--t-ui) var(--ease-soft) .2s both; }

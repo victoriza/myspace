@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { contrast, dimLook, sceneAt, skyColorAt, skyText, weatherLook, lookAt } from './sky'
-import { cityById } from './sun'
+import { contrast, dimLook, mix, sceneAt, skyColorAt, skyText, weatherLook, lookAt } from './sky'
+import { cityById, duskOf } from './sun'
 import { CLEAR, getWeather, kindOf, layersOf, moonPath, moonPhase, parseWeather, STALE_MS, usable, type Weather } from './weather'
 
 /** Open-Meteo's answer for Barcelona on 6 Dec 2026 at 13:15 (trimmed). */
@@ -106,6 +106,29 @@ describe('the sky with weather', () => {
         expect(contrast(ink.heroSub, skyColorAt(scene.look, 100, 260))).toBeGreaterThanOrEqual(4.5)
         // (The city line below it has its own soft backing; it's checked on real pixels in e2e/sky.spec.ts.)
       }
+  })
+
+  it('v0.55: the opening and Buenos días stay readable on their tall sky, and Hecho por hoy at dusk', () => {
+    const kinds = [CLEAR, layersOf({ city: 'b', at: 0, code: 3, cloud: 95, temp: 9, wind: 5 }), layersOf({ city: 'b', at: 0, code: 63, cloud: 100, temp: 9, wind: 30 }), layersOf({ city: 'b', at: 0, code: 45, cloud: 60, temp: 9, wind: 0 })]
+    const low: string[] = []
+    const read = (d: Date, w: (typeof kinds)[number], horizon: number, spots: number[], what: string, veil = 0) => {
+      const scene = sceneAt(d, horizon, w)
+      const ink = skyText(scene, horizon).heroInk
+      for (const y of spots) {
+        const c = contrast(ink, mix(skyColorAt(scene.look, y, horizon + 20), '#0a0e22', y >= 80 ? veil : 0))
+        if (c < 4.5) low.push(`${what} ${d.getMonth() + 1}/${d.getHours()}:${d.getMinutes()} y${y} ${c.toFixed(2)}`)
+      }
+    }
+    for (const mo of [0, 6, 11]) for (const w of kinds) {
+      for (let m = 0; m < 24 * 60; m += 15) {
+        const d = new Date(2026, mo, 15, Math.floor(m / 60), m % 60)
+        for (const h of [470, 581, 650]) read(d, w, h, [30, 60], 'opening')
+        if (m >= 5 * 60 && m < 13 * 60) read(d, w, 597, [30, 60, 90, 115], 'morning')
+        const now = duskOf(d) ?? d // (the sky's own clock here: no city set)
+        read(now, w, 284, [40, 80, 110, 150], 'done', 0.28) // its veil, 22-scenes.css
+      }
+    }
+    expect(low).toEqual([])
   })
 
   it('hides the sun behind thick clouds and the stars behind any', () => {

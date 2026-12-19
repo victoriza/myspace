@@ -44,24 +44,6 @@
 /* v0.16.1 — Buenos días: a slow sunrise in place of the loading screen, once each morning. */
 .morning { background: none; }
 .morning.is-ready { cursor: pointer; }
-.morning-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #27305E 0%, #4A4880 22%, #6E5A8E 40%, #D9919A 56%, #F8CD95 68%, #F6E9D4 100%); animation: sf-morning-sky 4.4s ease-out both; }
-@keyframes sf-morning-sky { from { filter: brightness(.5) saturate(.75) } to { filter: none } }
-.morning-stars span { animation: sf-twinkle 5s ease-in-out infinite, sf-dusk 4s ease-out forwards; }
-.morning-glow { position: absolute; left: 50%; top: 62%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: radial-gradient(circle, rgba(252, 214, 150, 0.55) 0%, rgba(252, 214, 150, 0) 65%); animation: sf-morning-glow 4.4s ease-out both; }
-@keyframes sf-morning-glow { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: none } }
-.morning-sun { position: absolute; left: 50%; top: 62%; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #FFE3A2 0%, #FAD083 55%, #F2B36A 100%); box-shadow: 0 0 90px 30px rgba(249, 200, 122, 0.4); animation: sf-morning-rise 4.4s cubic-bezier(.22,.08,.2,1) both; }
-@keyframes sf-morning-rise { from { transform: translateY(110px); opacity: .5 } to { transform: translateY(0); opacity: 1 } }
-.morning-skyline { bottom: auto; top: calc(66% - 66px); }
-.morning-waves { top: 66%; }
-.morning-sea { top: 36px; background: linear-gradient(180deg, #B48A94, #7E6A8E); }
-.morning-text { position: absolute; left: 0; right: 0; top: 9%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 30px; text-align: center; color: #fff; animation: sf-fadein 1.6s .6s ease both; }
-.morning-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.3px; }
-.morning-text p { font-size: 16px; line-height: 1.5; max-width: 320px; }
-.morning-date { font-size: 13px !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.morning-status { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; min-height: 52px; }
-.morning-dots span { background: #F8CD95; }
-.morning-start { position: absolute; left: 50%; bottom: calc(64px + var(--safe-bottom)); transform: translateX(-50%); min-height: 50px; padding: 0 30px; border: 0; border-radius: 25px; background: rgba(255, 255, 255, 0.94); color: #3A2F5C; font-weight: 700; font-size: 15px; box-shadow: 0 10px 30px -14px rgba(40, 30, 80, 0.6); animation: sf-fadein 1.2s ease both; }
-@media (prefers-reduced-motion: reduce) { .morning-sky, .morning-sun, .morning-glow, .morning-text, .morning-stars span, .morning-start { animation: none; } }
 
 .reader-header.on-strip { padding: 30px 10px 30px; }
 .sky-strip-content .reader-header .icon-btn { color: var(--strip-ink); background: color-mix(in srgb, #ffffff 55%, transparent); }
@@ -78,46 +60,11 @@
 .read-pill:empty { visibility: hidden; }
 
 /* v0.16.1 — Hecho por hoy: a slow sunset into the sea, its reflection, the stars, and tomorrow. */
-.done { position: fixed; inset: 0; overflow: hidden; color: #fff; z-index: 50; background: #1E2550; }
-.done-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #232B5C 0%, #3D3F78 24%, #8A5D8E 44%, #E58B6E 54%, #F7B567 58%, #5A4F7E 58.2%, #2A2F5E 80%, #1E2550 100%); animation: sf-done-dusk 8s ease-out both; }
-@keyframes sf-done-dusk { from { filter: brightness(1.18) saturate(1.1) } to { filter: none } }
-.done-stars span { opacity: 0; animation: sf-appear 3s ease forwards, sf-twinkle 6s ease-in-out infinite; }
-.done-horizon { position: absolute; left: 0; right: 0; top: 0; height: 58%; overflow: hidden; }
-.done-glow { position: absolute; left: 50%; bottom: -150px; width: 360px; height: 300px; margin-left: -180px; border-radius: 50%; background: radial-gradient(circle, rgba(247, 181, 103, 0.5) 0%, rgba(247, 181, 103, 0) 65%); animation: sf-done-glow 8s ease-out both; }
-@keyframes sf-done-glow { from { opacity: 1 } to { opacity: .55 } }
-.done-sun { position: absolute; left: 50%; bottom: -50px; width: 112px; height: 112px; margin-left: -56px; border-radius: 50%; background: radial-gradient(circle at 45% 35%, #FBD98F 0%, #F7B567 60%, #E8894E 100%); box-shadow: 0 0 70px 18px rgba(247, 181, 103, 0.45); animation: sf-done-set 8s cubic-bezier(.35,.1,.25,1) both; }
-@keyframes sf-done-set { from { transform: translateY(-120px) } to { transform: translateY(0) } }
-.done-sea { position: absolute; left: 0; right: 0; top: 58%; bottom: 0; overflow: hidden; }
-.done-sea .wave { position: absolute; left: 0; width: 200%; height: 40px; }
-.done-sea .w1 { top: -22px; animation: sf-wave 22s linear infinite; }
-.done-sea .w2 { top: -10px; animation: sf-wave 30s linear infinite reverse; }
-.done-reflection { position: absolute; left: 0; right: 0; top: 26px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
-.done-reflection span { height: 3px; border-radius: 2px; background: #F7B567; opacity: 0; animation: sf-reflect 2.8s ease-out forwards; }
-.done-reflection span:nth-child(n+4) { animation-name: sf-reflect-soft; }
-@keyframes sf-reflect { from { opacity: 0; transform: scaleX(.4) } to { opacity: .55; transform: scaleX(1) } }
-@keyframes sf-reflect-soft { from { opacity: 0; transform: scaleX(.4) } to { opacity: .28; transform: scaleX(1) } }
-.done-text { position: absolute; left: 0; right: 0; top: 10%; z-index: 2; padding: 0 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; animation: sf-fadein 2s .8s ease both; }
-.done-text h1 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 36px; font-weight: 600; letter-spacing: -0.3px; }
-.done-text p { max-width: 320px; font-size: 16px; line-height: 1.55; color: #F1E7F0; white-space: pre-line; }
-.done-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 20px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px; align-items: center; animation: sf-fadein 1.6s 3s ease both; }
-.done-tomorrow { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 20px; background: rgba(34, 32, 80, 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.done-tomorrow-label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #E8DDEA; }
-.done-tomorrow-line { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #fff; }
-.done-opens { font-size: 14px; color: #E2DAEA; }
-@media (prefers-reduced-motion: reduce) {
-  .done-sky, .done-glow, .done-sun, .done-text, .done-bottom, .done-stars span, .done-reflection span { animation: none; }
-  .done-stars span { opacity: .8; }
-  .done-reflection span { opacity: .45; }
-}
 
 /* ------------------------------------------------------------------ v0.17 */
 
 /* Hecho por hoy: one line from Ciudad, above the Mañana card. */
-.done-tonight, .done-skyline { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: #f4f1ff; font-size: 14px; line-height: 1.4; }
 /* v0.24: one card for tonight's plan and tonight's sky; dark enough that the sun's reflection never shows through the text. */
-.done-lines { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 16px; background: rgba(34, 32, 80, 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.done-tonight svg, .done-skyline svg { flex: none; margin-top: 1px; }
-.done-tonight strong { font-weight: 600; color: #fff; }
 
 /* Join: a plan or a setup from someone at home. */
 .join-list { margin: 0 16px; padding-left: 34px; display: grid; gap: 6px; }

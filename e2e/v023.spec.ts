@@ -78,7 +78,7 @@ test('Ciudad waits with warm placeholder cards (and the skyline’s windows), no
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at(11)).toDateString())
   await page.goto('/en/ciudad/')
-  await expect(page.locator('.wait-card')).toHaveCount(3, { timeout: 10_000 })
+  await expect(page.locator('.wait-tile')).toHaveCount(7, { timeout: 10_000 })
   await expect(page.getByRole('status').filter({ hasText: 'Looking at what’s on this week' })).toHaveCount(1)
   await expect(page.locator('.with-balcony .sky-window').first()).toBeAttached()
 })

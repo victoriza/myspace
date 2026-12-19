@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Skyline } from '../components/Sky'
+import { hasCityTab } from '../lib/cityweek'
 import { cityById, clock, sunTimes } from '../lib/sun'
 import { kindOf } from '../lib/weather'
 import type { Lang } from '../lib/types'
 import { useApp } from '../state'
+import { Opening, type Leaving } from './Opening'
 
 const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 const KEY = 'sf.morning.v1'
@@ -30,11 +31,11 @@ export function markMorningShown(now = new Date()) {
 }
 
 /**
- * A slow sunrise in place of the loading screen (v0.16.1: longer and softer). While the feed gets ready it says so
- * ("Preparando tu día…"); once ready, "Empezar" appears and it goes on by itself a moment later.
- * The date, when the sun rose here, the weather if we know it, and how long today's feed is.
+ * The first open of a morning: the sun comes up behind the city, seen from the balcony (v0.55). While the day gets
+ * ready it says so; once ready, "Empezar" appears and it goes on by itself a moment later.
+ * The date, when the sun rose here, the weather if we know it, and how long today is.
  */
-export function Morning({ ready, onContinue }: { ready: boolean; onContinue: () => void }) {
+export function Morning({ ready, leaving, keepWords, onContinue }: { ready: boolean; leaving?: Leaving; keepWords?: boolean; onContinue: () => void }) {
   const { t, i18n } = useTranslation()
   const { settings, weather } = useApp()
   const lang = i18n.language as Lang
@@ -48,42 +49,18 @@ export function Morning({ ready, onContinue }: { ready: boolean; onContinue: () 
     : t('morning.plain')
 
   useEffect(() => {
-    if (!ready) return
+    if (!ready || leaving) return
     const id = setTimeout(onContinue, MORNING_LINGER_MS)
     return () => clearTimeout(id)
-  }, [ready, onContinue])
+  }, [ready, leaving, onContinue])
 
   return (
-    <div className={`loading morning${ready ? ' is-ready' : ''}`} onClick={ready ? onContinue : undefined}>
-      <div className="morning-sky" aria-hidden="true" />
-      <div className="stars morning-stars" aria-hidden="true">
-        {[[12, 70], [30, 40], [52, 92], [70, 30], [86, 76], [20, 140], [64, 150], [42, 20], [92, 120]].map(([x, y], k) => (
-          <span key={k} style={{ left: `${x}%`, top: y, animationDelay: `${k * 0.4}s` }} />
-        ))}
+    <Opening view={hasCityTab(settings.city) ? 'city' : 'sea'} leaving={leaving} keepWords={keepWords} className={`morning${ready ? ' is-ready' : ''}`} sub={date.charAt(0).toUpperCase() + date.slice(1)} onClick={ready ? onContinue : undefined}>
+      <div className="opening-more">
+        <p className="head-sub">{line}{weatherBit ? ` ${t('morning.weather', { weather: weatherBit })}` : ''}</p>
+        <p className="head-sub">{ready ? t('morning.ready', { count: settings.minutesPerDay }) : t('morning.preparing')}</p>
+        {ready ? <button className="opening-btn" onClick={(e) => { e.stopPropagation(); onContinue() }}>{t('morning.start')}</button> : null}
       </div>
-      <div className="morning-glow" aria-hidden="true" />
-      <div className="morning-sun" aria-hidden="true" />
-      {city ? <Skyline ink="#5A4F7E" className="morning-skyline" /> : null}
-      <div className="waves morning-waves" aria-hidden="true">
-        <svg className="wave w1" viewBox="0 0 780 60" preserveAspectRatio="none"><path d="M0 30 Q 48.75 14 97.5 30 T 195 30 T 292.5 30 T 390 30 T 487.5 30 T 585 30 T 682.5 30 T 780 30 V60 H0 Z" fill="#C99A9A" /></svg>
-        <svg className="wave w2" viewBox="0 0 780 60" preserveAspectRatio="none"><path d="M0 30 Q 65 16 130 30 T 260 30 T 390 30 T 520 30 T 650 30 T 780 30 V60 H0 Z" fill="#B48A94" /></svg>
-        <div className="sea morning-sea" />
-      </div>
-      <main className="morning-text">
-        <p className="morning-date">{date}</p>
-        <h1>{t('greeting.morning')}</h1>
-        <p>
-          {line}
-          {weatherBit ? ` ${t('morning.weather', { weather: weatherBit })}` : ''}
-        </p>
-        <p className="morning-status" role="status" aria-live="polite">
-          {ready ? t('morning.ready', { count: settings.minutesPerDay }) : t('morning.preparing')}
-          {!ready ? <span className="dots morning-dots" aria-hidden="true"><span /><span /><span /></span> : null}
-        </p>
-      </main>
-      {ready ? (
-        <button className="morning-start" onClick={(e) => { e.stopPropagation(); onContinue() }}>{t('morning.start')}</button>
-      ) : null}
-    </div>
+    </Opening>
   )
 }

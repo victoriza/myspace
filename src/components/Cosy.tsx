@@ -19,20 +19,21 @@ export function Greeting({ place, festa, rose, onPlace, placeLabel }: { place?: 
 }
 
 /** Small sun-over-waves strip shown while the feed refreshes in the background. */
-/** v0.23 — waiting that feels like waiting: placeholder cards with one slow, warm light passing over them. */
+/** v0.55 — waiting in the shape of what's coming: the same groups and rows, one warm light passing from tile to tile. */
 export function WaitCards({ text, count = 3 }: { text: string; count?: number }) {
   return (
-    <div role="status" aria-live="polite">
-      <p className="wait-text">{text}</p>
-      <div className="wait-cards" aria-hidden="true">
-        {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="wait-card">
-            <div className="wait-bar" style={{ width: '30%' }} />
-            <div className="wait-bar big" style={{ width: `${[72, 58, 80][i % 3]}%` }} />
-            <div className="wait-bar big" style={{ width: `${[52, 40, 62][i % 3]}%` }} />
+    <div role="status" aria-live="polite" className="wait-rows">
+      <p className="sr-only">{text}</p>
+      {(count === 1 ? [1] : [3, 2, 2]).map((n, g) => (
+        <div key={g} className="group" aria-hidden="true">
+          <div className="group-head"><span className="wait-bar" style={{ width: [116, 88, 104][g] }} /></div>
+          <div className="card group-card">
+            {Array.from({ length: n }, (_, i) => (
+              <div key={i} className="list-row"><span className="tile wait-tile" style={{ animationDelay: `${(g * 3 + i) * 0.22}s` }} /><span className="row-main"><span className="wait-bar" style={{ width: `${[62, 78, 54][(i + g) % 3]}%` }} /><span className="wait-bar" style={{ width: `${[44, 36, 50][(i + g) % 3]}%` }} /></span></div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   )
 }

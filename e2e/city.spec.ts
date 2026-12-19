@@ -40,7 +40,7 @@ test('at 18:00 in December the sky follows Barcelona’s real sunset (17:23): ev
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day') // the sky's own day: sunset ≈ 20:30
   await pickBarcelona(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
-  await expect(page.locator('.greeting-place')).toContainText(/Barcelona, (15° and cloudy|the sun set at 17:2)/) // v0.31.1: with weather, the sun's time lives in tonight's sky
+  await expect(page.locator('.pane .greeting-place')).toContainText(/Barcelona, (15° and cloudy|the sun set at 17:2)/) // v0.31.1: with weather, the sun's time lives in tonight's sky
   // And before the app's code runs on the next visit (no bright flash).
   await page.reload()
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('night')
@@ -57,7 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
       // Text straight on the sky (the city line) by real pixels; the cards with axe.
       await page.evaluate(() => (document.querySelector('.pane:not(.pane-away)') ?? window).scrollTo(0, 0))
-      const r = await measure(page.locator('.greeting-place'))
+      const r = await measure(page.locator('.pane .greeting-place'))
       expect(r.ratio, `greeting-place ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       const results = await new AxeBuilder({ page }).include('.card').withTags(['wcag2a', 'wcag2aa']).analyze()
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])

@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.55.0',
+    notes: {
+      es: ['Al abrir Balcó sales a tu balcón, con el cielo de esa hora, y la página llega con él.', 'Buenos días y Hecho por hoy pasan en el mismo balcón, con la ciudad detrás.', 'Si has guardado un plan para hoy, te espera al final de Hoy y en Hecho por hoy.'],
+      en: ['Opening Balcó, you step onto your balcony, under that hour’s sky, and the page comes with it.', 'Good morning and Done for today happen on the same balcony, with the city behind.', 'If you saved a plan for today, it waits at the end of Today and in Done for today.'],
+      ca: ['En obrir Balcó surts al teu balcó, amb el cel d’aquella hora, i la pàgina arriba amb ell.', 'Bon dia i Fet per avui passen al mateix balcó, amb la ciutat al darrere.', 'Si has desat un pla per avui, t’espera al final d’Avui i a Fet per avui.'],
+    },
+  },
+  {
     version: '0.54.2',
     quiet: true,
     notes: {

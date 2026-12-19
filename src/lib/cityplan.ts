@@ -104,12 +104,15 @@ export interface Tonight {
   time?: string
   title: string
   place?: string
+  /** Its kind of plan (the tile's tint) and, for a film, its page. */
+  of: string
+  filmId?: string
 }
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 
 /**
- * The one line "Hecho por hoy" may carry: what you saved for later today, else for tomorrow, else one film
+ * The one plan "Hecho por hoy" may carry (and, if you saved it for today, the end of Hoy): what you saved for later today, else for tomorrow, else one film
  * on this evening (a highlight first, then the cinemas in their order). Nothing before the evening's films
  * are near (from 16:00) and nothing that starts in under half an hour.
  */
@@ -117,10 +120,10 @@ export function tonightPick(plan: SavedPlan | null, week: CityWeek | null, now =
   const today = ymd(now)
   const soon = hhmm(new Date(now.getTime() + 30 * 60000))
   const later = (plan?.items ?? []).filter((i) => i.day === today && (!i.time || i.time >= soon)).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
-  if (later.length) return { kind: 'plan', time: later[0].time, title: later[0].title, place: later[0].place }
+  if (later.length) return { kind: 'plan', time: later[0].time, title: later[0].title, place: later[0].place, of: later[0].kind }
   const tomorrow = addDays(today, 1)
   const next = (plan?.items ?? []).filter((i) => i.day === tomorrow).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
-  if (next.length) return { kind: 'planTomorrow', time: next[0].time, title: next[0].title, place: next[0].place }
+  if (next.length) return { kind: 'planTomorrow', time: next[0].time, title: next[0].title, place: next[0].place, of: next[0].kind }
   if (!week || now.getHours() < 16) return null
   const from = soon < '18:00' ? '18:00' : soon
   const cinemas = CINEMAS[week.city] ?? []
@@ -133,5 +136,5 @@ export function tonightPick(plan: SavedPlan | null, week: CityWeek | null, now =
   options.sort((a, b) => Number(picked.has(b.film.id)) - Number(picked.has(a.film.id)) || order(a.film.cinema) - order(b.film.cinema) || a.s.time.localeCompare(b.s.time))
   const o = options[0]
   if (!o) return null
-  return { kind: 'film', time: o.s.time, title: o.film.title, place: cinemas.find((c) => c.id === o.film.cinema)?.name }
+  return { kind: 'film', time: o.s.time, title: o.film.title, place: cinemas.find((c) => c.id === o.film.cinema)?.name, of: 'cine', filmId: o.film.id }
 }

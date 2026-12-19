@@ -757,7 +757,7 @@ export const ca: typeof es = {
     note: 'S’obre GitHub amb el missatge començat (cal un compte).',
   },
   listen: {
-    voiceFailed: 'La veu del mòbil no respon.',
+    voiceFailed: 'La veu del mòbil no ho ha pogut llegir. Revisa «Text a veu» als ajustos del mòbil.',
     now: 'Escoltant',
     feedShort: '≈ {{count}} min',
     feedStart_one: 'Escoltar els titulars d’avui · ≈ {{count}} min',

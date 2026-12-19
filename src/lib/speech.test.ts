@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  * v0.28.1 — the phone's voice can refuse to speak (Android). The player must never race to the end:
  * it retries with the phone's own voice, once more a moment later, then pauses with the reason.
  */
-type Fake = { text: string; voice?: unknown; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void }
+type Fake = { text: string; lang?: string; voice?: unknown; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void }
 let spoken: Fake[] = []
-let mode: 'ok' | 'fail' | 'failWithVoice' = 'ok'
+let mode: 'ok' | 'fail' | 'failWithVoice' | 'onlyUS' = 'ok'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -21,7 +21,7 @@ beforeEach(() => {
     speak: (u: Fake) => {
       spoken.push(u)
       queueMicrotask(() => {
-        if (mode === 'fail' || (mode === 'failWithVoice' && u.voice)) u.onerror?.({ error: 'synthesis-failed' })
+        if (mode === 'fail' || (mode === 'failWithVoice' && u.voice) || (mode === 'onlyUS' && u.lang !== 'en-US')) u.onerror?.({ error: 'synthesis-failed' })
         else { u.onstart?.(); u.onend?.() }
       })
     },
@@ -54,6 +54,20 @@ describe('Speaker when the phone refuses to speak', () => {
     expect(sp.state.status).toBe('ended')
     expect(sp.state.error).toBeUndefined()
     expect(spoken.filter((u) => u.voice).length).toBe(1)
+  })
+
+  it('tries the phone’s other voices, with their own language tag, and keeps the one that works', async () => {
+    const { Speaker, pickVoice } = await import('./speech')
+    mode = 'onlyUS'
+    const voices = [['English United Kingdom', 'en_GB'], ['English Australia', 'en_AU'], ['English United States', 'en_US'], ['Spanish Spain', 'es_ES']]
+      .map(([name, lang]) => ({ name, lang, voiceURI: name })) as unknown as SpeechSynthesisVoice[]
+    const sp = new Speaker(['One.', 'Two.'], pickVoice(voices, 'en'), 1, voices)
+    sp.play()
+    await vi.runAllTimersAsync()
+    expect(sp.state.status).toBe('ended')
+    expect(sp.state.error).toBeUndefined()
+    expect(spoken.map((u) => u.lang)).toEqual(['en-GB', 'en-GB', 'en-AU', 'en-US', 'en-US'])
+    expect(sp.speakingVoice?.name).toBe('English United States')
   })
 
   it('plays to the end normally', async () => {

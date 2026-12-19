@@ -38,8 +38,8 @@ export interface VoiceChoice {
   fallback: boolean
 }
 
-/** The best installed voice for a language: on-device and "natural/enhanced" ones first. */
-export function pickVoice(voices: SpeechSynthesisVoice[], lang: Lang): VoiceChoice {
+/** The installed voices for a language, best first: on-device and "natural/enhanced" ones. */
+function voicesOf(voices: SpeechSynthesisVoice[], lang: Lang): SpeechSynthesisVoice[] {
   const score = (v: SpeechSynthesisVoice) => {
     let s = 0
     const tag = v.lang.toLowerCase().replace('_', '-')
@@ -49,11 +49,15 @@ export function pickVoice(voices: SpeechSynthesisVoice[], lang: Lang): VoiceChoi
     if (v.default) s += 1
     return s
   }
-  const of = (l: Lang) => voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(l)).sort((a, b) => score(b) - score(a))
-  const own = of(lang)
+  return voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang)).sort((a, b) => score(b) - score(a))
+}
+
+/** The best installed voice for a language (Catalan may fall back to Spanish). */
+export function pickVoice(voices: SpeechSynthesisVoice[], lang: Lang): VoiceChoice {
+  const own = voicesOf(voices, lang)
   if (own.length) return { voice: own[0], lang, fallback: false }
   if (lang === 'ca') {
-    const es = of('es')
+    const es = voicesOf(voices, 'es')
     if (es.length) return { voice: es[0], lang: 'es', fallback: true }
   }
   return { voice: null, lang, fallback: false }
@@ -122,10 +126,11 @@ export interface SpeakerState {
 }
 
 /**
- * v0.28.1: some Android phones list a voice and then refuse it. After one refusal we let the phone pick its own
- * voice for the language (no `u.voice`) for the rest of the visit.
+ * Some Android phones list a voice and then refuse it. After a refusal we try the next one: the phone's own pick
+ * (no `u.voice`, v0.28.1), then its other voices for the language (v0.56.1). The one that works is kept for the visit.
  */
-let plainVoice = false
+const OTHER_VOICES = 4
+const tryFrom = new Map<Lang, number>()
 
 /**
  * Reads parts (paragraphs) in order, sentence by sentence.
@@ -159,7 +164,23 @@ export class Speaker {
 
   private voiceFor(lang: Lang): VoiceChoice {
     if (lang === this.voice.lang || (this.voice.fallback && lang === 'ca')) return this.voice
-    return pickVoice(this.voices.length ? this.voices : speechSynthesis.getVoices(), lang)
+    return pickVoice(this.installed(), lang)
+  }
+
+  private installed() {
+    return this.voices.length ? this.voices : speechSynthesis.getVoices()
+  }
+
+  /** The voices to try for a language, in order; null = whatever the phone picks itself. */
+  private voicesToTry(v: VoiceChoice): (SpeechSynthesisVoice | null)[] {
+    if (!v.voice) return [null]
+    const others = voicesOf(this.installed(), v.lang).filter((o) => o.voiceURI !== v.voice!.voiceURI)
+    return [v.voice, null, ...others.slice(0, OTHER_VOICES)]
+  }
+
+  /** The voice reading the main language now (null = the phone's own pick). */
+  get speakingVoice(): SpeechSynthesisVoice | null {
+    return this.voicesToTry(this.voice)[tryFrom.get(this.voice.lang) ?? 0] ?? null
   }
 
   get state(): SpeakerState {
@@ -256,8 +277,12 @@ export class Speaker {
     const bit = this.sentencesOf[this.part][this.sentence]
     const v = this.voiceFor(bit.lang)
     const u = new SpeechSynthesisUtterance(bit.text)
-    if (v.voice && !plainVoice) u.voice = v.voice
-    u.lang = BCP47[v.lang]
+    const options = this.voicesToTry(v)
+    const turn = Math.min(tryFrom.get(v.lang) ?? 0, options.length - 1)
+    const voice = options[turn]
+    if (voice) u.voice = voice
+    // Chrome on Android chooses by language tag, so another voice needs its own (en-US, not our usual en-GB).
+    u.lang = voice?.lang.replace('_', '-') || BCP47[v.lang]
     u.rate = this.rate
     const next = () => {
       if (token !== this.token || this.status !== 'playing') return
@@ -278,10 +303,11 @@ export class Speaker {
       // "interrupted"/"canceled" come from our own cancel().
       const err = (e as SpeechSynthesisErrorEvent).error
       if (err === 'interrupted' || err === 'canceled' || token !== this.token || this.status !== 'playing') return
-      // v0.28.1: never race to the end. The same sentence again: first with the phone's own voice, then once more
-      // a moment later; if it still won't speak, pause there and say so.
-      if (v.voice && !plainVoice) {
-        plainVoice = true
+      // v0.28.1: never race to the end. The same sentence again with each of the phone's voices, then once more
+      // a moment later; if it still won't speak, pause there and say so (play starts over from the first voice).
+      if (turn < options.length - 1) {
+        tryFrom.set(v.lang, turn + 1)
+        this.emit()
         this.speakCurrent()
         return
       }
@@ -293,6 +319,7 @@ export class Speaker {
         return
       }
       this.failures = 0
+      tryFrom.delete(v.lang)
       this.status = 'paused'
       this.error = err || 'error'
       this.awake.off()

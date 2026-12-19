@@ -90,4 +90,3 @@
 .listening-feed .feed-main { padding-bottom: 110px; }
 /* v0.28.1 · the phone's voice refused: say so calmly, with its reason in small type. */
 .listen-hint.listen-error { color: #f1d27a; }
-.listen-hint.listen-error small { display: block; margin-top: 2px; font-size: 10.5px; color: #9ea8c7; }

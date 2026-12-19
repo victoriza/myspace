@@ -755,7 +755,7 @@ export const es = {
     note: 'Se abre GitHub con el mensaje empezado (hace falta una cuenta).',
   },
   listen: {
-    voiceFailed: 'La voz del móvil no responde.',
+    voiceFailed: 'La voz del móvil no ha podido leerlo. Revisa «Texto a voz» en los ajustes del móvil.',
     now: 'Escuchando',
     feedShort: '≈ {{count}} min',
     feedStart_one: 'Escuchar los titulares de hoy · ≈ {{count}} min',

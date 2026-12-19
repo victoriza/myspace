@@ -117,14 +117,15 @@ export function Listen({ contentRef, titleRef, lang, words }: { contentRef: RefO
   }
 
   const v = speaker.voice
+  const speaking = speaker.speakingVoice
   const rateText = `${speaker.rate.toLocaleString(i18n.language)}×`
   const nextRate = RATES[(RATES.indexOf(speaker.rate) + 1) % RATES.length]
   const label =
     state.status === 'ended' ? t('listen.ended') : state.part === 0 ? t('listen.titleLine') : t('listen.paraOf', { n: state.part, total: state.parts - 1 })
   const voiceLine = v.fallback
     ? t('listen.fallbackCa')
-    : v.voice
-      ? t('listen.voice', { name: shortVoiceName(v.voice.name), lang: t(`langs.${v.lang}`) })
+    : speaking
+      ? t('listen.voice', { name: shortVoiceName(speaking.name), lang: t(`langs.${v.lang}`) })
       : t('listen.defaultVoice')
   const progress = state.status === 'ended' ? 1 : state.parts > 1 ? state.part / (state.parts - 1) : 0
 
@@ -150,7 +151,7 @@ export function Listen({ contentRef, titleRef, lang, words }: { contentRef: RefO
           <button className="listen-icon" aria-label={t('listen.next')} disabled={state.part >= state.parts - 1} onClick={() => speaker.goTo(state.part + 1)}>{I.next}</button>
         </div>
         {state.error ? (
-          <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')} <small>{state.error}</small></p>
+          <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')}</p>
         ) : (
           <p className="listen-hint">{t('listen.screenOn')}</p>
         )}
@@ -307,7 +308,7 @@ export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; app
         <button className="listen-icon" aria-label={t('listen.nextItem')} disabled={state.part >= state.parts - 1} onClick={() => speaker.goTo(state.part + 1)}>{I.next}</button>
         <button className="listen-icon" aria-label={t('listen.stop')} onClick={close}>{I.close}</button>
       </div>
-      {state.error ? <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')} <small>{state.error}</small></p> : null}
+      {state.error ? <p className="listen-hint listen-error" role="status">{t('listen.voiceFailed')}</p> : null}
     </section>
   )
 }

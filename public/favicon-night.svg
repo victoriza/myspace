@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- Balcó · night: a crescent moon and a few stars over a dark sea. -->
-  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1129"/><stop offset="1" stop-color="#243163"/></linearGradient></defs>
-  <rect width="64" height="64" rx="15" fill="url(#s)"/>
-  <path d="M37 12a13 13 0 1 0 10 22 17 17 0 0 1-10-22z" fill="#F3E6BE"/>
-  <circle cx="17" cy="15" r="1.8" fill="#fff"/><circle cx="24" cy="26" r="1.3" fill="#fff"/><circle cx="50" cy="12" r="1.4" fill="#fff"/>
-  <path d="M12 42c4-3 8 3 12 0s8 3 12 0 8 3 12 0M12 49c4-3 8 3 12 0s8 3 12 0 8 3 12 0" stroke="#9FB0D8" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <!-- Balcó · night: a crescent moon over a dark sea (same drawing as the app icon). -->
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1129"/><stop offset="0.6" stop-color="#243163"/></linearGradient>
+    <clipPath id="r"><rect width="64" height="64" rx="15"/></clipPath>
+    <clipPath id="h"><rect width="64" height="33"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="url(#s)"/>
+    <path d="M36 7a11 11 0 1 0 8.5 18.600 14.400 14.400 0 0 1-8.5-18.600z" fill="#F3E6BE"/><circle cx="14" cy="12" r="1.6" fill="#fff"/><circle cx="52" cy="10" r="1.4" fill="#fff"/>
+    <rect y="33" width="64" height="31" fill="#1B2550"/>
+    <g fill="#5A6AA0"><rect y="42" width="64" height="5"/><rect x="6" y="47" width="2.6" height="17"/><rect x="14.5" y="47" width="2.6" height="17"/><rect x="46.9" y="47" width="2.6" height="17"/><rect x="55.4" y="47" width="2.6" height="17"/></g>
+    <g fill="none" stroke="#5A6AA0" stroke-width="2.8" stroke-linecap="round"><path d="M32 66V55C32 48.5 43 48.5 43 53.5C43 56.3 38.5 56.3 38.5 53.5"/><path d="M32 66V55C32 48.5 21 48.5 21 53.5C21 56.3 25.5 56.3 25.5 53.5"/></g>
+  </g>
 </svg>

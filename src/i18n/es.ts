@@ -732,7 +732,7 @@ export const es = {
     data: { title: 'Tus datos', text: 'Todo se queda en tu móvil. Sin cuenta, sin anuncios, sin cookies.' },
   },
   changelog: { title: 'Novedades', version: 'Versión {{version}}' },
-  prepare: { messages: ['Preparando lo de hoy…', 'Eligiendo lo bueno de hoy…', 'Listo. Sin prisa.'] },
+  prepare: 'Preparando lo de hoy…',
   share: {
     button: 'Compartir',
     copied: 'Enlace copiado',

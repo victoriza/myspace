@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, mockWeather, morningSeen, seedReturningUser, settled, still } from './fixtures'
+import { goInApp, mockNetwork, mockWeather, morningSeen, seedReturningUser, settled, still } from './fixtures'
 
 /* v0.55 — the app's moments on the balcony: opening, waiting, Buenos días, Hecho por hoy; tonight's plan in Hoy. */
 const madrid = (h: number, m = 0) => Date.UTC(2026, 11, 19, h - 1, m)
@@ -109,3 +109,25 @@ for (const [h, name] of [[12, 'by day the evening comes'], [22, 'at night it is 
     await page.locator('.tonight-row a').click()
     await expect(page).toHaveURL(/\/ciudad\/tu-plan$/)
   })
+
+test('v0.56: after changing your interests, today is prepared on the balcony and the tabs stay as they were', async ({ page }) => {
+  await setup(page, madrid(15))
+  await page.goto('/en/')
+  await expect(page.locator('.opening')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('.card').first()).toBeVisible()
+  await page.locator('.pane:not(.pane-away)').evaluate((e) => e.setAttribute('data-mark', 'same'))
+  await goInApp(page, '/tu/feed')
+  await page.locator('main button[aria-pressed], main [role="switch"]').first().click()
+  await page.locator('.bottom-nav').getByText('Today').click()
+  const scene = page.locator('.opening.preparing')
+  await expect(scene).toContainText('Preparing today…')
+  await expect(scene.locator('.balcony')).toBeVisible()
+  await expect(page.locator('.opening')).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.locator('.pane:not(.pane-away)')).toHaveAttribute('data-mark', 'same')
+  await expect(page.locator('.card').first()).toBeVisible()
+  // Once is enough: leaving and coming back doesn't play it again.
+  await page.locator('.bottom-nav').getByText('You').click()
+  await page.locator('.bottom-nav').getByText('Today').click()
+  await page.waitForTimeout(400)
+  await expect(page.locator('.opening')).toHaveCount(0)
+})

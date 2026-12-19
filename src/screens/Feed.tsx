@@ -14,7 +14,7 @@ import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
-import { Greeting, MiniLoader, Preparing } from '../components/Cosy'
+import { Greeting, MiniLoader } from '../components/Cosy'
 import { SkyBackdrop, pickSkyMoment, useSkyScene } from '../components/Sky'
 import { SEA_H } from '../lib/balcony'
 import { TonightSheet, useTonightSky } from '../components/SkySheet'
@@ -39,7 +39,7 @@ const FOLD_MS = 900
 /** `covered` (v0.32): an item opened from the Feed is open in a layer on top; the Feed waits underneath, as it is. */
 export const Feed = memo(function Feed({ openSky = false, covered = false }: { openSky?: boolean; covered?: boolean } = {}) {
   const { t, i18n } = useTranslation()
-  const { today, seen, loading, feedChanged, clearFeedChanged, settings, weather, refresh } = useApp()
+  const { today, seen, loading, settings, weather, refresh } = useApp()
   // v0.24: tonight's sky (the city line, or the sun/moon on the sky, opens it).
   const [skyOpen, setSkyOpen] = useState(false)
   // v0.29: arriving from the home-screen shortcut, tonight's sky opens over the Feed (once there's a city), and the
@@ -50,11 +50,6 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
     window.history.replaceState(null, '', '/')
     if (cityById(settings.city)) setSkyOpen(true)
   }, [openSky, settings.city])
-  // Back from Personalizar with changes: a calm "preparing your feed" moment, then the cards rise in.
-  // It also takes this open's one moment, so the Novedades card waits (v0.17).
-  const [preparing, setPreparing] = useState(() => feedChanged() && claimMoment('preparing'))
-  const [revealed, setRevealed] = useState(false)
-  useEffect(() => clearFeedChanged(), [clearFeedChanged])
   const [filter, setFilter] = useDayState<ContentType | 'all'>('feed.filter', 'all', (v) => typeof v === 'string') // v0.20: kept until the end of the day
   // "Already seen" starts folded into one quiet line.
   const [showOld, setShowOld] = useState(false)
@@ -105,10 +100,10 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
     if (justRead) delete s[justRead]
     return s
   })
-  // v0.23: cards rise in gently on the first open of the Feed in each visit (and after the "preparing" scene).
+  // v0.23: cards rise in gently on the first open of the Feed in each visit.
   const [arriveDay] = useState(() => !!today?.day && firstInVisit('feed'))
 
-  const arrive = arriveDay || revealed
+  const arrive = arriveDay
   const items = useMemo(() => today?.items ?? [], [today])
   const presentTypes = useMemo(() => [...new Set(items.map((i) => i.type))], [items])
   const inFilter = items.filter((i) => filter === 'all' || i.type === filter)
@@ -146,7 +141,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const tonight = useTonightSky(hasCity && skyReady)
   const skyEvent = tonight?.tonight[0]
   // v0.24: pull the Feed down at the top and the sea rises; let go and it settles while the feed refreshes.
-  const tide = useTidePull(() => refresh({ topUp: true }), !preparing)
+  const tide = useTidePull(() => refresh({ topUp: true }))
   // Saved so the next visit paints this sky before the app's code runs (see index.html): no flash of a plain page.
   useEffect(() => {
     try {
@@ -189,15 +184,14 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
           active={filter}
           items={(['all', ...presentTypes] as const).map((type) => ({ id: type, label: t(`types.${type}`) }))}
           onPick={(id) => setFilter(id as ContentType | 'all')}
-          end={fresh.length && !preparing ? <FeedListen items={pageOrder(fresh)} appLang={i18n.language as 'es'} /> : null}
+          end={fresh.length ? <FeedListen items={pageOrder(fresh)} appLang={i18n.language as 'es'} /> : null}
         />
       ) : null}
 
       {!online ? <p className="quiet-line small" role="status">{t('offline')}</p> : null}
       {loading && today && online ? <MiniLoader /> : null}
 
-      {preparing ? <Preparing busy={loading} onDone={() => { setRevealed(true); setPreparing(false) }} /> : null}
-      <div className="page-main feed-list" key={preparing ? 'waiting' : 'shown'}>
+      <div className="page-main feed-list">
         <WhatsNew />
         {filter === 'picture' ? (
           fresh.map((item, i) => <StoryCard key={item.id} {...story(item, i)} />)

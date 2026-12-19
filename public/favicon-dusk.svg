@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- Balcó · dawn and dusk: a low golden sun half in the sea. -->
+  <!-- Balcó · dawn and dusk: a golden sun half in the sea (same drawing as the app icon). -->
   <defs>
-    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F4380"/><stop offset=".55" stop-color="#C9707A"/><stop offset="1" stop-color="#F4A867"/></linearGradient>
-    <clipPath id="c"><rect width="64" height="39"/></clipPath>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5590"/><stop offset="0.28" stop-color="#A9749A"/><stop offset="0.52" stop-color="#F2A583"/></linearGradient>
+    <clipPath id="r"><rect width="64" height="64" rx="15"/></clipPath>
+    <clipPath id="h"><rect width="64" height="33"/></clipPath>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#s)"/>
-  <circle cx="32" cy="38" r="15" fill="#FBD27A" clip-path="url(#c)"/>
-  <path d="M12 42c4-3 8 3 12 0s8 3 12 0 8 3 12 0M12 49c4-3 8 3 12 0s8 3 12 0 8 3 12 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="url(#s)"/>
+    <circle cx="32" cy="32" r="14" fill="#FBD27A" clip-path="url(#h)"/>
+    <rect y="33" width="64" height="31" fill="#5E86A6"/>
+    <g fill="#33405F"><rect y="42" width="64" height="5"/><rect x="6" y="47" width="2.6" height="17"/><rect x="14.5" y="47" width="2.6" height="17"/><rect x="46.9" y="47" width="2.6" height="17"/><rect x="55.4" y="47" width="2.6" height="17"/></g>
+    <g fill="none" stroke="#33405F" stroke-width="2.8" stroke-linecap="round"><path d="M32 66V55C32 48.5 43 48.5 43 53.5C43 56.3 38.5 56.3 38.5 53.5"/><path d="M32 66V55C32 48.5 21 48.5 21 53.5C21 56.3 25.5 56.3 25.5 53.5"/></g>
+  </g>
 </svg>

@@ -122,7 +122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const clearFeedChanged = useCallback(() => {
     changedRef.current = false
   }, [])
-  /** v0.26: a new day after coming back: the Feed plays its "preparing" scene while today's feed builds. */
+  /** v0.26: a new day after coming back: the balcony «Preparando lo de hoy…» shows while today's feed builds. */
   const markFeedChanged = useCallback(() => {
     changedRef.current = true
   }, [])

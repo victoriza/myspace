@@ -42,16 +42,16 @@ export default defineConfig({
         background_color: '#F7F3EA',
         theme_color: '#1E2952',
         icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icon-balcony-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-balcony-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-balcony-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         // v0.29: long-press the app icon (one language only in a manifest: Spanish, the app's default).
         shortcuts: [
-          { name: 'Hoy', short_name: 'Hoy', url: '/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Ciudad', short_name: 'Ciudad', url: '/ciudad/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Música esta noche', short_name: 'Esta noche', url: '/musica/', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'El cielo de esta noche', short_name: 'El cielo', url: '/cielo', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Hoy', short_name: 'Hoy', url: '/', icons: [{ src: '/icon-balcony-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Ciudad', short_name: 'Ciudad', url: '/ciudad/', icons: [{ src: '/icon-balcony-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Música esta noche', short_name: 'Esta noche', url: '/musica/', icons: [{ src: '/icon-balcony-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'El cielo de esta noche', short_name: 'El cielo', url: '/cielo', icons: [{ src: '/icon-balcony-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {

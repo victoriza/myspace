@@ -734,7 +734,7 @@ export const ca: typeof es = {
     data: { title: 'Les teves dades', text: 'Tot es queda al teu mòbil. Sense compte, sense anuncis, sense galetes.' },
   },
   changelog: { title: 'Novetats', version: 'Versió {{version}}' },
-  prepare: { messages: ['Preparant el d’avui…', 'Triant el que és bo d’avui…', 'Llest. Sense pressa.'] },
+  prepare: 'Preparant el d’avui…',
   share: {
     button: 'Compartir',
     copied: 'Enllaç copiat',

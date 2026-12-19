@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fromLocation, toPath } from './lib/paths'
 import { cityPatch } from './lib/sources'
@@ -36,12 +37,15 @@ import { Why } from './screens/Why'
 import { useApp } from './state'
 
 const SPLASH_MIN_MS = 1800
+/** Today made again (your interests changed, or a new afternoon): never just a flash. */
+const PREPARE_MIN_MS = 2400
 /** Long enough for the sun to clear the waves; a tap skips it. */
 const MORNING_MIN_MS = 4400
 
 export default function App() {
+  const { t } = useTranslation()
   const route = useRoute()
-  const { settings, refresh, loading, today, seen, markFeedChanged, updateSettings } = useApp()
+  const { settings, refresh, loading, today, seen, feedChanged, clearFeedChanged, markFeedChanged, updateSettings } = useApp()
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
   // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
@@ -121,17 +125,37 @@ export default function App() {
   // v0.55: once today is ready the opening stays a moment longer, over the page: the balcony glides up to its place
   // and the page comes with it. Then it's gone (`opened`) until the next new day.
   const waiting = morningHold || splash || renewing || (loading && !today)
+  // v0.56: back on Hoy after changing what shapes it, or on a new afternoon: the same balcony («Preparando lo de
+  // hoy…») over the tabs, which stay alive under it, until today is made again. It takes this open's one moment.
+  const [preparing, setPreparing] = useState(false)
+  const [prepared, setPrepared] = useState(false)
+  const onHoy = tab === 'feed' && !shownItem && !waiting
+  if (onHoy && !preparing && feedChanged() && claimMoment('preparing')) {
+    setPreparing(true)
+    setPrepared(false)
+  }
+  useEffect(() => {
+    if (onHoy) clearFeedChanged() // whether it had its scene or not
+  })
+  useEffect(() => {
+    if (!preparing) return
+    paneEls.current.feed?.scrollTo(0, 0)
+    const id = setTimeout(() => setPrepared(true), reducedMotion() ? 700 : PREPARE_MIN_MS)
+    return () => clearTimeout(id)
+  }, [preparing])
+  if (preparing && ((prepared && !loading) || !onHoy)) setPreparing(false)
+  const held = waiting || preparing
   const [opened, setOpened] = useState(false)
   const [morningScene, setMorningScene] = useState(morning)
-  if (waiting && opened) setOpened(false)
-  if (!waiting && !opened && reducedMotion()) setOpened(true) // nothing glides: straight to the page
-  if (waiting && morningScene !== morningHold) setMorningScene(morningHold)
+  if (held && opened) setOpened(false)
+  if (!held && !opened && reducedMotion()) setOpened(true) // nothing glides: straight to the page
+  if (held && morningScene !== morningHold) setMorningScene(morningHold)
   const leaving: Leaving = tab && !shownItem && (tab !== 'city' || pageKey(base) === 'city') && (tab !== 'you' || base.length === 1) ? 'glide' : 'fade'
   useEffect(() => {
-    if (waiting || opened) return
+    if (held || opened) return
     const id = setTimeout(() => setOpened(true), GLIDE_MS)
     return () => clearTimeout(id)
-  }, [waiting, opened])
+  }, [held, opened])
 
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
@@ -162,7 +186,7 @@ export default function App() {
   }, [splash])
 
   // Back to the app: the same day just refreshes; a new day (the app was left open since yesterday) starts like a
-  // fresh open — Buenos días in the morning, else the Feed's "preparing" scene — on today's Feed, at the top.
+  // fresh open — Buenos días in the morning, else the balcony preparing today (v0.56) — on today's Feed, at the top.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== 'visible' || !settings.onboarded) return
@@ -190,9 +214,9 @@ export default function App() {
 
   // One scene from the first moment to its last (the key keeps it), so nothing on it starts again as it leaves.
   const keepWords = tab === 'feed'
-  const opening = opened && !waiting ? null : (waiting ? morningHold : morningScene)
-    ? <Morning key="opening" ready={!splash && !renewing && !(loading && !today)} leaving={waiting ? undefined : leaving} keepWords={keepWords} onContinue={endMorning} />
-    : <Opening key="opening" view={tab === 'city' && hasCityTab(settings.city) ? 'city' : 'sea'} leaving={waiting ? undefined : leaving} keepWords={keepWords} />
+  const opening = opened && !held ? null : (held ? morningHold : morningScene)
+    ? <Morning key="opening" ready={!splash && !renewing && !(loading && !today)} leaving={held ? undefined : leaving} keepWords={keepWords} onContinue={endMorning} />
+    : <Opening key="opening" view={tab === 'city' && hasCityTab(settings.city) ? 'city' : 'sea'} leaving={held ? undefined : leaving} keepWords={keepWords} sub={preparing ? t('prepare') : undefined} className={preparing ? 'preparing' : ''} />
   if (waiting) return <>{opening}</>
 
   // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tab pages only cross-fade their content.
@@ -203,7 +227,7 @@ export default function App() {
         const r = tabRoutes[t]
         const active = t === tab
         return (
-          <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && covered} onElement={(el) => (paneEls.current[t] = el)}>
+          <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && (covered || preparing)} onElement={(el) => (paneEls.current[t] = el)}>
             <div key={pageKey(r)} className={`page${isSub(r) ? ' page-sub' : ''}`}>
               <Page routeKey={r.join('/')} feedCovered={t === 'feed' && active && covered} />
             </div>

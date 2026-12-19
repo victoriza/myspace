@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.55.1',
+    quiet: true,
+    notes: {
+      es: ['Las versiones nuevas llegan antes: Balcó mira si hay una cada vez que vuelves.'],
+      en: ['New versions arrive sooner: Balcó looks for one each time you come back.'],
+      ca: ['Les versions noves arriben abans: Balcó mira si n’hi ha una cada vegada que hi tornes.'],
+    },
+  },
+  {
     version: '0.55.0',
     notes: {
       es: ['Al abrir Balcó sales a tu balcón, con el cielo de esa hora, y la página llega con él.', 'Buenos días y Hecho por hoy pasan en el mismo balcón, con la ciudad detrás.', 'Si has guardado un plan para hoy, te espera al final de Hoy y en Hecho por hoy.'],

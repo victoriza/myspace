@@ -15,9 +15,20 @@ let updateSW: ((reload?: boolean) => Promise<void>) | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
+/** v0.55.1: every hour, and each time you come back to the app (at most once a minute). Offline, it just waits. */
+const CHECK_GAP_MS = 60 * 1000
+let look: (() => Promise<unknown>) | null = null
+let lastLook = 0
+function check() {
+  if (!look || !navigator.onLine || Date.now() - lastLook < CHECK_GAP_MS) return
+  lastLook = Date.now()
+  look().catch(() => {}) // no answer: the next return tries again
+}
+
 export function initUpdates() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && available) void updateSW?.(true)
+    if (document.visibilityState === 'visible') check()
   })
   updateSW = registerSW({
     immediate: true,
@@ -27,9 +38,9 @@ export function initUpdates() {
     },
     onRegisteredSW(_url, registration) {
       if (!registration) return
-      setInterval(() => {
-        if (navigator.onLine) void registration.update()
-      }, CHECK_EVERY_MS)
+      look = () => registration.update()
+      lastLook = Date.now() // the browser has just looked, on opening
+      setInterval(check, CHECK_EVERY_MS)
     },
   })
 }

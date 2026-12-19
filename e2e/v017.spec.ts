@@ -111,7 +111,7 @@ test('City: each day shows its weather', async ({ page }) => {
     }),
   )
   await page.goto('/en/')
-  await expect(page.locator('.greeting-place')).toContainText('°', { timeout: 20_000 })
+  await expect(page.locator('.pane .greeting-place')).toContainText('°', { timeout: 20_000 })
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page.locator('.day').first().locator('.day-weather')).toContainText('15°', { timeout: 20_000 })
   // v0.44: the weekend's rain note went with Tu plan's ideas; each day keeps its own forecast.

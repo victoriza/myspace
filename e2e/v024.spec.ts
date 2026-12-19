@@ -65,13 +65,13 @@ test('the Geminids night: the sheet tells it and Hecho por hoy has its line', as
 
 test('Sant Jordi: the greeting wishes it with a rose', async ({ page }) => {
   await open(page, madrid(2027, 4, 23, 11, 0), '/en/')
-  await expect(page.locator('.greeting')).toContainText('Happy Sant Jordi: a book and a rose.')
-  await expect(page.locator('.greeting .rose')).toHaveCount(1)
+  await expect(page.locator('.pane .greeting')).toContainText('Happy Sant Jordi: a book and a rose.')
+  await expect(page.locator('.pane .greeting .rose')).toHaveCount(1)
 })
 
 test('Sant Joan: a bonfire glow and fireworks, once a day', async ({ page }) => {
   await open(page, madrid(2027, 6, 23, 23, 0), '/en/')
-  await expect(page.locator('.greeting')).toContainText('Happy Sant Joan’s Eve.')
+  await expect(page.locator('.pane .greeting')).toContainText('Happy Sant Joan’s Eve.')
   await expect(page.locator('.festa-bonfire')).toHaveCount(1)
   await expect(page.locator('.sky-fireworks')).toHaveCount(1)
   await page.waitForTimeout(3000)

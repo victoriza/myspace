@@ -36,22 +36,22 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       await open(page, at(h, m), weather)
       await feedReady(page)
       await expect(page.locator('.sky-weather').first()).toHaveCSS('opacity', '1')
-      await expect(page.locator('.greeting-place')).toContainText('°')
+      await expect(page.locator('.pane .greeting-place')).toContainText('°')
       for (const sel of ['.greeting-hello', '.greeting-place']) {
         const r = await measure(page.locator(sel).first())
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }
       // The same sky on another screen, as a strip.
       await page.goto('/en/tu')
-      await expect(page.locator('.sky-strip h1')).toBeVisible()
+      await expect(page.locator('.page .sky-strip h1')).toBeVisible()
       await settled(page)
       {
-        const r = await measure(page.locator('.sky-strip h1').first())
+        const r = await measure(page.locator('.page .sky-strip h1').first())
         expect(r.ratio, `.sky-strip h1 ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }
       // v0.23.1: Tú has no subtitle any more; the strip's second line is checked on Ciudad (its dates).
       await page.goto('/en/ciudad/')
-      await expect(page.locator('.sky-strip .head-sub')).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator('.page .sky-strip .head-sub')).toBeVisible({ timeout: 20_000 })
       await settled(page)
       for (const sel of ['.sky-strip h1', '.sky-strip .head-sub']) {
         const r = await measure(page.locator(sel).first())
@@ -64,14 +64,14 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
 test('Open-Meteo fails: a clear sky, and the line says nothing about the weather', async ({ page }) => {
   await open(page, at(13), 'fail')
   await feedReady(page)
-  await expect(page.locator('.greeting-place')).toHaveText(/Barcelona, sun until 17:2\d/)
+  await expect(page.locator('.pane .greeting-place')).toHaveText(/Barcelona, sun until 17:2\d/)
   await expect(page.locator('.sky-weather').first()).toHaveCSS('opacity', '0')
 })
 
 test('Open-Meteo never answers: the feed doesn’t wait for it', async ({ page }) => {
   await open(page, at(13), 'hang')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 8_000 })
-  await expect(page.locator('.greeting-place')).not.toContainText('°')
+  await expect(page.locator('.pane .greeting-place')).not.toContainText('°')
 })
 
 test('a recent answer is shown at once on the next visit (no jump), even if Open-Meteo is down then', async ({ page }) => {
@@ -80,7 +80,7 @@ test('a recent answer is shown at once on the next visit (no jump), even if Open
   await mockWeather(page, 'fail')
   await page.reload()
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.greeting-place')).toContainText('rain')
+  await expect(page.locator('.pane .greeting-place')).toContainText('rain')
   await expect(page.locator('.sky-rain')).toBeVisible()
 })
 
@@ -91,7 +91,7 @@ test('switching the weather off in Personalizar: clear sky, no request', async (
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
   await page.waitForTimeout(1500)
   expect(asked).toBe(0)
-  await expect(page.locator('.greeting-place')).not.toContainText('°')
+  await expect(page.locator('.pane .greeting-place')).not.toContainText('°')
   await page.goto('/en/tu/cielo')
   await expect(page.getByRole('switch', { name: 'Weather in the sky' })).toHaveAttribute('aria-checked', 'false')
 })

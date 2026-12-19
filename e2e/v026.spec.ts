@@ -31,7 +31,7 @@ test('left open since last night, back at 8:00: Buenos días, then today’s Fee
   await expect(page.locator('.opening.morning')).toBeVisible()
   await expect(page.locator('.opening.morning.is-ready')).toBeVisible({ timeout: 20_000 })
   await page.locator('.opening.morning').click()
-  await expect(page.locator('.greeting-hello')).toBeVisible()
+  await expect(page.locator('.pane .greeting-hello')).toBeVisible()
   expect(await page.evaluate(() => location.pathname)).toBe('/')
   const today = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.today.v1') ?? '{}').day)
   expect(today).not.toBe(yesterday)

@@ -17,13 +17,13 @@ async function open(page: Page, when: number, path: string, { weather = 'clear' 
     if (n) localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: Array.from({ length: n as number }, (_, i) => ({ id: `comer-x${i}`, kind: 'comer', title: `Place ${i}` })) }))
   }, [new Date(when).toDateString(), saved] as const)
   await page.goto(path)
-  await page.locator('.balcony').first().waitFor({ timeout: 20_000 })
+  await page.locator('.pane .balcony').first().waitFor({ timeout: 20_000 })
 }
 
 test('Hoy: the balcony looks out to sea, and the page starts right under it', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/en/')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.balcony-pot.is-poinsettia')).toHaveCount(1)
+  await expect(page.locator('.pane .balcony-pot.is-poinsettia')).toHaveCount(1)
   await expect(page.getByRole('heading', { level: 1, name: 'Your Balcó' })).toHaveCount(1)
   const box = async (s: string) => (await page.locator(s).first().boundingBox())!
   const rail = await box('.balcony')
@@ -47,16 +47,16 @@ test('Hoy: the sky and the balcony scroll with the page', async ({ page }) => {
 
 test('Christmas evenings hang the lights on the railing', async ({ page }) => {
   await open(page, madrid(12, 18, 20), '/en/ciudad/')
-  await expect(page.locator('.balcony .festa-bulb').first()).toBeAttached()
+  await expect(page.locator('.pane .balcony .festa-bulb').first()).toBeAttached()
   await page.clock.setFixedTime(new Date(madrid(11, 18, 20)))
   await page.reload()
-  await expect(page.locator('.balcony')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.pane .balcony')).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.festa-bulb')).toHaveCount(0)
 })
 
 test('Ciudad: the first plan starts higher than before, and the sections stay at the top as you scroll', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/en/ciudad/')
-  const first = page.locator('.page-main .card').first()
+  const first = page.locator('.page-main .card:not(.wait-rows .card)').first()
   await expect(first).toBeVisible({ timeout: 20_000 })
   expect((await first.boundingBox())!.y).toBeLessThan(270)
   await page.mouse.move(195, 500)
@@ -91,7 +91,7 @@ for (const width of [360, 390, 412])
         await open(page, madrid(12, 18, 13), path, { width, settings: { lang, cityCompany: 'friends' }, saved: 12 })
         const gap = await page.evaluate(() => {
           const r = document.createRange()
-          r.selectNodeContents(document.querySelector('.sky-strip .head-title')!)
+          r.selectNodeContents(document.querySelector('.pane .sky-strip .head-title')!)
           const b = document.querySelector('.plan-link')!.getBoundingClientRect()
           return { gap: b.left - r.getBoundingClientRect().right, lines: r.getClientRects().length, height: b.height }
         })

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.56.0',
+    quiet: true,
+    notes: {
+      es: ['Balcó estrena icono: el sol sobre el mar, visto desde la barandilla.', 'Al compartirlo se ven tu balcón y Barcelona.', 'Cuando cambias tus temas, esperas en el balcón mientras se prepara lo de hoy.'],
+      en: ['Balcó has a new icon: the sun over the sea, seen from the railing.', 'Sharing it now shows your balcony and Barcelona.', 'When you change your topics, you wait on the balcony while today gets ready.'],
+      ca: ['Balcó estrena icona: el sol sobre el mar, vist des de la barana.', 'En compartir-lo es veuen el teu balcó i Barcelona.', 'Quan canvies els teus temes, esperes al balcó mentre es prepara el d’avui.'],
+    },
+  },
+  {
     version: '0.55.1',
     quiet: true,
     notes: {

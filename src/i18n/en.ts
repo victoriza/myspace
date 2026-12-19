@@ -734,7 +734,7 @@ export const en: typeof es = {
     data: { title: 'Your data', text: 'Everything stays on your phone. No account, no ads, no cookies.' },
   },
   changelog: { title: 'What’s new', version: 'Version {{version}}' },
-  prepare: { messages: ['Preparing today…', 'Picking today’s good things…', 'Ready. No rush.'] },
+  prepare: 'Preparing today…',
   share: {
     button: 'Share',
     copied: 'Link copied',

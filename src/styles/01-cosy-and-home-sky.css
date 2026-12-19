@@ -15,7 +15,6 @@
 @keyframes sf-mini-wave { from { transform: translateX(0) } to { transform: translateX(22px) } }
 
 /* End of day: the sun sets into the waves, the sky turns to dusk, stars come out */
-@keyframes sf-appear { from { opacity: 0 } to { opacity: .8 } }
 
 /* Customize → Interests */
 .interest-chips { display: flex; flex-wrap: wrap; gap: 8px; }

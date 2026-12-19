@@ -91,7 +91,7 @@ export function headFor(lang: Lang, slug?: SectionSlug): string {
     inLanguage: ['es', 'ca', 'en'],
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    image: `${SITE}/og-image.png`,
+    image: `${SITE}/og/balco.png`,
     author: { '@type': 'Person', name: 'Victor Suárez', url: LINKEDIN },
     areaServed: { '@type': 'City', name: 'Barcelona' },
     keywords: m.about.map(([h]) => h).join(', '),
@@ -123,14 +123,14 @@ export function headFor(lang: Lang, slug?: SectionSlug): string {
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:locale" content="${LOCALE[lang]}" />
-    <meta property="og:image" content="${SITE}/og-image.png" />
+    <meta property="og:image" content="${SITE}/og/balco.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Balcó · ${esc(m.tagline)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
-    <meta name="twitter:image" content="${SITE}/og-image.png" />
+    <meta name="twitter:image" content="${SITE}/og/balco.png" />
     <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`
 }
 

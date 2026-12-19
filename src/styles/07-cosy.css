@@ -43,9 +43,6 @@
 @keyframes sf-wing { to { transform: scaleY(.55); } }
 .sky-shoot { position: absolute; right: 70px; top: 18%; opacity: 0; animation: sf-shoot 1.7s ease-out 2.4s both; }
 @keyframes sf-shoot { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-150px, 64px); } }
-.done-lights { position: absolute; left: 0; right: 0; top: 14px; height: 70px; pointer-events: none; }
-.done-lights span { position: absolute; top: 0; width: 5px; height: 26px; margin-left: -2.5px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(246, 210, 138, .75), rgba(246, 210, 138, 0) 70%); opacity: 0; animation: sf-light-on 2.4s ease both; }
-@keyframes sf-light-on { from { opacity: 0; transform: scaleY(.4); } to { opacity: .8; transform: none; } }
 
 /* Reader: a touch more air, old-style numbers, and each paragraph eases in as it reaches you. */
 .reader-content { line-height: 1.75; font-variant-numeric: oldstyle-nums proportional-nums; }
@@ -55,15 +52,8 @@
 }
 
 /* 6 · Waiting: placeholder cards with one slow, warm light passing over them. */
-.wait-card { position: relative; overflow: hidden; padding: 16px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-.wait-card::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(249, 210, 113, .22), transparent); animation: sf-wait-pass 2.8s ease-in-out infinite; }
-:root[data-theme='night'] .wait-card::after { background: linear-gradient(90deg, transparent, rgba(244, 200, 96, .10), transparent); }
-@keyframes sf-wait-pass { from { transform: translateX(-120%); } 60%, to { transform: translateX(240%); } }
 .wait-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--line-2, #e6e1d6) 60%, transparent); margin: 8px 0; }
 .wait-bar.big { height: 14px; }
-.wait-text { margin: 4px var(--text) 10px; font-size: 14px; color: var(--muted); }
 
 /* v0.28.5 · while scrolling, the sky's endless slow animations hold still (see holdSkyWhileScrolling).
    Rain keeps falling (its pause would show); the strip's scroll-linked parallax is not touched. */
-
-.wait-cards { display: flex; flex-direction: column; gap: var(--gap); padding: 0 var(--edge); }

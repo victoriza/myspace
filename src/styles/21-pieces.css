@@ -23,7 +23,7 @@
 .page-main > :first-child { margin-top: 0; }
 .page-main > .group:not(.links-group):first-child { margin-top: 10px; }
 /* Tú has no tabs between the balcony and its first heading. */
-.sky-strip + :is(.page-main, .stack) { padding-top: 16px; }
+:is(.sky-strip, .done-evening) + :is(.page-main, .stack) { padding-top: 16px; }
 .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 calc(var(--text) - var(--edge)); margin-bottom: var(--under); }
 .group-head > :is(h2, h3) { font-family: var(--serif); font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
 .group-side { flex: none; max-width: 50%; font-size: 13px; line-height: 1.3; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }

@@ -28,6 +28,7 @@ export const TileIcon = {
   sunset: draw(<path d="M3 18h18M7.5 18a4.5 4.5 0 0 1 9 0M12 8v2M5.6 11.6 7 13M18.4 11.6 17 13M8 21.5h8" />),
   sun: draw(<><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>),
   city: draw(<path d="M4 20V9l6-4v15M10 20V9h9v11M2 20h20M13.5 13H16M13.5 16H16" />),
+  moon: draw(<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />),
   sky: draw(<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 18z" />),
   lang: draw(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>),
   heart: draw(<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" />),

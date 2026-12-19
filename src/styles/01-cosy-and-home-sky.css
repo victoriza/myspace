@@ -15,15 +15,7 @@
 @keyframes sf-mini-wave { from { transform: translateX(0) } to { transform: translateX(22px) } }
 
 /* End of day: the sun sets into the waves, the sky turns to dusk, stars come out */
-@keyframes sf-dusk { 0%, 15% { opacity: 1 } 100% { opacity: 0 } }
-.done-sea { z-index: 1; }
-.done-text, .done-bottom { animation: sf-fadein 1.4s .4s ease both; }
-.done-stars span { animation-name: sf-appear, sf-twinkle; animation-duration: 1.5s, 4s; animation-timing-function: ease, ease-in-out; animation-iteration-count: 1, infinite; animation-fill-mode: both, none; }
 @keyframes sf-appear { from { opacity: 0 } to { opacity: .8 } }
-
-@media (prefers-reduced-motion: reduce) {
-  .done-stars span { opacity: .8; }
-}
 
 /* Customize → Interests */
 .interest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -142,5 +134,3 @@ h1[tabindex='-1']:focus { outline: none; }
 .changelog .latest { box-shadow: inset 3px 0 0 var(--sun), var(--shadow); }
 
 /* Done: a quiet way back to today's feed */
-.look-back { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(220, 225, 238, 0.35); }
-.look-back svg { width: 18px; height: 18px; }

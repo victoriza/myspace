@@ -1,13 +1,11 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BalconyScene, CLOSE, useTall } from './Scene'
-import { useNow, useSkyScene } from '../components/Sky'
-import { CITY_SEA_H } from '../lib/balcony'
-import { skyText } from '../lib/sky'
+import { hasCityTab } from '../lib/cityweek'
 import { cityById, clock, sunTimes } from '../lib/sun'
 import { kindOf } from '../lib/weather'
 import type { Lang } from '../lib/types'
 import { useApp } from '../state'
+import { Opening, type Leaving } from './Opening'
 
 const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 const KEY = 'sf.morning.v1'
@@ -33,11 +31,11 @@ export function markMorningShown(now = new Date()) {
 }
 
 /**
- * A slow sunrise in place of the loading screen (v0.16.1: longer and softer). While the feed gets ready it says so
- * ("Preparando tu día…"); once ready, "Empezar" appears and it goes on by itself a moment later.
- * The date, when the sun rose here, the weather if we know it, and how long today's feed is.
+ * The first open of a morning: the sun comes up behind the city, seen from the balcony (v0.55). While the day gets
+ * ready it says so; once ready, "Empezar" appears and it goes on by itself a moment later.
+ * The date, when the sun rose here, the weather if we know it, and how long today is.
  */
-export function Morning({ ready, onContinue }: { ready: boolean; onContinue: () => void }) {
+export function Morning({ ready, leaving, keepWords, onContinue }: { ready: boolean; leaving?: Leaving; keepWords?: boolean; onContinue: () => void }) {
   const { t, i18n } = useTranslation()
   const { settings, weather } = useApp()
   const lang = i18n.language as Lang
@@ -51,23 +49,18 @@ export function Morning({ ready, onContinue }: { ready: boolean; onContinue: () 
     : t('morning.plain')
 
   useEffect(() => {
-    if (!ready) return
+    if (!ready || leaving) return
     const id = setTimeout(onContinue, MORNING_LINGER_MS)
     return () => clearTimeout(id)
-  }, [ready, onContinue])
+  }, [ready, leaving, onContinue])
 
-  const tall = useTall()
-  const ink = skyText(useSkyScene(tall / CLOSE - CITY_SEA_H, useNow()), 200).heroInk
   return (
-    <div className={`opening morning2${ready ? ' is-ready' : ''}`} onClick={ready ? onContinue : undefined}>
-      <div className="opening-move"><BalconyScene view={city ? 'city' : 'sea'} height={tall / CLOSE}>{null}</BalconyScene></div>
-      <main className="opening-words" style={{ color: ink }}>
-        <p className="head-sub">{date.charAt(0).toUpperCase() + date.slice(1)}</p>
-        <h1 className="head-title">{t('greeting.morning')}</h1>
-        <p className="head-sub scene-line">{line}{weatherBit ? ` ${t('morning.weather', { weather: weatherBit })}` : ''}</p>
-        <p className="head-sub scene-line" role="status" aria-live="polite">{ready ? t('morning.ready', { count: settings.minutesPerDay }) : t('morning.preparing')}</p>
-        {ready ? <button className="scene-btn" onClick={(e) => { e.stopPropagation(); onContinue() }}>{t('morning.start')}</button> : null}
-      </main>
-    </div>
+    <Opening view={hasCityTab(settings.city) ? 'city' : 'sea'} leaving={leaving} keepWords={keepWords} className={`morning${ready ? ' is-ready' : ''}`} sub={date.charAt(0).toUpperCase() + date.slice(1)} onClick={ready ? onContinue : undefined}>
+      <div className="opening-more">
+        <p className="head-sub">{line}{weatherBit ? ` ${t('morning.weather', { weather: weatherBit })}` : ''}</p>
+        <p className="head-sub">{ready ? t('morning.ready', { count: settings.minutesPerDay }) : t('morning.preparing')}</p>
+        {ready ? <button className="opening-btn" onClick={(e) => { e.stopPropagation(); onContinue() }}>{t('morning.start')}</button> : null}
+      </div>
+    </Opening>
   )
 }

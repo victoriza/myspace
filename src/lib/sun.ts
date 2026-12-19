@@ -133,3 +133,14 @@ export function clock(h: number): string {
   const m = Math.round(h * 60)
   return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`
 }
+
+/** Today's dusk (the sun just down) for a moment that isn't dark yet; null when it already is. */
+export function duskOf(now: Date, city?: { lat: number; lon: number }): Date | null {
+  const sun = city ? sunTimes(now, city.lat, city.lon) : null
+  const dusk = (sun?.set ?? 20.5) + 0.35
+  const h = now.getHours() + now.getMinutes() / 60
+  if (h >= dusk || h < (sun?.rise ?? 6.5) - 0.8) return null
+  const d = new Date(now)
+  d.setHours(Math.floor(dusk), Math.round((dusk % 1) * 60), 0, 0)
+  return d
+}

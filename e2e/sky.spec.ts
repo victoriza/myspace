@@ -98,10 +98,10 @@ test('switching the weather off in Personalizar: clear sky, no request', async (
 
 test('Buenos días plays on the first morning open only, and a tap skips it', async ({ page }) => {
   await open(page, at(9), 'clear', { morningSeen: false })
-  await expect(page.getByRole('heading', { name: 'Good morning' })).toBeVisible()
+  await expect(page.locator('.opening .greeting-hello', { hasText: 'Good morning' })).toBeVisible()
   await expect(page.locator('.morning')).toContainText('The sun rose in Barcelona at 8:0')
   await expect(page.locator('.morning')).toContainText('Today, 15° and clear.')
-  await expect(page.locator('.morning-skyline')).toBeVisible()
+  await expect(page.locator('.morning .sagrada-familia')).toBeVisible()
   // While the feed gets ready it says so; then "Start" appears.
   await page.getByRole('button', { name: 'Start' }).click({ timeout: 15_000 })
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
@@ -112,7 +112,9 @@ test('Buenos días plays on the first morning open only, and a tap skips it', as
 
 test('Hecho por hoy: tomorrow’s sunrise and weather', async ({ page }) => {
   await open(page, at(21), 'overcast', { path: '/en/hecho' })
-  await expect(page.locator('.done-tomorrow')).toContainText(/Sunrise at 8:0\d · clear, 15°/, { timeout: 20_000 })
+  const tomorrow = page.locator('.group:has(#done-tomorrow)')
+  await expect(tomorrow).toContainText(/Sunrise at 8:0\d/, { timeout: 20_000 })
+  await expect(tomorrow).toContainText('Clear, 15°', { timeout: 20_000 })
 })
 
 test('reading: the sky band on the reader is accessible', async ({ page }) => {
@@ -134,27 +136,27 @@ test('reduce motion: the weather is drawn still', async ({ page }) => {
 
 test('the morning goes on by itself a moment after the feed is ready', async ({ page }) => {
   await open(page, at(9), 'clear', { morningSeen: false })
-  await expect(page.getByRole('heading', { name: 'Good morning' })).toBeVisible()
+  await expect(page.locator('.opening .greeting-hello', { hasText: 'Good morning' })).toBeVisible()
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
 })
 
-test('Hecho por hoy: the sun sets into the sea, then tomorrow appears', async ({ page }) => {
+test('Hecho por hoy: evening falls on the balcony, then tomorrow', async ({ page }) => {
   await open(page, at(21), 'overcast', { path: '/en/hecho' })
   await expect(page.getByRole('heading', { level: 1, name: 'Done for today' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.done-tomorrow')).toContainText('Tomorrow’s will be ready at 7:00.')
-  await page.waitForTimeout(5000)
+  await expect(page.locator('.end-mark')).toContainText('Tomorrow’s will be ready at 7:00.')
+  await settled(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 })
 
 test('City: Barcelona’s skyline lights its windows after dark', async ({ page }) => {
   await open(page, at(19), 'clear', { path: '/en/ciudad/' })
-  await expect(page.locator('.sky-strip .sky-skyline')).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.sky-skyline .sky-window').first()).toBeAttached()
+  await expect(page.locator('.pane .sky-skyline')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.pane .sky-skyline .sky-window').first()).toBeAttached()
   await page.clock.setFixedTime(new Date(at(12)))
   await page.reload()
-  await expect(page.locator('.sky-strip .sky-skyline')).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.sky-skyline .sky-window')).toHaveCount(0)
+  await expect(page.locator('.pane .sky-skyline')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.pane .sky-skyline .sky-window')).toHaveCount(0)
 })
 
 test('the browser tab’s icon follows the sky: sun by day, moon at night', async ({ page }) => {

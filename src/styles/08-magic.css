@@ -54,12 +54,8 @@
 .sky-fireworks { position: absolute; inset: 0; pointer-events: none; }
 .firework { position: absolute; opacity: 0; transform: scale(.2); animation: sf-burst 2.2s var(--ease-soft) both; }
 @keyframes sf-burst { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; } 60% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12) translateY(8px); } }
-.done-festa { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 15px; color: #f8e9d0; }
 
 /* 3 · Done: a saying for the season and a line from tonight's sky. */
-.done-saying { margin: 18px auto 0; max-width: 30ch; }
-.done-saying blockquote { margin: 0; font-family: 'Source Serif 4 Variable', Georgia, serif; font-style: italic; font-size: 17px; line-height: 1.45; color: #f6f1ff; text-wrap: balance; }
-.done-saying figcaption { margin-top: 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #cfc8e6; }
 
 
 /* 11 · The tide: pulling the Feed down lifts the sea to meet it; letting go, it settles. */

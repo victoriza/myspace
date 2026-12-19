@@ -1,28 +1,57 @@
-.opening { position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #fff; }
-.opening-words { position: absolute; left: 0; right: 0; top: 0; max-width: 520px; margin: 0 auto; padding: 24px var(--text) 0; }
-.opening:not(.leaving) .opening-words { color: var(--open-ink, inherit); }
-.opening-move { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% / 1.3); transform: scale(1.3); transform-origin: 0 100%; }
-.scene .sky-strip-veil { display: none; }
+/* v0.55 — the app's moments, all on the balcony: opening and Buenos días (Opening.tsx), waiting (WaitCards in
+   Cosy.tsx) and Hecho por hoy (Done.tsx). */
+
+/* Opening: the same balcony as the tabs, a little closer; its sun, moon, cat and sail step in from the edge. */
+.opening { --glide: 1.1s cubic-bezier(.45, .05, .2, 1); position: fixed; inset: 0; z-index: 60; max-width: 520px; margin: 0 auto; overflow: hidden; background: var(--prepaint, var(--ground)); }
+.opening.is-ready { cursor: pointer; }
+.opening-scene { position: absolute; left: 0; right: 0; bottom: 0; transform: scale(1.3); transform-origin: 0 100%; }
+.opening .sky-strip-veil { display: none; }
 .opening :is(.sky-sun, .sky-moon, .balcony-cat, .balcony-boat) { translate: -86px 0; }
-.opening.leaving :is(.sky-sun, .sky-moon, .balcony-cat, .balcony-boat) { animation: sf-open-side 1.1s cubic-bezier(.45, .05, .2, 1) both; }
+/* Buenos días: the sun comes up behind the roofs; the clouds keep off the words. */
+.opening.morning .sky-sun { translate: -178px 0; }
+.opening.morning .sky-clouds { translate: 0 130px; }
+.opening.morning:not(.glide) .sky-sun { animation: sf-sun-up 4.2s var(--ease-soft) both; }
+@keyframes sf-sun-up { from { transform: translateY(110px); } }
+.opening-words { position: relative; color: var(--hero-ink); }
+.opening-more { padding: 5px var(--text) 0; color: var(--hero-ink); }
+.opening-more .head-sub { margin-top: 5px; max-width: 34ch; text-wrap: balance; }
+.opening-btn { margin-top: 16px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; animation: sf-fadein .9s ease both; }
+
+/* Leaving: up to its place, the page right behind it. The last tenth melts into the page's own balcony. */
+.opening:is(.glide, .fade) { pointer-events: none; background: none; }
+.opening.fade { animation: sf-open-off .45s ease both; }
+.opening.glide .opening-scene { will-change: transform; animation: sf-open-up var(--glide) both; }
+.opening.glide :is(.sky-sun, .sky-moon, .balcony-cat, .balcony-boat) { animation: sf-open-side var(--glide) both; }
+.opening.glide.morning .sky-skyline { animation: sf-open-off .6s .3s ease both; }
+.opening.glide .opening-words { animation: sf-open-off .3s ease both; }
+.opening.glide.keep-words .opening-words { animation: sf-open-off .12s .98s linear both; }
+.opening.glide .opening-more { animation: sf-open-off .3s ease both; }
+@keyframes sf-open-up { 88% { opacity: 1; } to { transform: translateY(calc(-1 * var(--up))) scale(1); opacity: 0; } }
 @keyframes sf-open-side { to { translate: 0 0; } }
-.opening .scene { height: 100%; }
-.head-sub.scene-line { margin-top: 8px; max-width: 34ch; text-wrap: balance; line-height: 21px; }
-.scene-saying { margin: 12px 0 0; max-width: 30ch; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.4; color: inherit; }
-.scene-btn { margin-top: 18px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; }
-.opening.leaving { pointer-events: none; animation: sf-open-up 1.1s cubic-bezier(.45, .05, .2, 1) both; }
-.opening.leaving .opening-move { animation: sf-open-move 1.1s cubic-bezier(.45, .05, .2, 1) both; }
-.opening.leaving .opening-words { animation: sf-open-words .13s .97s linear both; }
-@keyframes sf-open-up { from { opacity: 1; } to { opacity: .999; } }
-@keyframes sf-open-move { 88% { opacity: 1; } to { transform: translateY(calc(-1 * var(--up))) scale(1); opacity: 0; } }
-@keyframes sf-open-words { to { opacity: 0; } }
-html:has(.opening.leaving) .feed-main { animation: sf-open-page 1.1s cubic-bezier(.45, .05, .2, 1) both; }
-html:has(.opening.leaving) .bottom-nav { animation: sf-open-nav .6s .5s var(--ease-soft) both; }
-@keyframes sf-open-page { from { transform: translateY(calc(100dvh - 214px)); } to { transform: none; } }
-@keyframes sf-open-nav { from { transform: translateY(100%); } }
-.wait-rows .wait-bar { display: block; height: 10px; margin: 0; border-radius: 5px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+@keyframes sf-open-off { to { opacity: 0; } }
+
+/* Waiting: rows in the shape of what's coming; one warm light passes from tile to tile. */
+.wait-rows { display: contents; }
+.wait-bar { display: block; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.wait-rows .group-head .wait-bar { height: 16px; margin: 4px 0; }
 .wait-rows .row-main { display: flex; flex-direction: column; gap: 9px; justify-content: center; }
-.wait-rows .wait-tile { background: color-mix(in srgb, var(--ink) 7%, transparent); animation: sf-tile-warm 3.4s ease-in-out infinite; }
+.wait-rows .row-main .wait-bar:first-child { height: 13px; }
+.wait-tile { background: color-mix(in srgb, var(--ink) 7%, transparent); animation: sf-tile-warm 3.4s ease-in-out infinite; }
 @keyframes sf-tile-warm { 35% { background: color-mix(in srgb, #F2C86B 42%, var(--surface)); } 70%, to { background: color-mix(in srgb, var(--ink) 7%, transparent); } }
-.morning2 .sky-sun { translate: -178px 0; }
-.morning2 .sky-clouds { translate: 0 130px; }
+
+/* Hecho por hoy: today's dusk comes slowly over the sky there was, and the city lights up. */
+.done-evening { position: relative; }
+.done-before .sky-strip-veil { display: none; }
+.done-before { position: absolute; inset: 0; }
+.done-dusk .sky-strip-sky { animation: sf-fadein 5s .5s ease-in-out both; }
+.done-dusk .sky-window { animation-delay: 4s !important; }
+.done-dusk .done-words { animation: sf-fadein 1.6s 2.2s ease both; }
+/* Behind the words only, from the second line to the saying. */
+.day-done .sky-strip-veil { top: 30px; height: 190px; background: linear-gradient(180deg, rgba(10, 14, 34, 0), rgba(10, 14, 34, .3) 26% 70%, rgba(10, 14, 34, 0)) !important; }
+.done-words .head-sub { max-width: 34ch; text-wrap: balance; }
+.done-saying { margin: 12px 0 0; max-width: 30ch; }
+.done-saying blockquote { margin: 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.4; text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .opening, .opening *, .wait-tile, .done-evening * { animation: none !important; }
+}

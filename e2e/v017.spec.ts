@@ -122,7 +122,10 @@ test('Done for today carries one line from City: your plan for tonight', async (
   await setup(page, 18)
   await page.addInitScript(() => localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'p', kind: 'cine', title: 'La Odisea', place: 'Phenomena', day: '2026-12-06', time: '21:00' }] })))
   await page.goto('/en/hecho')
-  await expect(page.locator('.done-tonight')).toContainText('Your plan for today: 21:00 · La Odisea — Phenomena', { timeout: 20_000 })
+  const tonight = page.locator('.group:has(#done-tonight) .tonight-row')
+  await expect(tonight).toContainText('21:00', { timeout: 20_000 })
+  await expect(tonight).toContainText('La Odisea')
+  await expect(tonight).toContainText('Phenomena')
   await axe(page)
 })
 

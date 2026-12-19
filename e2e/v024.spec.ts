@@ -58,9 +58,8 @@ test('the Geminids night: the sheet tells it and Hecho por hoy has its line', as
   await expect(page.getByRole('dialog').getByText(/Geminids: a night of shooting stars\. Look in the east from 22:00\./)).toBeVisible({ timeout: 10_000 })
   await page.keyboard.press('Escape')
   await page.goto('/en/hecho')
-  await expect(page.locator('.done-skyline')).toContainText('Geminids', { timeout: 10_000 })
+  await expect(page.locator('.sky-row')).toContainText('Geminids', { timeout: 10_000 })
   await expect(page.locator('.done-saying blockquote')).toHaveText('By Saint Lucy’s day, the days grow by a flea’s step.')
-  await page.waitForTimeout(3500)
   await shot(page, 'done-geminids')
 })
 
@@ -78,7 +77,7 @@ test('Sant Joan: a bonfire glow and fireworks, once a day', async ({ page }) => 
   await page.waitForTimeout(3000)
   await shot(page, 'feed-santjoan')
   await page.reload()
-  await expect(page.locator('.greeting')).toBeVisible()
+  await expect(page.locator('.pane .greeting')).toBeVisible()
   await expect(page.locator('.sky-fireworks')).toHaveCount(0)
 })
 
@@ -135,7 +134,7 @@ test('no modo vela at 22:00', async ({ page }) => {
 
 test('reduce motion: no fireworks, no meteors', async ({ page }) => {
   await open(page, madrid(2027, 6, 23, 23, 0), '/en/', { reduce: true })
-  await expect(page.locator('.greeting')).toBeVisible()
+  await expect(page.locator('.pane .greeting')).toBeVisible()
   await expect(page.locator('.sky-fireworks')).toHaveCount(0)
 })
 

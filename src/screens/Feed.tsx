@@ -1,7 +1,4 @@
-import { prunePlan, tonightPick } from '../lib/cityplan'
-import { ymd } from '../lib/cityweek'
-import { loadCityPlan } from '../lib/storage'
-import { path } from '../lib/paths'
+import { usePaneHidden } from '../lib/scrollRoot'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { firstInVisit, reducedMotion } from '../lib/motion'
@@ -32,6 +29,7 @@ import type { ContentType, FeedItem, Lang } from '../lib/types'
 import { go } from '../router'
 import { itemLang } from '../lib/sources'
 import { useApp } from '../state'
+import { tonightFor, TonightRow, usePlanTitle } from './city/Tonight'
 import { claimMoment, momentTakenBy } from '../lib/moments'
 
 /** v0.27.2: how long the card you just read stays in place, and how long it takes to fold away. */
@@ -121,7 +119,6 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const open = frontPage(inFilter.filter((i) => !seenAtOpen[i.id]))
   const page = { hero: open.hero && !foldedAway(open.hero.id) ? open.hero : null, groups: open.groups.map((g) => ({ ...g, items: g.items.filter((i) => !foldedAway(i.id)) })).filter((g) => g.items.length) }
   const allFresh = items.filter((i) => !seen[i.id])
-  const planTonight = (() => { const p = tonightPick(prunePlan(loadCityPlan(), ymd(new Date())), null, new Date()); return p?.kind === 'plan' ? p : null })()
   const allDone = items.length > 0 && allFresh.length === 0
 
   const { heroRef, horizon } = useHorizon()
@@ -135,6 +132,10 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const [moment] = useState(() => pickSkyMoment(scene, new Date(), reducedMotion(), settings.city))
   const festa = festaAt(now, settings.city)
   const festaToday = festaDay(now, settings.city)
+  // Read again when you come back to this tab (you may have just saved it).
+  const away = usePaneHidden()
+  const plan = useMemo(() => { const p = away ? null : tonightFor(settings, now); return p?.kind === 'plan' ? p : null }, [away, settings, now])
+  const planTitle = usePlanTitle(plan, settings)
   const hasCity = !!cityById(settings.city)
   // v0.24.1: on a night with something in the sky, the city line says so (the sky's maths loads a moment after the Feed).
   const [skyReady, setSkyReady] = useState(false)
@@ -229,11 +230,9 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
           ) : null
         ) : (
           <>
-          {planTonight ? (
-            <Group id="feed-plan" title="Esta noche">
-              <ListRow as="div" lead={<Tile tone="musica">{planTonight.time}</Tile>} title={planTonight.title} meta={planTonight.place} href={path('city/finde')} />
-            </Group>
-          ) : null}
+          {/* v0.55: what you saved for today in Ciudad, as you leave. Nothing saved, nothing here. */}
+          {plan ? <Group id="feed-plan" title={planTitle}><TonightRow plan={plan} /></Group> : null}
+          {/* The day ends here: the sun on the water, today's almanac and a way to close it. */}
           <EndMark title={allDone ? t('feed.doneTitle') : t('feed.end')} text={allDone ? t('feed.doneText') : almanacText(almanacFor(now, cityById(settings.city)), t, i18n.language)}>
             <button className="btn-link finish-link" onClick={() => { if (today && !allDone) saveClosedDay(today.day); go('done') }}>{allDone ? t('feed.closeForToday') : t('feed.finishToday')}</button>
           </EndMark>
@@ -392,7 +391,7 @@ function almanacText(today: AlmanacLine | null, t: TFunction, lang: string): str
   return line(light, change)
 }
 
-function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null, event?: SkyEvent): string | undefined {
+export function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null, event?: SkyEvent): string | undefined {
   const c = cityById(cityId)
   if (!c) return undefined
   // With a real answer: "Barcelona, 15° y nublado". Without one the sky is clear, but the line says nothing about the weather.

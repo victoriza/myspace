@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { PlanArt } from '../../components/PlanArt'
-import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
+import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
 import i18n from '../../i18n'
-import { CAP_TODAY, CAP_TOMORROW, pickCalm, rank } from '../../lib/calm'
+import { CAP_TODAY, CAP_TOMORROW, rank } from '../../lib/calm'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
 import type { CityWeek } from '../../lib/cityweek'
 import { toPath } from '../../lib/paths'
@@ -13,7 +12,7 @@ import { spotOf } from '../../lib/spots'
 import { STAGE_KINDS, stageMap, stageVenue, type Show, type StageKind } from '../../lib/stage'
 import { SessionRow } from './Cinema'
 import { NearSpot } from './Food'
-import { Bookmark, type CalmItem, type Data, type DayEntry, DayList, dayName, FadeList, type Fmt, Gone, nowHM, PlanCard, tomorrowOf, whenLine } from './shared'
+import { Bookmark, type CalmItem, type Data, type DayEntry, DayList, dayName, FadeList, type Fmt, Gone, nowHM, tomorrowOf } from './shared'
 
 /**
  * v0.37 — Escena: stand-up, impro and theatre in small rooms, from the city's open agenda (stage.ts). Shaped like
@@ -50,6 +49,7 @@ export function stageItems(shows: Show[], day: string, data: Data, from = ''): C
     const rest = times.filter((x) => x !== time)
     return [{
       key: `show-${s.id}@${day}`,
+      item,
       kind: s.kind,
       at: time,
       // Stand-up and impro first (the page's point), then the one-off nights, then the long runs.
@@ -67,19 +67,14 @@ export function StageView({ week, data, f, days }: { week: CityWeek; data: Data;
   const shows = all.filter((s) => (kind === 'all' || s.kind === kind) && (!smallOnly || stageVenue(s.venueId)?.small))
   const now = nowHM()
   const on = (list: Show[], day: string) => stageItems(list, day, data, day === data.today ? now : '')
-  // The big card: today's best, else the first day with something. The filters don't change it.
-  const heroDay = days.find((d) => on(all, d).length)
-  const firstDay = heroDay ? on(all, heroDay) : []
-  const hero = firstDay[pickCalm(firstDay, 1)[0]]
   const entries: DayEntry[] = days.map((day) => ({
     day,
-    label: day === data.today && now >= '17:00' ? t(hero ? 'cityTab.alsoTonight' : 'cityTab.live.tonight') : dayName(day, data.today, f),
-    items: on(shows, day).filter((i) => i.key !== hero?.key),
+    label: day === data.today && now >= '17:00' ? t('cityTab.live.tonight') : dayName(day, data.today, f),
+    items: on(shows, day),
     cap: day === data.today ? CAP_TODAY : day === tomorrowOf(data.today) ? CAP_TOMORROW : 0,
   }))
   return (
     <>
-      {hero ? <PlanCard plan={{ ...hero.row, meta: line(whenLine(hero.at, heroDay!, data, f, t), hero.row.meta) }} art="escena" /> : null}
       <div className="pills">
         <button className={`chip${smallOnly ? ' on' : ''}`} aria-pressed={smallOnly} onClick={() => setSmallOnly((v) => !v)}>{t('cityTab.live.small')}</button>
         <div className="pills-set" role="radiogroup" aria-label={t('cityTab.stage.kind')}>
@@ -110,9 +105,9 @@ export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data
   for (const x of s.sessions) byDay.set(x.day, [...(byDay.get(x.day) ?? []), x.time])
   return (
     <>
-      <BigCard
-        className="detail-card"
-        art={<PlanArt kind="escena" />}
+      <DetailHead
+        icon="escena"
+        tone="escena"
         title={t(`cityTab.stage.kinds.${s.kind}`)}
         meta={line(s.by, s.minutes && t('cityTab.stage.minutes', { n: s.minutes }), priceOf(s, t), s.until > (week.from ?? data.today) && t('cityTab.stage.until', { date: f.date(s.until) }).toLowerCase())}
       />

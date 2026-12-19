@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Glide } from '../../components/Glide'
-import { PlanArt } from '../../components/PlanArt'
-import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
+import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
 import { isSaved } from '../../lib/cityplan'
 import { CINEMAS, dateOf, highlights, type CityWeek, type Film, type Session } from '../../lib/cityweek'
 import { reducedMotion } from '../../lib/motion'
@@ -10,7 +9,7 @@ import { toPath } from '../../lib/paths'
 import { useDayState } from '../../lib/remember'
 import { spotOf } from '../../lib/spots'
 import { NearSpot } from './Food'
-import { Bookmark, type Data, dayName, type Fmt, Gone, LinksGroup, nowHM, PlanCard, pickRow, Row, cinemaName, filmItem } from './shared'
+import { Bookmark, type Data, dayName, type Fmt, Gone, LinksGroup, nowHM, pickRow, Row, cinemaName, filmItem } from './shared'
 
 export function Times({ film, sessions, data }: { film: Film; sessions: Session[]; data: Data }) {
   const { t } = useTranslation()
@@ -110,7 +109,7 @@ export function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data
   }
   return (
     <>
-      {special ? <PlanCard plan={pickRow(special, data, f, t)} /> : null}
+      {special ? <Group id="cine-special" title={t('cityTab.dontMiss')}><ul><Row {...pickRow(special, data, f, t)} /></ul></Group> : null}
       <div className="card day-picker has-glide" role="group" aria-label={t('cityTab.pickDay')}>
         <Glide active={day} className="day-glide" />
         {days.map((d) => (
@@ -159,9 +158,9 @@ export function FilmView({ week, data, f, id }: { week: CityWeek; data: Data; f:
   const cin = cinemaName(data.city!, film.cinema)
   return (
     <>
-      <BigCard
-        className="detail-card"
-        art={<PlanArt kind="cine" />}
+      <DetailHead
+        icon="cine"
+        tone="cine"
         title={film.original && film.original !== film.title ? <span lang="en">{film.original}</span> : cin}
         meta={line(film.label, film.cycle, film.director, film.minutes ? t('cityTab.minutes', { count: film.minutes }) : undefined, ...film.tags)}
       />

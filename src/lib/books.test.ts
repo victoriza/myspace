@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { authorName, bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, langOf, libraryUrl, loadBookWeeks, parseGigamesh, parseGigameshIcs, parseLaCentral, parseLaCentralAgenda, pickBook, prizeBooks, readSynopsis, sourcesFor, spineColor } from './books'
+import { authorName, bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, langOf, libraryUrl, loadBookWeeks, parseGigamesh, parseGigameshIcs, parseLaCentral, parseLaCentralAgenda, pickBook, prizeBooks, readSynopsis, sourcesFor } from './books'
 
 // Shaped like the real pages (December 2026): headings around the lists, product boxes with title, author, price.
 const GIGAMESH = `<html><body>
@@ -103,11 +103,10 @@ describe('Libros: the book of the week', () => {
     expect(pickBook(list, '2026-12-07', list)).toBeNull()
   })
 
-  it('links to the library catalogue by title, and draws each book in its own steady colour', () => {
+  it('links to the library catalogue by title', () => {
     const b = prizeBooks()[1]
     expect(libraryUrl(b)).toContain('aladi.diba.cat')
     expect(libraryUrl(b)).toContain('searcharg=La+passi%C3%B3+dels+estranys')
-    expect(spineColor(b)).toBe(spineColor({ ...b }))
   })
 })
 

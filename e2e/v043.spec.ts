@@ -65,7 +65,7 @@ test('a chosen session wears the same gold bookmark; (a film’s page)', async (
 
 test('v0.43.1: a saved concert opens its room from Your plan', async ({ page }) => {
   await open(page, madrid(2026, 12, 16, 12), '/en/musica/')
-  const tonight = page.locator('.big-card')
+  const tonight = page.locator('.plan-row', { hasText: 'Trío Nocturno' }).first()
   await expect(tonight).toContainText('Trío Nocturno', { timeout: 20_000 })
   await tonight.locator('.save-btn').click()
   await page.locator('.toast.with-action').getByRole('button', { name: 'See' }).click()

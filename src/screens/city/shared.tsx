@@ -6,6 +6,7 @@ import { calmCase, lineup } from '../../lib/titles'
 import { nudge, pickCalm, rank, type Candidate } from '../../lib/calm'
 import { useTranslation } from 'react-i18next'
 import { BigCard, DayTile, Group, line, ListRow, Tile, TileIcon, type TileIconName, type Tone } from '../../components/Rows'
+import { After, hasAfter } from './After'
 import { artFor, PlanArt, type ArtKind } from '../../components/PlanArt'
 import { useOnline } from '../../components/bits'
 import { isSaved, prunePlan, toggleSaved, type SavedItem, type SavedPlan } from '../../lib/cityplan'
@@ -198,6 +199,8 @@ export interface PlanRow {
   onSave: () => void
   /** One of your rooms (★). */
   star?: boolean
+  /** What belongs to this plan: a bar near it. */
+  below?: ReactNode
 }
 
 const ICONS: Record<string, TileIconName> = { cine: 'cine', escena: 'escena', musica: 'musica', comer: 'comer', libro: 'libro', expo: 'expo', feria: 'feria', plan: 'plan' }
@@ -215,7 +218,7 @@ export const linkProps = (href?: string) => (href ? (inApp(href) ? { href: inApp
 /** A plan's square: its time, else its kind's icon. */
 export const PlanTile = ({ kind, time, icon }: { kind: string; time?: string; icon?: TileIconName }) => <Tile tone={toneOf(kind)}>{time || TileIcon[icon ?? ICONS[kind] ?? 'plan']}</Tile>
 
-export function Row({ kind, time, icon, title, meta, saved, onSave, href, lang, star }: PlanRow) {
+export function Row({ kind, time, icon, title, meta, saved, onSave, href, lang, star, below }: PlanRow) {
   const { t } = useTranslation()
   const shown = calmTitle(title)
   return (
@@ -227,6 +230,7 @@ export function Row({ kind, time, icon, title, meta, saved, onSave, href, lang, 
       meta={star ? <><span className="row-star" role="img" aria-label={t('cityTab.live.mine')}>★</span>{meta}</> : meta}
       {...linkProps(href)}
       end={<SaveButton saved={saved} title={shown} onClick={onSave} />}
+      below={below}
     />
   )
 }
@@ -261,6 +265,7 @@ export function PlanCard({ plan, art, className }: { plan: PlanRow; art?: ArtKin
       meta={plan.meta}
       {...linkProps(plan.href)}
       end={<SaveButton saved={plan.saved} title={shown} onClick={plan.onSave} />}
+      below={plan.below}
     />
   )
 }
@@ -395,7 +400,7 @@ export function Failed({ week }: { week: CityWeek }) {
 
 /* ---------- a day's plans */
 
-export type CalmItem = Candidate & { key: string; row: PlanRow }
+export type CalmItem = Candidate & { key: string; row: PlanRow; /** What saving it keeps (with where it is). */ item?: SavedItem }
 
 const barrioOf = (venueId?: string) => VENUES.find((v) => v.id === venueId && !v.pending)?.barrio
 export const gigMeta = (g: Gig, t: TFunction) => line(g.venue, barrioOf(g.venueId), g.free ? t('cityTab.free').toLowerCase() : g.payWhatYouLike ? t('cityTab.payWhatYouLike').toLowerCase() : undefined, g.note)
@@ -415,7 +420,7 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
   const out: CalmItem[] = []
   const add = (item: SavedItem, c: Omit<Candidate, 'rank'>, r: Parameters<typeof rank>[0], row: Omit<PlanRow, 'saved' | 'onSave' | 'title'> & { title?: string }) => {
     const saved = isSaved(plan, item.id)
-    out.push({ key: item.id, ...c, rank: rank({ ...r, saved }), row: { title: item.title, ...row, saved, onSave: () => toggle(item) } })
+    out.push({ key: item.id, item, ...c, rank: rank({ ...r, saved }), row: { title: item.title, ...row, saved, onSave: () => toggle(item) } })
   }
   // In the overview each film shows once, on its first day in the window (the Cine page has every session).
   const firstDay = (film: Film) => film.sessions.find((s) => s.day >= data.today)?.day
@@ -454,6 +459,8 @@ export interface DayEntry {
   cap: number
   /** Rows that always follow the day's plans (today: the sunset, a beer nearby). */
   foot?: ReactNode
+  /** Say what's near the evening's last plan. */
+  after?: boolean
 }
 
 function DayGroup({ entry, data, open, onToggle }: { entry: DayEntry; data: Data; open: boolean; onToggle: () => void }) {
@@ -466,10 +473,12 @@ function DayGroup({ entry, data, open, onToggle }: { entry: DayEntry; data: Data
   const all = open || items.length <= entry.cap
   const shown = pickCalm(items, all ? items.length : entry.cap)
   const hidden = items.length - shown.length
+  // Today, the evening's last plan with a bar (or a restaurant) around the corner says so, right under it.
+  const last = entry.after ? [...shown].reverse().find((i) => items[i].at >= '17:00' && hasAfter(items[i].item, settings)) : undefined
   return (
     <Group id={`day-${entry.day}`} title={entry.label} side={<DayWeather fc={fc} />} className={`day${open ? (entry.cap === 0 ? ' day-unfold' : ' day-open') : ''}`}>
       <ul>
-        {shown.map((i) => <Row key={items[i].key} {...items[i].row} />)}
+        {shown.map((i) => <Row key={items[i].key} {...items[i].row} below={i === last ? <After item={items[i].item!} /> : undefined} />)}
         {hidden > 0 ? <MoreRow open={false} count={hidden} label={t('cityTab.calm.more', { count: hidden })} onToggle={onToggle} /> : open ? <MoreRow open label={entry.cap === 0 ? t('cityTab.calm.fold') : t('cityTab.calm.less')} onToggle={onToggle} /> : null}
         {entry.foot}
       </ul>

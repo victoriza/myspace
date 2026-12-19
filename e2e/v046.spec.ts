@@ -30,7 +30,7 @@ const shared = (page: Page) => page.evaluate(() => (window as unknown as { __sha
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: a show page shares what, where and when, with its link`, async ({ page }) => {
     await open(page, '/en/escena/', { scheme })
-    const link = page.locator('.pane:not(.pane-away) main .big-card a[href^="/escena/"]').first()
+    const link = page.locator('.pane:not(.pane-away) main .plan-row a[href^="/escena/"]').first()
     await expect(link).toBeVisible({ timeout: 20_000 })
     const href = (await link.getAttribute('href'))!
     await link.click()

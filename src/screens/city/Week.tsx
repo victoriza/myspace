@@ -14,7 +14,8 @@ import { cityById, clock, sunTimes } from '../../lib/sun'
 import type { Lang } from '../../lib/types'
 import { forecastFor, isWet } from '../../lib/weather'
 import { BookWeekRow, readingItem } from './Books'
-import { AfterRow, BeerRow, FoodWeekRows } from './Food'
+import { After } from './After'
+import { FoodWeekRows } from './Food'
 import { type CalmItem, CityIcon, type Data, type DayEntry, DayList, DayWeather, Failed, type Fmt, LinksGroup, PlanCard, pickRow, type PlanRow, Row, agendaItem, dayItems, dayName, nowHM, tomorrowOf } from './shared'
 
 /** v0.54: from this hour the week opens on tonight. */
@@ -39,7 +40,7 @@ export function WeekView({ week, data, f, days }: { week: CityWeek; data: Data; 
   // What closes today or tomorrow can't wait; otherwise the first.
   const pick = best ? null : picks.find((p) => p.kind === 'lastDays' && p.item.until! <= tomorrow) ?? picks[0]
   const hero: PlanRow | null = best
-    ? { ...best.row, meta: line(t('cityTab.tonightAt', { time: best.at }), best.row.meta) }
+    ? { ...best.row, below: best.item ? <After item={best.item} /> : undefined, meta: line(t('cityTab.tonightAt', { time: best.at }), best.row.meta) }
     : pick ? pickRow(pick, data, f, t) : null
   const heroKey = best ? keyOf(best.key) : pick ? (pick.kind === 'lastDays' ? `agenda-${pick.item.id}` : pick.film.id) : ''
   const others = (items: CalmItem[]) => items.filter((i) => keyOf(i.key) !== heroKey)
@@ -47,8 +48,8 @@ export function WeekView({ week, data, f, days }: { week: CityWeek; data: Data; 
   // Today and tomorrow as they come; the weekend (below) has its own pick.
   const entry = (day: string): DayEntry => ({ day, label: dayName(day, data.today, f), items: others(dayItems(week, day, data)), cap: capFor(day, data.today, tomorrow) })
   const todayEntry: DayEntry = best
-    ? { day: data.today, label: t('cityTab.alsoTonight'), items: tonight.filter((i) => i !== best), cap: CAP_TODAY, foot: <BeerRow evening /> }
-    : { ...entry(data.today), foot: <><SunsetRow data={data} /><BeerRow /></> }
+    ? { day: data.today, label: t('cityTab.alsoTonight'), items: tonight.filter((i) => i !== best), cap: CAP_TODAY }
+    : { ...entry(data.today), foot: <SunsetRow data={data} />, after: true }
   const soon = days.filter((d) => d !== data.today && !finde.includes(d))
   const entries = [todayEntry, ...soon.filter((d) => d === tomorrow).map(entry), ...weekendEntries(week, data, f, finde, heroKey, settings.cityCompany), ...soon.filter((d) => d !== tomorrow).map(entry)]
   const near = entries.filter((e) => e.cap > 0)
@@ -110,7 +111,7 @@ function readingsOn(week: CityWeek, day: string, data: Data): CalmItem[] {
   return (week.readings ?? []).filter((g) => g.day === day).map((g) => {
     const item = readingItem(g)
     const saved = isSaved(data.plan, item.id)
-    return { key: item.id, kind: 'libro', at: g.time ?? '', rank: rank({ saved, once: true, free: true }), row: { kind: 'libro', time: g.time, title: g.title, meta: g.venue, href: g.url, saved, onSave: () => data.toggle(item) } }
+    return { key: item.id, item, kind: 'libro', at: g.time ?? '', rank: rank({ saved, once: true, free: true }), row: { kind: 'libro', time: g.time, title: g.title, meta: g.venue, href: g.url, saved, onSave: () => data.toggle(item) } }
   })
 }
 
@@ -187,8 +188,7 @@ export function WeekendView({ data, f, ctx }: { week: CityWeek; data: Data; f: F
   }
   const savedRow = (i: SavedItem) => (
     <Fragment key={i.id}>
-      <Row kind={i.kind} time={i.time} title={i.title} meta={i.place} saved onSave={() => data.toggle(i)} href={i.url} />
-      <AfterRow item={i} />
+      <Row kind={i.kind} time={i.time} title={i.title} meta={i.place} saved onSave={() => data.toggle(i)} href={i.url} below={<After item={i} />} />
     </Fragment>
   )
   return (

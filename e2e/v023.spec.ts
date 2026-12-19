@@ -98,6 +98,6 @@ test('reduce motion stills everything new (no bar, no moments, no unfolding)', a
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Música in the evening, axe clean`, async ({ page }) => {
     await open(page, 21, '/en/musica/', { scheme })
-    await expect(page.locator('.big-card')).toContainText('Trío Nocturno', { timeout: 20_000 })
+    await expect(page.locator('.plan-row').first()).toContainText('Trío Nocturno', { timeout: 20_000 })
     await axe(page)
   })

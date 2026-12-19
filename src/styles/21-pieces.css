@@ -2,14 +2,14 @@
    heading, one set of tabs. Distances come from 00-base.css; nothing here or elsewhere picks its own. */
 
 /* ---------- what each kind of plan is tinted with: the tile's ground and its ink */
-.tile, .chip, .time-btn { --k: #4c5470; --k-bg: #efeae1; }
+.tile, .chip, .time-btn, .after { --k: #4c5470; --k-bg: #efeae1; }
 .k-musica { --k: #604067; --k-bg: #ece6f0; }
 .k-escena { --k: #86453a; --k-bg: #f3e5df; }
 .k-cine { --k: #3b4776; --k-bg: #e6eaf2; }
 .k-libro { --k: #376250; --k-bg: #e4ede6; }
 .k-comer { --k: #7c5a22; --k-bg: #f6ebd7; }
 .k-feria, .k-plan, .k-expo { --k: #85512f; --k-bg: #f4e7db; }
-:root[data-theme='night'] :is(.tile, .chip, .time-btn) { --k: #c4cbe0; --k-bg: rgba(255, 255, 255, .06); }
+:root[data-theme='night'] :is(.tile, .chip, .time-btn, .after) { --k: #c4cbe0; --k-bg: rgba(255, 255, 255, .06); }
 :root[data-theme='night'] .k-musica { --k: #d5c3db; }
 :root[data-theme='night'] .k-escena { --k: #e3c0b6; }
 :root[data-theme='night'] .k-cine { --k: #bfc8e6; }
@@ -21,6 +21,7 @@
 .page-main, .stack { padding-inline: var(--edge); }
 .big-card, .group { margin-top: var(--gap); }
 .page-main > :first-child { margin-top: 0; }
+.page-main > .group:not(.links-group):first-child { margin-top: 10px; }
 /* Tú has no tabs between the balcony and its first heading. */
 .sky-strip + :is(.page-main, .stack) { padding-top: 16px; }
 .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 calc(var(--text) - var(--edge)); margin-bottom: var(--under); }
@@ -36,6 +37,7 @@
 .tile-day strong { font-family: var(--serif); font-size: 21px; font-weight: 600; }
 .tile-day span { font-size: 11.5px; font-weight: 500; }
 .row-main { flex: 1; min-width: 0; display: block; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; text-decoration: none; }
+.row-main:last-child { padding-right: 6px; }
 /* The whole row answers the tap; what's at its end sits above. */
 :is(a, button).row-main::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-in); }
 :is(a, button).row-main:focus-visible { outline: none; }
@@ -54,6 +56,17 @@
 /* What opens under a row (Idioma, Tus datos). */
 .row-panel { padding: 2px var(--in) 12px calc(var(--tile) + 12px); font-size: 14px; line-height: 1.5; color: var(--ink-2); animation: sf-fadein var(--t-ui) var(--ease-soft) both; }
 .row-panel > * + * { margin-top: 8px; }
+
+/* What belongs to a row and to nothing else (the bar near a concert): under its words, in the same row. */
+.list-row:has(> .row-below) { flex-wrap: wrap; row-gap: 0; }
+.row-below { flex: 0 0 100%; min-width: 0; display: flex; padding: 2px 0 4px calc(var(--tile) + 12px); }
+.row-below:empty { display: none; }
+.big-card > .row-below { padding: 0 var(--in) 6px; }
+.after { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 32px; padding: 4px 11px 4px 7px; border-radius: 10px; background: var(--k-bg); color: var(--k); font-size: 13px; line-height: 1.3; font-weight: 500; text-decoration: none; }
+.after::after { content: ''; position: absolute; inset: -6px 0; }
+.after-min { flex: none; }
+.after-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.after svg { flex: none; width: 17px; height: 17px; }
 
 /* The bookmark, at the end of a row or a big card: 44 px to tap, gold when kept. */
 .save-btn, .star-btn { position: relative; z-index: 1; flex: none; width: 44px; height: 44px; margin: 0 -2px 0 -6px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--muted); display: grid; place-items: center; }
@@ -80,7 +93,6 @@
 .big-link:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -2px; }
 :root[data-theme='night'] .big-art > * { filter: brightness(.92); }
 :root[data-theme='night'] .tile-photo { filter: brightness(.9); }
-.book-stage { display: grid; place-items: center; background: linear-gradient(180deg, #cfdcd2 0 76%, #9a7560 76% 78%, #b48f78 78%); }
 
 /* ---------- Hoy's stories */
 .tile-photo { display: block; overflow: hidden; background: var(--frame); }

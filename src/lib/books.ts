@@ -324,10 +324,6 @@ export function keptBookWeeks(day: string): BookWeek[] {
 /** The Barcelona libraries' shared catalogue (Aladí), searched by title. */
 export const libraryUrl = (b: Book) => `https://aladi.diba.cat/search*cat/?searchtype=t&searcharg=${encodeURIComponent(b.title).replace(/%20/g, '+')}&submit=Cercar`
 
-/** A calm colour for the drawn book (cream text on it stays ≥ 4.5:1), the same for a book on every phone. */
-const SPINES = ['#4D6A5A', '#6B4F7A', '#80522F', '#3F5C7A', '#7A4F55', '#4E5E34', '#4F5E8A', '#6E5E33']
-export const spineColor = (b: Book) => SPINES[hashId(b.id) % SPINES.length]
-
 /* ------------------------------------------------------------------ "En voz alta": the shops' agendas */
 
 export const GIGAMESH_ICS = 'https://calendar.google.com/calendar/ical/rful9nbapam12hqveggrfl8k90%40group.calendar.google.com/public/basic.ics'

@@ -75,8 +75,8 @@ for (const scheme of ['light', 'dark'] as const) {
 
       // Food: two a week, never more than three.
       await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Food' }).click()
-      await expect(page.locator('.big-card.p-comer')).toBeVisible()
-      expect(await page.locator('.group:has(#food-week) .plan-row').count()).toBeLessThanOrEqual(2)
+      await expect(page.locator('.group:has(#food-week) .plan-row').first()).toBeVisible()
+      expect(await page.locator('.group:has(#food-week) .plan-row').count()).toBeLessThanOrEqual(3)
       await axe(page)
     })
   }

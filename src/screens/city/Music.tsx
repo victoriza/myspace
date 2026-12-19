@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PlanArt } from '../../components/PlanArt'
-import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
-import { CAP_TODAY, CAP_TOMORROW, pickCalm, rank } from '../../lib/calm'
+import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
+import { CAP_TODAY, CAP_TOMORROW, rank } from '../../lib/calm'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
 import { type CityWeek, type GigSource } from '../../lib/cityweek'
 import { path } from '../../lib/paths'
@@ -12,7 +11,7 @@ import type { Lang } from '../../lib/types'
 import { GENRES, matchVenue, MORE_MUSIC_LINKS, regularOn, VENUES, venueMap, venuesFor, type Genre, type Venue } from '../../lib/venues'
 import { NearSpot } from './Food'
 import i18n from '../../i18n'
-import { type CalmItem, calmTitle, type Data, type DayEntry, DayList, dayName, FadeList, type Fmt, gigItem, Gone, LinksGroup, MoreRow, nowHM, PlanCard, type PlanRow, Row, tomorrowOf, whenLine } from './shared'
+import { type CalmItem, calmTitle, type Data, type DayEntry, DayList, dayName, FadeList, type Fmt, gigItem, Gone, LinksGroup, MoreRow, nowHM, type PlanRow, Row, tomorrowOf } from './shared'
 
 export type LiveRow = {
   key: string
@@ -126,18 +125,14 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
     const mine = starred.includes(r.venue?.id ?? '')
     return { key: r.key, kind: r.genres[0] ?? 'other', at: r.time ?? '', rank: rank({ saved: isSaved(data.plan, r.item.id), starred: mine, once: !r.regular, small: r.venue?.small, free: r.free, regular: r.regular }), row: liveRow(r, data, mine) }
   }
-  // The big card: today's best, else the first day with something. The filters don't change it.
-  const heroDay = days.find((d) => all.some((r) => r.day === d))
-  const firstDay = all.filter((r) => r.day === heroDay).map(item)
-  const hero = firstDay[pickCalm(firstDay, 1)[0]]
   const rows = all
     .filter((r) => genre === 'all' || r.genres.includes(genre))
     .filter((r) => !freeOnly || r.free)
     .filter((r) => !smallOnly || r.venue?.small)
   const entries: DayEntry[] = days.map((day) => ({
     day,
-    label: day === data.today && now >= '17:00' ? t(hero ? 'cityTab.alsoTonight' : 'cityTab.live.tonight') : dayName(day, data.today, f),
-    items: rows.filter((r) => r.day === day && r.key !== hero?.key).map(item),
+    label: day === data.today && now >= '17:00' ? t('cityTab.live.tonight') : dayName(day, data.today, f),
+    items: rows.filter((r) => r.day === day).map(item),
     // v0.22: today 3, tomorrow 2, the other days one line.
     cap: day === data.today ? CAP_TODAY : day === tomorrowOf(data.today) ? CAP_TOMORROW : 0,
   }))
@@ -145,7 +140,6 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
   const listKey = `${genre}|${freeOnly}|${smallOnly}`
   return (
     <>
-      {hero ? <PlanCard plan={{ ...hero.row, meta: line(whenLine(hero.at, heroDay!, data, f, t), hero.row.meta) }} art="musica" /> : null}
       <div className="pills">
         <button className={`chip${freeOnly ? ' on' : ''}`} aria-pressed={freeOnly} onClick={() => setFreeOnly((v) => !v)}>{t('cityTab.freeFilter')}</button>
         <button className={`chip${smallOnly ? ' on' : ''}`} aria-pressed={smallOnly} onClick={() => setSmallOnly((v) => !v)}>{t('cityTab.live.small')}</button>
@@ -277,9 +271,9 @@ export function VenueView({ week, data, f, days, id }: { week: CityWeek; data: D
   const sourceNames = [...new Set(gigs.flatMap((g) => g.sources ?? []))].map((s) => t(`cityTab.live.sources.${s}`))
   return (
     <>
-      <BigCard
-        className="detail-card"
-        art={<PlanArt kind="musica" />}
+      <DetailHead
+        icon="musica"
+        tone="musica"
         title={v.genres.map((g, i) => (i ? t(`cityTab.live.genres.${g}`).toLowerCase() : t(`cityTab.live.genres.${g}`))).join(', ')}
         meta={line(v.small && t('cityTab.live.small'), v.pending ? t('cityTab.live.pending') : v.barrio)}
         end={<StarButton venue={v} on={starred.includes(v.id)} onToggle={() => toggle(v.id)} />}

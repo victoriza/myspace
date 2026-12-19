@@ -1,16 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { PlanArt } from '../../components/PlanArt'
-import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
+import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon, type TileIconName } from '../../components/Rows'
 import { BAR_GUIDES, barDirections, barMap, findBar, nearBars, type Bar } from '../../lib/bars'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
 import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood, type FoodPlace } from '../../lib/food'
 import { path } from '../../lib/paths'
-import { nearSpot, spotOf, type Spot } from '../../lib/spots'
+import { nearSpot, type Spot } from '../../lib/spots'
 import type { Lang } from '../../lib/types'
 import { useApp } from '../../state'
-import { agendaItem, type Data, dayName, type Fmt, foodItem, Gone, MoreRow, PlanCard, type PlanRow, Row, SaveButton } from './shared'
+import { agendaItem, type Data, dayName, type Fmt, foodItem, Gone, MoreRow, type PlanRow, Row, SaveButton } from './shared'
 
 /**
  * Comer y beber: the week's two places near you and, every other week, one exceptional place further away (never more
@@ -31,9 +30,9 @@ function foodRow(p: FoodPlace, data: Data, from: ReturnType<typeof fromPoint>, t
 }
 
 /** A bar as a row: it opens its page. */
-function BarRow({ bar, min, title, meta }: { bar: Bar; min?: number; title?: string; meta?: string }) {
+function BarRow({ bar, min }: { bar: Bar; min: number }) {
   const { t } = useTranslation()
-  return <ListRow className="bar-row" lead={<Tile tone="comer">{TileIcon.bar}</Tile>} title={title ?? bar.name} meta={meta ?? line(t(`cityTab.bars.kind.${bar.kind}`), bar.barrio, min !== undefined && t('cityTab.food.walk', { min }))} href={path(`city/bar/${bar.id}`)} />
+  return <ListRow className="bar-row" lead={<Tile tone="comer">{TileIcon.bar}</Tile>} title={bar.name} meta={line(t(`cityTab.bars.kind.${bar.kind}`), bar.barrio, t('cityTab.food.walk', { min }))} href={path(`city/bar/${bar.id}`)} />
 }
 
 export function FoodView({ data, f }: { data: Data; f: Fmt }) {
@@ -44,14 +43,12 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
   const past = pastFood(data.weekDay, opts)
   const [open, setOpen] = useState(false)
   const from = fromPoint(settings.foodFrom)
-  const [first, ...rest] = food.near
   return (
     <>
-      {first ? <PlanCard plan={foodRow(first, data, from, t)} /> : null}
-      {rest.length || food.far ? (
+      {food.near.length || food.far ? (
         <Group id="food-week" title={t('cityTab.food.week')}>
           <ul>
-            {rest.map((p) => <Row key={p.id} {...foodRow(p, data, from, t)} />)}
+            {food.near.map((p) => <Row key={p.id} {...foodRow(p, data, from, t)} />)}
             {food.far ? <Row {...foodRow(food.far, data, from, t)} icon="star" meta={line(t('cityTab.food.far'), foodRow(food.far, data, from, t).meta)} /> : null}
           </ul>
         </Group>
@@ -72,11 +69,11 @@ export function FoodView({ data, f }: { data: Data; f: Fmt }) {
 }
 
 /** The way there and who recommends it, the same on a restaurant's and a bar's page. */
-function PlacePage({ art, meta, save, way, guides }: { art: ReactNode; meta: { title: string; line: string; note?: string }; save: ReactNode; way: ReactNode; guides: { key: string; name: string; meta?: string; url: string }[] }) {
+function PlacePage({ icon, meta, save, way, guides }: { icon: TileIconName; meta: { title: string; line: string; note?: string }; save: ReactNode; way: ReactNode; guides: { key: string; name: string; meta?: string; url: string }[] }) {
   const { t } = useTranslation()
   return (
     <>
-      <BigCard className="detail-card" art={art} title={meta.title} meta={meta.line} end={save} />
+      <DetailHead icon={icon} tone="comer" title={meta.title} meta={meta.line} end={save} />
       {meta.note ? <div className="prose"><p>{meta.note}</p></div> : null}
       <Group className="links-group"><ul>{way}</ul></Group>
       <Group id="place-guides" title={t('cityTab.food.recommended')} className="links-group">
@@ -96,7 +93,7 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
   const item = foodItem(p)
   return (
     <PlacePage
-      art={<PlanArt kind="comer" />}
+      icon="comer"
       meta={{ title: t(`cityTab.food.cuisine.${p.cuisine}`), line: line(p.price && '€'.repeat(p.price), p.barrio), note: p.note?.[i18n.language as Lang] }}
       save={<SaveButton saved={isSaved(data.plan, item.id)} title={p.name} onClick={() => data.toggle(item)} />}
       way={<ListRow lead={<Tile>{TileIcon.map}</Tile>} title={t('cityTab.map')} meta={line(p.address, from && t('cityTab.food.walkFrom', { min: walkMinutes(from, p), place: from.name }))} href={foodMap(p)} external />}
@@ -128,15 +125,6 @@ export function BarsNear() {
   return <Group id="bars-near" title={t('cityTab.bars.near')}><ul>{bars.map(({ bar, min }) => <BarRow key={bar.id} bar={bar} min={min} />)}</ul></Group>
 }
 
-/** The last row of today in the week: the closest bar. */
-export function BeerRow({ evening }: { evening?: boolean }) {
-  const { t } = useTranslation()
-  const { settings } = useApp()
-  const first = nearBars(settings.foodFrom, settings.city, 1)[0]
-  if (!first) return null
-  return <BarRow bar={first.bar} title={evening ? t('cityTab.beerRow') : t('cityTab.bars.near')} meta={line(first.bar.name, t('cityTab.food.walk', { min: first.min }))} />
-}
-
 /**
  * v0.49 — «Antes o después» under a film, a show or a music room: the closest classic bar and the closest restaurant
  * from our lists, each only within a short walk (`NEAR_WALK`). «Planes para» decides which comes first: with friends
@@ -155,31 +143,6 @@ export function NearSpot({ spot }: { spot?: Spot }) {
   return <Group id="near-spot" className="near" title={t('cityTab.near.title')}><ul>{rows}</ul></Group>
 }
 
-/**
- * v0.49 — in Tu plan, under a saved evening film, show or gig (v0.49.2: and a plan at a known place — the agenda's
- * coordinates or a landmark like Plaça de Catalunya): the closest bar (the restaurant first in a pair), within a short
- * walk. Nothing near → no row.
- */
-export function AfterRow({ item }: { item: SavedItem }) {
-  const { t } = useTranslation()
-  const { settings } = useApp()
-  // An evening plan, or a dated plan with no time (a festival, a fair): somewhere for before or after.
-  if (!item.day || (item.time && item.time < '17:00')) return null
-  const { bar, food } = nearSpot(spotOf(item.kind, item.placeId), settings.city)
-  const pick = settings.cityCompany === 'pair' ? food ?? bar : bar ?? food
-  if (!pick) return null
-  const isBar = 'bar' in pick
-  return (
-    <ListRow
-      className="after-row"
-      lead={<Tile tone="comer">{isBar ? TileIcon.bar : TileIcon.comer}</Tile>}
-      title={isBar ? pick.bar.name : pick.place.name}
-      meta={t('cityTab.near.after', { walk: t('cityTab.food.walk', { min: pick.min }) })}
-      href={path(isBar ? `city/bar/${pick.bar.id}` : `city/comer/${pick.place.id}`)}
-    />
-  )
-}
-
 /** A bar: what it is, how to get there, its hours on the map (we never claim them), who recommends it. */
 export function BarPageView({ data, id }: { data: Data; id: string }) {
   const { t } = useTranslation()
@@ -190,7 +153,7 @@ export function BarPageView({ data, id }: { data: Data; id: string }) {
   const item = barItem(b)
   return (
     <PlacePage
-      art={<PlanArt kind="comer" />}
+      icon="bar"
       meta={{ title: t(`cityTab.bars.kind.${b.kind}`), line: b.barrio }}
       save={<SaveButton saved={isSaved(data.plan, item.id)} title={b.name} onClick={() => data.toggle(item)} />}
       way={<>

@@ -47,7 +47,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('Música: Tonight shows 3 and "See N more tonight"; the agendas are three links until you ask for all', async ({ page }) => {
   await open(page, 21, '/en/musica/')
-  await expect(page.locator('.big-card')).toContainText('Tonight', { timeout: 20_000 })
+  await expect(page.locator('.day').first()).toContainText('Tonight', { timeout: 20_000 })
   const tonight = page.locator('.day').first()
   expect(await tonight.locator('.plan-row').count()).toBeLessThanOrEqual(3)
   const links = page.getByRole('navigation', { name: 'More listings outside Balcó' })

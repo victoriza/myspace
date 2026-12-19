@@ -34,7 +34,7 @@ for (const scheme of ['light', 'dark'] as const)
     await expect(list.first()).toContainText(/≈ \d+ min walk/)
     await expect(page.locator('.group:has(#bars-near)')).not.toContainText(/\d{1,2}[:.]\d{2}|open|closed/i)
     // The week's restaurants come first.
-    await expect(page.locator('.big-card.p-comer')).toHaveCount(1)
+    await expect(page.locator('.group:has(#food-week) .p-comer').first()).toBeVisible()
     await axe(page)
   })
 
@@ -60,13 +60,15 @@ test('a bar page: walk, who recommends it, directions and hours on the map, save
   await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible()
 })
 
-test('the week: one line at the foot of today, at any hour, leading to the closest bar', async ({ page }) => {
+test('v0.54.1: the week names the bar near the evening’s plan, inside that plan', async ({ page }) => {
   await open(page, madrid(2026, 12, 11, 10), '/en/ciudad/')
-  const line = page.locator('.bar-row')
-  await expect(line).toHaveCount(1, { timeout: 20_000 })
-  await expect(line).toContainText(/A beer nearbyBodega Jané, ≈ \d+ min walk/)
-  await line.locator('a').click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Bodega Jané' })).toBeVisible()
+  const after = page.locator('.plan-row .after')
+  await expect(after).toHaveCount(1, { timeout: 20_000 })
+  await expect(after).toContainText(/After: .+≈ \d+ min/)
+  await expect(page.locator('.bar-row')).toHaveCount(0)
+  await expect(after).toHaveAttribute('href', /\/comer-y-beber\/bar\//)
+  await after.click()
+  await expect(page).toHaveURL(/\/comer-y-beber\/bar\//)
 })
 
 test('the starting point moves the bars: from Gràcia, Gràcia bodegas; the whole city: none', async ({ page }) => {

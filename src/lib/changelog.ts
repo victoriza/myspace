@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.54.1',
+    quiet: true,
+    notes: {
+      es: ['En Ciudad, las secciones van directas a los planes, sin el dibujo grande.', 'El bar cerca va dentro de su plan: «Después: …», medido desde donde es.'],
+      en: ['In City, the sections go straight to the plans, with no big drawing.', 'The bar nearby now sits inside its plan: “After: …”, measured from where it happens.'],
+      ca: ['A Ciutat, les seccions van directes als plans, sense el dibuix gran.', 'El bar a prop va dins del seu pla: «Després: …», mesurat des d’on és.'],
+    },
+  },
+  {
     version: '0.54.0',
     notes: {
       es: ['Balcó estrena un aspecto más tranquilo: las mismas filas y los mismos colores en todas las pantallas, y más sitio para lo que importa.', 'Hoy se abre con una imagen grande y agrupa las noticias; Ciudad, con un dibujo del plan del día y, desde las 17:00, con el de esta noche.', 'Cine, Escena, Música… se quedan en el balcón, a un toque unas de otras.'],

@@ -59,18 +59,16 @@ test('the Feed keeps its chip and the cinema keeps its day', async ({ page }) =>
   await expect(page.locator('.day-picker button').nth(2)).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('Música: tonight on the big card, then each day; the sections stay above', async ({ page }) => {
+test('Música: tonight first, then each day; the sections stay above', async ({ page }) => {
   await open(page, 11, '/en/musica/')
   // Sunday: tomorrow (Monday) has nothing in the fixtures; Tuesday is the first of the days further on.
-  await expect(page.locator('.big-card')).toContainText('Tonight at 21:00', { timeout: 20_000 })
-  await expect(page.locator('.big-card')).toContainText('Trío Nocturno')
+  await expect(page.locator('.plan-row').first()).toContainText('21:00', { timeout: 20_000 })
+  await expect(page.locator('.plan-row').first()).toContainText('Trío Nocturno')
   await expect(page.locator('.group-head', { hasText: 'Monday 7' })).toHaveCount(0)
   await expect(page.locator('.day-line').first()).toContainText('Tuesday 8')
   // v0.54: the other sections are one tap away.
   await expect(page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link')).toHaveCount(7)
-  // The filters never change the big card.
-  await page.getByRole('radio', { name: 'Rock and metal' }).click()
-  await expect(page.locator('.big-card')).toContainText('Trío Nocturno')
+  await expect(page.locator('.big-card')).toHaveCount(0) // v0.54.1: the sections have no drawing
 })
 
 for (const [w, h] of [[360, 740], [390, 844], [412, 915]] as const) {

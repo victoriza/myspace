@@ -29,14 +29,14 @@ const shot = async (page: Page, name: string) => {
 }
 
 for (const scheme of ['light', 'dark'] as const)
-  test(`${scheme}: Books shows one book from this week's shop, drawn, with who recommends it and the readings`, async ({ page }) => {
+  test(`${scheme}: Books shows one book from this week's shop, with who recommends it and the readings`, async ({ page }) => {
     // Thu 10 Dec 2026 — the week of 7 Dec is Gigamesh's turn.
     await open(page, madrid(2026, 12, 10, 12), '/en/libros/', scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Books' })).toBeVisible({ timeout: 20_000 })
-    await expect(page.locator('.book-week')).toHaveCount(1)
-    await expect(page.locator('.book-week')).toContainText(/recommended by Gigamesh/i)
-    await expect(page.locator('.book-week .big-title')).toHaveText(/El zoo de papel|Cómo vender una casa encantada|Gideon la Novena/)
-    await expect(page.locator('.big-card img')).toHaveCount(0) // drawn, never a cover
+    await expect(page.locator('.group:has(#book-week)')).toHaveCount(1)
+    await expect(page.locator('.group:has(#book-week)')).toContainText(/recommended by Gigamesh/i)
+    await expect(page.locator('.group:has(#book-week) .row-main > :first-child')).toHaveText(/El zoo de papel|Cómo vender una casa encantada|Gideon la Novena/)
+    await expect(page.locator('.page-main img')).toHaveCount(0) // never a cover
     await expect(page.getByRole('heading', { name: 'Read aloud this week' })).toBeVisible()
     await expect(page.locator('.readings .plan-row')).toHaveCount(3)
     await expect(page.locator('.readings')).not.toContainText('Nadal')
@@ -46,11 +46,11 @@ for (const scheme of ['light', 'dark'] as const)
 
 test('the book stays the same all week, and next week another shop has its turn', async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 12), '/en/libros/')
-  const title = await page.locator('.book-week .big-title').textContent({ timeout: 20_000 })
+  const title = await page.locator('.group:has(#book-week) .row-main > :first-child').textContent({ timeout: 20_000 })
   await page.clock.setFixedTime(new Date(madrid(2026, 12, 15, 12)))
   await page.reload()
-  await expect(page.locator('.book-week')).toContainText(/recommended by La Central/i, { timeout: 20_000 })
-  await expect(page.locator('.book-week .big-title')).not.toHaveText(title ?? '')
+  await expect(page.locator('.group:has(#book-week)')).toContainText(/recommended by La Central/i, { timeout: 20_000 })
+  await expect(page.locator('.group:has(#book-week) .row-main > :first-child')).not.toHaveText(title ?? '')
   // Last week's book is folded below.
   await page.getByRole('button', { name: /Earlier weeks/ }).click()
   await expect(page.locator('.day-open')).toContainText(title ?? '')
@@ -59,8 +59,8 @@ test('the book stays the same all week, and next week another shop has its turn'
 
 test("a book's page: links to the shop and the library catalogue, save it for the weekend", async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 12), '/en/libros/')
-  await page.locator('.book-week .big-link').click({ timeout: 20_000 })
-  await expect(page.locator('.book-page .book-spine')).toBeVisible()
+  await page.locator('.group:has(#book-week) a').click({ timeout: 20_000 })
+  await expect(page.locator('.detail-head')).toContainText(/recommended by Gigamesh/i)
   await expect(page.getByRole('link', { name: /Borrow it from a library/ })).toHaveAttribute('href', /aladi\.diba\.cat/)
   await expect(page.getByRole('link', { name: /Buy it at Gigamesh/ })).toHaveAttribute('href', /gigamesh\.com/)
   await page.locator('.save-btn').click()
@@ -86,5 +86,5 @@ test("the week shows the book in one line and the chip; «This weekend» has the
 
 test('when both shops fail, the prize list fills the week quietly', async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 12), '/en/libros/', 'light', true)
-  await expect(page.locator('.book-week')).toContainText('Premi', { timeout: 20_000 })
+  await expect(page.locator('.group:has(#book-week)')).toContainText('Premi', { timeout: 20_000 })
 })

@@ -80,7 +80,7 @@ export const RowEnd = { chevron, outward }
  * One row: the tile, a title, one quiet line and, at the end, what you can do (save, go). The whole row is the target:
  * the link or the button stretches over it, and `end` sits above.
  */
-export function ListRow({ lead, title, meta, end, href, external, onClick, expanded, lang, dot, className = '', as: As = 'li', dataItem }: {
+export function ListRow({ lead, title, meta, end, href, external, onClick, expanded, lang, dot, className = '', as: As = 'li', dataItem, below }: {
   lead: ReactNode
   title: ReactNode
   meta?: ReactNode
@@ -95,6 +95,8 @@ export function ListRow({ lead, title, meta, end, href, external, onClick, expan
   className?: string
   as?: 'li' | 'div'
   dataItem?: string
+  /** Something that belongs to this row and to nothing else (a bar near the concert): under its words. */
+  below?: ReactNode
 }) {
   const { t } = useTranslation()
   const text = (
@@ -114,12 +116,18 @@ export function ListRow({ lead, title, meta, end, href, external, onClick, expan
         <span className="row-main">{text}</span>
       )}
       {end === undefined ? (href ? (external ? outward : chevron) : onClick ? chevron : null) : end}
+      {below ? <div className="row-below">{below}</div> : null}
     </As>
   )
 }
 
+/** The first card of a film, a show, a room, a place or a book: what it is, in one row, and its bookmark. */
+export function DetailHead({ icon, tone, title, meta, end = null }: { icon: TileIconName; tone: Tone; title: ReactNode; meta?: ReactNode; end?: ReactNode }) {
+  return <div className="card group-card detail-head"><ListRow as="div" lead={<Tile tone={tone}>{TileIcon[icon]}</Tile>} title={title} meta={meta} end={end} /></div>
+}
+
 /** The one big picture of a screen: framed like everything else, its words underneath. */
-export function BigCard({ art, title, meta, end, href, external, onClick, lang, dot, level = 2, className = '', dataItem }: {
+export function BigCard({ art, title, meta, end, href, external, onClick, lang, dot, level = 2, className = '', dataItem, below }: {
   art: ReactNode
   title: ReactNode
   meta?: ReactNode
@@ -132,6 +140,7 @@ export function BigCard({ art, title, meta, end, href, external, onClick, lang, 
   level?: 2 | 3
   className?: string
   dataItem?: string
+  below?: ReactNode
 }) {
   const { t } = useTranslation()
   const H = level === 2 ? 'h2' : 'h3'
@@ -149,6 +158,7 @@ export function BigCard({ art, title, meta, end, href, external, onClick, lang, 
         </div>
         {end}
       </div>
+      {below ? <div className="row-below">{below}</div> : null}
     </section>
   )
 }

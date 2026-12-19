@@ -4,13 +4,13 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '../../components/bits'
 import { WaitCards } from '../../components/Cosy'
-import { BigCard, EndMark, Group, line } from '../../components/Rows'
+import { DetailHead, EndMark, Group, line } from '../../components/Rows'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
-import { bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, keptBookWeeks, libraryUrl, loadBookWeeks, pickBook, prizeBooks, SHOPS, spineColor, type Book, type BookWeek } from '../../lib/books'
+import { bookOfWeek, fewReadings, goodreadsBooks, goodreadsUrl, keptBookWeeks, libraryUrl, loadBookWeeks, pickBook, prizeBooks, SHOPS, type Book, type BookWeek } from '../../lib/books'
 import type { Gig } from '../../lib/cityweek'
 import { viaRelay } from '../../lib/fetchers'
 import { weekStart } from '../../lib/rotation'
-import { type Data, dayName, type Fmt, Gone, LinksGroup, MoreRow, PlanCard, type PlanRow, Row, SaveButton } from './shared'
+import { type Data, dayName, type Fmt, Gone, LinksGroup, MoreRow, type PlanRow, Row, SaveButton } from './shared'
 import { Synopsis } from './Cinema'
 import type { Lang } from '../../lib/types'
 
@@ -53,16 +53,6 @@ export const readingItem = (g: Gig): SavedItem => ({ id: `read-${g.id}`, kind: '
 /** The book in the list kept on this phone (or the prize list), for the book's page. */
 export const findBook = (id: string): Book | undefined => loadBookWeeks().find((w) => w.book.id === id)?.book ?? [...prizeBooks(), ...goodreadsBooks()].find((b) => b.id === id)
 
-/** A drawn book (never the real cover): its colour, a darker spine edge, the title and the author. Decorative. */
-export function Spine({ b, big }: { b: Book; big?: boolean }) {
-  return (
-    <span className={`book-spine${big ? ' big' : ''}`} style={{ ['--spine' as string]: spineColor(b) }} aria-hidden="true">
-      <span className="book-spine-title">{b.title}</span>
-      {b.author ? <span className="book-spine-author">{b.author}</span> : null}
-    </span>
-  )
-}
-
 const bookRow = (b: Book, data: Data, meta?: string): PlanRow => {
   const item = bookItem(b)
   return { kind: 'libro', title: b.title, meta, href: toPath(['city', 'libros', b.id]), saved: isSaved(data.plan, item.id), onSave: () => data.toggle(item) }
@@ -87,7 +77,7 @@ export function BooksView({ data, f }: { data: Data; f: Fmt }) {
   const readings = fewReadings((data.week?.readings ?? []).filter((g) => g.day >= data.today), 3)
   return (
     <>
-      {current ? <PlanCard plan={bookRow(current.book, data, line(current.book.author, inLine(bookBy(current.book, t))))} className="book-week" /> : waiting ? <WaitCards text={t('cityTab.waiting')} count={1} /> : <p className="page-empty">{t('cityTab.books.none')}</p>}
+      {current ? <Group id="book-week" title={t('cityTab.books.week')}><ul><Row {...bookRow(current.book, data, line(current.book.author, inLine(bookBy(current.book, t))))} /></ul></Group> : waiting ? <WaitCards text={t('cityTab.waiting')} count={1} /> : <p className="page-empty">{t('cityTab.books.none')}</p>}
       {readings.length ? (
         <Group id="readings" className="readings" title={t('cityTab.books.readings')}>
           <ul>
@@ -122,9 +112,9 @@ export function BookPageView({ data, id }: { data: Data; id: string }) {
   const shop = SHOPS[b.shop].name
   return (
     <>
-      <BigCard
-        className="detail-card book-page"
-        art={<div className="book-stage"><Spine b={b} big /></div>}
+      <DetailHead
+        icon="libro"
+        tone="libro"
         title={b.author || b.title}
         meta={b.shop === 'goodreads' ? t('cityTab.books.byReaders') : bookBy(b, t)}
         end={<SaveButton saved={isSaved(data.plan, item.id)} title={b.title} onClick={() => data.toggle(item)} />}

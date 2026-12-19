@@ -31,10 +31,9 @@ for (const scheme of ['light', 'dark'] as const)
     // Tue 8 Dec 2026 — week of 7 Dec (an even week: a third place).
     await open(page, madrid(2026, 12, 8, 12), '/en/comer-y-beber/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
-    // One on the big card, the second and the one worth the walk under «This week».
-    await expect(page.locator('.big-card')).toContainText(/≈ \d+ min walk/)
     const week = page.locator('.group:has(#food-week) .plan-row')
-    await expect(week).toHaveCount(2)
+    await expect(week).toHaveCount(3)
+    await expect(week.first()).toContainText(/≈ \d+ min walk/)
     await expect(week.last()).toContainText('Worth the walk')
     await shot(page, `food-week-${scheme}`)
     await axe(page)
@@ -45,8 +44,7 @@ for (const scheme of ['light', 'dark'] as const)
 
 test('an odd week has only the two near places', async ({ page }) => {
   await open(page, madrid(2026, 12, 15, 12), '/en/comer-y-beber/')
-  await expect(page.locator('.big-card')).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.group:has(#food-week) .plan-row')).toHaveCount(1)
+  await expect(page.locator('.group:has(#food-week) .plan-row')).toHaveCount(2, { timeout: 20_000 })
   await expect(page.getByText('Worth the walk')).toHaveCount(0)
 })
 
@@ -70,9 +68,9 @@ test('the starting point lives in You → Your city; "the whole city" shows no m
   await expect(select).toHaveValue('arc')
   await select.selectOption('all')
   await page.goto('/en/comer-y-beber/')
-  await expect(page.locator('.big-card')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.group:has(#food-week)')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText('Worth the walk')).toHaveCount(0)
-  await expect(page.locator('.big-card')).not.toContainText('min walk')
+  await expect(page.locator('.group:has(#food-week)')).not.toContainText('min walk')
 })
 
 test('the week carries the week’s places', async ({ page }) => {

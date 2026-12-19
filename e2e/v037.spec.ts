@@ -28,10 +28,9 @@ for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Stage — tonight in small rooms, kinds and room size as filters`, async ({ page }) => {
     await open(page, SAT, '/en/escena/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Stage' })).toBeVisible({ timeout: 20_000 })
-    const big = page.locator('.big-card')
-    await expect(big).toContainText('Impro Show')
-    await expect(big).toContainText('Tonight at 20:30, Teatreneu, Gràcia, from €14, also at 22:30')
     const tonight = page.locator('.day').first()
+    await expect(tonight).toContainText('Tonight')
+    await expect(tonight.locator('.plan-row', { hasText: 'Impro Show' })).toContainText('Teatreneu, Gràcia, from €14, also at 22:30')
     await expect(tonight).toContainText('Quería ser maricón pero nací sudaca')
     // v0.43.1: every room by default (a bigger one too); "Small room" leaves it out; kids' shows never.
     await expect(page.getByRole('button', { name: 'Small room' })).toHaveAttribute('aria-pressed', 'false')
@@ -50,10 +49,10 @@ for (const scheme of ['light', 'dark'] as const)
 
 test('a show’s page: its week, price and length, save a session, the room and its tickets', async ({ page }) => {
   await open(page, SAT, '/en/escena/')
-  await page.locator('.big-card .big-link').click()
+  await page.locator('.plan-row', { hasText: 'Impro Show' }).first().locator('.row-main').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Impro Show' })).toBeVisible()
-  await expect(page.locator('.detail-card')).toContainText('75 min')
-  await expect(page.locator('.detail-card')).toContainText('from €14')
+  await expect(page.locator('.detail-head')).toContainText('75 min')
+  await expect(page.locator('.detail-head')).toContainText('from €14')
   await expect(page.locator('.session-row').first()).toContainText('20:30')
   await page.locator('.session-row').first().getByRole('button').first().click()
   const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? '{}'))
@@ -76,7 +75,7 @@ for (const path of ['/cine/', '/musica/', '/comer-y-beber/', '/escena/', '/libro
   test(`${path}: nothing makes the page wider than the phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await open(page, SAT, `/en${path}`)
-    await expect(page.locator('.page-main .big-card')).toHaveCount(1, { timeout: 20_000 })
+    await expect(page.locator('.page-main .plan-row').first()).toBeVisible({ timeout: 20_000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
 

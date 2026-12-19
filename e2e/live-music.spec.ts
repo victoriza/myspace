@@ -31,9 +31,10 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`${scheme}: tonight, the week with weekly nights, genres and the honest empty state`, async ({ page }) => {
     await open(page, 17, '/en/musica/', scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible({ timeout: 20_000 })
-    // Tonight's pick on the big card: a gig at Harlem from the city's open agenda (21:00).
-    await expect(page.locator('.big-card')).toContainText('Trío Nocturno')
-    await expect(page.locator('.big-card')).toContainText('Tonight at 21:00, Harlem Jazz Club')
+    // Tonight first: a gig at Harlem from the city's open agenda (21:00).
+    await expect(page.locator('.plan-row').first()).toContainText('Trío Nocturno')
+    await expect(page.locator('.day').first()).toContainText('Tonight')
+    await expect(page.locator('.plan-row').first()).toContainText('Harlem Jazz Club')
     // Weekly nights are labelled as such, on their weekday (Thursday 10: Soda Jam Session).
     await revealRow(page, 'Soda Jam Session') // v0.22: Thursday is folded into one line until opened
     const thu = page.locator('.plan-row').filter({ hasText: 'Soda Jam Session' }).first()
@@ -84,8 +85,8 @@ test('Venues: star a room and it comes first; its page has the weekly nights, th
 
 test('v0.21: Las Gafas de Mike brings gigs at our rooms (merged with the city agenda), links come in short groups', async ({ page }) => {
   await open(page, 11, '/en/musica/')
-  await expect(page.locator('.big-card')).toContainText('Trío Nocturno', { timeout: 20_000 })
-  // The same Harlem gig from both sources: once, on the big card.
+  await expect(page.locator('.plan-row').first()).toContainText('Trío Nocturno', { timeout: 20_000 })
+  // The same Harlem gig from both sources: once.
   await expect(page.getByText('Trío Nocturno')).toHaveCount(1)
   await expect(page.locator('.page-note').filter({ hasText: 'Las Gafas de Mike' })).toBeVisible() // the sources line
   // Sinestesia, from the calendar only; the cancelled gig and the stadium are not there.
@@ -107,7 +108,7 @@ test('v0.21: a concert source that fails is silent', async ({ page }) => {
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at(11)).toDateString())
   await page.goto('/en/musica/')
-  await expect(page.locator('.big-card')).toContainText('Trío Nocturno', { timeout: 20_000 }) // the city agenda still answers
+  await expect(page.locator('.plan-row').first()).toContainText('Trío Nocturno', { timeout: 20_000 }) // the city agenda still answers
   await expect(page.locator('.page-note').filter({ hasText: /couldn|didn|not answer|no ha|failed/i })).toHaveCount(0)
 })
 

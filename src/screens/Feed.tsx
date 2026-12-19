@@ -1,3 +1,7 @@
+import { prunePlan, tonightPick } from '../lib/cityplan'
+import { ymd } from '../lib/cityweek'
+import { loadCityPlan } from '../lib/storage'
+import { path } from '../lib/paths'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { firstInVisit, reducedMotion } from '../lib/motion'
@@ -117,6 +121,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const open = frontPage(inFilter.filter((i) => !seenAtOpen[i.id]))
   const page = { hero: open.hero && !foldedAway(open.hero.id) ? open.hero : null, groups: open.groups.map((g) => ({ ...g, items: g.items.filter((i) => !foldedAway(i.id)) })).filter((g) => g.items.length) }
   const allFresh = items.filter((i) => !seen[i.id])
+  const planTonight = (() => { const p = tonightPick(prunePlan(loadCityPlan(), ymd(new Date())), null, new Date()); return p?.kind === 'plan' ? p : null })()
   const allDone = items.length > 0 && allFresh.length === 0
 
   const { heroRef, horizon } = useHorizon()
@@ -223,10 +228,16 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
             </div>
           ) : null
         ) : (
-          /* The day ends here: the sun on the water, today's almanac and a way to close it. */
+          <>
+          {planTonight ? (
+            <Group id="feed-plan" title="Esta noche">
+              <ListRow as="div" lead={<Tile tone="musica">{planTonight.time}</Tile>} title={planTonight.title} meta={planTonight.place} href={path('city/finde')} />
+            </Group>
+          ) : null}
           <EndMark title={allDone ? t('feed.doneTitle') : t('feed.end')} text={allDone ? t('feed.doneText') : almanacText(almanacFor(now, cityById(settings.city)), t, i18n.language)}>
             <button className="btn-link finish-link" onClick={() => { if (today && !allDone) saveClosedDay(today.day); go('done') }}>{allDone ? t('feed.closeForToday') : t('feed.finishToday')}</button>
           </EndMark>
+          </>
         )}
         {allDone ? <InstallCard day={today?.day} /> : null}
       </div>

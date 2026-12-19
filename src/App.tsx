@@ -43,6 +43,7 @@ export default function App() {
   const { settings, refresh, loading, today, seen, markFeedChanged, updateSettings } = useApp()
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
+  const [opened, setOpened] = useState(false)
   // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
   const [morning] = useState(() => settings.onboarded && route[0] !== 'join' && morningDue())
   useEffect(() => {
@@ -211,6 +212,7 @@ export default function App() {
           <ScrollRoot.Provider value={layer}>{shownItem[0] === 'video' ? <Video id={shownItem[1]} /> : <Article id={shownItem[1]} />}</ScrollRoot.Provider>
         </div>
       ) : null}
+      {!opened && !morning && tab === 'feed' ? <Loading leaving onGone={() => setOpened(true)} /> : null}
       <ToastHost />
     </>
   )

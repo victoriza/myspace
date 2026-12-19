@@ -1,53 +1,35 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { dayPart } from '../lib/daytime'
+import { cityById } from '../lib/sun'
+import { kindOf } from '../lib/weather'
+import { useApp } from '../state'
+import { useNow, useSkyScene } from '../components/Sky'
+import { SEA_H } from '../lib/balcony'
+import { skyText } from '../lib/sky'
+import { BalconyScene, CLOSE, useTall } from './Scene'
 
-/** Sun rising over calm waves, with rotating messages. Respects "reduce motion" (see CSS). */
-export function Loading({ onContinue }: { onContinue?: () => void }) {
+/** Opening the app: the balcony at this hour. Then it goes up to its place and the page comes with it (`leaving`). */
+export function Loading({ leaving = false, onGone }: { leaving?: boolean; onGone?: () => void }) {
   const { t } = useTranslation()
+  const { settings, weather } = useApp()
+  const tall = useTall()
   const messages = t('loading.messages', { returnObjects: true }) as string[]
-  const [i, setI] = useState(0)
+  const [i, setI] = useState(-1)
   useEffect(() => {
     const id = setInterval(() => setI((n) => (n + 1) % messages.length), 2600)
     return () => clearInterval(id)
   }, [messages.length])
-
+  const ink = skyText(useSkyScene(tall / CLOSE - SEA_H, useNow()), tall / CLOSE - SEA_H).heroInk
+  const city = cityById(settings.city)
+  const place = city ? [city.name, weather ? t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) }) : null].filter(Boolean).join(', ') : ''
   return (
-    <div className="loading" role="status" aria-live="polite">
-      <div className="stars" aria-hidden="true">
-        {[[62, 120, 3.2, 0], [300, 92, 4.1, 0.8], [210, 170, 3.6, 1.6], [120, 230, 5, 0.3], [330, 250, 4.4, 2.1]].map(([x, y, d, delay], k) => (
-          <span key={k} style={{ left: `${(x / 390) * 100}%`, top: y, animationDuration: `${d}s`, animationDelay: `${delay}s` }} />
-        ))}
-      </div>
-      <div className="sun-wrap" aria-hidden="true">
-        <div className="sun">
-          <div className="sun-glow" />
-          <div className="sun-core" />
-        </div>
-      </div>
-      <div className="waves" aria-hidden="true">
-        <Wave className="w1" fill="#2E4F6E" />
-        <Wave className="w2" fill="#3A6580" />
-        <Wave className="w3" fill="#4A7A90" />
-        <div className="sea" />
-      </div>
-      <div className="loading-text">
-        <h1>Balcó</h1>
-        <p key={i} className="loading-msg">{messages[i]}</p>
-        <div className="dots" aria-hidden="true"><span /><span /><span /></div>
-      </div>
-      {onContinue ? (
-        <button className="loading-tap" onClick={onContinue}>
-          {t('loading.tap')}
-        </button>
-      ) : null}
+    <div className={`opening${leaving ? ' leaving' : ''}`} role="status" aria-live="polite" style={{ '--up': `${tall - 214}px`, color: ink } as never} onAnimationEnd={(e) => { if (e.animationName === 'sf-open-up') onGone?.() }}>
+      <div className="opening-move"><BalconyScene view="sea" height={tall / CLOSE}>{null}</BalconyScene></div>
+      <OpeningWords title={t(`greeting.${dayPart()}`)} sub={i >= 0 && !leaving ? messages[i] : place} k={i} />
     </div>
   )
 }
-
-function Wave({ className, fill }: { className: string; fill: string }) {
-  return (
-    <svg className={`wave ${className}`} viewBox="0 0 780 60" preserveAspectRatio="none">
-      <path d="M0 30 Q 48.75 12 97.5 30 T 195 30 T 292.5 30 T 390 30 T 487.5 30 T 585 30 T 682.5 30 T 780 30 V60 H0 Z" fill={fill} />
-    </svg>
-  )
+function OpeningWords({ title, sub, k }: { title: string; sub: string; k: number }) {
+  return <div className="opening-words"><h1 className="head-title">{title}</h1><p key={k} className="head-sub">{sub}</p></div>
 }

@@ -301,7 +301,7 @@ export function Skyline({ ink, windows = false, className = '' }: { ink: string;
  */
 const HOUSES: [number, number, number, number][] = [
   [0, 26, 28, 0], [26, 22, 39, 1], [48, 28, 32, 2], [76, 20, 44, 3], [96, 20, 35, 4],
-  [150, 18, 34, 5], [168, 13, 42, 1],
+  [149, 18, 36, 5],
   [292, 20, 33, 0], [312, 26, 25, 4], [338, 24, 41, 3], [362, 28, 30, 2],
 ]
 const WALLS = ['#E3BFA3', '#EAD3B4', '#DDB39C', '#EFDFC8', '#E5C9A4', '#E8CBB8']
@@ -319,7 +319,7 @@ const LIT = (() => {
  * v0.50.1 — Casa Batlló, 30 wide on the skyline's floor: the dragon's back for a roof, the little tower with its
  * cross, balconies like masks and the wide rounded windows of the main floor.
  */
-function CasaBatllo({ c, lit }: { c: (day: string) => string; lit: boolean }) {
+function CasaBatllo({ c, lit }: Landmark) {
   const glass = lit ? '#F6D28A' : c('#7F98A6')
   return (
     <g className="casa-batllo" transform="translate(117 0)">
@@ -340,25 +340,125 @@ function CasaBatllo({ c, lit }: { c: (day: string) => string; lit: boolean }) {
   )
 }
 
+/**
+ * The landmarks, all drawn with the same care as Casa Batlló: a body, its shadow side, its openings and what makes
+ * each one itself. `c` takes every colour into the night, `lit` turns its lamps on.
+ */
+interface Landmark { c: (day: string) => string; lit: boolean }
+const LAMP = '#F6D28A'
+
+/** The Arc de Triomf, 26 wide: red brick, the pale frieze, the arch with its ring and the four crowned finials. */
+function ArcTriomf({ c, lit }: Landmark) {
+  const stone = c('#F0DFC6')
+  return (
+    <g className="arc-triomf" transform="translate(172 0)">
+      <path className="sky-arc" d="M1 70V44H25V70H18.5V56A5.5 5.5 0 0 0 7.5 56V70Z" fill={c('#CF8F76')} />
+      <path d="M21.5 44H25V70H21.5ZM4.5 44H5.8V70H4.5Z" fill={c('#B97A66')} />
+      {lit ? <path className="sky-window sky-arc-glow" d="M7.5 70V56A5.5 5.5 0 0 1 18.5 56V70Z" fill={LAMP} style={{ animationDelay: '1.2s' }} /> : null}
+      <path d="M7 70V56A6 6 0 0 1 19 56V70" fill="none" stroke={stone} strokeWidth="1.1" />
+      {/* The frieze with its figures, and the cornice. */}
+      <path d="M1 45.5H25V49H1Z" fill={stone} />
+      <path d="M3 48.6V46.6M5.5 48.6V46.2M8 48.6V46.6M10.5 48.6V46.2M13 48.6V46M15.5 48.6V46.2M18 48.6V46.6M20.5 48.6V46.2M23 48.6V46.6" stroke={c('#C99683')} strokeWidth=".9" />
+      <path d="M0 43H26V45H0Z" fill={stone} />
+      <path d="M1 41.6H25V43H1Z" fill={c('#B97A66')} />
+      {[2.5, 8.5, 17.5, 23.5].map((x) => <g key={x}><path d={`M${x - 1.5} 42V36.5H${x + 1.5}V42Z`} fill={c('#CF8F76')} /><path d={`M${x - 1.9} 36.8Q${x - 1.5} 33.5 ${x} 32.5Q${x + 1.5} 33.5 ${x + 1.9} 36.8Z`} fill={stone} /></g>)}
+      <path d="M1 59H6.5M19.5 59H25M1 67.8H6.5M19.5 67.8H25" stroke={stone} strokeWidth="1" />
+    </g>
+  )
+}
+
+/** The bell towers of the Nativity façade, [centre, top, half width]: the inner pair is taller. */
+const BELLS: [number, number, number][] = [[6, 21, 3.4], [14, 13, 3.7], [30, 13, 3.7], [38, 21, 3.4]]
+/** The Sagrada Família, 44 wide: the tower of Jesus with its cross, four bell towers with their slits and mosaic tips, three porches. */
+function SagradaFamilia({ c, lit }: Landmark) {
+  const stone = c('#D8B88F'), shade = c('#B8946E'), pale = c('#F1E2C6')
+  const slit = lit ? LAMP : c('#8E7358')
+  return (
+    <g className="sagrada-familia" transform="translate(206 0)">
+      {/* Behind: the tower of Jesus, finished with its cross. */}
+      <path d="M15.5 60V24Q17.5 4 20.5-5H23.5Q26.5 4 28.5 24V60Z" fill={c('#CDAE8A')} />
+      <path d="M23.2-5H23.5Q26.5 4 28.5 24V60H25.5V24Q25 6 23.2-5Z" fill={shade} />
+      <path d="M18.8 8V14M21.8 2V9M18 19V27M21.8 14V23" stroke={lit ? LAMP : c('#EBD9BC')} strokeWidth="1" strokeLinecap="round" />
+      <path d="M20-5H24L23-8H21Z" fill={pale} />
+      <path d="M22-7.5V-15M19.2-12H24.8" stroke={lit ? '#FFF1C9' : c('#C39A62')} strokeWidth="1.7" strokeLinecap="round" />
+      {/* The nave between the towers. */}
+      <path d="M1 70V52Q11 46 22 40Q33 46 43 52V70Z" fill={stone} />
+      {BELLS.map(([x, y, w]) => (
+        <g key={x}>
+          <path d={`M${x - w} 70V${y + 24}Q${x - w + 0.4} ${y + 9} ${x - 1.1} ${y}H${x + 1.1}Q${x + w - 0.4} ${y + 9} ${x + w} ${y + 24}V70Z`} fill={stone} />
+          <path d={`M${x + 0.6} ${y}H${x + 1.1}Q${x + w - 0.4} ${y + 9} ${x + w} ${y + 24}V58H${x + w - 1.6}V${y + 24}Q${x + w - 1.8} ${y + 9} ${x + 0.6} ${y}Z`} fill={shade} />
+          <path d={[9, 14, 19, 24, 29].map((d) => `M${x - 1.3} ${y + d}v2.6M${x + 0.7} ${y + d}v2.6`).join('')} stroke={slit} strokeWidth=".9" strokeLinecap="round" />
+          {/* The mosaic tip: a red bud, a gold ring and the white crown. */}
+          <path d={`M${x - 1.1} ${y + 0.5}L${x - 0.7} ${y - 4}H${x + 0.7}L${x + 1.1} ${y + 0.5}Z`} fill={c('#C9785F')} />
+          <path d={`M${x - 1.3} ${y - 0.2}H${x + 1.3}`} stroke={c('#E3B65C')} strokeWidth="1" />
+          <circle cx={x} cy={y - 5} r="1.5" fill={pale} />
+        </g>
+      ))}
+      {/* The cypress over the middle porch, and the three porches. */}
+      <path d="M22 37Q24.6 43 23.8 49H20.2Q19.4 43 22 37Z" fill={c('#8FB09A')} />
+      <path d="M1.5 70V61L8 52L14.5 61V70ZM29.5 70V61L36 52L42.5 61V70Z" fill={pale} />
+      <path d="M13 70V59L22 47L31 59V70Z" fill={pale} />
+      <path d="M4.7 70V64.5Q4.9 60 8 58Q11.1 60 11.3 64.5V70ZM32.7 70V64.5Q32.9 60 36 58Q39.1 60 39.3 64.5V70ZM16.8 70V62.5Q17 57 22 54.5Q27 57 27.2 62.5V70Z" fill={lit ? LAMP : shade} />
+      <path d="M22 55V70" stroke={pale} strokeWidth="1.1" />
+    </g>
+  )
+}
+
+/** The Torre Glòries' skin, [x, y, tone, lamp]: small panes, warm at the foot and blue towards the dome. */
+const PANES = (() => {
+  const rnd = seeded(23)
+  const out: [number, number, number, boolean][] = []
+  for (let row = 0; row < 18; row++) {
+    const y = 66 - row * 3.6
+    const edge = y < 12 ? 2.4 * ((12 - y) / 6) : 0
+    for (let col = 0; col < 7; col++) {
+      const x = 1.7 + col * 3.1
+      if (x < 1.2 + edge || x + 2.2 > 22.8 - edge) continue
+      const warm = rnd() < 0.95 - row * 0.085
+      out.push([x, y, warm ? (rnd() < 0.5 ? 0 : 1) : rnd() < 0.45 ? 2 : rnd() < 0.6 ? 3 : 4, rnd() < 0.3])
+    }
+  }
+  return out
+})()
+const TONES = ['#CF8E8A', '#DDAFA0', '#6C97B8', '#A7C8DA', '#97A6C6']
+const paneD = (list: typeof PANES) => list.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h2.2v2.2h-2.2z`).join('')
+const PANE_PATHS = TONES.map((_, i) => paneD(PANES.filter((p) => p[2] === i)))
+const PANE_LAMPS = [paneD(PANES.filter((p) => p[3] && p[2] < 2)), paneD(PANES.filter((p) => p[3] && p[2] >= 2))]
+/** The Torre Glòries (Agbar), 24 wide: the rounded tower, its coloured panes and the glass dome with its ribs. */
+function TorreGlories({ c, lit }: Landmark) {
+  return (
+    <g className="torre-glories" transform="translate(260 0)">
+      <path d="M0 70V12Q0-14 12-18Q24-14 24 12V70Z" fill={c('#88AAC3')} />
+      {PANE_PATHS.map((d, i) => <path key={i} d={d} fill={c(TONES[i])} />)}
+      <path d="M2.6 1Q5-13.5 12-16.6Q19-13.5 21.4 1Q12 4.4 2.6 1Z" fill={c('#BFD8E4')} />
+      <path d="M12-16.6V2.6M12-16.6Q7-10 6.9 2M12-16.6Q17-10 17.1 2M4-5Q12-2.2 20-5M6.6-11Q12-9 17.4-11" fill="none" stroke={c('#7FA3BC')} strokeWidth=".7" />
+      {lit ? (
+        <>
+          <path className="sky-window" d={PANE_LAMPS[0]} fill="#E39A94" style={{ animationDelay: '1s' }} />
+          <path className="sky-window" d={PANE_LAMPS[1]} fill="#8FC0E6" style={{ animationDelay: '1.8s' }} />
+        </>
+      ) : null}
+      <path d="M19 70V14Q19-9 13.5-17.4Q24-13 24 12V70Z" fill={c('#4F7390')} opacity=".22" />
+      <path d="M8.5 70V65.5Q12 63.5 15.5 65.5V70Z" fill={c('#5F7F98')} />
+    </g>
+  )
+}
+
 export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['look']; night: number; haze: number; windows: boolean }) {
   const dark = mix(look.sky[0], '#000000', 0.2)
   const c = (day: string) => mix(mix(day, look.sky[3], haze * 0.45), dark, night * 0.94)
   return (
     <svg className="sky-skyline in-colour" viewBox="0 0 390 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path d="M0 70V44Q40 22 92 34T170 42V70Z" fill={mix(c('#A3C2B1'), look.sky[2], night * 0.25)} />
+      <path d="M0 70V44Q40 22 92 34Q134 43 162 45Q190 49 206 70Z" fill={mix(c('#A3C2B1'), look.sky[2], night * 0.25)} />
       <path d="M210 70Q300 4 390 24V70Z" fill={mix(c('#B3CDBB'), look.sky[2], night * 0.25)} />
       {HOUSES.map(([x, w, h, i]) => (
         <g key={x}><rect x={x} y={70 - h} width={w} height={h} fill={c(WALLS[i % WALLS.length])} /><rect x={x} y={70 - h} width={w} height="2.4" fill={c('#C99683')} /></g>
       ))}
       {night < 0.6 ? <path d={HOUSE_PANES} fill="#6F8398" opacity={0.4 * (1 - night / 0.6)} /> : null}
-      {[[230, 52], [238, 64], [246, 57]].map(([x, h]) => <path key={x} d={`M${x - 5} 70V${70 - h + 16}Q${x} ${70 - h - 2} ${x + 5} ${70 - h + 16}V70Z`} fill={c('#D3B48E')} />)}
-      <path d="M262 70V12Q262-14 274-18Q286-14 286 12V70Z" fill={c('#86A9C2')} />
       <CasaBatllo c={c} lit={night > 0.6} />
-      {/* A little further left than on the one-ink skyline, so the sky shows between it and the Sagrada Família. */}
-      <g transform="translate(-20 0)">
-        <path className="sky-arc" d={ARC.d} fill={c('#CF9A80')} fillRule="evenodd" />
-        {windows ? <path className="sky-window sky-arc-glow" d={ARC.glow} fill="#F6D28A" style={{ animationDelay: '1.2s' }} /> : null}
-      </g>
+      <ArcTriomf c={c} lit={night > 0.6} />
+      <SagradaFamilia c={c} lit={night > 0.6} />
+      <TorreGlories c={c} lit={night > 0.6} />
       {windows ? LIT.map(([x, y, d]) => <rect key={`${x}-${y}`} className="sky-window" x={x} y={y} width="2.4" height="3.4" fill="#F6D28A" style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
     </svg>
   )
@@ -368,7 +468,7 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
  */
-export function SkyStrip({ height, children, className = '', balcony, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; /** v0.50/v0.54: seen from the balcony — the open sea (Tú) or the city in colour (Ciudad). */ balcony?: 'sea' | 'city'; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
+export function SkyStrip({ height, children, className = '', balcony, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; /** v0.5/v0.54: seen from the balcony — the open sea (Tú) or the city in colour (Ciudad). */ balcony?: 'sea' | 'city'; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
   const now = useNow()
   const { settings } = useApp()
   const city = balcony === 'city'

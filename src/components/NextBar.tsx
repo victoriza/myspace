@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { nextItem } from '../lib/feed'
+import { nextItem, pageOrder } from '../lib/feed'
 import { goReplace, openItem } from '../router'
 import { useApp } from '../state'
 import { Icon } from './ui'
@@ -8,7 +8,7 @@ import { Icon } from './ui'
 export function NextBar({ currentId }: { currentId: string }) {
   const { t } = useTranslation()
   const { today, seen } = useApp()
-  const next = today ? nextItem(today.items, currentId, seen) : null
+  const next = today ? nextItem(pageOrder(today.items), currentId, seen) : null
   return (
     <nav className="sticky-bottom next-bar" aria-label={t('article.next')}>
       {next ? (

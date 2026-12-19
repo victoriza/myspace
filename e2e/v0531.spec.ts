@@ -27,12 +27,12 @@ async function open(page: Page, h: number, { width = 390, dark = false, images =
   await seedReturningUser(page, pkg.version, { city: 'barcelona', ...(look === 'sky' ? {} : { appearance: look }) })
   await morningSeen(page)
   await page.goto('/en/')
-  await page.locator('.sky-home .card').nth(5).waitFor({ timeout: 20_000 })
+  await page.locator('.sky-home .story').nth(5).waitFor({ timeout: 20_000 })
   await weatherIn(page)
 }
 
 /** v0.53.1 — the page is cream or navy, as the theme says (never the sky's in-between grey), whatever the hour. */
-const CREAM = ['rgb(247, 243, 234)', 'rgb(248, 239, 230)', 'rgb(239, 235, 241)']
+const CREAM = ['rgb(247, 240, 230)']
 const NAVY = ['rgb(19, 26, 53)']
 for (const look of ['sky', 'light', 'dark'] as const)
   for (const [h, m] of [[7, 30], [8, 0], [8, 20], [13, 0], [17, 10], [17, 30], [17, 45], [21, 30]] as const)
@@ -47,6 +47,6 @@ for (const look of ['sky', 'light', 'dark'] as const)
       expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '')))).toEqual([])
       const today = await ground('.feed-main')
       await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' }).click()
-      await page.locator('.city-chips').waitFor({ timeout: 20_000 })
-      expect(await ground('.city-chips')).toBe(today)
+      await page.locator('.city .tabs').waitFor({ timeout: 20_000 })
+      expect(await ground('.city .tabs')).toBe(today)
     })

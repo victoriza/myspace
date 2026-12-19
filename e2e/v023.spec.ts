@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import pkg from '../package.json' with { type: 'json' }
-import { axeReady, mockNetwork, revealRow, seedReturningUser, settled } from './fixtures'
+import { axeReady, mockNetwork, seedReturningUser, settled } from './fixtures'
 
 /** v0.23 — more cosy: settle-in, the strip's slim bar, unfolding days, sky moments, warmer feel, calm waiting. */
 const at = (h: number, m = 0) => Date.UTC(2026, 11, 6, h - 1, m)
@@ -25,36 +25,36 @@ async function axe(page: Page) {
 
 test('Tú settles in on its first open of a visit, not the second', async ({ page }) => {
   await open(page, 11, '/en/tu')
-  await expect(page.locator('main.stack.settle')).toHaveCount(1, { timeout: 20_000 })
-  await page.locator('main.stack.settle').evaluate((el) => el.setAttribute('data-mark', 'first'))
+  await expect(page.locator('main.settle')).toHaveCount(1, { timeout: 20_000 })
+  await page.locator('main.settle').evaluate((el) => el.setAttribute('data-mark', 'first'))
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'You' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your Balcó' })).toBeVisible()
   // v0.33: Tú stays alive behind the other tabs, so it's the same page (its settle played once and isn't replayed).
-  await expect(page.locator('main.stack[data-mark="first"]')).toHaveCount(1)
+  await expect(page.locator('main[data-mark="first"]')).toHaveCount(1)
 })
 
 test('scrolled down, a slim bar keeps the page title (and Back) at the top', async ({ page }) => {
-  await open(page, 11, '/en/musica/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Live music' })).toBeVisible({ timeout: 20_000 })
+  await open(page, 11, '/en/musica/salas')
+  await expect(page.getByRole('heading', { level: 1, name: 'Venues' })).toBeVisible({ timeout: 20_000 })
   const bar = page.locator('.strip-bar')
-  await expect(bar).toContainText('Live music')
+  await expect(bar).toContainText('Venues')
   expect(await bar.evaluate((el) => getComputedStyle(el).opacity)).toBe('0')
   await page.mouse.wheel(0, 600)
   await expect.poll(() => bar.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
   await bar.getByRole('button', { name: 'Back' }).click()
-  await expect(page).toHaveURL(/\/ciudad\/$/)
+  await expect(page).toHaveURL(/\/musica\/$/)
 })
 
 test('a folded day unfolds in place; saved bookmarks are gold', async ({ page }) => {
   await open(page, 11, '/en/ciudad/')
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
-  await page.locator('.calm-line').first().click()
-  await expect(page.locator('section.city-day.calm-unfold')).toHaveCount(1)
-  const save = page.locator('section.city-day.calm-unfold .city-save').first()
+  await page.locator('.day-line button').first().click()
+  await expect(page.locator('.day-unfold')).toHaveCount(1)
+  const save = page.locator('.day-unfold .save-btn').first()
   await save.click()
   await expect(save).toHaveClass(/\bon\b/)
-  expect(await save.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(154, 106, 12)')
+  expect(await save.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(217, 164, 65)')
   await axe(page)
 })
 
@@ -90,15 +90,14 @@ test('reduce motion stills everything new (no bar, no moments, no unfolding)', a
   await page.goto('/en/ciudad/')
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.strip-bar')).toBeHidden()
-  await page.locator('.calm-line').first().click()
-  const anim = await page.locator('section.city-day.calm-unfold').evaluate((el) => getComputedStyle(el).animationName)
+  await page.locator('.day-line button').first().click()
+  const anim = await page.locator('.day-unfold').evaluate((el) => getComputedStyle(el).animationName)
   expect(anim).toBe('none')
 })
 
 for (const scheme of ['light', 'dark'] as const)
-  test(`${scheme}: Música with Tonight's stars after 18:00, axe clean`, async ({ page }) => {
+  test(`${scheme}: Música in the evening, axe clean`, async ({ page }) => {
     await open(page, 21, '/en/musica/', { scheme })
-    await expect(page.locator('.tonight-stars')).toHaveCount(1, { timeout: 20_000 })
-    await revealRow(page, 'Trío Nocturno')
+    await expect(page.locator('.big-card')).toContainText('Trío Nocturno', { timeout: 20_000 })
     await axe(page)
   })

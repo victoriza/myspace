@@ -1,34 +1,12 @@
 /* The cosy layer, the home sky, accessibility and the v0.9 polish. Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
 /* ---------- cosy layer (v0.5) ---------- */
-/* Warmer colours as the day goes on — set by <html data-daypart>. */
-:root[data-daypart='morning'] { --ground: #f7f3ea; --paper: #fcfaf5; }
-:root[data-daypart='afternoon'] { --ground: #f8efe6; --paper: #fdf8f3; }
-:root[data-daypart='evening'] { --ground: #efebf1; --paper: #f8f6fa; --surface: #fffdfc; }
-
-/* Greeting */
-.greeting { padding: 0 20px 12px; display: flex; flex-direction: column; gap: 2px; animation: sf-fadein .8s ease both; }
-.greeting-hello { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
-
-/* Living logo */
-@keyframes sf-breathe { 0%, 100% { opacity: .5; transform: scale(.85) } 50% { opacity: 1; transform: scale(1.15) } }
-
-/* Cards rise in gently (first open of the day) */
-.card.arrive { animation: sf-arrive .6s cubic-bezier(.2,.7,.2,1) backwards; }
-@keyframes sf-arrive { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-
-/* Seen: the gold dot softly becomes a ✓ */
-.seen-mark.just-seen { animation: sf-seen .5s cubic-bezier(.3,1.4,.5,1) both; }
-.seen-mark.just-seen svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: sf-draw .45s .12s ease-out forwards; }
-@keyframes sf-seen { from { opacity: 0; transform: scale(.6) } to { opacity: 1; transform: none } }
-@keyframes sf-draw { to { stroke-dashoffset: 0 } }
-.card { transition: opacity .6s ease, box-shadow .3s ease; }
 
 /* Soft page changes */
 @keyframes sf-fadein { from { opacity: 0 } to { opacity: 1 } }
 @keyframes sf-slidein { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
 
 /* Mini loader while refreshing */
-.mini-loader { margin: 0 12px 10px; padding: 8px 14px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-2); overflow: hidden; }
+.mini-loader { margin: 0 var(--edge) 8px; padding: 8px 14px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-2); overflow: hidden; }
 .mini-loader svg { flex: none; }
 .mini-sun { animation: sf-mini-rise 2.4s ease-in-out infinite alternate; transform-box: fill-box; }
 .mini-waves { animation: sf-mini-wave 3s linear infinite; }
@@ -37,7 +15,6 @@
 @keyframes sf-mini-wave { from { transform: translateX(0) } to { transform: translateX(22px) } }
 
 /* End of day: the sun sets into the waves, the sky turns to dusk, stars come out */
-.done-sky-warm { position: absolute; inset: 0; background: linear-gradient(180deg, #3b4a7a 0%, #8a6a86 45%, #e0956a 75%, #f2b77a 100%); animation: sf-dusk 6.5s ease-in both; pointer-events: none; }
 @keyframes sf-dusk { 0%, 15% { opacity: 1 } 100% { opacity: 0 } }
 .done-sea { z-index: 1; }
 .done-text, .done-bottom { animation: sf-fadein 1.4s .4s ease both; }
@@ -45,13 +22,11 @@
 @keyframes sf-appear { from { opacity: 0 } to { opacity: .8 } }
 
 @media (prefers-reduced-motion: reduce) {
-  .done-sky-warm { display: none; }
   .done-stars span { opacity: .8; }
 }
 
 /* Customize → Interests */
 .interest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip.interest { display: inline-flex; align-items: center; gap: 6px; }
 .chip.interest svg { width: 13px; height: 13px; }
 
 /* ---------- home sky (v0.7) ---------- */
@@ -80,68 +55,24 @@
 .sky-wave.a { top: 0; animation: sf-wave 24s linear infinite; }
 .sky-wave.b { top: 10px; animation: sf-wave 34s linear infinite reverse; }
 
-/* Text on the sky */
-.sky-home .feed-header h1, .sky-home .greeting-hello { color: var(--hero-ink); }
-.sky-home .greeting-line { color: var(--hero-sub); }
-.sky-home .greeting { padding-bottom: 14px; }
-.sky-home .greeting-hello { font-size: 26px; }
-
-/* v0.50: under the balcony the kinds are plain words on the page (20-balcony.css). */
-.chips-sentinel { height: 1px; margin-bottom: -1px; }
-.sky-chips { position: sticky; top: 0; z-index: 4; padding-top: 6px; transition: background .25s ease; }
-
-/* The status line, on the page */
-.sky-home .status-row { padding-top: 16px; }
-.sky-home .status-row .muted, .sky-home .status-row .inline-switch, .feed-main > p.muted { color: var(--ink-2); }
-.sky-home .status-row .ink { color: var(--ink); }
-
-/* Cards stay solid on top of the sky */
-.sky-home .card { background: var(--surface); box-shadow: 0 1px 2px rgba(23, 32, 54, 0.06), 0 10px 26px -14px rgba(23, 32, 54, 0.3); }
-
-/* Night: the page under the horizon is dark */
-:root[data-theme='night'] .sky-home .divider span { background: rgba(255, 255, 255, 0.14); }
-/* v0.28.7: no blur under the Feed's bottom bar (it re-blurred the moving cards on every frame; the bar is
-   92–94% opaque, so the blur was barely visible). */
-html:not([data-theme='night']) body:has(.pane:not(.pane-away) .sky-home) .bottom-nav { background: rgba(252, 250, 246, 0.985); } /* v0.28.8: near-solid now that nothing blurs under it */
+.feed-main > p.muted { color: var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce) { .sky-top { transition: none; } }
 
 /* ---------- accessibility (v0.8) ---------- */
 .stack > .screen-intro { padding: 0 8px 4px; }
 h1[tabindex='-1']:focus { outline: none; }
-/* Chips: 44 px touch targets */
-.chip { height: 44px; padding: 0 16px; border-radius: 22px; }
 /* More contrast asked for */
-@media (prefers-contrast: more) {
-  .sky-home .greeting-line { color: var(--hero-ink); }
-  .is-seen { opacity: 1; }
-}
 /* Large text (phone font size up to 200%): let rows wrap instead of overflowing */
-.bottom-nav button { min-width: 0; flex: 1; }
-.row-between, .status-row { flex-wrap: wrap; }
 .row { flex-wrap: wrap; }
 .row > .grow { min-width: 0; flex: 1 1 8em; }
 .row > .switch { margin-left: auto; }
-.feed-header .brand { min-width: 0; }
 .meta { flex-wrap: wrap; row-gap: 4px; }
 .meta > .muted { flex: 1 1 6em; min-width: 0; }
-.video-card { flex-wrap: wrap; }
-.video-card .video-text { flex: 1 1 9em; min-width: 0; }
 
 /* ---------- v0.9 polish: easier to read, cosier ---------- */
 .ink-2 { color: var(--ink-2); }
 :root { --reader-ink: #23293b; --frame: linear-gradient(155deg, #f9dfb2 0%, #f4c0a2 48%, #cdbbdc 100%); --frame-ink: #3b2c45; --ok: #2f6b4f; }
-
-/* Cards: one label on top, a serif title, the source underneath */
-.text-card { gap: 6px; padding: 14px 16px 12px; }
-.card .title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; text-wrap: pretty; }
-.video-text .title { font-size: 15.5px; }
-.summary { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); opacity: .85; }
-.card-top { display: flex; align-items: center; gap: 6px; min-height: 20px; }
-.byline { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; color: var(--muted); }
-.byline-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card:active { transform: scale(0.995); }
-.card { transition: opacity .6s ease, box-shadow .3s ease, transform .15s ease; }
 
 /* Source icons (the site's favicon, or a soft letter) */
 .src-icon { flex: none; border-radius: 4px; object-fit: contain; display: inline-block; }
@@ -154,22 +85,10 @@ h1[tabindex='-1']:focus { outline: none; }
 .frame.ok img { opacity: 1; }
 .frame.instant img { transition: none; } /* v0.20.3: already on the phone → no fade-in replay */
 .frame-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.frame.thumb { display: flex; align-items: center; justify-content: center; }
-.picture { height: auto; aspect-ratio: 16 / 9; background: var(--frame); }
-.picture-text { gap: 6px; }
-.thumb { background: var(--frame); }
-.thumb .play { position: relative; z-index: 1; width: 28px; height: 28px; background: rgba(15, 20, 40, 0.72); }
 .duration { position: absolute; right: 5px; bottom: 5px; z-index: 1; padding: 1px 5px; border-radius: 5px; background: rgba(10, 14, 30, 0.8); color: #fff; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* "Already seen" folded into one quiet line */
-.seen-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 4px; }
-.seen-toggle-line { flex: 1; height: 1px; background: var(--line-2); opacity: .7; }
-.seen-toggle-chev { display: inline-flex; transition: transform .25s ease; }
-.seen-toggle-chev.open { transform: rotate(90deg); }
-
 /* Quiet lines (offline) */
-.quiet-line { margin: 0; padding: 0 20px 10px; color: var(--muted); }
-.sky-home .quiet-line { color: var(--ink-2); }
+.quiet-line { margin: 0; padding: 0 var(--text) 8px; color: var(--muted); }
 .install-card { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 
 /* Reader */
@@ -198,7 +117,7 @@ h1[tabindex='-1']:focus { outline: none; }
 
 /* Interests */
 .interest-group + .interest-group { margin-top: 10px; }
-.group-label { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.group-label { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
 .chip-count { font-size: 12px; font-weight: 500; opacity: .65; margin-left: 2px; font-variant-numeric: tabular-nums; }
 .interest-chips.big .chip { font-size: 15px; }
 .source-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

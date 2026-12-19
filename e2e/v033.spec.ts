@@ -13,7 +13,7 @@ async function open(page: Page, at = now, settings: Record<string, unknown> = {}
   await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(at).toDateString())
   await page.goto('/en/')
-  await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
+  await page.locator('.story').nth(3).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(2000)
 }
 
@@ -28,7 +28,7 @@ test('switching tabs keeps each tab as it was (same DOM, same place); one tab ba
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible()
   expect(await paneScroll(page)).toBe(0)
   await nav(page).getByRole('button', { name: 'You' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your Balcó' })).toBeVisible()
   await nav(page).getByRole('button', { name: 'Today' }).click()
   await expect(page.locator('.feed-main[data-mark="kept"]')).toBeVisible()
   expect(await paneScroll(page)).toBe(y)
@@ -51,7 +51,7 @@ test('the Feed remembers its place for the day when the app opens again', async 
     document.dispatchEvent(new Event('visibilitychange'))
   })
   await page.reload()
-  await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
+  await page.locator('.story').nth(3).waitFor({ timeout: 20_000 })
   await expect.poll(() => paneScroll(page), { timeout: 5000 }).toBeGreaterThan(y - 40)
 })
 
@@ -89,8 +89,8 @@ test('v0.33.1: phone in dark mode under a day sky, the Feed tab bar keeps readab
     bg: getComputedStyle(el).backgroundColor,
     active: getComputedStyle(el.querySelector('button.active')!).color,
   }))
-  expect(colors.bg).toMatch(/^rgba\(252, 250, 246, 0\.98/)
-  expect(colors.active).toBe('rgb(30, 41, 82)') // the day's navy, not the evening's white
+  expect(colors.bg).toMatch(/^rgb\(255, 253, 249\)/)
+  expect(colors.active).toBe('rgb(29, 39, 70)') // the day's navy, not the evening's white
 })
 
 test('v0.33.1: on a wide window (Mac) every tab stays in the centred 520 px column', async ({ page }) => {

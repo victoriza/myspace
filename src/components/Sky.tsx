@@ -1,4 +1,3 @@
-import { SectionArt, type SectionArtKind } from './SectionArt'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SkyScene } from '../lib/sky'
 import { luminance, mix, sceneAt, skyText } from '../lib/sky'
@@ -9,8 +8,9 @@ import { meteorsTonight } from '../lib/skyevents-light'
 import { BALCONY_H, CITY_SEA_H, SEA_H, catTonight, nightOf, plantFor } from '../lib/balcony'
 import { Balcony } from './Balcony'
 
+/** None where the title is (the left, above 90 px): a star there reads like an accent on a letter. */
 const STARS: [number, number, number, number][] = [
-  [9, 40, 3, 0], [24, 96, 2, 1.2], [38, 28, 3, 2.1], [54, 70, 2, 0.6], [67, 22, 3, 1.8], [12, 150, 2, 2.6], [31, 170, 2, 0.9], [59, 140, 2.5, 1.5], [94, 120, 2, 0.3], [90, 180, 2, 2.2], [46, 118, 2, 3], [72, 96, 2, 1.1],
+  [9, 9, 3, 0], [24, 96, 2, 1.2], [63, 14, 3, 2.1], [54, 70, 2, 0.6], [67, 22, 3, 1.8], [12, 150, 2, 2.6], [31, 170, 2, 0.9], [59, 140, 2.5, 1.5], [94, 120, 2, 0.3], [90, 180, 2, 2.2], [46, 118, 2, 3], [72, 96, 2, 1.1],
 ]
 /** Extra clouds for cloudy weather: [left %, top px, width px, drift s]. */
 const WEATHER_CLOUDS: [number, number, number, number][] = [
@@ -38,9 +38,10 @@ export function useSkyScene(horizon: number, now: Date): SkyScene {
 const grad = (s: string[]) => `linear-gradient(180deg, ${s[0]} 0%, ${s[1]} 40%, ${s[2]} 80%, ${s[3]} 100%)`
 
 /** Sky, sun or moon, stars, clouds, rain and fog for a box `height` tall. Shared by the home sky and the strips. */
-/** `aside` (v0.50): Ciudad keeps the sky's right corner for «Tu plan», so its sun and moon sit elsewhere. */
-function SkyLayers({ scene, height, aside = false }: { scene: SkyScene; height: number; aside?: boolean }) {
-  const sunRight = aside ? 172 : 78
+/** `low` (v0.54): Ciudad keeps the sky's right corner for «El plan», so its sun and moon sit under it, behind the hills. */
+function SkyLayers({ scene, height, low = false }: { scene: SkyScene; height: number; low?: boolean }) {
+  const sunRight = low ? 50 : 78
+  const sunY = scene.sun ? (low ? Math.max(104, scene.sun.y) : scene.sun.y) : 0
   const L = scene.look
   const w = scene.weather
   const hasWeather = w.cover > 0.05 || w.rain > 0 || w.fog > 0
@@ -65,21 +66,21 @@ function SkyLayers({ scene, height, aside = false }: { scene: SkyScene; height: 
       {scene.sun ? (
         scene.sun.diffuse ? (
           // Behind clouds the sun is a soft halo; at dusk (light text on the sky) a smaller, fainter one, so the text stays readable.
-          <span className="sky-sun diffuse" style={{ width: scene.sun.r * (dark ? 3 : 5), height: scene.sun.r * (dark ? 3 : 5), top: scene.sun.y - scene.sun.r * (dark ? 1.5 : 2.5), right: sunRight - scene.sun.r * (dark ? 1.5 : 2.5), opacity: dark ? 0.35 : 1 }} />
+          <span className="sky-sun diffuse" style={{ width: scene.sun.r * (dark ? 3 : 5), height: scene.sun.r * (dark ? 3 : 5), top: sunY - scene.sun.r * (dark ? 1.5 : 2.5), right: sunRight - scene.sun.r * (dark ? 1.5 : 2.5), opacity: dark ? 0.35 : 1 }} />
         ) : (
-          <span className="sky-sun" style={{ width: scene.sun.r * 2, height: scene.sun.r * 2, top: scene.sun.y - scene.sun.r, right: sunRight - scene.sun.r, background: scene.sun.color, boxShadow: `0 0 ${scene.sun.r * 1.6}px ${scene.sun.r * 0.5}px ${scene.sun.color}66` }} />
+          <span className="sky-sun" style={{ width: scene.sun.r * 2, height: scene.sun.r * 2, top: sunY - scene.sun.r, right: sunRight - scene.sun.r, background: scene.sun.color, boxShadow: `0 0 ${scene.sun.r * 1.6}px ${scene.sun.r * 0.5}px ${scene.sun.color}66` }} />
         )
       ) : null}
       {scene.moon && scene.stars + (1 - w.cover) > 0.4 ? (
-        <svg className="sky-moon" width="30" height="30" viewBox="0 0 30 30" style={{ top: aside ? 60 : Math.min(40, height * 0.25), right: aside ? 150 : 56, opacity: 1 - w.cover * 0.8 }}>
+        <svg className="sky-moon" width="30" height="30" viewBox="0 0 30 30" style={{ top: low ? 88 : Math.min(40, height * 0.25), right: low ? 32 : 56, opacity: 1 - w.cover * 0.8 }}>
           <circle cx="15" cy="15" r="15" fill="rgba(243,230,190,0.12)" />
           {/* v0.24.1: around new moon (under 5% lit) only the faint disc shows, like the real sky. */}
           {(1 - Math.cos(2 * Math.PI * scene.moonPhase)) / 2 >= 0.05 ? <path d={moonPath(scene.moonPhase, 15)} fill="#F3E6BE" /> : <circle cx="15" cy="15" r="14.4" fill="none" stroke="rgba(243,230,190,0.22)" strokeWidth="1" />}
         </svg>
       ) : null}
       <div className="sky-clouds" style={{ opacity: scene.clouds, ...windStyle }}>
-        <span className="cloud c1" style={{ background: c1, top: Math.min(62, height - 70) }} />
-        <span className="cloud c2" style={{ background: c2, top: Math.min(118, height - 40) }} />
+        {height > 130 ? <span className="cloud c1" style={{ background: c1, top: Math.min(98, height - 70) }} /> : null}
+        <span className="cloud c2" style={{ background: c2, top: low ? 92 : Math.min(56, height - 40) }} />
         {WEATHER_CLOUDS.slice(0, extraClouds).map(([x, y, cw, d], i) => (
           <span key={i} className="cloud wx" style={{ left: `${x}%`, top: Math.min(y, height - 50), width: cw, background: cloudColor, animationDuration: `${(d * (1 - w.wind * 0.7)).toFixed(1)}s` }} />
         ))}
@@ -367,35 +368,35 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
  */
-export function SkyStrip({ height, children, className = '', balcony = false, windowsOn = false, bar, art }: { height: number; children?: ReactNode; className?: string; /** v0.50: Ciudad's strip — the city in colour, seen over the sea from the balcony. */ balcony?: boolean; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string; sub?: string | null }; art?: SectionArtKind }) {
+export function SkyStrip({ height, children, className = '', balcony, windowsOn = false, bar }: { height: number; children?: ReactNode; className?: string; /** v0.50/v0.54: seen from the balcony — the open sea (Tú) or the city in colour (Ciudad). */ balcony?: 'sea' | 'city'; windowsOn?: boolean; bar?: { title: string; onBack?: () => void; backLabel?: string } }) {
   const now = useNow()
   const { settings } = useApp()
-  const horizon = height - (balcony ? CITY_SEA_H : 18)
+  const city = balcony === 'city'
+  const horizon = height - (city ? CITY_SEA_H : balcony ? SEA_H : 18)
   const scene = useSkyScene(horizon, now)
   const ink = skyText(scene, horizon)
   const night = nightOf(scene.look)
   // The strip is short, so its second line sits low over clouds or rain: it uses the full-strength colour.
-  // v0.37: Escena's strip is a velvet curtain, not the sky: always light ink on it.
-  const velvet = art === 'escena'
-  const style = { '--strip-ink': velvet ? '#FFF6E6' : ink.heroInk, '--strip-sub': velvet ? '#FFF6E6' : ink.heroInk, '--strip-h': `${height}px` } as CSSProperties
+  const style = { '--strip-ink': ink.heroInk, '--strip-sub': ink.heroInk, '--strip-h': `${height}px` } as CSSProperties
+  const cat = balcony === 'sea' && !scene.sun && scene.lightText && scene.weather.rain < 0.1 && catTonight(now)
   return (
-    <div className={`sky-strip${ink.light || velvet ? ' on-dark' : ''}${art ? ` with-art art-on-${art}` : ''} ${className}`} style={style}>
+    <div className={`sky-strip${ink.light ? ' on-dark' : ''}${balcony ? ' with-balcony' : ''} ${className}`} style={style}>
       <div className="sky-strip-sky" aria-hidden="true">
-        {velvet ? null : <SkyLayers scene={scene} height={balcony ? horizon + 20 : height} aside={balcony} />}
+        <SkyLayers scene={scene} height={balcony ? horizon + 20 : height} low={city} />
         {/* A soft veil behind the lines lower in the strip, where clouds, rain or dusk can lighten the sky. */}
         <div className="sky-strip-veil" />
         {balcony ? (
           <>
             <div className="balcony-sea" style={{ top: horizon, background: balconySea(scene).sea }} />
-            <ColourSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} />
+            {city ? <ColourSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} /> : null}
             <Waves top={horizon} scene={scene} balcony />
             <div className="balcony-place" style={{ bottom: 0 }}>
-              <Balcony night={night} plant={plantFor(now)} garland={ink.light && festaAt(now, settings.city) === 'nadal'} />
+              <Balcony night={night} plant={plantFor(now)} garland={ink.light && festaAt(now, settings.city) === 'nadal'} cat={cat} boat={!city && !cat} />
             </div>
           </>
-        ) : null}
-        {balcony || art === 'escena' || art === 'cine' || art === 'comer' ? null : <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>}
-        {art ? <SectionArt kind={art} night={ink.light} /> : null}
+        ) : (
+          <div className="sky-strip-waves"><Waves top={0} scene={scene} /></div>
+        )}
       </div>
       <div className="sky-strip-content">{children}</div>
       {bar ? (
@@ -406,8 +407,6 @@ export function SkyStrip({ height, children, className = '', balcony = false, wi
             </button>
           ) : null}
           <span className="strip-bar-title">{bar.title}</span>
-          {/* v0.28: where you are on the page (Cine: the cinema); a new one rises in softly. */}
-          {bar.sub ? <span key={bar.sub} className="strip-bar-sub"><span aria-hidden="true">·</span> {bar.sub}</span> : null}
         </div>
       ) : null}
     </div>

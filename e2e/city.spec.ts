@@ -40,7 +40,7 @@ test('at 18:00 in December the sky follows Barcelona’s real sunset (17:23): ev
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day') // the sky's own day: sunset ≈ 20:30
   await pickBarcelona(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
-  await expect(page.locator('.greeting-place')).toContainText(/Barcelona · (15° · cloudy|the sun set at 17:2)/) // v0.31.1: with weather, the sun's time lives in tonight's sky
+  await expect(page.locator('.greeting-place')).toContainText(/Barcelona, (15° and cloudy|the sun set at 17:2)/) // v0.31.1: with weather, the sun's time lives in tonight's sky
   // And before the app's code runs on the next visit (no bright flash).
   await page.reload()
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('night')
@@ -51,7 +51,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test(`${scheme} mode, ${label}: Barcelona's local tags are readable, the Feed has no plans, City is a tab`, async ({ page }) => {
       await open(page, at(h), scheme)
       await pickBarcelona(page)
-      await expect(page.locator('.angle-city').filter({ hasText: 'Barcelona' }).first()).toBeVisible()
+      await expect(page.locator('#feed-near')).toBeVisible()
       await expect(page.locator('.plans-card')).toHaveCount(0) // news here; plans in City
       await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'City' })).toBeVisible()
 

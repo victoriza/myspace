@@ -167,7 +167,7 @@ const sentenceOf = (s: string) => (endsWithStop(s) ? s.trim() : `${s.trim()}.`)
  * Per item: what it is and who wrote it (in your language), then the title and one line (in the item's language).
  * Videos are announced, not played. v0.20: hearing a headline doesn't mark it seen — only opening an item does.
  */
-export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void; compact?: boolean }) {
+export function FeedListen({ items, appLang, onHeard }: { items: FeedItem[]; appLang: Lang; onHeard?: (id: string) => void }) {
   // v0.33: the headlines stop when the Feed isn't what you see (another tab, or an item open over it).
   const paused = usePaneHidden()
   const { t } = useTranslation()
@@ -202,23 +202,22 @@ export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedIt
     }
   }, [speaker])
 
-  // The card being read gets a soft gold ring and "Escuchando", and stays in view.
+  // The card being read gets a soft gold ring and stays in view.
   const current = state && state.status !== 'idle' && state.part >= 1 && state.part <= queue.current.length ? queue.current[state.part - 1] : null
   useEffect(() => {
-    document.querySelectorAll('.card.is-listening').forEach((el) => el.classList.remove('is-listening'))
+    document.querySelectorAll('.is-listening').forEach((el) => el.classList.remove('is-listening'))
     if (!current) return
     const el = document.querySelector<HTMLElement>(`[data-item="${CSS.escape(current.id)}"]`)
     if (!el) return
     el.classList.add('is-listening')
-    el.querySelector<HTMLElement>('.card-top')?.setAttribute('data-listening', t('listen.now'))
     const r = el.getBoundingClientRect()
     if (state?.status === 'playing' && (r.top < 70 || r.bottom > window.innerHeight - bottom - 150)) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
       // v0.33: the Feed scrolls inside its tab.
       ;(el.closest<HTMLElement>('.pane') ?? window).scrollBy({ top: r.top - 120, behavior: reduce ? 'auto' : 'smooth' })
     }
-  }, [current, state?.status, bottom, t])
-  useEffect(() => () => document.querySelectorAll('.card.is-listening').forEach((el) => el.classList.remove('is-listening')), [])
+  }, [current, state?.status, bottom])
+  useEffect(() => () => document.querySelectorAll('.is-listening').forEach((el) => el.classList.remove('is-listening')), [])
 
   // v0.32: an item opened over the Feed stops the headlines (as leaving the Feed did before).
   useEffect(() => {
@@ -274,9 +273,8 @@ export function FeedListen({ items, appLang, onHeard, compact }: { items: FeedIt
   const minutes = Math.max(1, Math.round(words / (165 * loadRate())))
   if (!speaker || !state || state.status === 'idle') {
     return (
-      <button className={`listen-pill feed-listen${compact ? ' compact' : ''}`} onClick={start} aria-label={compact ? t('listen.feedStart', { count: minutes }) : undefined}>
+      <button className="icon-btn feed-listen" onClick={start} aria-label={t('listen.feedStart', { count: minutes })}>
         {I.phones}
-        {compact ? t('listen.feedShort', { count: minutes }) : t('listen.feedStart', { count: minutes })}
       </button>
     )
   }

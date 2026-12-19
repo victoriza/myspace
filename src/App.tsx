@@ -8,6 +8,7 @@ import { About } from './screens/About'
 import { AddSource } from './screens/AddSource'
 import { Changelog } from './screens/Changelog'
 import { City } from './screens/City'
+import { sectionOf } from './screens/city/sections'
 import { HowItWorks } from './screens/HowItWorks'
 import { Article } from './screens/Article'
 import { Done } from './screens/Done'
@@ -183,7 +184,7 @@ export default function App() {
         const active = t === tab
         return (
           <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && covered} onElement={(el) => (paneEls.current[t] = el)}>
-            <div key={r.join('/')} className={`page${isSub(r) ? ' page-sub' : ''}`}>
+            <div key={pageKey(r)} className={`page${isSub(r) ? ' page-sub' : ''}`}>
               <Page routeKey={r.join('/')} feedCovered={t === 'feed' && active && covered} />
             </div>
           </Pane>
@@ -259,6 +260,8 @@ const initialPage = (t: Tab) => {
   const p = lastPage(t)
   return p ? fromLocation(p) : null
 }
+/** v0.54: Ciudad's week and its sections (Cine, Escena…) are one screen: the balcony and its words stay, the rest changes. */
+const pageKey = (r: string[]) => (r[0] === 'city' && (!r[1] || (!r[2] && sectionOf(r[1])?.tab)) ? 'city' : r.join('/'))
 const isItem = (r: string[]) => r[0] === 'article' || r[0] === 'video'
 
 /**

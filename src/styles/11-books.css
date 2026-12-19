@@ -1,27 +1,4 @@
-/* v0.30 — Libros: a drawn book (never the real cover), the week's card, a book's page. */
-.city-book {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 16px 16px 18px;
-  color: var(--ink-2);
-}
-.city-book.wait { min-height: 136px; }
-.city-book-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.city-book-title {
-  margin: 4px 0 0;
-  font-family: 'Source Serif 4 Variable', Georgia, serif;
-  font-size: 21px;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.city-book-title a { color: inherit; text-decoration: none; }
-.city-book-title a::after { content: ''; position: absolute; inset: 0; } /* the whole card opens the book */
-.city-book { position: relative; }
-.city-book .city-save { position: relative; z-index: 1; }
-.city-book-author { color: var(--muted); font-size: 15px; }
-.city-book-by { color: #9a6a0c; font-size: 13.5px; font-weight: 600; margin-top: 6px; }
-:root[data-theme='night'] .city-book-by { color: #f4c860; }
+/* v0.30 — Libros: a drawn book (never the real cover), on a book's page. */
 
 .book-spine {
   flex: none;
@@ -39,7 +16,6 @@
   animation: book-in 900ms var(--ease-soft, ease) both;
 }
 .book-spine.big { width: 96px; height: 136px; }
-.book-spine.ghost { background: var(--line, #e8e1d2); box-shadow: none; animation: none; opacity: 0.6; }
 .book-spine-title {
   font-family: 'Source Serif 4 Variable', Georgia, serif;
   font-weight: 700;
@@ -60,16 +36,7 @@
   to { opacity: 1; transform: none; }
 }
 
-.city-book-hero { display: flex; gap: 18px; align-items: center; padding: 4px 2px; }
-.city-book-hero .city-book-author { margin: 0; font-size: 16px; color: var(--ink); }
-.city-book-hero .city-book-by { margin: 4px 0 0; }
-.city-food-acts.one { grid-template-columns: 1fr; }
-.city-readings { padding-top: 4px; padding-bottom: 4px; }
-
 @media (prefers-reduced-motion: reduce) {
   .book-spine { animation: none; }
 }
 
-/* The week's line and Finde's idea: a soft lavender tint, like Comer's warm one. */
-.city-book-mini { background: color-mix(in srgb, #ECE7F6 45%, var(--surface)); }
-:root[data-theme='night'] .city-book-mini { background: var(--surface); }

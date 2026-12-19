@@ -1,0 +1,206 @@
+/* v0.54 — the pieces every screen is made of (components/Rows.tsx, Tabs.tsx): one card, one row, one big card, one
+   heading, one set of tabs. Distances come from 00-base.css; nothing here or elsewhere picks its own. */
+
+/* ---------- what each kind of plan is tinted with: the tile's ground and its ink */
+.tile, .chip, .time-btn { --k: #4c5470; --k-bg: #efeae1; }
+.k-musica { --k: #604067; --k-bg: #ece6f0; }
+.k-escena { --k: #86453a; --k-bg: #f3e5df; }
+.k-cine { --k: #3b4776; --k-bg: #e6eaf2; }
+.k-libro { --k: #376250; --k-bg: #e4ede6; }
+.k-comer { --k: #7c5a22; --k-bg: #f6ebd7; }
+.k-feria, .k-plan, .k-expo { --k: #85512f; --k-bg: #f4e7db; }
+:root[data-theme='night'] :is(.tile, .chip, .time-btn) { --k: #c4cbe0; --k-bg: rgba(255, 255, 255, .06); }
+:root[data-theme='night'] .k-musica { --k: #d5c3db; }
+:root[data-theme='night'] .k-escena { --k: #e3c0b6; }
+:root[data-theme='night'] .k-cine { --k: #bfc8e6; }
+:root[data-theme='night'] .k-libro { --k: #b4d2c3; }
+:root[data-theme='night'] .k-comer { --k: #e4ce9f; }
+:root[data-theme='night'] :is(.k-feria, .k-plan, .k-expo) { --k: #e2c3ab; }
+
+/* ---------- the page: big cards and groups, one under the other */
+.page-main, .stack { padding-inline: var(--edge); }
+.big-card, .group { margin-top: var(--gap); }
+.page-main > :first-child { margin-top: 0; }
+/* Tú has no tabs between the balcony and its first heading. */
+.sky-strip + :is(.page-main, .stack) { padding-top: 16px; }
+.group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 calc(var(--text) - var(--edge)); margin-bottom: var(--under); }
+.group-head > :is(h2, h3) { font-family: var(--serif); font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.group-side { flex: none; max-width: 50%; font-size: 13px; line-height: 1.3; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.group-card { padding: 0 var(--in); }
+.group-card ul { list-style: none; margin: 0; padding: 0; }
+
+/* ---------- the row */
+.list-row { position: relative; display: flex; align-items: center; gap: 12px; padding: var(--in) 0; }
+.list-row:not(:first-child)::before { content: ''; position: absolute; left: calc(var(--tile) + 12px); right: var(--in); top: 0; height: 1px; background: var(--line); }
+.tile { position: relative; flex: none; width: var(--tile); height: var(--tile); border-radius: var(--radius-in); background: var(--k-bg); color: var(--k); display: grid; place-items: center; place-content: center; font-size: 14.5px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile-day strong { font-family: var(--serif); font-size: 21px; font-weight: 600; }
+.tile-day span { font-size: 11.5px; font-weight: 500; }
+.row-main { flex: 1; min-width: 0; display: block; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; text-decoration: none; }
+/* The whole row answers the tap; what's at its end sits above. */
+:is(a, button).row-main::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-in); }
+:is(a, button).row-main:focus-visible { outline: none; }
+:is(a, button).row-main:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -2px; }
+.row-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--serif); font-size: 16.5px; line-height: 1.22; font-weight: 500; text-wrap: pretty; overflow-wrap: anywhere; }
+.row-meta { display: block; margin: 3px 0 0; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.row-meta .block { display: block; }
+.row-dot { display: inline-block; width: 6px; height: 6px; margin: 0 7px 2px 0; border-radius: 3px; background: var(--gold); }
+.row-star { margin-right: 5px; color: #9a6a0c; }
+:root[data-theme='night'] .row-star { color: var(--gold); }
+.row-chev { flex: none; margin-right: 4px; color: var(--muted); }
+.row-turn { flex: none; display: grid; margin-right: 4px; color: var(--muted); transition: transform var(--t-ui) var(--ease-soft); }
+.row-turn.open { transform: rotate(180deg); }
+.row-turn.down { transform: rotate(90deg); }
+.row-turn.down.open { transform: rotate(-90deg); }
+/* What opens under a row (Idioma, Tus datos). */
+.row-panel { padding: 2px var(--in) 12px calc(var(--tile) + 12px); font-size: 14px; line-height: 1.5; color: var(--ink-2); animation: sf-fadein var(--t-ui) var(--ease-soft) both; }
+.row-panel > * + * { margin-top: 8px; }
+
+/* The bookmark, at the end of a row or a big card: 44 px to tap, gold when kept. */
+.save-btn, .star-btn { position: relative; z-index: 1; flex: none; width: 44px; height: 44px; margin: 0 -2px 0 -6px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--muted); display: grid; place-items: center; }
+.save-btn.on { color: var(--gold); }
+/* The gold alone is pale on paper: a darker edge keeps «guardado» easy to tell. */
+:root:not([data-theme='night']) :is(.save-btn.on, .plan-link) .bookmark path { stroke: #b07d1e; }
+.save-btn.just-saved .bookmark { animation: sf-save .42s var(--ease-soft); }
+@keyframes sf-save { 40% { transform: scale(1.18); } }
+.star-btn svg { fill: none; stroke: currentColor; }
+.star-btn.on { color: var(--gold); }
+.star-btn.on svg { fill: currentColor; }
+
+/* ---------- the big card: a picture framed like everything else, its words underneath */
+.big-card { position: relative; padding: var(--in); }
+.big-art { position: relative; height: 186px; overflow: hidden; border-radius: var(--radius-in); }
+.story-card .big-art { height: 206px; }
+.big-art > * { display: block; width: 100%; height: 100%; }
+.big-text { display: flex; align-items: center; gap: 8px; padding: 10px 0 var(--in) var(--in); }
+.big-words { flex: 1; min-width: 0; }
+.big-title { font-family: var(--serif); font-size: 21px; line-height: 1.22; font-weight: 600; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.big-link { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; text-decoration: none; }
+.big-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.big-link:focus-visible { outline: none; }
+.big-link:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -2px; }
+:root[data-theme='night'] .big-art > * { filter: brightness(.92); }
+:root[data-theme='night'] .tile-photo { filter: brightness(.9); }
+.book-stage { display: grid; place-items: center; background: linear-gradient(180deg, #cfdcd2 0 76%, #9a7560 76% 78%, #b48f78 78%); }
+
+/* ---------- Hoy's stories */
+.tile-photo { display: block; overflow: hidden; background: var(--frame); }
+.tile-photo .play { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 13px; background: rgba(15, 20, 40, .72); color: #fff; display: grid; place-items: center; }
+.story .row-name { -webkit-line-clamp: 3; }
+/* A source with no photo: its own icon, or its letter on a soft tile. */
+.tile-source .src-icon.letter { width: var(--tile) !important; height: var(--tile) !important; border-radius: var(--radius-in); font-family: var(--serif); font-size: 22px; font-weight: 600; }
+:root[data-theme='night'] .tile-source .src-icon.letter { background: none; }
+.story.is-seen .row-name, .story-card.is-seen .big-title { color: var(--ink-2); }
+.just-read :is(.row-name, .big-title) { animation: sf-soften .6s ease .25s backwards; }
+:is(.story, .story-card).folding { overflow: hidden; pointer-events: none; height: 0 !important; margin-block: 0; padding-block: 0; opacity: 0; transition: height .9s var(--ease-soft), opacity .6s ease, margin .9s var(--ease-soft), padding .9s var(--ease-soft); }
+.story.is-listening::after, .story-card.is-listening::after { content: ''; position: absolute; inset: 2px calc(var(--in) * -.5); border-radius: var(--radius-in); box-shadow: 0 0 0 2px var(--gold); pointer-events: none; }
+.arrive { animation: sf-settle .6s var(--ease-soft) backwards; }
+
+/* ---------- the words under the balcony */
+.tabs-sentinel { height: 0; }
+.tabs { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; padding: 2px 0 4px; background: var(--ground); transition: box-shadow var(--t-ui) ease, background-color .9s ease; }
+.tabs.stuck { box-shadow: 0 8px 18px -16px rgba(0, 0, 0, .45); }
+.tabs-row { position: relative; flex: 1; min-width: 0; display: flex; gap: 20px; padding: 0 var(--text); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.tabs-row::-webkit-scrollbar { display: none; }
+.tab { position: relative; flex: none; display: grid; place-items: center; height: 44px; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color var(--t-ui) var(--ease-soft); }
+.tab.on { font-weight: 600; color: var(--ink); }
+.tab-line { position: absolute; left: 0; top: 0; pointer-events: none; background: linear-gradient(var(--tab-line), var(--tab-line)) 0 calc(100% - 5px) / 100% 2.5px no-repeat; transition: transform var(--t-ui) var(--ease-soft), width var(--t-ui) var(--ease-soft); }
+.tabs .feed-listen { margin-right: 4px; color: var(--muted); }
+
+/* ---------- choices on a page: one soft pill */
+.chip { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--surface); color: var(--ink-2); font-size: 14px; font-weight: 500; white-space: nowrap; transition: background-color var(--t-ui) var(--ease-soft), color var(--t-ui) var(--ease-soft); }
+.chip::after { content: ''; position: absolute; inset: -4px 0; }
+.chip.on { background: #e6d9c6; color: var(--ink); font-weight: 600; }
+:root[data-theme='night'] .chip.on { background: #3a4672; }
+.card .chip:not(.on) { background: var(--k-bg); }
+.interest-chips { gap: 10px 8px; }
+.pills { display: flex; gap: 8px; margin: var(--gap) calc(var(--edge) * -1) 0; padding: 4px var(--text); overflow-x: auto; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pills-set { display: flex; gap: 8px; }
+.pills + * > .group:first-child, .pills + .group { margin-top: 16px; }
+
+/* Cine's days: the same card and the same corners. */
+.day-picker { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-top: var(--gap); padding: var(--in); }
+.day-btn { position: relative; z-index: 1; display: grid; place-items: center; place-content: center; height: 52px; padding: 0; border: 0; border-radius: var(--radius-in); background: none; color: var(--muted); line-height: 1.15; }
+.day-btn strong { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--ink-2); }
+.day-btn span { font-size: 11.5px; font-weight: 500; }
+.day-btn.on, .day-btn.on strong { color: #3b4776; }
+:root[data-theme='night'] :is(.day-btn.on, .day-btn.on strong) { color: #bfc8e6; }
+.day-glide { position: absolute; left: 0; top: 0; z-index: 0; border-radius: var(--radius-in); background: #e6eaf2; pointer-events: none; transition: transform var(--t-ui) var(--ease-soft), width var(--t-ui) var(--ease-soft); }
+:root[data-theme='night'] .day-glide { background: rgba(255, 255, 255, .08); }
+
+/* A day and its times (a film's page, a show's page). */
+.session-row { justify-content: space-between; min-height: 56px; padding: 6px 0 6px var(--in); }
+.session-row:not(:first-child)::before, .session-row + .list-row::before { left: var(--in); }
+.session-day { font-family: var(--serif); font-size: 16.5px; font-weight: 500; }
+.times { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+/* (its tint comes from the kind: .k-cine, .k-escena) */
+.time-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-in); background: var(--k-bg); color: var(--k); font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color var(--t-ui) var(--ease-soft), color var(--t-ui) var(--ease-soft); }
+.time-v { font-size: 11.5px; font-weight: 500; }
+.time-btn.on { background: var(--navy); color: #fff; }
+.time-btn .bookmark { color: var(--gold); }
+:root[data-theme='night'] .time-btn.on { background: var(--gold); color: #141c3d; }
+:root[data-theme='night'] .time-btn.on .bookmark { color: #141c3d; }
+
+/* ---------- words on the page */
+.prose { margin: 14px var(--text) 0; }
+.prose { font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.prose-by { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.synopsis:not(.full, .open) { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.synopsis-btn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; overflow: hidden; }
+.page-note { margin: 10px calc(var(--text) - var(--edge)) 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.end-mark ~ .page-note { text-align: center; }
+.page-note:empty { display: none; }
+.page-note a, .page-empty a:not([class]) { color: inherit; text-underline-offset: 3px; }
+.page-empty { margin: 18px calc(var(--text) - var(--edge)); font-size: 15px; line-height: 1.5; color: var(--muted); }
+.page-empty .btn-primary, .page-empty .btn-quiet { margin-top: 12px; }
+.two-btns > * { font-size: 15px; }
+.two-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: var(--gap); }
+.end-mark { display: flex; flex-direction: column; align-items: center; padding: 36px 12px 0; text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.end-mark strong { margin-top: 8px; font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--ink); }
+.end-mark > span { margin-top: 3px; max-width: 34ch; text-wrap: balance; }
+.end-mark-sun { fill: #f2b632; }
+:root[data-theme='night'] .end-mark-sun { fill: var(--gold); }
+/* v0.20: «Terminar por hoy» sits well clear of the tab bar, so a tab tap can't land on it. */
+.finish-link { margin: 10px 0 72px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); color: var(--ink-2); }
+.more-footer { margin: var(--gap) 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* ---------- Tú's pages, Fuentes, Filtros…: the same headings, cards and edges, with words instead of tiles */
+.stack { display: flex; flex-direction: column; gap: var(--under); }
+.section-label { margin: calc(var(--gap) - var(--under)) calc(var(--text) - var(--edge)) 0; font-family: var(--serif); font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.stack > .section-label:first-child { margin-top: 0; }
+.card.list { display: flex; flex-direction: column; padding: 0 var(--text); }
+.pad-card { padding: var(--text); }
+.card-title { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.row > .row-text > :is(strong, .row-title, .source-name), .row-title, .more-title, .link-row, .news-lang-name, .source-name strong { font-family: var(--serif); font-size: 16.5px; line-height: 1.22; font-weight: 500; color: var(--ink); }
+.source-name :is(.tag, .lang-tag) { font-family: 'Inter Variable', system-ui, sans-serif; }
+.stack > :is(label, p) { margin-inline: calc(var(--text) - var(--edge)); }
+.stack > .card + .card { margin-top: 6px; }
+/* The name of a page with Back. */
+.sub-header h1 { font-family: var(--serif); font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+.city-select { display: flex; flex-direction: column; gap: 6px; }
+.city-select select { min-height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); padding: 0 12px; font: inherit; font-size: 15px; }
+.city-rows .row { align-items: center; }
+.city-company-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+.city-company-row .segmented button { min-height: 44px; }
+.whats-new, .install-card { padding: var(--text); margin-bottom: var(--gap); }
+.pad-x, .screen-intro { padding-inline: calc(var(--text) - var(--edge)); }
+
+/* ---------- the tab bar */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 520px; margin: 0 auto; display: flex; height: calc(76px + var(--safe-bottom)); padding: 8px 0 calc(10px + var(--safe-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+.bottom-nav button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.bottom-nav button.active { color: var(--ink); font-weight: 600; }
+.tab-dot { position: absolute; bottom: calc(7px + var(--safe-bottom)); width: 6px; height: 6px; margin-left: -3px; border-radius: 3px; background: var(--gold); pointer-events: none; transition: left var(--t-ui) var(--ease-soft); }
+.bottom-nav.visitor-nav .visitor-start { justify-content: center; }
+
+/* ---------- motion: slow, soft, once; a tap presses lightly */
+.big-card:has(.big-link):active, .list-row:has(:is(a, button).row-main:active) .tile { transform: scale(.985); }
+.big-card, .list-row .tile { transition: transform var(--t-tap) var(--ease-soft); }
+.page-main.first-open > * { animation: sf-settle .6s var(--ease-soft) backwards; }
+.page-main.first-open > :nth-child(2) { animation-delay: .1s; }
+.page-main.first-open > :nth-child(3) { animation-delay: .2s; }
+.page-main.first-open > :nth-child(n+4) { animation-delay: .3s; }
+.day-leaving { opacity: 0; transition: opacity .16s ease; }
+.day-arriving .list-row, .list-change .list-row, :is(.day-unfold, .day-open) .list-row { animation: sf-settle .5s var(--ease-soft) backwards; }
+:is(.day-arriving, .list-change, .day-unfold, .day-open) .list-row:nth-child(2) { animation-delay: .06s; }
+:is(.day-arriving, .list-change, .day-unfold, .day-open) .list-row:nth-child(3) { animation-delay: .12s; }
+:is(.day-arriving, .list-change, .day-unfold, .day-open) .list-row:nth-child(n+4) { animation-delay: .18s; }

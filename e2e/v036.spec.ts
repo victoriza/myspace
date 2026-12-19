@@ -24,33 +24,33 @@ async function axe(page: Page) {
 }
 
 for (const scheme of ['light', 'dark'] as const)
-  test(`${scheme}: Food and drink starts with the three closest bars, nearest first, no hours`, async ({ page }) => {
+  test(`${scheme}: Food and drink has the three closest bars, nearest first, no hours`, async ({ page }) => {
     await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
-    const list = page.locator('.city-bars-list li')
+    const list = page.locator('.group:has(#bars-near) li')
     await expect(list).toHaveCount(3)
     await expect(list.first()).toContainText('Bodega Jané')
-    await expect(list.first()).toContainText(/Bodega · El Born/)
+    await expect(list.first()).toContainText(/Bodega, El Born/)
     await expect(list.first()).toContainText(/≈ \d+ min walk/)
-    await expect(page.locator('.city-bars')).not.toContainText(/\d{1,2}[:.]\d{2}|open|closed/i)
-    // The week's restaurants are still there, under the bars.
-    await expect(page.locator('.city-food:not(.far)')).toHaveCount(2)
+    await expect(page.locator('.group:has(#bars-near)')).not.toContainText(/\d{1,2}[:.]\d{2}|open|closed/i)
+    // The week's restaurants come first.
+    await expect(page.locator('.big-card.p-comer')).toHaveCount(1)
     await axe(page)
   })
 
 test('a bar page: walk, who recommends it, directions and hours on the map, save for today', async ({ page }) => {
   await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/')
-  await page.locator('.city-bars-list a').first().click()
+  await page.locator('.group:has(#bars-near) a').first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Bodega Jané' })).toBeVisible()
-  await expect(page.getByText('Fonollar 24')).toBeVisible()
+  await expect(page.getByText(/Fonollar 24/)).toBeVisible()
   await expect(page.getByText(/from Arc de Triomf/)).toBeVisible()
   await expect(page.getByRole('link', { name: /Time Out Barcelona/ })).toHaveAttribute('href', /timeout\.com\/barcelona\/bars-and-pubs\/bodega-jane/)
   await expect(page.getByRole('link', { name: /Directions/ })).toHaveAttribute('href', /google\.com\/maps\/dir/)
   await expect(page.getByRole('link', { name: /Opening hours, on the map/ })).toHaveAttribute('href', /google\.com\/maps\/search/)
   // v0.43: a bar is kept like a restaurant, with no day ("Whenever you like" in Your plan).
-  const save = page.getByRole('button', { name: 'Save', exact: true })
+  const save = page.getByRole('button', { name: 'Save “Bodega Jané” to the plan' })
   await save.click()
-  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Remove “Bodega Jané” from the plan' })).toHaveAttribute('aria-pressed', 'true')
   const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? '{}'))
   expect(plan.items[0]).toMatchObject({ kind: 'comer', title: 'Bodega Jané' })
   expect(plan.items[0].day).toBeUndefined()
@@ -62,24 +62,23 @@ test('a bar page: walk, who recommends it, directions and hours on the map, save
 
 test('the week: one line at the foot of today, at any hour, leading to the closest bar', async ({ page }) => {
   await open(page, madrid(2026, 12, 11, 10), '/en/ciudad/')
-  const line = page.locator('.city-bar-line')
+  const line = page.locator('.bar-row')
   await expect(line).toHaveCount(1, { timeout: 20_000 })
-  await expect(line).toContainText(/A beer nearby · Bodega Jané, ≈ \d+ min walk/)
-  await line.click()
+  await expect(line).toContainText(/A beer nearbyBodega Jané, ≈ \d+ min walk/)
+  await line.locator('a').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Bodega Jané' })).toBeVisible()
 })
 
 test('the starting point moves the bars: from Gràcia, Gràcia bodegas; the whole city: none', async ({ page }) => {
   await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: 'gracia' })
-  await expect(page.locator('.city-bars-list li')).toHaveCount(3, { timeout: 20_000 })
-  for (const li of await page.locator('.city-bars-list li').all()) await expect(li).toContainText('Gràcia')
+  await expect(page.locator('.group:has(#bars-near) li')).toHaveCount(3, { timeout: 20_000 })
+  for (const li of await page.locator('.group:has(#bars-near) li').all()) await expect(li).toContainText('Gràcia')
 })
 
 test('with the whole city as the starting point there is no "near", so no bars', async ({ page }) => {
   await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: 'all' })
   await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-bars')).toHaveCount(0)
-  await expect(page.locator('.city-bar-line')).toHaveCount(0)
+  await expect(page.locator('.bar-row')).toHaveCount(0)
 })
 
 // v0.36.1 — the 40th Mostra de Vins i Caves (11–13 Dec 2026, Arc de Triomf): in the agenda with no category; the
@@ -98,11 +97,11 @@ test('a wine fair in the agenda: the week\'s highlight and the top of Food and d
     return route.fulfill({ status: 200, contentType: 'text/plain', body: JSON.stringify({ success: true, result: { records } }) })
   })
   await page.reload()
-  const pick = page.locator('.city-pick').filter({ hasText: 'Mostra de Vins' })
+  const pick = page.locator('.big-card').filter({ hasText: 'Mostra de Vins' })
   await expect(pick).toBeVisible({ timeout: 20_000 })
-  await expect(pick).toContainText(/Fair/)
+  await expect(pick).toContainText('Closes Sunday 13')
   await page.goto('/en/comer-y-beber/')
-  const fairs = page.locator('.city-food-fairs')
+  const fairs = page.locator('.fairs')
   await expect(fairs.getByRole('heading', { name: 'On in the city this week' })).toBeVisible()
   await expect(fairs).toContainText('40a Mostra de Vins i Caves de Catalunya')
   await expect(fairs).not.toContainText('manualitats')

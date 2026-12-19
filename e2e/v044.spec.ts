@@ -21,44 +21,38 @@ async function axe(page: Page) {
 }
 
 for (const scheme of ['light', 'dark'] as const)
-  test(`${scheme}: on a Wednesday, «This weekend» sits under Don’t miss with Friday evening, Saturday and Sunday`, async ({ page }) => {
+  test(`${scheme}: on a Wednesday, the week shows Friday evening, Saturday and Sunday, up to three plans each`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await open(page, madrid(2026, 12, 16, 12))
-    const finde = page.locator('.city-finde')
-    await expect(finde.getByRole('heading', { name: 'This weekend', level: 2 })).toBeVisible({ timeout: 20_000 })
-    const labels = await finde.locator('.city-day-label').allTextContents()
-    expect(labels.map((l) => l.replace(/(Tomorrow|\d+°).*$/, '').trim())).toEqual(['Friday 18 · evening', 'Saturday 19', 'Sunday 20'])
+    const finde = page.locator('.day', { has: page.locator('h2', { hasText: /^(Friday|Saturday|Sunday)/ }) })
+    await expect(finde).toHaveCount(3, { timeout: 20_000 })
+    await expect(finde.locator('h2')).toHaveText(['Friday 18, evening', 'Saturday 19', 'Sunday 20'])
     // At most three a day before "See more".
-    for (const day of await finde.locator('.city-day').all()) expect(await day.locator('.city-row').count()).toBeLessThanOrEqual(3)
+    for (const day of await finde.all()) expect(await day.locator('.plan-row').count()).toBeLessThanOrEqual(3)
     // Friday shows the evening only.
-    for (const when of await finde.locator('.city-day').first().locator('.city-row-when').allTextContents()) if (when) expect(when >= '17:00').toBe(true)
-    // It comes after «Don’t miss» and before «Day by day», which no longer repeats the weekend.
-    const top = async (name: string) => page.getByRole('heading', { name, level: 2 }).evaluate((h) => h.getBoundingClientRect().top)
-    expect(await top('This weekend')).toBeLessThan(await top('Day by day'))
-    await expect(page.locator('.calm-line-day, .city-day-label').filter({ hasText: /^(Fri 18|Sat 19|Sun 20)/ })).toHaveCount(0)
+    for (const when of await finde.first().locator('.plan-row .tile').allTextContents()) if (when) expect(when >= '17:00').toBe(true)
+    // The other days wait as one line each, without the weekend.
+    await expect(page.locator('.day-line .sr-only').filter({ hasText: /^(Friday 18|Saturday 19|Sunday 20)/ })).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await axe(page)
   })
 
 test('saving a weekend plan keeps it in Your plan on its day', async ({ page }) => {
   await open(page, madrid(2026, 12, 16, 12))
-  const row = page.locator('.city-finde .city-day').nth(1).locator('.city-row').first()
+  const row = page.locator('.day', { has: page.locator('h2', { hasText: 'Saturday 19' }) }).locator('.plan-row').first()
   await expect(row).toBeVisible({ timeout: 20_000 })
-  const title = (await row.locator('.city-row-title').innerText()).trim()
-  await row.locator('.city-save').click()
+  const title = (await row.locator('.row-name').innerText()).trim()
+  await row.locator('.save-btn').click()
   await page.locator('.toast.with-action').getByRole('button', { name: 'See' }).click()
-  await expect(page.locator('.city-day', { hasText: 'Saturday 19' })).toContainText(title)
+  await expect(page.locator('.group', { hasText: 'Saturday 19' })).toContainText(title)
   await expect(page.getByRole('heading', { name: 'Ideas for the weekend' })).toHaveCount(0)
 })
 
-test('Friday: Saturday and Sunday; Sunday: no «This weekend»', async ({ page }) => {
+test('Friday: Saturday and Sunday; Sunday: today only', async ({ page }) => {
   await open(page, madrid(2026, 12, 18, 12))
-  const finde = page.locator('.city-finde')
-  await expect(finde).toBeVisible({ timeout: 20_000 })
-  await expect(finde.locator('.city-day-label').first()).toContainText('Saturday 19')
-  await expect(finde).not.toContainText('Friday')
+  const finde = page.locator('.day', { has: page.locator('h2', { hasText: /^(Friday|Saturday|Sunday)/ }) })
+  await expect(finde.locator('h2')).toHaveText(['Friday, today', 'Saturday 19', 'Sunday 20'], { timeout: 20_000 })
   await page.clock.setFixedTime(new Date(madrid(2026, 12, 20, 12)))
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Day by day', level: 2 })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-finde')).toHaveCount(0)
+  await expect(finde.locator('h2')).toHaveText(['Sunday, today'], { timeout: 20_000 })
 })

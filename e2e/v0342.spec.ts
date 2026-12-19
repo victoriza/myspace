@@ -19,7 +19,7 @@ async function open(page: Page) {
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(morning).toDateString())
   await page.goto('/en/')
-  await page.locator('.card').nth(2).waitFor({ timeout: 20_000 })
+  await page.locator('.story').nth(2).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(1500)
 }
 async function pull(page: Page) {

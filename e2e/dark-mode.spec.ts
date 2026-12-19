@@ -13,7 +13,7 @@ import { mockNetwork, seedReturningUser, morningSeen, still, settled } from './f
 const HOURS: [number, number][] = [[7, 30], [11, 0], [15, 0], [19, 40], [22, 30]]
 const SCHEMES = ['light', 'dark'] as const
 /** Everything that sits on the sky or the sea of the home screen (not inside a card). */
-const ON_SKY = ['.feed-main .chip:not(.on)', '.feed-main .chip.on:not(.chip-glide)', '.greeting-hello', '.greeting-line', '.almanac-line', '.status-row .muted', '.listen-pill', '.feed-end .muted', '.finish-link', '.seen-toggle']
+const ON_SKY = ['.feed-main .tab:not(.on)', '.feed-main .tab.on', '.greeting-hello', '.greeting-place', '.end-mark strong', '.finish-link', '.seen-toggle .row-name']
 
 async function openFeed(page: Page, scheme: (typeof SCHEMES)[number], h: number, m: number) {
   await page.emulateMedia({ colorScheme: scheme })
@@ -34,12 +34,12 @@ for (const scheme of SCHEMES) {
     test(`${scheme} mode at ${when}: text on the sky is readable`, async ({ page }) => {
       await openFeed(page, scheme, h, m)
       // Open one card and come back, so the folded "already seen" line is there too.
-      await page.locator('.text-card').first().click()
+      await page.locator('.story').first().click()
       await expect(page.locator('.reader-title')).toBeVisible() // v0.18: it opens through a view transition
       await page.goBack()
       await expect(page.locator('.card').first()).toBeVisible()
       // v0.27.2: the card just read folds into "already seen" after a moment; measure once the page is still.
-      await expect(page.locator('.stack > .card.just-read, .stack > .card.folding')).toHaveCount(0, { timeout: 8000 })
+      await expect(page.locator('.feed-list .just-read, .feed-list .folding')).toHaveCount(0, { timeout: 8000 })
       await settled(page)
 
       const problems: string[] = []
@@ -74,7 +74,7 @@ for (const scheme of SCHEMES) {
     }
     // The reader, opened from the feed.
     await page.goto('/en/')
-    await page.locator('.text-card').first().click()
+    await page.locator('.story').first().click()
     await expect(page.locator('.reader-title')).toBeVisible()
     await settled(page)
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()

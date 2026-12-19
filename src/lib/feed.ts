@@ -294,3 +294,29 @@ export function nextItem(items: FeedItem[], currentId: string, seen: Record<stri
   if (after) return after
   return items.slice(0, Math.max(i, 0)).find((it) => !seen[it.id] && it.id !== currentId) ?? null
 }
+
+/**
+ * v0.54 — the day's list as the page shows it: one picture to open with, then a few groups. The order is the page's own,
+ * so «Siguiente» and the headlines follow what you see.
+ */
+export type FeedGroupId = 'good' | 'far' | 'near' | 'watch' | 'pictures'
+export interface FrontPage {
+  hero: FeedItem | null
+  groups: { id: FeedGroupId; items: FeedItem[] }[]
+}
+export function frontPage(items: FeedItem[]): FrontPage {
+  const hero = items.find((i) => i.type === 'picture') ?? null
+  const groupOf = (i: FeedItem): FeedGroupId => {
+    if (i.type === 'picture') return 'pictures'
+    if (i.type === 'video') return 'watch'
+    const s = sourceMeta(i.sourceId)
+    return s?.city ? 'near' : s?.angle ? 'good' : 'far'
+  }
+  const order: FeedGroupId[] = ['good', 'far', 'near', 'watch', 'pictures']
+  const rest = items.filter((i) => i !== hero)
+  return { hero, groups: order.map((id) => ({ id, items: rest.filter((i) => groupOf(i) === id) })).filter((g) => g.items.length) }
+}
+export const pageOrder = (items: FeedItem[]): FeedItem[] => {
+  const { hero, groups } = frontPage(items)
+  return [...(hero ? [hero] : []), ...groups.flatMap((g) => g.items)]
+}

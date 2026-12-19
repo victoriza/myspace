@@ -37,7 +37,7 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       await feedReady(page)
       await expect(page.locator('.sky-weather').first()).toHaveCSS('opacity', '1')
       await expect(page.locator('.greeting-place')).toContainText('°')
-      for (const sel of ['.greeting-hello', '.greeting-place', '.almanac-line']) {
+      for (const sel of ['.greeting-hello', '.greeting-place']) {
         const r = await measure(page.locator(sel).first())
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }
@@ -51,9 +51,9 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
       }
       // v0.23.1: Tú has no subtitle any more; the strip's second line is checked on Ciudad (its dates).
       await page.goto('/en/ciudad/')
-      await expect(page.locator('.sky-strip .city-sub-hero')).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator('.sky-strip .head-sub')).toBeVisible({ timeout: 20_000 })
       await settled(page)
-      for (const sel of ['.sky-strip h1', '.sky-strip .city-sub-hero']) {
+      for (const sel of ['.sky-strip h1', '.sky-strip .head-sub']) {
         const r = await measure(page.locator(sel).first())
         expect(r.ratio, `${sel} ${r.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(r.needed)
       }
@@ -64,7 +64,7 @@ for (const weather of ['overcast', 'rain', 'fog'] as const) {
 test('Open-Meteo fails: a clear sky, and the line says nothing about the weather', async ({ page }) => {
   await open(page, at(13), 'fail')
   await feedReady(page)
-  await expect(page.locator('.greeting-place')).toHaveText(/Barcelona · sun until 17:2\d/)
+  await expect(page.locator('.greeting-place')).toHaveText(/Barcelona, sun until 17:2\d/)
   await expect(page.locator('.sky-weather').first()).toHaveCSS('opacity', '0')
 })
 
@@ -96,21 +96,11 @@ test('switching the weather off in Personalizar: clear sky, no request', async (
   await expect(page.getByRole('switch', { name: 'Weather in the sky' })).toHaveAttribute('aria-checked', 'false')
 })
 
-test('the day’s arc: the sun by day, the moon at night', async ({ page }) => {
-  await open(page, at(13), 'clear')
-  await feedReady(page)
-  await expect(page.locator('.bottom-nav .day-arc .arc-sun')).toBeVisible()
-  await page.clock.setFixedTime(new Date(at(23)))
-  await page.reload()
-  await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.bottom-nav .day-arc .arc-moon')).toBeVisible()
-})
-
 test('Buenos días plays on the first morning open only, and a tap skips it', async ({ page }) => {
   await open(page, at(9), 'clear', { morningSeen: false })
   await expect(page.getByRole('heading', { name: 'Good morning' })).toBeVisible()
   await expect(page.locator('.morning')).toContainText('The sun rose in Barcelona at 8:0')
-  await expect(page.locator('.morning')).toContainText('Today, 15° · clear.')
+  await expect(page.locator('.morning')).toContainText('Today, 15° and clear.')
   await expect(page.locator('.morning-skyline')).toBeVisible()
   // While the feed gets ready it says so; then "Start" appears.
   await page.getByRole('button', { name: 'Start' }).click({ timeout: 15_000 })
@@ -128,7 +118,7 @@ test('Hecho por hoy: tomorrow’s sunrise and weather', async ({ page }) => {
 test('reading: the sky band on the reader is accessible', async ({ page }) => {
   await open(page, at(13), 'clear')
   await feedReady(page)
-  await page.locator('.text-card').first().click()
+  await page.locator('.story').first().click()
   await expect(page.locator('.reader-strip')).toBeVisible()
   await page.waitForTimeout(1200) // the page slides in
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
@@ -165,21 +155,6 @@ test('City: Barcelona’s skyline lights its windows after dark', async ({ page 
   await page.reload()
   await expect(page.locator('.sky-strip .sky-skyline')).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.sky-skyline .sky-window')).toHaveCount(0)
-})
-
-test('the weather’s icon in the city line', async ({ page }) => {
-  await open(page, at(13), 'rain')
-  await feedReady(page)
-  await expect(page.locator('.greeting-place svg')).toHaveAttribute('width', '17')
-})
-
-test('You → Your sky: switching the sun off hides the day’s arc', async ({ page }) => {
-  await open(page, at(13), 'clear', { path: '/en/tu/cielo' })
-  await expect(page.locator('.bottom-nav .day-arc')).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('switch', { name: 'The sun that keeps you company' }).click()
-  await expect(page.locator('.bottom-nav .day-arc')).toHaveCount(0)
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 })
 
 test('the browser tab’s icon follows the sky: sun by day, moon at night', async ({ page }) => {

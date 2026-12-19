@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readableWords, buildDailyFeed, filterItems, estimateMinutes, nextItem, orderMixed, pickDaily, totalMinutes } from './feed'
+import { readableWords, buildDailyFeed, filterItems, estimateMinutes, frontPage, nextItem, pageOrder, orderMixed, pickDaily, totalMinutes } from './feed'
 import { compareVersions, notesSince } from './changelog'
 import { findDurationSeconds, findLanguage, parseFeed } from './parse'
 import { defaultEnabledSources, interestPatch, sourcesForTopic, SUGGESTED_SOURCES } from './sources'
@@ -98,8 +98,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.53.1', '0.53.0'])
-    expect(notesSince('0.53.1')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.54.0', '0.53.1'])
+    expect(notesSince('0.54.0')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -247,18 +247,30 @@ describe('next item', () => {
   })
 })
 
+describe('the page', () => {
+  it('opens with the newest picture, groups the rest, and «Siguiente» follows what you see', () => {
+    const it_ = (id: string, type: 'news' | 'picture' | 'video', sourceId = 'x') => ({ ...item(1), id, type, sourceId })
+    const day = [it_('far', 'news', 'quanta'), it_('v', 'video'), it_('p1', 'picture'), it_('good', 'news', 'positive-news'), it_('p2', 'picture')]
+    const page = frontPage(day)
+    expect(page.hero?.id).toBe('p1')
+    expect(page.groups.map((g) => g.id)).toEqual(['good', 'far', 'watch', 'pictures'])
+    expect(pageOrder(day).map((i) => i.id)).toEqual(['p1', 'good', 'far', 'v', 'p2'])
+    expect(nextItem(pageOrder(day), 'p1', {})?.id).toBe('good')
+  })
+})
+
 describe('v0.10 sharing and contact', () => {
   it('builds a prefilled GitHub issue with version, language and screen', async () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.53.1 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.54.0 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.53.1', '0.53.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.54.0', '0.53.1'])
   })
 })
 
@@ -337,8 +349,8 @@ describe('analytics privacy', () => {
 describe('v0.20.2: quiet patches never hide the release card', () => {
   it('shows 0.20.0 to someone coming from 0.19.x even with two quiet patches on top', async () => {
     const { loudNotesSince } = await import('./changelog')
-    expect(loudNotesSince('0.19.1').map((e) => e.version)).toEqual(['0.52.0', '0.51.0'])
-    expect(loudNotesSince('0.20.0').map((e) => e.version)).toEqual(['0.52.0', '0.51.0']) // the quiet 0.20.x patches are skipped
+    expect(loudNotesSince('0.19.1').map((e) => e.version)).toEqual(['0.54.0', '0.52.0'])
+    expect(loudNotesSince('0.20.0').map((e) => e.version)).toEqual(['0.54.0', '0.52.0']) // the quiet 0.20.x patches are skipped
   })
 })
 

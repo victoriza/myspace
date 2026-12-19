@@ -30,7 +30,7 @@ test('Oscura: the evening theme at noon, the Feed sky dimmed to match, text read
   expect(await theme(page)).toBe('night')
   await page.locator('.card').first().waitFor({ timeout: 20_000 })
   await page.waitForTimeout(3000)
-  for (const sel of ['.greeting-hello', '.status-row .muted', '.feed-main .chip:not(.on)']) {
+  for (const sel of ['.greeting-hello', '.greeting-place', '.feed-main .tab:not(.on)']) {
     const r = await measure(page.locator(sel).first())
     expect(r.ratio, `${sel} ${JSON.stringify(r)}`).toBeGreaterThanOrEqual(r.needed)
   }
@@ -38,7 +38,7 @@ test('Oscura: the evening theme at noon, the Feed sky dimmed to match, text read
 
 test('Clara: light pages at night (the sky still turns to night)', async ({ page }) => {
   await open(page, night, { appearance: 'light' }, '/en/tu')
-  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Your Balcó' })).toBeVisible({ timeout: 20_000 })
   expect(await theme(page)).toBe('day')
 })
 

@@ -25,44 +25,41 @@ async function axe(page: Page) {
 }
 
 for (const scheme of ['light', 'dark'] as const)
-  test(`${scheme}: Stage — tonight in small rooms, a curtain for a sky, kinds and room size as filters`, async ({ page }) => {
+  test(`${scheme}: Stage — tonight in small rooms, kinds and room size as filters`, async ({ page }) => {
     await open(page, SAT, '/en/escena/', {}, scheme)
     await expect(page.getByRole('heading', { level: 1, name: 'Stage' })).toBeVisible({ timeout: 20_000 })
-    await expect(page.locator('.sky-strip .art-escena')).toHaveCount(1)
-    const tonight = page.locator('.stage-tonight')
-    await expect(tonight).toContainText('Impro Show')
-    await expect(tonight).toContainText('20:30')
-    await expect(tonight).toContainText('also 22:30')
-    await expect(tonight).toContainText('Teatreneu · Gràcia · from €14')
+    const big = page.locator('.big-card')
+    await expect(big).toContainText('Impro Show')
+    await expect(big).toContainText('Tonight at 20:30, Teatreneu, Gràcia, from €14, also at 22:30')
+    const tonight = page.locator('.day').first()
     await expect(tonight).toContainText('Quería ser maricón pero nací sudaca')
     // v0.43.1: every room by default (a bigger one too); "Small room" leaves it out; kids' shows never.
     await expect(page.getByRole('button', { name: 'Small room' })).toHaveAttribute('aria-pressed', 'false')
     await expect(tonight).toContainText('Corta el cable rojo')
-    await expect(page.locator('.city-stack')).not.toContainText('La Bella i la Bèstia')
+    await expect(page.locator('.page-main')).not.toContainText('La Bella i la Bèstia')
     await axe(page)
     await page.getByRole('button', { name: 'Small room' }).click()
-    await expect(page.locator('.city-stack')).not.toContainText('Corta el cable rojo')
+    await expect(page.locator('.page-main')).not.toContainText('Corta el cable rojo')
     await page.getByRole('button', { name: 'Small room' }).click()
     await page.getByRole('radio', { name: 'Impro' }).click()
-    await expect(tonight).toContainText('Impro Show')
-    await expect(tonight).not.toContainText('Quería ser')
+    await expect(page.getByText('Quería ser')).toHaveCount(0)
     // Tomorrow's stand-up, in the days below.
     await page.getByRole('radio', { name: 'Comedy' }).click()
-    await expect(page.locator('.live-days')).toContainText('Monólogos & vermut')
+    await expect(page.locator('.page-main')).toContainText('Monólogos & vermut')
   })
 
 test('a show’s page: its week, price and length, save a session, the room and its tickets', async ({ page }) => {
   await open(page, SAT, '/en/escena/')
-  await page.locator('.stage-tonight a', { hasText: 'Impro Show' }).click()
+  await page.locator('.big-card .big-link').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Impro Show' })).toBeVisible()
-  await expect(page.locator('.show-page')).toContainText('75 min')
-  await expect(page.locator('.show-page')).toContainText('from €14')
-  await expect(page.locator('.show-session').first()).toContainText('20:30')
-  await page.locator('.show-session').first().getByRole('button').first().click()
+  await expect(page.locator('.detail-card')).toContainText('75 min')
+  await expect(page.locator('.detail-card')).toContainText('from €14')
+  await expect(page.locator('.session-row').first()).toContainText('20:30')
+  await page.locator('.session-row').first().getByRole('button').first().click()
   const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? '{}'))
   expect(plan.items[0]).toMatchObject({ kind: 'escena', title: 'Impro Show', day: '2026-12-12', time: '20:30', place: 'Teatreneu' })
   await expect(page.getByRole('link', { name: /Tickets on their site/ })).toHaveAttribute('href', 'https://www.teatreneu.com/')
-  await expect(page.getByRole('link', { name: /Teatreneu/ })).toHaveAttribute('href', /google\.com\/maps\/search/)
+  await expect(page.getByRole('link', { name: /^Teatreneu/ })).toHaveAttribute('href', /google\.com\/maps\/search/)
   await axe(page)
   await page.getByRole('button', { name: 'Back' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Stage' })).toBeVisible()
@@ -70,17 +67,16 @@ test('a show’s page: its week, price and length, save a session, the room and 
 
 test('Ciudad: Stage sits next to Cinema, and a show is a plan like any other in the week', async ({ page }) => {
   await open(page, madrid(2026, 12, 12, 10), '/en/ciudad/')
-  const chips = page.locator('.city-chips .chip')
+  const chips = page.locator('.tabs .tab')
   await expect(chips).toHaveText(['All', 'Cinema', 'Stage', 'Music', 'Food', 'Books', 'Exhibitions'], { timeout: 20_000 })
-  await expect(page.locator('.city-row.k-escena').first()).toBeVisible()
+  await expect(page.locator('.plan-row.p-escena').first()).toBeVisible()
 })
 
-const SECTION_PATH = { cine: '/cine/', musica: '/musica/', comer: '/comer-y-beber/', escena: '/escena/' }
-for (const [view, art] of [['cine', 'cine'], ['musica', 'musica'], ['comer', 'comer'], ['escena', 'escena']] as const)
-  test(`${view}: the page draws its own strip, and nothing makes the page wider than the phone`, async ({ page }) => {
+for (const path of ['/cine/', '/musica/', '/comer-y-beber/', '/escena/', '/libros/', '/expos/'])
+  test(`${path}: nothing makes the page wider than the phone`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
-    await open(page, SAT, `/en${SECTION_PATH[view]}`)
-    await expect(page.locator(`.sky-strip .art-${art}`)).toHaveCount(1, { timeout: 20_000 })
+    await open(page, SAT, `/en${path}`)
+    await expect(page.locator('.page-main .big-card')).toHaveCount(1, { timeout: 20_000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
 

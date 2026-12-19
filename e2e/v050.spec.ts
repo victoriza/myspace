@@ -31,13 +31,13 @@ test('Hoy: the balcony looks out to sea, and the page starts right under it', as
   expect(Math.abs(rail.y + rail.height - main.y)).toBeLessThanOrEqual(1)
   // No lights by day; the city line keeps clear of the railing.
   await expect(page.locator('.festa-lights')).toHaveCount(0)
-  const pill = await box('.greeting-pill')
+  const pill = await box('.greeting-place')
   expect(pill.y + pill.height).toBeLessThan(rail.y + 55)
 })
 
 test('Hoy: the sky and the balcony scroll with the page', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/en/')
-  await expect(page.locator('.card').nth(4)).toBeAttached({ timeout: 20_000 })
+  await expect(page.locator('.story').nth(4)).toBeAttached({ timeout: 20_000 })
   const top = () => page.evaluate(() => ['.balcony', '.sky-sun', '.greeting-hello', '.feed-main'].map((s) => document.querySelector(s)!.getBoundingClientRect().top))
   const before = await top()
   await page.evaluate(() => document.querySelector('.pane:not(.pane-away)')!.scrollTo(0, 90))
@@ -56,31 +56,31 @@ test('Christmas evenings hang the lights on the railing', async ({ page }) => {
 
 test('Ciudad: the first plan starts higher than before, and the sections stay at the top as you scroll', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/en/ciudad/')
-  const first = page.locator('.city-main .card').first()
+  const first = page.locator('.page-main .card').first()
   await expect(first).toBeVisible({ timeout: 20_000 })
-  expect((await first.boundingBox())!.y).toBeLessThan(340)
+  expect((await first.boundingBox())!.y).toBeLessThan(270)
   await page.mouse.move(195, 500)
   await page.mouse.wheel(0, 900)
   await page.waitForTimeout(500)
-  const row = (await page.locator('.city-chips').boundingBox())!
+  const row = (await page.locator('.tabs').boundingBox())!
   expect(Math.round(row.y)).toBe(0)
-  await page.locator('.city-chips').getByRole('link', { name: 'Music' }).click()
+  await page.locator('.tabs').getByRole('link', { name: 'Music' }).click()
   await expect(page).toHaveURL(/\/musica\/$/)
 })
 
 test('«Your plan» is a button on the sky, with how many you keep; its page leads back to the week', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/en/ciudad/', { saved: 2 })
-  await page.getByRole('link', { name: 'Your plan · 2' }).click()
+  await page.getByRole('link', { name: 'The plan · 2' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Your plan' })).toBeVisible()
   await page.getByRole('link', { name: 'This week' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible()
 })
 
-test('planning with someone, the button, its page and the save message all say «El nostre pla»', async ({ page }) => {
+test('planning with someone, its page and the save message say «El nostre pla»', async ({ page }) => {
   await open(page, madrid(12, 18, 13), '/ciudad/', { settings: { lang: 'ca', cityCompany: 'pair' } })
-  await page.locator('.city-save').first().click({ timeout: 20_000 })
+  await page.locator('.save-btn').first().click({ timeout: 20_000 })
   await expect(page.locator('.toast.with-action')).toContainText('Desat a El nostre pla')
-  await page.getByRole('link', { name: 'El nostre pla · 1' }).click()
+  await page.getByRole('link', { name: 'El pla · 1' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'El nostre pla' })).toBeVisible()
 })
 
@@ -91,7 +91,7 @@ for (const width of [360, 390, 412])
         await open(page, madrid(12, 18, 13), path, { width, settings: { lang, cityCompany: 'friends' }, saved: 12 })
         const gap = await page.evaluate(() => {
           const r = document.createRange()
-          r.selectNodeContents(document.querySelector('.city-h1')!)
+          r.selectNodeContents(document.querySelector('.sky-strip .head-title')!)
           const b = document.querySelector('.plan-link')!.getBoundingClientRect()
           return { gap: b.left - r.getBoundingClientRect().right, lines: r.getClientRects().length, height: b.height }
         })
@@ -109,7 +109,7 @@ for (const weather of ['clear', 'overcast', 'rain', 'fog'] as const)
     for (const [h, m] of [[7, 45], [11, 0], [16, 30], [17, 20], [17, 45], [22, 0]]) {
       await open(page, madrid(12, 18, h, m), '/en/ciudad/', { weather })
       await weatherIn(page)
-      for (const sel of ['.city-h1', '.city-sub-hero']) {
+      for (const sel of ['.sky-strip .head-title', '.sky-strip .head-sub']) {
         const r = await measure(page.locator(sel))
         if (r.ratio < r.needed) bad.push(`${h}:${m} ${sel} ${r.ratio.toFixed(2)} (needs ${r.needed})`)
       }
@@ -122,7 +122,7 @@ for (const appearance of ['light', 'dark'])
     await still(page)
     for (const path of ['/en/', '/en/ciudad/', '/en/ciudad/tu-plan']) {
       await open(page, madrid(12, 18, 13), path, { settings: { appearance } })
-      await expect(page.locator(path === '/en/' ? '.card' : '.city-main > *').first()).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator(path === '/en/' ? '.card' : '.page-main > *').first()).toBeVisible({ timeout: 20_000 })
       await weatherIn(page)
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(r.violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])

@@ -16,14 +16,14 @@ async function open(page: import('@playwright/test').Page, path: string) {
 
 test('a free plan shows on its day as an ordinary row; paid ones never', async ({ page }) => {
   await open(page, '/ciudad/')
-  await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.group').first()).toBeVisible({ timeout: 20_000 })
   const row = await revealRow(page, 'El mercado de las luces')
-  await expect(row).toContainText('Gratis · Barcelona Secreta')
+  await expect(row).toContainText('Gratis, Barcelona Secreta')
   await expect(row.locator('a').first()).toHaveAttribute('href', 'https://barcelonasecreta.com/mercat-de-llum/')
   await expect(page.getByText('Espectáculo de drones')).toHaveCount(0)
 })
 
 test('in «Este finde», a plan that needs booking says so', async ({ page }) => {
   await open(page, '/ciudad/')
-  await expect(await revealRow(page, 'La fábrica de juguetes')).toContainText('Gratis · con reserva · Barcelona Secreta')
+  await expect(await revealRow(page, 'La fábrica de juguetes')).toContainText('Gratis, con reserva, Barcelona Secreta')
 })

@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Group, ListRow } from '../components/Rows'
+import { PlanTile } from './city/shared'
 import { MiniLoader } from '../components/Cosy'
 import { Header } from '../components/ui'
 import { dateOf, ymd } from '../lib/cityweek'
@@ -76,21 +78,11 @@ function PlanJoin({ plan }: { plan: SavedPlan }) {
     <>
       <p className="muted pad-x">{t('join.planIntro', { city: city?.name ?? '' })}</p>
       {days.map((d) => (
-        <section key={d || 'food'} className="card city-day">
-          <h2 className="city-day-label">{d ? cap(fmt.format(dateOf(d))) : undatedLabel(upcoming.items, t)}</h2>
-          <ul className="city-rows-list">
-            {upcoming.items.filter((i) => (i.day ?? '') === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')).map((i) => (
-              <li key={i.id} className={`city-row k-${i.kind}`}>
-                <span className="city-row-bar" aria-hidden="true" />
-                <span className="city-row-when">{i.time ?? ''}</span>
-                <span className="city-row-text">
-                  <span className="city-row-title">{i.title}</span>
-                  {i.place ? <span className="city-row-place">{i.place}</span> : null}
-                </span>
-              </li>
-            ))}
+        <Group key={d || 'food'} id={`join-${d || 'any'}`} title={d ? cap(fmt.format(dateOf(d)).replace(',', '')) : undatedLabel(upcoming.items, t)}>
+          <ul>
+            {upcoming.items.filter((i) => (i.day ?? '') === d).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')).map((i) => <ListRow key={i.id} lead={<PlanTile kind={i.kind} time={i.time} />} title={i.title} meta={i.place} />)}
           </ul>
-        </section>
+        </Group>
       ))}
       {settings.city && settings.city !== plan.city ? <p className="muted small pad-x">{t('join.planCity', { city: city?.name ?? '' })}</p> : null}
       <div className="stack-tight pad-x">

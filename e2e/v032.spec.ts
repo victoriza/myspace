@@ -12,13 +12,13 @@ async function open(page: Page) {
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(now).toDateString())
   await page.goto('/en/')
-  await page.locator('.card').nth(3).waitFor({ timeout: 20_000 })
+  await page.locator('.story').nth(3).waitFor({ timeout: 20_000 })
   await page.waitForTimeout(2500)
 }
 
 test('an item opens over the Feed and closes back to the same Feed, same place; the read card folds in', async ({ page }) => {
   await open(page)
-  const card = page.locator('.stack > .card:not(.is-seen)').nth(1)
+  const card = page.locator('.feed-list .story:not(.is-seen)').nth(1)
   const id = await card.getAttribute('data-item')
   await card.scrollIntoViewIfNeeded()
   await page.mouse.wheel(0, 300)
@@ -38,7 +38,7 @@ test('an item opens over the Feed and closes back to the same Feed, same place; 
   await expect(page.locator('.item-layer')).toHaveCount(0, { timeout: 2000 })
   await expect(page.locator('.feed-main[data-mark="kept"]')).toHaveCount(1)
   expect(await paneScroll(page)).toBe(at)
-  await expect(page.locator(`.stack > [data-item="${id}"]`)).toHaveCount(0, { timeout: 6000 }) // folded into "seen"
+  await expect(page.locator(`.feed-list [data-item="${id}"]`)).toHaveCount(0, { timeout: 6000 }) // folded into "seen"
 })
 
 // Measured on 11 Dec 2026 (4× slower CPU, five runs): the first frame back was 37–347 ms when the Feed was rebuilt.
@@ -49,7 +49,7 @@ test('closing an item has no frozen frame (phone-speed CPU)', async ({ page }) =
   await page.waitForTimeout(800)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-  await page.locator('.stack > .card:not(.is-seen) .title').nth(1).click()
+  await page.locator('.feed-list .list-row.story:not(.is-seen)').nth(1).click()
   await page.waitForTimeout(2500)
   await page.evaluate(() => {
     const w = window as unknown as { __f: number[] }
@@ -71,7 +71,7 @@ test('closing an item has no frozen frame (phone-speed CPU)', async ({ page }) =
 
 test('v0.40: an item has its own address (/leer/<id>), Back closes it, and the address opens it directly', async ({ page }) => {
   await open(page)
-  const card = page.locator('.stack > .card:not(.is-seen)').first()
+  const card = page.locator('.feed-list .story:not(.is-seen)').first()
   const id = await card.getAttribute('data-item')
   await card.click()
   await expect(page.locator('.item-layer')).toBeVisible()

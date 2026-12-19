@@ -85,15 +85,15 @@ test('Sant Joan: a bonfire glow and fireworks, once a day', async ({ page }) => 
 test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', async ({ page }) => {
   // Thursday 10 Dec 2026, 14:00: the weekend is Sat 12 – Sun 13.
   await open(page, madrid(2026, 12, 10, 14, 0), '/en/ciudad/', { weather: 'sunny' })
-  const card = page.locator('.city-outdoor.k-sunset')
+  const card = page.locator('.sunset-row')
   await expect(card).toBeVisible({ timeout: 20_000 })
-  await expect(card).toContainText(/Sunset at 17:\d\d/)
+  await expect(card).toContainText(/17:\d\d/)
   await shot(page, 'city-sunset')
   // v0.44: the good weekend's walk is one of the plans in «This weekend», on its day.
   const walk = /Escalinatas del MNAC|Tibidabo|Carretera de les Aigües|El paseo marítimo|Los jardines de Montjuïc/
-  const more = page.locator('.city-finde .calm-more[aria-expanded="false"]')
-  for (let i = 0; i < 3 && !(await page.locator('.city-finde .city-row', { hasText: walk }).count()) && (await more.count()); i++) await more.last().click()
-  await expect(page.locator('.city-finde .city-row', { hasText: walk })).toHaveCount(1)
+  const more = page.locator('.day .more-row-line button[aria-expanded="false"]')
+  for (let i = 0; i < 3 && !(await page.locator('.day .plan-row', { hasText: walk }).count()) && (await more.count()); i++) await more.last().click()
+  await expect(page.locator('.day .plan-row', { hasText: walk })).toHaveCount(1)
   await shot(page, 'city-walk')
   // Back to the top: scrolled down, the controls sit under the slim frosted bar and axe reads that instead.
   await page.evaluate(() => document.querySelector('.pane:not(.pane-away)')?.scrollTo(0, 0))
@@ -102,11 +102,11 @@ test('Ciudad: a sunset spot on a clear afternoon, a walk on a good weekend', asy
 
 test('Ciudad: no sunset spot when it’s cloudy or after sunset', async ({ page }) => {
   await open(page, madrid(2026, 12, 10, 14, 0), '/en/ciudad/', { weather: 'overcast' })
-  await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-outdoor')).toHaveCount(0)
+  await expect(page.locator('.group').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.sunset-row')).toHaveCount(0)
   await open(page, madrid(2026, 12, 10, 18, 0), '/en/ciudad/', { weather: 'sunny' })
-  await expect(page.locator('.city-day').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.city-outdoor.k-sunset')).toHaveCount(0)
+  await expect(page.locator('.group').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.sunset-row')).toHaveCount(0)
 })
 
 test('v0.28.8: the sea sound is gone (no switches in Tu cielo, no button in Hecho por hoy)', async ({ page }) => {
@@ -121,7 +121,7 @@ test('v0.28.8: the sea sound is gone (no switches in Tu cielo, no button in Hech
 test('modo vela after 23:00: the evening theme turns warmer', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 23, 30), '/en/tu')
   await expect(page.locator('html')).toHaveAttribute('data-candle', '')
-  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Your Balcó' })).toBeVisible({ timeout: 20_000 })
   if (SHOTS) await page.waitForTimeout(1200)
   await shot(page, 'you-candle')
   await axe(page)

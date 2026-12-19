@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import pkg from '../package.json' with { type: 'json' }
-import { mockNetwork, seedReturningUser } from './fixtures'
+import { mockNetwork, seedReturningUser, settled } from './fixtures'
 
 // v0.28 — Ciudad in motion: gliding day, calm film change, cinema in the bar, synopsis in place,
 // sunrise fill on save, lights down in the evening, series that snap, Música with the same rhythm.
@@ -23,71 +23,25 @@ test('v0.28: the day glides and the films change calmly', async ({ page }) => {
   const glide = page.locator('.day-glide')
   await page.waitForTimeout(800)
   const x0 = (await glide.boundingBox())!.x
-  const mon = page.locator('.city-dayBtn:not(.day-glide)').nth(1)
+  const mon = page.locator('.day-btn').nth(1)
   await mon.click()
   await expect(mon).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(async () => (await glide.boundingBox())!.x - x0).toBeGreaterThan(30)
   await expect(page.getByText('Dune: Parte dos')).toHaveCount(0)
-  await expect(page.locator('.city-cinema.day-arriving').first()).toBeVisible()
+  await expect(page.locator('.cinema.day-arriving').first()).toBeVisible()
 })
 
-test('v0.28: a long synopsis opens in place and folds back', async ({ page }) => {
+test('v0.54: a film row shows the session you saved; changing Música’s genre changes its days calmly', async ({ page }) => {
   await open(page, '/cine/')
-  const btn = page.locator('.city-synopsis-btn').first()
-  await expect(btn).toHaveAttribute('aria-expanded', 'false')
-  const h0 = (await btn.boundingBox())!.height
-  await btn.click()
-  await expect(btn).toHaveAttribute('aria-expanded', 'true')
-  await expect.poll(async () => (await btn.boundingBox())!.height).toBeGreaterThan(h0 + 15)
-  await btn.click()
-  await expect(btn).toHaveAttribute('aria-expanded', 'false')
-  // Short synopses stay plain text.
-  await expect(page.locator('p.city-synopsis:not(.open)').first()).toBeVisible()
-})
-
-test('v0.28: the slim bar names the cinema you are in; saving fills the time', async ({ page }) => {
-  await open(page, '/cine/')
-  await expect(page.getByText('Dune: Parte dos')).toBeVisible()
-  await page.mouse.wheel(0, 250)
-  await expect(page.locator('.strip-bar-sub')).toHaveText(/Phenomena/)
-  await page.locator('.city-time').first().click()
-  await expect(page.locator('.city-time').first()).toHaveClass(/\bon\b/)
-  await expect.poll(() => page.locator('.city-time.on').first().evaluate((el) => getComputedStyle(el).backgroundSize)).toBe('100% 100%')
-  // Bring Glòries' card just under the bar (the page may be short: then scroll as far as it goes).
-  await page.evaluate(() => {
-    const el = [...document.querySelectorAll<HTMLElement>('.city-cinema')].find((e) => e.dataset.name?.includes('Glòries'))!
-    el.closest('.pane')!.scrollBy(0, el.getBoundingClientRect().top - 90)
-  })
-  await expect(page.locator('.strip-bar-sub')).toHaveText(/Glòries/)
-})
-
-test('v0.28: lights down once in the evening, never with reduce motion', async ({ page }) => {
-  await open(page, '/cine/', 21)
-  await expect(page.locator('.city-stack.lights-down')).toHaveCount(1)
-  await expect(page.locator('.lights-down .city-fmt.print').first()).toBeVisible()
-  await page.reload()
-  await expect(page.getByText('Dune: Parte dos')).toBeVisible()
-  await expect(page.locator('.lights-down')).toHaveCount(0)
-})
-
-test('v0.28: no lights down in the morning or with reduce motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await open(page, '/cine/', 21)
-  await expect(page.getByText('Dune: Parte dos')).toBeVisible()
-  await expect(page.locator('.lights-down')).toHaveCount(0)
-  await expect(page.locator('.city-time').first()).toHaveCSS('transition-duration', '0s')
-})
-
-test('v0.28: Música glides between genres and keeps one Tonight', async ({ page }) => {
-  await open(page, '/musica/', 20, 'dark')
-  await expect(page.locator('.live-tonight')).toHaveCount(1)
-  await expect(page.locator('.moon-glow')).toHaveCount(1)
-  const glide = page.locator('.live-chips .chip-glide')
-  const x0 = (await glide.boundingBox())!.x
-  await page.locator('.live-chips .chip:not(.chip-glide)').nth(2).click()
-  await expect.poll(async () => (await glide.boundingBox())!.x).not.toBe(x0)
-  await expect(page.locator('.live-tonight')).toHaveCount(1)
-  await expect(page.locator('.live-tonight.list-change')).toHaveCount(1)
+  const row = page.locator('.cinema .plan-row', { hasText: 'Dune: Parte dos' })
+  await row.locator('.save-btn').click()
+  await expect(row.locator('.save-btn')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('.tabs').getByRole('link', { name: 'Music' }).click()
+  await expect(page.locator('.big-card')).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('radio', { name: 'Jazz and blues' }).click()
+  await expect(page.locator('.list-change')).toHaveCount(1)
+  await expect(page.locator('.big-card')).toHaveCount(1)
+  await settled(page)
   const axe = await new AxeBuilder({ page }).include('main').analyze()
   expect(axe.violations).toEqual([])
 })
@@ -95,7 +49,7 @@ test('v0.28: Música glides between genres and keeps one Tonight', async ({ page
 test('v0.28: Cine passes axe in light and dark; nothing wider than the phone', async ({ page }) => {
   for (const scheme of ['light', 'dark'] as const) {
     await open(page, '/cine/', scheme === 'dark' ? 21 : 11, scheme)
-    await expect(page.getByText('Dune: Parte dos')).toBeVisible()
+    await expect(page.getByText('La vida de Brian')).toBeVisible()
     await page.waitForTimeout(3200)
     const axe = await new AxeBuilder({ page }).include('main').analyze()
     expect(axe.violations).toEqual([])

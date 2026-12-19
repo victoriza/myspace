@@ -45,8 +45,10 @@ export function YouFeed() {
         <div className="card list">
           {CONTENT_TYPES.map((type) => (
             <div key={type} className="row">
-              <span className={`tag tag-${type} tag-wide`}>{t(`types.${type}`)}</span>
-              <span className="muted small grow">{t(`typesDetail.${type}`)}</span>
+              <span className="row-text">
+                <span className="row-title">{t(`types.${type}`)}</span>
+                <span className="muted small">{t(`typesDetail.${type}`)}</span>
+              </span>
               <Switch
                 label={t(`types.${type}`)}
                 checked={settings.types[type]}

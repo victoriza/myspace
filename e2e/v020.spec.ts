@@ -44,37 +44,33 @@ test('City keeps its page, chips and scroll when you come back from the Feed; ta
 test('the Feed keeps its chip and the cinema keeps its day', async ({ page }) => {
   await open(page, 11, '/en/')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  const chip = page.locator('.sky-chips .chip:not(.chip-glide)').nth(1)
+  const chip = page.locator('.feed-main .tab').nth(1)
   const name = (await chip.innerText()).trim()
   await chip.click()
   await nav(page).getByRole('button', { name: 'City' }).click()
   await page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link', { name: 'Cinema' }).click()
-  const third = page.locator('.city-days button').nth(2)
+  const third = page.locator('.day-picker button').nth(2)
   await third.click()
   await expect(third).toHaveAttribute('aria-pressed', 'true')
   await nav(page).getByRole('button', { name: 'Today' }).click()
   await expect(page.getByRole('radio', { name })).toHaveAttribute('aria-checked', 'true')
   await nav(page).getByRole('button', { name: 'City' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Cinema' })).toBeVisible()
-  await expect(page.locator('.city-days button').nth(2)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.day-picker button').nth(2)).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('Música: Tonight on top (even when empty), then Tomorrow, then the other days', async ({ page }) => {
+test('Música: tonight on the big card, then each day; the sections stay above', async ({ page }) => {
   await open(page, 11, '/en/musica/')
-  // Sunday: tomorrow (Monday) has nothing in the fixtures, so no Tomorrow block; Tuesday comes as its day.
-  const tonight = page.locator('.live-tonight')
-  await expect(tonight).toContainText('Tonight', { timeout: 20_000 })
-  await expect(tonight).toContainText('Trío Nocturno')
-  await expect(tonight.locator('.live-tag')).toHaveCount(0) // short rows
-  await expect(page.getByRole('heading', { name: 'The next few days' })).toBeVisible()
-  await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · / })).toHaveCount(0)
-  // v0.22: Tuesday is not today or tomorrow → one folded line.
-  await expect(page.locator('.calm-line').first()).toContainText('Tue 8')
-  // No kind chips on this page (as designed): only the genre chips.
-  await expect(page.getByRole('navigation', { name: 'Kind of plan' })).toHaveCount(0)
-  // A genre with nothing tonight still shows Tonight, saying so.
+  // Sunday: tomorrow (Monday) has nothing in the fixtures; Tuesday is the first of the days further on.
+  await expect(page.locator('.big-card')).toContainText('Tonight at 21:00', { timeout: 20_000 })
+  await expect(page.locator('.big-card')).toContainText('Trío Nocturno')
+  await expect(page.locator('.group-head', { hasText: 'Monday 7' })).toHaveCount(0)
+  await expect(page.locator('.day-line').first()).toContainText('Tuesday 8')
+  // v0.54: the other sections are one tap away.
+  await expect(page.getByRole('navigation', { name: 'Kind of plan' }).getByRole('link')).toHaveCount(7)
+  // The filters never change the big card.
   await page.getByRole('radio', { name: 'Rock and metal' }).click()
-  await expect(tonight).toContainText('nothing tonight in our sources')
+  await expect(page.locator('.big-card')).toContainText('Trío Nocturno')
 })
 
 for (const [w, h] of [[360, 740], [390, 844], [412, 915]] as const) {
@@ -103,13 +99,13 @@ test('closing the day can be undone with "Keep reading today"', async ({ page })
   await expect(page).not.toHaveURL(/\/hecho$/)
 })
 
-test('Música on a Monday: Tuesday reads "Tomorrow"', async ({ page }) => {
+test('Música on a Monday: Tuesday, tomorrow, shows its plans', async ({ page }) => {
   const mon = Date.UTC(2026, 11, 7, 10, 0)
   await page.clock.setFixedTime(new Date(mon))
   await mockNetwork(page, mon)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' })
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(mon).toDateString())
   await page.goto('/en/musica/')
-  await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · Tue 8/ })).toHaveCount(1, { timeout: 20_000 })
-  await expect(page.locator('.city-day-label').filter({ hasText: /^Tomorrow · Tue 8/ }).locator('xpath=ancestor::section[1]')).toContainText('Martes Manouche')
+  await expect(page.locator('.day', { hasText: 'Tuesday 8' })).toHaveCount(1, { timeout: 20_000 })
+  await expect(page.locator('.day', { hasText: 'Tuesday 8' })).toContainText('Martes Manouche')
 })

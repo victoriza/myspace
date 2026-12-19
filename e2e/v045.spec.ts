@@ -13,10 +13,10 @@ async function open(page: Page, when: number, scheme: 'light' | 'dark' = 'light'
   await page.addInitScript((d) => localStorage.setItem('sf.morning.v1', d), new Date(when).toDateString())
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/en/libros/')
-  const link = page.locator('.pane:not(.pane-away) main a[href^="/libros/"]').first()
+  const link = page.locator('.pane:not(.pane-away) main a.big-link').first()
   await expect(link).toBeVisible({ timeout: 20_000 })
   await link.click()
-  await expect(page.locator('.city-book-page')).toBeVisible()
+  await expect(page.locator('.book-page')).toBeVisible()
 }
 async function axe(page: Page) {
   await settled(page)
@@ -27,11 +27,11 @@ async function axe(page: Page) {
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: Goodreads' week — readers' pick, the award and category, our synopsis, no shop to buy from`, async ({ page }) => {
     await open(page, madrid(2026, 12, 28, 12), scheme)
-    const book = page.locator('.city-book-page')
-    await expect(book.locator('.city-book-by')).toHaveText('Recommended by Goodreads readers')
+    const book = page.locator('.page-main')
+    await expect(book.locator('.book-page .row-meta')).toHaveText('Recommended by Goodreads readers')
     await expect(book).toContainText('Goodreads Choice Awards 2026')
-    await expect(book).toContainText(/Winner · /)
-    await expect(book.locator('.city-synopsis')).toHaveText(/.{60,}/)
+    await expect(book).toContainText(/Winner/)
+    await expect(book.locator('.synopsis')).toHaveText(/.{60,}/)
     await expect(book.getByRole('link', { name: /See on Goodreads/ })).toHaveAttribute('href', /^https:\/\/www\.goodreads\.com\/search\?q=/)
     await expect(book.getByRole('link', { name: /^Buy it/ })).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
@@ -40,6 +40,6 @@ for (const scheme of ['light', 'dark'] as const)
 
 test('a shop’s book gets «See on Goodreads» too', async ({ page }) => {
   await open(page, madrid(2026, 12, 8, 12))
-  await expect(page.locator('.city-book-by')).toContainText('Gigamesh')
+  await expect(page.locator('.book-page .row-meta')).toContainText('Gigamesh')
   await expect(page.getByRole('link', { name: /See on Goodreads/ })).toBeVisible()
 })

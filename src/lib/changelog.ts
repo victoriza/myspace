@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.54.0',
+    notes: {
+      es: ['Balcó estrena un aspecto más tranquilo: las mismas filas y los mismos colores en todas las pantallas, y más sitio para lo que importa.', 'Hoy se abre con una imagen grande y agrupa las noticias; Ciudad, con un dibujo del plan del día y, desde las 17:00, con el de esta noche.', 'Cine, Escena, Música… se quedan en el balcón, a un toque unas de otras.'],
+      en: ['Balcó has a calmer look: the same rows and colours on every screen, and more room for what matters.', 'Today opens with one big picture and groups the stories; City opens with a drawing of the day’s plan and, from 5 pm, tonight’s.', 'Cinema, Stage, Music… now stay on the balcony, one tap from each other.'],
+      ca: ['Balcó estrena un aspecte més tranquil: les mateixes files i els mateixos colors a totes les pantalles, i més lloc per al que importa.', 'Avui s’obre amb una imatge gran i agrupa les notícies; Ciutat, amb un dibuix del pla del dia i, des de les 17:00, amb el d’aquesta nit.', 'Cinema, Escena, Música… es queden al balcó, a un toc les unes de les altres.'],
+    },
+  },
+  {
     version: '0.53.1',
     quiet: true,
     notes: {

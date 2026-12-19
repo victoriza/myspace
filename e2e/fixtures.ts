@@ -213,19 +213,20 @@ function gafas(now: number) {
  * one by one until a row with `text` is on screen, and returns it.
  */
 export async function revealRow(page: Page, text: string) {
-  const row = page.locator('.city-row').filter({ hasText: text })
+  const row = page.locator('.plan-row').filter({ hasText: text })
   // Wait for the week itself (the heading shows while it's still loading).
-  await page.locator('.calm-line, .city-row').first().waitFor({ timeout: 20_000 })
+  await page.locator('.day-line, .plan-row').first().waitFor({ timeout: 20_000 })
   if (await row.count()) return row
-  const more = page.locator('.city-day .calm-more[aria-expanded="false"]')
-  for (let i = 0; i < (await more.count()); i++) {
-    await more.nth(i).click()
-    if (await row.count()) return row
-  }
-  const labels = await page.locator('.calm-line .calm-line-day').allInnerTexts()
-  for (const label of labels) {
-    await page.locator('.calm-line').filter({ hasText: label }).first().click()
-    if (await row.count()) return row
+  // «Ver N más» on the days that show a few, then each day that's one line (one day opens at a time).
+  for (const sel of ['.day .more-row-line button[aria-expanded="false"]', '.day-line button']) {
+    const names = await page.locator(sel).evaluateAll((els) => els.map((el) => el.textContent))
+    for (let i = 0; i < names.length; i++) {
+      const target = sel.startsWith('.day-line') ? page.locator(sel).filter({ hasText: names[i]!.split(':')[0] + ':' }) : page.locator(sel).nth(i)
+      if (!(await target.count())) continue
+      await target.first().click()
+      if (await row.count()) return row
+      if (!sel.startsWith('.day-line')) await page.locator('.day .more-row-line button[aria-expanded="true"]').first().click().catch(() => undefined)
+    }
   }
   return row
 }

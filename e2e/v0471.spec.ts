@@ -17,7 +17,7 @@ test('the update bar is above the sun: its button gets the tap', async ({ page }
   // The bar as the app draws it when a new version is waiting, at the sun's height.
   await page.evaluate(() => {
     const sun = document.querySelector('.sky-tap') as HTMLElement
-    const pill = document.querySelector('.greeting-pill')!
+    const pill = document.querySelector('.greeting-place')!
     const bar = document.createElement('div')
     bar.className = 'update-bar'
     bar.innerHTML = '<span>Nova versió disponible</span><button class="link-btn strong-ink">Actualitzar</button>'

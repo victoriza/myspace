@@ -4,7 +4,7 @@ import pkg from '../package.json' with { type: 'json' }
 import { mockNetwork, mockWeather, seedReturningUser } from './fixtures'
 
 /**
- * v0.18 — polish and small motion: the chip glides, the tide rises, the card you read softens in place,
+ * v0.18 — polish and small motion: the chip glides, the story you read softens in place,
  * the sun dot glides between tabs, segments glide, saving lets out a small sun, a toast for copied links,
  * and none of it moves with "reduce motion".
  */
@@ -21,29 +21,27 @@ async function open(page: Page, path = '/en/', h = 13) {
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 
-test('Feed: the chip glides, the tide rises, and the card you read stays and softens', async ({ page }) => {
+test('Feed: the line under the kinds glides, and the story you read stays, softens and folds', async ({ page }) => {
   await open(page)
-  await expect(page.locator('.text-card').first()).toBeVisible({ timeout: 20_000 })
-  const glide = page.locator('.chip-glide')
+  await expect(page.locator('.story').first()).toBeVisible({ timeout: 20_000 })
+  const glide = page.locator('.tab-line')
   const before = await glide.evaluate((el) => getComputedStyle(el).transform)
-  const second = page.locator('.feed-main .chips > .chip:not(.chip-glide)').nth(1)
+  const second = page.locator('.feed-main .tab').nth(1)
   await second.click()
   await expect(second).toHaveAttribute('aria-checked', 'true')
   await expect.poll(() => glide.evaluate((el) => getComputedStyle(el).transform)).not.toBe(before)
-  await page.locator('.feed-main .chips > .chip:not(.chip-glide)').first().click()
+  await page.locator('.feed-main .tab').first().click()
 
-  await expect(page.locator('.tide > span')).toHaveAttribute('style', /scaleX\(0\)/)
-  const card = page.locator('.text-card').first()
+  const card = page.locator('.story').first()
   const id = await card.getAttribute('data-item')
   await card.click()
   await expect(page.locator('.reader-title')).toBeVisible()
   await page.goBack()
   const again = page.locator(`[data-item="${id}"]`)
   await expect(again).toHaveClass(/just-read/, { timeout: 20_000 })
-  await expect(again.locator('.seen-mark')).toBeVisible()
-  await expect(page.locator('.tide > span')).not.toHaveAttribute('style', /scaleX\(0\)/)
+  await expect(again.locator('.row-dot')).toHaveCount(0) // no longer new
   // v0.27.2: after a moment it folds gently into "already seen".
-  await expect(page.locator(`.stack > [data-item="${id}"]`)).toHaveCount(0, { timeout: 10_000 })
+  await expect(page.locator(`.feed-list [data-item="${id}"]`)).toHaveCount(0, { timeout: 10_000 })
   await expect(page.locator('.seen-toggle')).toBeVisible()
 })
 
@@ -60,11 +58,12 @@ test('Tabs: one sun dot under the active tab; it glides to the tab you pick', as
 test('You: segments glide, switches carry the sun, a copied link says so in a toast', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await open(page, '/en/tu')
-  await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible({ timeout: 20_000 })
-  const glide = page.locator('.you-lang .seg-glide')
+  await expect(page.getByRole('heading', { level: 1, name: 'Your Balcó' })).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: /^Language/ }).click()
+  const glide = page.locator('.row-panel .seg-glide')
   const before = await glide.evaluate((el) => getComputedStyle(el).transform)
   await page.getByRole('radio', { name: 'Català' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Tu' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'El teu Balcó' })).toBeVisible()
   await expect.poll(() => glide.evaluate((el) => getComputedStyle(el).transform)).not.toBe(before)
   await page.getByRole('radio', { name: 'English' }).click()
   await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }))
@@ -80,18 +79,18 @@ test('You: segments glide, switches carry the sun, a copied link says so in a to
 test('City: saving lets out a small sun and Weekend shows how many are saved', async ({ page }) => {
   await open(page, '/en/ciudad/', 11)
   await expect(page.getByRole('heading', { level: 1, name: 'Your city' })).toBeVisible({ timeout: 20_000 })
-  const save = page.locator('.city-day .city-save').first()
+  const save = page.locator('.day .save-btn').first()
   await save.click()
   await expect(save).toHaveClass(/just-saved/)
   await expect(save.locator('.save-rays')).toHaveCount(1)
-  await expect(page.getByRole('link', { name: 'Your plan · 1' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'The plan · 1' })).toBeVisible()
 })
 
 test('Reduce motion: nothing glides, travels or rises', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page)
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 20_000 })
-  for (const sel of ['.chip-glide', '.tide > span', '.tab-dot']) {
+  for (const sel of ['.tab-line', '.tab-dot']) {
     const s = await page.locator(sel).first().evaluate((el) => [getComputedStyle(el).transitionDuration, getComputedStyle(el).animationName])
     expect(s, sel).toEqual(['0s', 'none'])
   }

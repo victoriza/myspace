@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { path, toPath } from '../lib/paths'
 import { SITE } from '../lib/share'
 import { ShareIcon } from '../components/bits'
-import { firstInVisit, navigateToTitle } from '../lib/motion'
+import { firstInVisit } from '../lib/motion'
 import { useTranslation } from 'react-i18next'
 import { MiniLoader, WaitCards } from '../components/Cosy'
-import { SkyStrip } from '../components/Sky'
+import { TabHeader } from '../components/TabHeader'
+import { Tabs } from '../components/Tabs'
 import { Header } from '../components/ui'
 import { hasCityTab, windowDays } from '../lib/cityweek'
 import { go } from '../router'
@@ -14,24 +15,10 @@ import { Bookmark, type View, useCity, useFormats } from './city/shared'
 import { WeekView, WeekendView } from './city/Week'
 import { SECTIONS, sectionOf } from './city/sections'
 
-function Chips({ view }: { view: View }) {
-  const { t } = useTranslation()
-  const chips: { id: View; label: string }[] = [{ id: '', label: t('cityTab.chips.all') }, ...SECTIONS.filter((x) => x.chip).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`) }))]
-  return (
-    <nav className="chips city-chips is-sticky" aria-label={t('cityTab.chips.label')}>
-      {chips.map((c) => (
-        <a key={c.id} data-view={c.id || 'all'} href={path(c.id ? `city/${c.id}` : 'city')} className={`chip${view === c.id ? ' on' : ''}`} aria-current={view === c.id ? 'page' : undefined}
-          onClick={(e) => {
-            // v0.23: the chip grows into the page's title.
-            if (!c.id || view === c.id || e.metaKey || e.ctrlKey) return
-            e.preventDefault()
-            navigateToTitle(path(`city/${c.id}`), e.currentTarget)
-          }}>{c.label}</a>
-      ))}
-    </nav>
-  )
-}
-
+/**
+ * Ciudad. v0.54: the week and its sections (Cine, Escena…) are one screen — the balcony, the plain words and what's
+ * under the one you're on; only that part changes. A film, a room or a place has its own page with Back.
+ */
 export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const { t } = useTranslation()
   const { settings } = useApp()
@@ -40,18 +27,19 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const section = sectionOf(view)
   const v = (section ? section.view : view === 'finde' ? 'finde' : '') as View
   const ctx = settings.cityCompany && settings.cityCompany !== 'solo' ? 'group' : undefined
-  // v0.23: each Ciudad page settles in once per visit.
-  const [firstOpen] = useState(() => !!data.week && firstInVisit(`city/${v}`))
-  const [barSub, setBarSub] = useState<string | null>(null) // v0.28
-
+  // v0.23: the week settles in once per visit.
+  const [firstOpen, setFirstOpen] = useState(() => !!data.week && firstInVisit('city'))
+  if (v && firstOpen) setFirstOpen(false)
 
   if (!hasCityTab(data.city)) {
     return (
-      <div className="screen with-nav">
-        <SkyStrip height={150}><header className="city-hero on-strip"><h1 className="city-h1">{t('cityTab.title')}</h1></header></SkyStrip>
-        <main className="stack pad">
-          <p className="muted">{t('cityTab.noCity')}</p>
-          <button className="btn-primary" onClick={() => go('you', 'city')}>{t('cityTab.pickCity')}</button>
+      <div className="screen with-nav city">
+        <TabHeader view="sea" title={t('cityTab.title')} />
+        <main className="page-main">
+          <div className="page-empty">
+            <p>{t('cityTab.noCity')}</p>
+            <button className="btn-primary" onClick={() => go('you', 'city')}>{t('cityTab.pickCity')}</button>
+          </div>
         </main>
       </div>
     )
@@ -60,42 +48,47 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
   const week = data.week
   const days = windowDays(week?.from ?? data.today)
   const body = (() => {
-    if (!week) return data.loading || !data.failed ? <WaitCards text={t('cityTab.waiting')} /> : <p className="muted city-empty">{t('cityTab.failed')}</p>
-    if (section) return <section.Page week={week} data={data} f={f} days={days} arg={arg ?? ''} onBarSub={setBarSub} />
-    return v === 'finde' ? <WeekendView week={week} data={data} f={f} ctx={ctx} /> : <WeekView week={week} data={data} f={f} days={days} ctx={ctx} />
+    if (!week) return data.loading || !data.failed ? <WaitCards text={t('cityTab.waiting')} /> : <p className="page-empty">{t('cityTab.failed')}</p>
+    if (section) return <section.Page week={week} data={data} f={f} days={days} arg={arg ?? ''} />
+    return v === 'finde' ? <WeekendView week={week} data={data} f={f} ctx={ctx} /> : <WeekView week={week} data={data} f={f} days={days} />
   })()
 
-  // v0.46: a detail page (a show, a room, a place, a bar, a book) can be shared from its header.
-  const shared = section?.share && week ? section.share(arg ?? '', data, f) : null
-  // Sub-pages have a back header; the week and the weekend have the tab's own header.
-  if (section?.bare) return <div className="screen with-nav city">{body}</div>
-  if (section) {
+  // A detail page: Back, its name, and (v0.46) a way to share it.
+  if (section && (!section.tab || arg)) {
+    const shared = section.share && week ? section.share(arg ?? '', data, f) : null
     return (
       <div className="screen with-nav city">
-        <Header title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)} onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))} barSub={section.view === 'cine' ? barSub : null} art={section.art} right={shared ? <ShareIcon title={shared.title} text={shared.text} url={SITE + toPath(['city', section.view, ...(arg ? [arg] : [])])} /> : undefined} />
-        <main className={`city-main${firstOpen ? ' first-open' : ''}`}>{body}</main>
+        <Header
+          title={section.title ? section.title(arg ?? '', data, t) : t(`cityTab.views.${section.view}`)}
+          onBack={() => go(...(section.back ? section.back(arg ?? '') : ['city']))}
+          right={shared ? <ShareIcon title={shared.title} text={shared.text} url={SITE + toPath(['city', section.view, ...(arg ? [arg] : [])])} /> : undefined}
+        />
+        <main className="page-main">{body}</main>
       </div>
     )
   }
-  const planName = t('cityTab.weekendTitle', { context: ctx }) // the button and its page say the same: «Tu plan» / «Nuestro plan»
-  const title = v === 'finde' ? planName : t('cityTab.title', { context: ctx })
+
+  const cityTitle = t('cityTab.title', { context: ctx })
+  const planTitle = t('cityTab.weekendTitle', { context: ctx })
   const saved = data.plan?.items.length ?? 0
   const r = f.range(days[0], days[days.length - 1])
   return (
     <div className="screen with-nav city">
-      {/* v0.50: the city from the balcony. «Tu plan» is a button on the sky; the week's sections stay at the top as you
-          scroll (so no slim bar there), and Tu plan keeps its slim bar. */}
-      <SkyStrip height={206} balcony windowsOn={!data.week} className="with-balcony" bar={v === 'finde' ? { title } : undefined}>
-        <header className="city-hero on-strip">
-          <h1 className={`city-h1${title.length > 11 ? ' is-long' : ''}`}>{title}</h1>
-          <p className="city-sub-hero">{v === 'finde' ? t('cityTab.planSub', { context: ctx }) : r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })}</p>
-          {v === 'finde' ? <a className="plan-link" href={path('city')}>{t('cityTab.thisWeek')}</a> : (
-            <a className="plan-link" href={path('city/finde')}><Bookmark filled={saved > 0} size={17} />{saved ? t('cityTab.weekendCount', { label: planName, count: saved }) : planName}</a>
-          )}
-        </header>
-      </SkyStrip>
-      {v !== 'finde' ? <Chips view={v} /> : null}
-      <main className={`city-main${firstOpen ? ' first-open' : ''}`}>
+      {v === 'finde' ? (
+        <TabHeader view="city" title={planTitle} sub={t('cityTab.planSub', { context: ctx })} bar={{ title: planTitle }}>
+          <a className="plan-link" href={path('city')}>{t('cityTab.thisWeek')}</a>
+        </TabHeader>
+      ) : (
+        <>
+          <TabHeader view="city" title={cityTitle} heading={section ? t(`cityTab.views.${section.view}`) : undefined} sub={r.month ? t('cityTab.weekRange', { from: r.from, to: r.to, month: r.month }) : t('cityTab.weekRangeX', { from: r.from, to: r.to })} windowsOn={!week}>
+            <a className="plan-link" href={path('city/finde')}>
+              <Bookmark filled={saved > 0} size={18} />{t('cityTab.planBtn')}{saved ? ` · ${saved}` : ''}
+            </a>
+          </TabHeader>
+          <Tabs label={t('cityTab.chips.label')} active={v || 'all'} items={[{ id: 'all', label: t('cityTab.chips.all'), href: path('city') }, ...SECTIONS.filter((x) => x.tab).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`), href: path(`city/${x.view}`) }))]} />
+        </>
+      )}
+      <main key={v} className={`page-main${firstOpen && !v ? ' first-open' : ''}`}>
         {data.loading && week ? <MiniLoader /> : null}
         {body}
       </main>

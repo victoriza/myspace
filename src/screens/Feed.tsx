@@ -1,32 +1,32 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
-import { Glide } from '../components/Glide'
 import { firstInVisit, reducedMotion } from '../lib/motion'
 import { useDayState } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { Icon, TypeTag } from '../components/ui'
+import { Icon } from '../components/ui'
+import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../components/Rows'
+import { Tabs } from '../components/Tabs'
+import { HEAD_H } from '../components/TabHeader'
 import { Picture, SourceIcon, sourceSite, useOnline, videoLength } from '../components/bits'
 import { useInstallOffer } from '../lib/install'
 import { FeedListen } from '../components/Listen'
 import { saveClosedDay } from '../lib/storage'
 import { UpdateBar, WhatsNew } from '../components/Updates'
-import { Greeting, MiniLoader, Preparing, weatherIconFor, type PlaceIcon } from '../components/Cosy'
+import { Greeting, MiniLoader, Preparing } from '../components/Cosy'
 import { SkyBackdrop, pickSkyMoment, useSkyScene } from '../components/Sky'
 import { SEA_H } from '../lib/balcony'
 import { TonightSheet, useTonightSky } from '../components/SkySheet'
 import type { SkyEvent } from '../lib/skyevents'
 import { festaAt, festaDay } from '../lib/festes'
 import { useTidePull } from '../lib/tide'
-import { scroller, useScrollRoot } from '../lib/scrollRoot'
 import { skyText } from '../lib/sky'
 import { kindOf, type Weather } from '../lib/weather'
-import { estimateMinutes, totalMinutes } from '../lib/feed'
+import { estimateMinutes, frontPage, pageOrder, totalMinutes } from '../lib/feed'
 import { cityById, clock, skyPlace, sunTimes } from '../lib/sun'
-import { timeAgo } from '../lib/time'
-import type { ContentType, FeedItem } from '../lib/types'
+import type { ContentType, FeedItem, Lang } from '../lib/types'
 import { go } from '../router'
-import { itemLang, sourceMeta } from '../lib/sources'
+import { itemLang } from '../lib/sources'
 import { useApp } from '../state'
 import { claimMoment, momentTakenBy } from '../lib/moments'
 
@@ -88,7 +88,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       setJustRead(null)
     }
     const start = setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(`.stack > [data-item="${CSS.escape(id)}"]`)
+      const el = document.querySelector<HTMLElement>(`.feed-list [data-item="${CSS.escape(id)}"]`)
       if (!el) return done()
       // Fix the height first, so it can ease down to nothing.
       el.style.height = `${el.offsetHeight}px`
@@ -113,11 +113,13 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   const foldedAway = (id: string) => folded.has(id)
   const fresh = inFilter.filter((i) => !seenAtOpen[i.id] && !foldedAway(i.id))
   const old = inFilter.filter((i) => seenAtOpen[i.id] || foldedAway(i.id))
-  const newCount = inFilter.filter((i) => !seen[i.id]).length
+  // The page keeps its shape all visit: what you read leaves its place, nothing moves up to the big picture.
+  const open = frontPage(inFilter.filter((i) => !seenAtOpen[i.id]))
+  const page = { hero: open.hero && !foldedAway(open.hero.id) ? open.hero : null, groups: open.groups.map((g) => ({ ...g, items: g.items.filter((i) => !foldedAway(i.id)) })).filter((g) => g.items.length) }
   const allFresh = items.filter((i) => !seen[i.id])
   const allDone = items.length > 0 && allFresh.length === 0
 
-  const { heroRef, sentinelRef, horizon, stuck } = useHorizon(`${presentTypes.length > 1}-${items.length > 0}`)
+  const { heroRef, horizon } = useHorizon()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 5 * 60 * 1000)
@@ -154,6 +156,8 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
     '--hero-sub': ink.heroSub,
   } as CSSProperties
 
+  const story = (item: FeedItem, i?: number) => ({ item, isSeen: !!seen[item.id], justRead: item.id === justRead, onOpen, arriveIndex: arrive ? i : undefined })
+
   return (
     <div className={`screen with-nav sky-home${ink.light ? ' sky-light' : ''}${tide.className}`} style={{ ...skyVars, ...tide.style }}>
       <SkyBackdrop scene={scene} horizon={horizon} now={now} moment={moment} festa={festa} />
@@ -164,8 +168,6 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       <h1 className="sr-only">{t('feed.home')}</h1>
       <Greeting
         place={placeLine(settings.city, now, t, weather, skyEvent)}
-        almanac={almanacText(almanacFor(now, cityById(settings.city)), t, i18n.language)}
-        icon={placeIcon(weather, !scene.sun)}
         festa={festaToday ? t(`festa.${festaToday}`) : undefined}
         rose={festaToday === 'santjordi'}
         onPlace={hasCity ? () => setSkyOpen(true) : undefined}
@@ -175,78 +177,58 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
       </header>
 
       <main className="feed-main">
-      <div ref={sentinelRef} className="chips-sentinel" aria-hidden="true" />
       {presentTypes.length > 1 ? (
-        <div className={`chips sky-chips has-glide${stuck ? ' stuck' : ''}`} role="radiogroup" aria-label={t('feed.show')}>
-          <Glide active={filter} />
-          {(['all', ...presentTypes] as const).map((type) => (
-            <button key={type} data-chip={type} data-glide={type} role="radio" aria-checked={filter === type} className={`chip ${filter === type ? 'on' : ''}`} onClick={() => setFilter(type)}>
-              {t(`types.${type}`)}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      {items.length ? (
-        <div className="status-row">
-          {/* v0.18: the "tide" — a thin gold line that rises with what you've read today. Decorative. */}
-          <span className="tide" aria-hidden="true"><span style={{ transform: `scaleX(${items.length ? (items.length - allFresh.length) / items.length : 0})` }} /></span>
-          <span className="muted small">
-            <strong className="ink">{t('feed.todayTime', { count: totalMinutes(items) })}</strong> · <span key={newCount} className="count-roll">{t('feed.newCount', { count: newCount })}</span>
-          </span>
-          {/* v0.31.1: listening is a small headphones button at the end of the status line, not a row of its own. */}
-          {fresh.length && !preparing ? <FeedListen items={fresh} appLang={i18n.language as 'es'} compact /> : null}
-        </div>
+        <Tabs
+          label={t('feed.show')}
+          active={filter}
+          items={(['all', ...presentTypes] as const).map((type) => ({ id: type, label: t(`types.${type}`) }))}
+          onPick={(id) => setFilter(id as ContentType | 'all')}
+          end={fresh.length && !preparing ? <FeedListen items={pageOrder(fresh)} appLang={i18n.language as 'es'} /> : null}
+        />
       ) : null}
 
       {!online ? <p className="quiet-line small" role="status">{t('offline')}</p> : null}
       {loading && today && online ? <MiniLoader /> : null}
 
       {preparing ? <Preparing busy={loading} onDone={() => { setRevealed(true); setPreparing(false) }} /> : null}
-      <div className="stack" key={preparing ? 'waiting' : 'shown'}>
+      <div className="page-main feed-list" key={preparing ? 'waiting' : 'shown'}>
         <WhatsNew />
-        {fresh.map((item, i) => (
-          <Card key={item.id} item={item} isSeen={!!seen[item.id]} arriveIndex={arrive ? i : undefined} justRead={item.id === justRead} onOpen={onOpen} />
-        ))}
-        {old.length ? (
+        {filter === 'picture' ? (
+          fresh.map((item, i) => <StoryCard key={item.id} {...story(item, i)} />)
+        ) : (
           <>
-            <button className="seen-toggle" aria-expanded={showOld} aria-controls="seen-earlier" onClick={() => setShowOld((v) => !v)}>
-              <span className="seen-toggle-line" aria-hidden="true" />
-              <span>{showOld ? t('feed.seenHide') : t('feed.seenToggle', { count: old.length })}</span>
-              <span className={`seen-toggle-chev${showOld ? ' open' : ''}`} aria-hidden="true">{Icon.chevron}</span>
-              <span className="seen-toggle-line" aria-hidden="true" />
-            </button>
-            {/* v0.28.6: already seen = a light list (title, source, small picture), not full cards: opening it no
-                longer drops every big picture of the day onto the page at once. */}
-            <ul id="seen-earlier" className="card seen-list" hidden={!showOld}>
-              {showOld ? old.map((item) => <SeenRow key={item.id} item={item} onOpen={onOpen} />) : null}
-            </ul>
+            {page.hero ? <StoryCard {...story(page.hero, 0)} /> : null}
+            {page.groups.map((g, i) => (
+              <Group key={g.id} id={`feed-${g.id}`} title={t(`feed.${g.id}`)} side={t('feed.minutes', { count: totalMinutes(g.items) })} className={arrive ? 'arrive' : ''} style={arrive ? { animationDelay: `${(i + 1) * 110}ms` } : undefined}>
+                <ul>{g.items.map((item) => <StoryRow key={item.id} {...story(item)} />)}</ul>
+              </Group>
+            ))}
           </>
+        )}
+        {old.length ? (
+          /* v0.28.6: already seen = the same rows, folded into one line until you ask. */
+          <Group className={`seen${showOld ? ' day-open' : ''}`}>
+            <ul>
+              <ListRow className="seen-toggle" lead={<Tile>{TileIcon.check}</Tile>} title={t('feed.seenToggle', { count: old.length })} onClick={() => setShowOld((v) => !v)} expanded={showOld} end={<span className={`row-turn down${showOld ? ' open' : ''}`}>{Icon.chevron}</span>} />
+              {showOld ? old.map((item) => <StoryRow key={item.id} {...story(item)} light />) : null}
+            </ul>
+          </Group>
         ) : null}
 
-        {allDone ? (
-          <section className="done-card">
-            <svg aria-hidden="true" width="96" height="70" viewBox="0 0 96 70" className="done-card-sun">
-              <circle cx="48" cy="40" r="20" fill="#E9B949" />
-              <rect x="0" y="40" width="96" height="30" fill="#1E2952" />
-              <path d="M8 44c10-6 20 6 30 0s20 6 30 0 20 6 22 2" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="3" fill="none" strokeLinecap="round" />
-            </svg>
-            <h2>{t('feed.doneTitle')}</h2>
-            <p>{t('feed.doneText')}</p>
-            <button className="btn-sun" onClick={() => go('done')}>{t('feed.closeForToday')}</button>
-          </section>
-        ) : null}
-        {allDone ? <InstallCard day={today?.day} /> : items.length ? (
-          <div className="feed-end">
-            <p className="muted small center">{t('feed.left', { count: allFresh.length })}</p>
-            <button className="btn-link finish-link" onClick={() => { if (today) saveClosedDay(today.day); go('done') }}>{t('feed.finishToday')}</button>
-          </div>
-        ) : !loading ? (
-          <div className="card empty">
-            <p>{t('feed.empty')}</p>
-            <button className="btn-primary" onClick={() => go('sources')}>{t('feed.addSources')}</button>
-          </div>
-        ) : null}
+        {!items.length ? (
+          !loading ? (
+            <div className="page-empty">
+              <p>{t('feed.empty')}</p>
+              <button className="btn-primary" onClick={() => go('sources')}>{t('feed.addSources')}</button>
+            </div>
+          ) : null
+        ) : (
+          /* The day ends here: the sun on the water, today's almanac and a way to close it. */
+          <EndMark title={allDone ? t('feed.doneTitle') : t('feed.end')} text={allDone ? t('feed.doneText') : almanacText(almanacFor(now, cityById(settings.city)), t, i18n.language)}>
+            <button className="btn-link finish-link" onClick={() => { if (today && !allDone) saveClosedDay(today.day); go('done') }}>{allDone ? t('feed.closeForToday') : t('feed.finishToday')}</button>
+          </EndMark>
+        )}
+        {allDone ? <InstallCard day={today?.day} /> : null}
       </div>
       </main>
     </div>
@@ -268,40 +250,21 @@ function SunMoonButton({ scene, onOpen, maxBottom }: { scene: ReturnType<typeof 
   return <button className="sky-tap" tabIndex={-1} aria-hidden="true" onClick={onOpen} style={{ top: box.top, right: box.right, width: box.size, height: box.size }} />
 }
 
-/**
- * Where the sea meets the sky: the balcony stands at the foot of the header (v0.50), the horizon a little above it.
- * Also tells when the chips have stuck to the top, so they get a soft shadow.
- */
-function useHorizon(layoutKey: string) {
+/** Where the sea meets the sky: the balcony stands at the foot of the header (v0.50), the horizon a little above it. */
+function useHorizon() {
   const heroRef = useRef<HTMLElement | null>(null)
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
-  const scrollRoot = useScrollRoot()
-  const [horizon, setHorizon] = useState(200)
-  const [stuck, setStuck] = useState(false)
-
+  const [horizon, setHorizon] = useState(HEAD_H - SEA_H)
   useLayoutEffect(() => {
-    const measure = () => {
-      const hero = heroRef.current
-      if (!hero) return
-      const bottom = hero.getBoundingClientRect().bottom + scroller(scrollRoot).el.scrollTop
-      setHorizon(Math.round(bottom) - SEA_H)
-    }
+    const hero = heroRef.current
+    if (!hero) return
+    const measure = () => setHorizon(hero.offsetTop + hero.offsetHeight - SEA_H)
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(measure)
-    if (heroRef.current) ro.observe(heroRef.current)
+    ro.observe(hero)
     return () => ro.disconnect()
-  }, [layoutKey, scrollRoot])
-
-  useEffect(() => {
-    const el = sentinelRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0))
-    io.observe(el)
-    return () => io.disconnect()
   }, [])
-
-  return { heroRef, sentinelRef, horizon, stuck }
+  return { heroRef, horizon }
 }
 
 /** "Put it on your home screen?" — once, at the end of the first day. */
@@ -323,114 +286,71 @@ function InstallCard({ day }: { day?: string }) {
   )
 }
 
-/** A card in the feed. Only opening it marks it as seen (scrolling past doesn't). */
-/** v0.28.6 — one line of the "already seen" list: small picture (if any), title, source · when. Opens like a card. */
-// v0.32: memoised, so the Feed re-rendering (an item opening or closing over it) doesn't redraw every card.
-const SeenRow = memo(function SeenRow({ item, onOpen }: { item: FeedItem; onOpen: (id: string) => void }) {
-  const { i18n } = useTranslation()
-  const lang = i18n.language as 'es' | 'en' | 'ca'
-  const open = () => {
-    onOpen(item.id)
-    go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
-  }
-  return (
-    <li>
-      <button data-item={item.id} className="seen-row" onClick={open}>
-        {/* v0.28.8: a plain lazy thumbnail, never for the full-size pictures of the day (NASA, ESO… would be
-            decoded at full size for 44 px); those get the quiet check instead. */}
-        {item.image && item.type !== 'picture' ? (
-          <span className="seen-thumb frame ok"><img src={item.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /></span>
-        ) : (
-          <span className="seen-thumb seen-thumb-none" aria-hidden="true">{Icon.check}</span>
-        )}
-        <span className="seen-row-text">
-          <span className="seen-row-title" lang={itemLang(item.sourceId, lang)}>{item.title}</span>
-          <span className="seen-row-by">{item.sourceName} · {timeAgo(item.date, lang)}</span>
-        </span>
-      </button>
-    </li>
-  )
-})
-
-const Card = memo(function Card({ item, isSeen, arriveIndex, seenBefore, justRead, onOpen }: { item: FeedItem; isSeen: boolean; arriveIndex?: number; seenBefore?: boolean; justRead?: boolean; onOpen: (id: string) => void }) {
-  const { t, i18n } = useTranslation()
-  const lang = i18n.language as 'es' | 'en' | 'ca'
-  // v0.33: the item opens as a layer that slides in over the Feed (one animation, no page snapshot).
-  const open = () => {
-    onOpen(item.id)
-    go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
-  }
-  const angle = sourceMeta(item.sourceId)?.angle
-  const textLang = itemLang(item.sourceId, lang)
-  const arriveCls = arriveIndex !== undefined ? ' arrive' : ''
-  const arriveStyle = arriveIndex !== undefined ? { animationDelay: `${Math.min(arriveIndex, 7) * 70}ms` } : undefined
-  const seenMark = isSeen ? (
-    <span className={`seen-mark${seenBefore ? '' : ' just-seen'}`}>{Icon.check}{t('feed.seen')}</span>
-  ) : (
-    <span className="new-dot" role="img" aria-label={t('feed.new')} />
-  )
-  // One quiet label per card: the angle for news (good news · progress · solution), otherwise the type.
-  const tag = angle && item.type !== 'video' && item.type !== 'picture' ? <span className={`angle angle-${angle}`}>{t(`angles.${angle}`)}</span> : <TypeTag type={item.type} />
-  // Local sources (Tu ciudad) also carry the city's name.
-  const city = cityById(sourceMeta(item.sourceId)?.city)
-  const cityTag = city ? <span className="angle angle-city">{city.name}</span> : null
-  // Reading time for text: "Breve" for a short preview, otherwise minutes (v0.14).
-  const mins = item.type === 'video' || item.type === 'picture' ? null : estimateMinutes(item)
-  const length = mins === null ? null : <span className="card-len">{mins < 1 ? t('feed.brief') : t('feed.minRead', { count: Math.round(mins) })}</span>
-  const top = <span className="card-top">{cityTag}{tag}{length}{seenMark}</span>
-  const byline = (
-    <span className="byline">
-      <SourceIcon name={item.sourceName} host={sourceSite(item)} />
-      <span className="byline-text">{item.sourceName} · {timeAgo(item.date, lang)}</span>
-    </span>
-  )
-
-  if (item.type === 'video') {
-    const length = videoLength(item)
-    return (
-      <button data-item={item.id} className={`card video-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
-        <Picture src={item.image} className="thumb">
-          <span className="play">{Icon.play}</span>
-          {length ? <span className="duration">{length}</span> : null}
-        </Picture>
-        <span className="video-text">
-          {top}
-          <span className="title" lang={textLang}>{item.title}</span>
-          {byline}
-        </span>
-      </button>
-    )
-  }
-
-  if (item.type === 'picture') {
-    return (
-      <button data-item={item.id} className={`card picture-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
-        <Picture src={item.image} title={item.title} className="picture" />
-        <span className="picture-text">
-          {top}
-          <span className="title" lang={textLang}>{item.title}</span>
-          {byline}
-        </span>
-      </button>
-    )
-  }
-
-  return (
-    <button data-item={item.id} className={`card text-card ${isSeen ? 'is-seen' : ''}${justRead ? ' just-read' : ''}${arriveCls}`} style={arriveStyle} onClick={open}>
-      {top}
-      <span className="title" lang={textLang}>{item.title}</span>
-      {item.summary ? <span className="summary" lang={textLang}>{item.summary}</span> : null}
-      {byline}
-    </button>
-  )
-})
-
-/** "Barcelona · sol hasta las 17:25" under the greeting, when a city is picked and the sky follows it. */
-/** The weather's icon for the city line (the pin when we don't know the weather). */
-function placeIcon(weather: Weather | null, night: boolean): PlaceIcon {
-  if (!weather) return 'pin'
-  return weatherIconFor(kindOf(weather.code, weather.cloud), night)
+interface StoryProps {
+  item: FeedItem
+  isSeen: boolean
+  justRead?: boolean
+  onOpen: (id: string) => void
+  arriveIndex?: number
+  /** Already seen: a plain small picture, no dot. */
+  light?: boolean
 }
+
+/** Opens as a layer that slides in over Hoy (v0.33). Only opening a story marks it as seen. */
+const openStory = (item: FeedItem, onOpen: (id: string) => void) => {
+  onOpen(item.id)
+  go(item.type === 'video' && item.videoId ? 'video' : 'article', item.id)
+}
+/** «Positive News, 3 min»: who, and how long it takes. */
+function storyLine(item: FeedItem, t: TFunction): string {
+  const source = item.sourceName.replace(' · ', ', ')
+  if (item.type === 'picture') return source
+  if (item.type === 'video') return line(source, videoLength(item))
+  const mins = estimateMinutes(item)
+  return line(source, mins < 1 ? t('feed.brief').toLowerCase() : t('feed.minRead', { count: Math.round(mins) }))
+}
+
+// v0.32: memoised, so Hoy re-rendering (an item opening or closing over it) doesn't redraw every row.
+const StoryRow = memo(function StoryRow({ item, isSeen, justRead, onOpen, light }: StoryProps) {
+  const { t, i18n } = useTranslation()
+  // v0.28.8: in «ya vistos» the full-size pictures of the day (NASA, ESO…) aren't decoded again for 60 px.
+  const photo = item.image && !(light && item.type === 'picture')
+  return (
+    <ListRow
+      dataItem={item.id}
+      className={`story${isSeen && !light ? ' is-seen' : ''}${justRead ? ' just-read' : ''}`}
+      lead={photo ? (
+        <Picture src={item.image} className="tile tile-photo">
+          {item.type === 'video' ? <span className="play">{Icon.play}</span> : null}
+        </Picture>
+      ) : (
+        <Tile className="tile-source"><SourceIcon name={item.sourceName} host={sourceSite(item)} size={26} /></Tile>
+      )}
+      title={item.title}
+      lang={itemLang(item.sourceId, i18n.language as Lang)}
+      meta={storyLine(item, t)}
+      dot={isSeen || light ? undefined : t('feed.new')}
+      onClick={() => openStory(item, onOpen)}
+      end={null}
+    />
+  )
+})
+
+const StoryCard = memo(function StoryCard({ item, isSeen, justRead, onOpen, arriveIndex }: StoryProps) {
+  const { t, i18n } = useTranslation()
+  return (
+    <BigCard
+      dataItem={item.id}
+      className={`story-card${isSeen ? ' is-seen' : ''}${justRead ? ' just-read' : ''}${arriveIndex !== undefined ? ' arrive' : ''}`}
+      art={<Picture src={item.image} title={item.title} className="photo" />}
+      title={item.title}
+      lang={itemLang(item.sourceId, i18n.language as Lang)}
+      meta={storyLine(item, t)}
+      dot={isSeen ? undefined : t('feed.new')}
+      onClick={() => openStory(item, onOpen)}
+    />
+  )
+})
 
 /** v0.24.1: tonight's event, said short ("Gemínidas esta noche"); it takes the place of the sun's time in the city line. */
 function eventLine(e: SkyEvent, t: TFunction): string {
@@ -449,26 +369,26 @@ function eventLine(e: SkyEvent, t: TFunction): string {
 }
 
 /** v0.29: the almanac line in words ("9 h 18 min de llum · 1 min menys que ahir", "De temporada: cols, taronges i bròquil"). */
-function almanacText(line: AlmanacLine | null, t: TFunction, lang: string): string | undefined {
-  if (!line) return undefined
-  if (line.kind === 'season') {
-    const names = line.items.map((id) => t(`almanac.produce.${id}`))
+function almanacText(today: AlmanacLine | null, t: TFunction, lang: string): string | undefined {
+  if (!today) return undefined
+  if (today.kind === 'season') {
+    const names = today.items.map((id) => t(`almanac.produce.${id}`))
     const list = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(lang, { type: 'conjunction' }).format(names) : names.join(', ')
     return t('almanac.season', { list })
   }
-  const light = t('almanac.light', { h: Math.floor(line.minutes / 60), m: line.minutes % 60 })
-  const change = line.change > 0 ? t('almanac.more', { n: line.change }) : line.change < 0 ? t('almanac.less', { n: -line.change }) : t('almanac.same')
-  return `${light} · ${change}`
+  const light = t('almanac.light', { h: Math.floor(today.minutes / 60), m: today.minutes % 60 })
+  const change = today.change > 0 ? t('almanac.more', { n: today.change }) : today.change < 0 ? t('almanac.less', { n: -today.change }) : t('almanac.same')
+  return line(light, change)
 }
 
 function placeLine(cityId: string | undefined, now: Date, t: TFunction, weather: Weather | null, event?: SkyEvent): string | undefined {
   const c = cityById(cityId)
   if (!c) return undefined
-  // With a real answer: "Barcelona · 15° · nublado · …". Without one the sky is clear, but the line says nothing about the weather.
+  // With a real answer: "Barcelona, 15° y nublado". Without one the sky is clear, but the line says nothing about the weather.
   // v0.31.1: one short line. On event nights the event takes the weather's place; the sun's time lives in tonight's sky
   // (the pill opens it) and only shows here when there's no weather to say.
-  if (event) return `${c.name} · ${eventLine(event, t)}`
-  if (weather) return `${c.name} · ${t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) })}`
+  if (event) return line(c.name, eventLine(event, t))
+  if (weather) return `${c.name}, ${t('weather.line', { temp: weather.temp, kind: t(`weather.kinds.${kindOf(weather.code, weather.cloud)}`) })}`
   const city = c
   const sun = skyPlace() ? sunTimes(now, city.lat, city.lon) : null
   if (!sun) return city.name

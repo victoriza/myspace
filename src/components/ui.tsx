@@ -1,4 +1,3 @@
-import type { SectionArtKind } from './SectionArt'
 import { openMakeYours } from './MakeYours'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Tab } from '../lib/remember'
@@ -6,17 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { back, go } from '../router'
 import { hasCityTab } from '../lib/cityweek'
 import { useApp } from '../state'
-import { SkyStrip, useNow } from './Sky'
-import { SKY_SUNRISE, SKY_SUNSET, skyHour } from '../lib/sun'
+import { SkyStrip } from './Sky'
 import type { ContentType, Lang } from '../lib/types'
 
 export const Icon = {
   back: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>,
   chevron: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>,
-  feed: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" /></svg>,
+  feed: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h14" /></svg>,
   customize: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>,
-  city: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18" /><path d="M5 21V9l5-3v15" /><path d="M10 21V4l9 4v13" /><path d="M14 10h2M14 14h2" /></svg>,
-  you: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" /></svg>,
+  city: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20V9l6-4v15M10 20V9h9v11M2 20h20M13.5 13H16M13.5 16H16" /></svg>,
+  you: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c0-4 3-6 7-6s7 2 7 6" /></svg>,
   check: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>,
   play: <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>,
   external: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M8 7h9v9" /></svg>,
@@ -33,7 +31,7 @@ export const Icon = {
 
 export function TypeTag({ type }: { type: ContentType }) {
   const { t } = useTranslation()
-  return <span className={`tag tag-${type}`}>{t(`types.${type}`)}</span>
+  return <span className="tag">{t(`types.${type}`)}</span>
 }
 
 /** v0.20.2: on Tú's pages, Back always goes up to Tú (not to whatever screen came before, e.g. Música). */
@@ -42,10 +40,10 @@ function backUp() {
   else back()
 }
 
-export function Header({ title, onBack = backUp, right, barSub, art }: { title: string; onBack?: () => void; right?: ReactNode; barSub?: string | null; art?: SectionArtKind }) {
+export function Header({ title, onBack = backUp, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <SkyStrip height={100} art={art} bar={{ title, onBack, backLabel: t('nav.back'), sub: barSub }}>
+    <SkyStrip height={100} bar={{ title, onBack, backLabel: t('nav.back') }}>
       <header className="sub-header on-strip">
         <button className="icon-btn" aria-label={t('nav.back')} onClick={onBack}>
           {Icon.back}
@@ -74,8 +72,7 @@ export function BottomNav({ active, onTab }: { active: Tab; onTab: (tab: Tab) =>
   const index = Math.max(0, tabs.findIndex((tab) => tab.id === active))
   const at = (i: number) => `${((i + 0.5) / tabs.length) * 100}%`
   return (
-    <nav className={`bottom-nav${tabs.length > 2 ? ' three' : ''}${active === 'feed' ? ' on-feed' : ''}`} aria-label="Main">
-      {settings.sunCompanion !== false ? <DayArc /> : null}
+    <nav className={`bottom-nav${tabs.length > 2 ? ' three' : ''}`} aria-label="Main">
       <span className="tab-dot" aria-hidden="true" style={{ left: at(index) }} />
       {tabs.map((tab) => (
         <button key={tab.id} className={tab.id === active ? 'active' : ''} aria-current={tab.id === active ? 'page' : undefined} onClick={() => onTab(tab.id)}>
@@ -106,32 +103,6 @@ export function VisitorBar() {
         {t('makeYours.open')}
       </button>
     </nav>
-  )
-}
-
-/**
- * v0.16 — the day's arc over the bottom bar: a fine dotted line from sunrise to sunset with the sun where it
- * is now (the city's real sun when there is one); at night the moon crosses it. Decorative: no numbers, no labels.
- */
-export function DayArc() {
-  const now = useNow(5 * 60_000)
-  const h = skyHour(now)
-  const day = h >= SKY_SUNRISE && h <= SKY_SUNSET
-  const t = day ? (h - SKY_SUNRISE) / (SKY_SUNSET - SKY_SUNRISE) : (((h - SKY_SUNSET + 24) % 24) / (24 - (SKY_SUNSET - SKY_SUNRISE)))
-  const x = 4 + 92 * t
-  const y = 19 - 13 * Math.sin(Math.PI * t)
-  return (
-    <svg className="day-arc" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M4 19 Q 50 -7 96 19" vectorEffect="non-scaling-stroke" />
-      {day ? (
-        <>
-          <ellipse className="arc-halo" cx={x} cy={y} rx="2.4" ry="9" />
-          <ellipse className="arc-sun" cx={x} cy={y} rx="1.2" ry="4.5" />
-        </>
-      ) : (
-        <ellipse className="arc-moon" cx={x} cy={y} rx="1.1" ry="4.2" />
-      )}
-    </svg>
   )
 }
 

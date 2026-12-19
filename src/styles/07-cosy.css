@@ -1,14 +1,12 @@
 /* More cosy and calmer rows (v0.23–v0.23.1). Loaded in order by main.tsx: the cascade is the same as the old single index.css. */
 /* ------------------------------------------------------------------ v0.23: more cosy */
 /* 1 · Screens settle in, once per visit: blocks rise 8 px one after another. */
-.stack.settle > * { animation: sf-settle .6s var(--ease-soft) backwards; }
-.stack.settle > :nth-child(1) { animation-delay: 0ms; } .stack.settle > :nth-child(2) { animation-delay: 60ms; }
-.stack.settle > :nth-child(3) { animation-delay: 120ms; } .stack.settle > :nth-child(4) { animation-delay: 180ms; }
-.stack.settle > :nth-child(5) { animation-delay: 240ms; } .stack.settle > :nth-child(6) { animation-delay: 300ms; }
-.stack.settle > :nth-child(n+7) { animation-delay: 360ms; }
+:is(.stack, .page-main).settle > * { animation: sf-settle .6s var(--ease-soft) backwards; }
+:is(.stack, .page-main).settle > :nth-child(1) { animation-delay: 0ms; } :is(.stack, .page-main).settle > :nth-child(2) { animation-delay: 60ms; }
+:is(.stack, .page-main).settle > :nth-child(3) { animation-delay: 120ms; } :is(.stack, .page-main).settle > :nth-child(4) { animation-delay: 180ms; }
+:is(.stack, .page-main).settle > :nth-child(5) { animation-delay: 240ms; } :is(.stack, .page-main).settle > :nth-child(6) { animation-delay: 300ms; }
+:is(.stack, .page-main).settle > :nth-child(n+7) { animation-delay: 360ms; }
 @keyframes sf-settle { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-.card.arrive { animation-name: sf-settle; animation-duration: .6s; }
-/* The chip that opens a page becomes its title. */
 .vt-title { view-transition-name: sf-title; }
 ::view-transition-group(sf-title) { animation-duration: var(--t-ui); animation-timing-function: var(--ease-soft); }
 
@@ -26,7 +24,7 @@
     animation: sf-bar-in linear both; animation-timeline: --page; animation-range: calc(var(--strip-h) - 70px) calc(var(--strip-h) - 30px);
   }
   .strip-bar-back { margin-left: -6px; width: 40px; height: 40px; min-width: 44px; min-height: 44px; color: var(--ink); background: transparent; }
-  .strip-bar-title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip-bar-title { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @keyframes sf-bar-in { from { opacity: 0; visibility: hidden; transform: translateY(-6px); } 1% { visibility: visible; } to { opacity: 1; visibility: visible; transform: none; } }
 }
 @media (prefers-reduced-motion: reduce) { .strip-bar { display: none !important; } }
@@ -37,21 +35,6 @@
   }
 }
 
-/* 3 · Ciudad, softer: a folded day unfolds in place; its plans come in one by one. Saved = warm gold. */
-.city-day.calm-unfold { animation: sf-unfold .55s var(--ease-soft) both; overflow: hidden; }
-@keyframes sf-unfold { from { max-height: 52px; } to { max-height: 1400px; } }
-.city-day.calm-unfold .city-rows-list > *, .city-day.calm-more-open .city-rows-list > * { animation: sf-settle .5s var(--ease-soft) backwards; }
-.city-day.calm-unfold .city-rows-list > :nth-child(2), .city-day.calm-more-open .city-rows-list > :nth-child(2) { animation-delay: 70ms; }
-.city-day.calm-unfold .city-rows-list > :nth-child(3), .city-day.calm-more-open .city-rows-list > :nth-child(3) { animation-delay: 140ms; }
-.city-day.calm-unfold .city-rows-list > :nth-child(4), .city-day.calm-more-open .city-rows-list > :nth-child(4) { animation-delay: 210ms; }
-.city-day.calm-unfold .city-rows-list > :nth-child(n+5), .city-day.calm-more-open .city-rows-list > :nth-child(n+5) { animation-delay: 280ms; }
-.calm-line .calm-line-chev { transition: transform var(--t-ui) var(--ease-soft); }
-.calm-line:active .calm-line-chev { transform: rotate(90deg); }
-.city-save.on { color: #9a6a0c; }
-:root[data-theme='night'] .city-save.on { color: #f4c860; }
-.city-save.just-saved svg:not(.save-rays) { filter: drop-shadow(0 0 6px rgba(233, 185, 73, .55)); }
-.live-tonight .city-save.on { color: #f4c860; }
-
 /* 4 · Small moments of the day (each once). */
 .sky-birds { position: absolute; left: -70px; top: 22%; animation: sf-birds 11s linear .8s both; }
 @keyframes sf-birds { from { transform: translate(0, 18px); opacity: 0; } 6% { opacity: .85; } 92% { opacity: .85; } to { transform: translate(520px, -14px); opacity: 0; } }
@@ -60,32 +43,10 @@
 @keyframes sf-wing { to { transform: scaleY(.55); } }
 .sky-shoot { position: absolute; right: 70px; top: 18%; opacity: 0; animation: sf-shoot 1.7s ease-out 2.4s both; }
 @keyframes sf-shoot { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-150px, 64px); } }
-.live-tonight { position: relative; }
-.tonight-stars { position: absolute; right: 14px; top: 12px; pointer-events: none; }
-.tonight-stars circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: sf-star-on .9s ease both; }
-.tonight-stars circle:nth-child(1) { animation-delay: .5s; } .tonight-stars circle:nth-child(2) { animation-delay: .9s; }
-.tonight-stars circle:nth-child(3) { animation-delay: 1.3s; } .tonight-stars circle:nth-child(4) { animation-delay: 1.7s; }
-@keyframes sf-star-on { from { opacity: 0; transform: scale(.3); } to { opacity: .95; transform: none; } }
 .done-lights { position: absolute; left: 0; right: 0; top: 14px; height: 70px; pointer-events: none; }
 .done-lights span { position: absolute; top: 0; width: 5px; height: 26px; margin-left: -2.5px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(246, 210, 138, .75), rgba(246, 210, 138, 0) 70%); opacity: 0; animation: sf-light-on 2.4s ease both; }
 @keyframes sf-light-on { from { opacity: 0; transform: scaleY(.4); } to { opacity: .8; transform: none; } }
 
-/* 5 · Warmer: a very faint, still paper grain on the page; rounder cards with a warm shadow; a soft vignette at night. */
-:root {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  --radius: 22px;
-  --shadow: 0 1px 2px rgba(23, 32, 54, 0.04), 0 6px 16px -8px rgba(140, 100, 40, 0.18); /* v0.28.8: tighter soft shadow, far cheaper to draw on phones */
-}
-/* v0.28.8: the paper grain is a plain tiled background that scrolls with the page (drawn once per tile); the
-   night vignette stays put on its own composited layer (never a fixed body background: Android repainted that on
-   every scroll frame). */
-body { background-image: var(--grain); background-size: 160px 160px; }
-:root[data-theme='night'] { --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.6); }
-:root[data-theme='night'] body::before {
-  content: ''; position: fixed; top: 0; left: 0; right: 0; height: 100lvh; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 55%, rgba(4, 7, 20, .45) 100%);
-  will-change: transform; /* its own layer: composited, never repainted while scrolling */
-}
 /* Reader: a touch more air, old-style numbers, and each paragraph eases in as it reaches you. */
 .reader-content { line-height: 1.75; font-variant-numeric: oldstyle-nums proportional-nums; }
 @supports (animation-timeline: view()) {
@@ -94,27 +55,15 @@ body { background-image: var(--grain); background-size: 160px 160px; }
 }
 
 /* 6 · Waiting: placeholder cards with one slow, warm light passing over them. */
-.wait-cards { display: flex; flex-direction: column; gap: 12px; padding: 0 12px; }
 .wait-card { position: relative; overflow: hidden; padding: 16px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .wait-card::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(249, 210, 113, .22), transparent); animation: sf-wait-pass 2.8s ease-in-out infinite; }
 :root[data-theme='night'] .wait-card::after { background: linear-gradient(90deg, transparent, rgba(244, 200, 96, .10), transparent); }
 @keyframes sf-wait-pass { from { transform: translateX(-120%); } 60%, to { transform: translateX(240%); } }
 .wait-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--line-2, #e6e1d6) 60%, transparent); margin: 8px 0; }
 .wait-bar.big { height: 14px; }
-.wait-text { margin: 6px 20px 12px; font-size: 14px; color: var(--muted); }
-
-/* v0.23.1 — calmer rows: two lines, more air, titles stop at two lines; filters in one swipeable row. */
-.city-row { padding-top: 10px; padding-bottom: 10px; }
-.city-row-text { gap: 3px; line-height: 1.35; }
-.city-row-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.city-row-when { width: auto; min-width: 42px; }
-.live-filters { display: flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
-.live-filters::-webkit-scrollbar { display: none; }
-.live-filters .chip { height: 44px; flex: none; }
-.live-filters .live-chips { overflow: visible; padding: 0; flex: none; }
-.live-filters-sep { flex: none; width: 1px; height: 24px; background: var(--line-2, var(--line)); }
-.live-venues-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--teal); font-weight: 600; }
+.wait-text { margin: 4px var(--text) 10px; font-size: 14px; color: var(--muted); }
 
 /* v0.28.5 · while scrolling, the sky's endless slow animations hold still (see holdSkyWhileScrolling).
    Rain keeps falling (its pause would show); the strip's scroll-linked parallax is not touched. */
-html.is-scrolling :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span, .tonight-stars span) { animation-play-state: paused; }
+
+.wait-cards { display: flex; flex-direction: column; gap: var(--gap); padding: 0 var(--edge); }

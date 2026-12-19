@@ -1,80 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dayPart, themeAt } from '../lib/daytime'
-import type { WeatherKind } from '../lib/weather'
 
-/** "Good morning ☀️" + a short line, by time of day. */
-/** Small line icons for the city line: the weather when we know it, else the pin. */
-const PLACE_ICONS: Record<string, ReactNode> = {
-  pin: <><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
-  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
-  moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
-  partly: <><path d="M8 4.5v1.5M3.5 9H5M4.8 5.8l1 1" /><path d="M6.5 11.5a3.5 3.5 0 0 1 6.3-2.2" /><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 8 19z" /></>,
-  cloud: <path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 18z" />,
-  rain: <><path d="M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 15z" /><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2" /></>,
-  fog: <path d="M4 9h16M6 13h12M4 17h16" />,
-  snow: <><path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3 1.5A3.3 3.3 0 0 0 7 14z" /><path d="M9 18h.01M13 19h.01M17 18h.01" strokeWidth="2.6" /></>,
-}
-export type PlaceIcon = keyof typeof PLACE_ICONS
-
-/** The weather's icon (the city line, Ciudad's days). */
-export function weatherIconFor(kind: WeatherKind, night = false): PlaceIcon {
-  if (kind === 'clear' || kind === 'mostlyClear') return night ? 'moon' : 'sun'
-  if (kind === 'partly') return night ? 'cloud' : 'partly'
-  if (kind === 'overcast') return 'cloud'
-  if (kind === 'fog') return 'fog'
-  if (kind === 'snow') return 'snow'
-  return 'rain'
-}
-
-/** A small line icon (decorative: the text next to it says the same). */
-export function Glyph({ icon, size = 16 }: { icon: PlaceIcon; size?: number }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
-}
-
-export function Greeting({ place, icon = 'pin', festa, rose, onPlace, placeLabel, almanac }: { place?: string; icon?: PlaceIcon; festa?: string; rose?: boolean; onPlace?: () => void; placeLabel?: string; almanac?: string }) {
+/** «Buenos días» and where you are: the title of Hoy. v0.54: no pill, no drawing; the sky behind says the rest. */
+export function Greeting({ place, festa, rose, onPlace, placeLabel }: { place?: string; festa?: string; rose?: boolean; onPlace?: () => void; placeLabel?: string }) {
   const { t } = useTranslation()
-  const part = dayPart()
   return (
-    <div className="greeting">
-      <p className="greeting-hello">
-        {t(`greeting.${part}`)}
-        {/* v0.18: a drawn sun rising (or the moon), in the same line style as the app's icons, instead of an emoji. */}
-        {part === 'morning' ? (
-          <svg className="greeting-glyph" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 17h16" /><g className="greeting-rise"><path d="M7.5 17a4.5 4.5 0 0 1 9 0" /><path d="M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11" /></g></svg>
-        ) : part !== 'afternoon' ? (
-          <svg className="greeting-glyph" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="greeting-rise" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
-        ) : null}
-      </p>
-      {/* v0.24: on a festa day the line under the greeting wishes it (Sant Jordi gets a rose). v0.31.1: only then —
-          the everyday subtitle said what the greeting already says. */}
-      {festa ? (
-        <p className="greeting-line muted small">
-          {festa}
-          {rose ? <Rose size={18} /> : null}
-        </p>
-      ) : null}
-      {/* v0.31.1: the city line and the almanac share one soft pill. */}
-      {place ? <div className="greeting-pill">{place ? (
-        // v0.24: the city line opens tonight's sky.
-        onPlace ? (
-          <p className="greeting-line muted small greeting-place-row">
-            <button className="greeting-place" onClick={onPlace} aria-haspopup="dialog">
-              <svg aria-hidden="true" width={icon === 'pin' ? 14 : 17} height={icon === 'pin' ? 14 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
-              {place}
-              {placeLabel ? <span className="sr-only"> · {placeLabel}</span> : null}
-            </button>
-          </p>
-        ) : (
-          <p className="greeting-line greeting-place muted small">
-            <svg aria-hidden="true" width={icon === 'pin' ? 14 : 17} height={icon === 'pin' ? 14 : 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{PLACE_ICONS[icon]}</svg>
-            {place}
-          </p>
-        )
-      ) : null}
-      {/* v0.29: the almanac — daylight, or what's in season — a quieter second line in the same pill. */}
-      {place && almanac ? <p className="greeting-line almanac-line">{almanac}</p> : null}
-      </div> : null}
+    <div className="head greeting">
+      <p className="head-title greeting-hello">{t(`greeting.${dayPart()}`)}</p>
+      {/* v0.24: on a festa day a line wishes it (Sant Jordi gets a rose). */}
+      {festa ? <p className="head-sub greeting-line">{festa}{rose ? <Rose size={18} /> : null}</p> : null}
+      {/* v0.24: the city line opens tonight's sky. */}
+      {place ? onPlace ? (
+        <button className="head-sub greeting-place" onClick={onPlace} aria-haspopup="dialog">{place}{placeLabel ? <span className="sr-only">. {placeLabel}</span> : null}</button>
+      ) : <p className="head-sub greeting-place">{place}</p> : null}
     </div>
   )
 }

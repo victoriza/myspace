@@ -3,17 +3,17 @@
 .make-sheet::backdrop { background: rgba(23, 32, 54, .32); animation: sf-fadein .5s ease both; }
 .make-sheet.closing { animation: sf-sheet-down .38s ease both; }
 .make-sheet.closing::backdrop { animation: sf-fadeout .38s ease both; }
-.make-inner { padding: 12px 20px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; }
+.make-inner { padding: 12px 18px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; }
 .make-grip { width: 40px; height: 5px; border-radius: 3px; background: #d8d2c4; margin: 0 auto 16px; }
-.make-inner h2 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 28px; font-weight: 700; margin: 0 0 6px; }
+.make-inner h2 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 28px; font-weight: 600; margin: 0 0 6px; }
 .make-inner .section-label { margin: 20px 0 10px; }
 .make-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 26px; }
 @media (prefers-reduced-motion: reduce) { .make-sheet, .make-sheet::backdrop, .make-sheet.closing, .make-sheet.closing::backdrop { animation: none; } }
 
 /* v0.42 — "Cómo funciona Balcó": a calm page of short sections on paper; serif headings, gold dots. */
-.how { padding: 4px 22px 120px; max-width: 520px; margin: 0 auto; }
+.how { padding: 0 calc(var(--text) + var(--in)) 120px; max-width: 520px; margin: 0 auto; }
 .how section { margin-top: 28px; }
-.how h2 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 21px; font-weight: 700; margin: 0 0 8px; color: var(--ink); text-wrap: balance; }
+.how h2 { font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 20px; font-weight: 600; margin: 0 0 6px; color: var(--ink); text-wrap: balance; }
 .how p { font-size: 16px; line-height: 1.6; margin: 0; color: var(--ink-2); text-wrap: pretty; }
 .how ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .how li { position: relative; padding-left: 18px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }

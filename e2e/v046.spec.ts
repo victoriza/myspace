@@ -30,7 +30,7 @@ const shared = (page: Page) => page.evaluate(() => (window as unknown as { __sha
 for (const scheme of ['light', 'dark'] as const)
   test(`${scheme}: a show page shares what, where and when, with its link`, async ({ page }) => {
     await open(page, '/en/escena/', { scheme })
-    const link = page.locator('.pane:not(.pane-away) main a[href^="/escena/"]').first()
+    const link = page.locator('.pane:not(.pane-away) main .big-card a[href^="/escena/"]').first()
     await expect(link).toBeVisible({ timeout: 20_000 })
     const href = (await link.getAttribute('href'))!
     await link.click()
@@ -45,7 +45,7 @@ for (const scheme of ['light', 'dark'] as const)
 
 test('the film, room, restaurant, bar and book pages can be shared too', async ({ page }) => {
   await open(page, '/en/cine/')
-  const film = page.locator('.pane:not(.pane-away) main a[href^="/cine/"]').first()
+  const film = page.locator('.pane:not(.pane-away) main .cinema a[href^="/cine/"]').first()
   await film.click({ timeout: 20_000 })
   await page.locator('header').getByRole('button', { name: 'Share' }).click()
   expect((await shared(page))[0].url).toMatch(/^https:\/\/www\.balco\.app\/cine\/.+/)
@@ -74,7 +74,7 @@ test('someone without Balcó opens a shared link and gets that page, with «Make
 
 test('a link to something gone says so and offers its section', async ({ page }) => {
   await open(page, '/en/escena/nope', { visitor: true })
-  const gone = page.locator('.city-gone')
+  const gone = page.locator('.gone')
   await expect(gone).toBeVisible({ timeout: 20_000 })
   await gone.getByRole('link').click()
   await expect(page).toHaveURL(/\/escena\/$/)

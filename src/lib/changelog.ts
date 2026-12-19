@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.54.2',
+    quiet: true,
+    notes: {
+      es: ['Desde el balcón, la Sagrada Família, la Torre Glòries y el Arc de Triomf tienen ahora tanto detalle como la Casa Batlló, también de noche.'],
+      en: ['From the balcony, the Sagrada Família, the Torre Glòries and the Arc de Triomf now have as much detail as Casa Batlló, at night too.'],
+      ca: ['Des del balcó, la Sagrada Família, la Torre Glòries i l’Arc de Triomf tenen ara tant detall com la Casa Batlló, també de nit.'],
+    },
+  },
+  {
     version: '0.54.1',
     quiet: true,
     notes: {

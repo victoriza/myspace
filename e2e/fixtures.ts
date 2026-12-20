@@ -99,6 +99,13 @@ export const morningSeen = (page: Page) => page.addInitScript(() => localStorage
 /** Skip onboarding: an existing person, in English, who has already seen what's new. */
 export async function seedReturningUser(page: Page, version: string, extra: Record<string, unknown> = {}, /** Keep the opening's 1.1 s glide (v0.55, `GLIDE_MS`): only for tests about it. */ { glide = false } = {}) {
   await shortSplash(page, glide)
+  // v0.57: the page is built under the opening. Unless the test is about the opening, the page counts as visible only
+  // once the opening is gone, so "wait for a card" means what it always did.
+  if (!glide) await page.addInitScript(() => {
+    const css = new CSSStyleSheet()
+    css.replaceSync(':root:has(.opening) :is(.pane, .page-full, .item-layer) { visibility: hidden }')
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, css]
+  })
   await page.addInitScript(([v, more]) => {
     if (localStorage.getItem('sf.e2e.seeded')) return
     localStorage.setItem('sf.e2e.seeded', '1')

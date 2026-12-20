@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Greeting } from '../components/Cosy'
+import { Greeting, SunSpinner } from '../components/Cosy'
 import { SkyStrip, useNow, useSkyScene } from '../components/Sky'
 import { HEAD_H } from '../components/TabHeader'
 import { CITY_SEA_H, SEA_H } from '../lib/balcony'
@@ -50,7 +50,6 @@ export function Opening({ view, leaving, keepWords = true, sub, children, classN
     const nav = document.querySelector('.bottom-nav')?.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 600, delay: 500, easing: 'ease-out', fill: 'backwards' })
     return () => [...moves, nav].forEach((a) => a?.cancel())
   }, [leaving])
-  const message = useSlowMessage(!leaving && sub === undefined)
   return (
     <div
       className={`opening ${leaving ?? ''} ${keepWords ? 'keep-words' : ''} ${className}`}
@@ -63,27 +62,27 @@ export function Opening({ view, leaving, keepWords = true, sub, children, classN
       <div className="opening-scene" aria-hidden="true"><SkyStrip height={height} balcony={view} /></div>
       <div className="opening-words">
         <Greeting
-          place={message !== null ? (t('loading.messages', { returnObjects: true }) as string[])[message] : (leaving ? undefined : sub) ?? placeLine(settings.city, now, t, weather)}
+          place={(leaving ? undefined : sub) ?? placeLine(settings.city, now, t, weather)}
           festa={festa ? t(`festa.${festa}`) : undefined}
           rose={festa === 'santjordi'}
         />
-        {children}
+        {children ?? <div className="opening-more"><Preparing /></div>}
       </div>
     </div>
   )
 }
 
-/** Waiting longer than a moment: a line says what it's doing, and changes slowly. */
-function useSlowMessage(on: boolean): number | null {
+/** v0.57 — it's working: a small sun turning, and a line that changes slowly if it takes longer than a moment. */
+export function Preparing({ text }: { text?: string }) {
   const { t } = useTranslation()
-  const count = (t('loading.messages', { returnObjects: true }) as string[]).length
+  const messages = t('loading.messages', { returnObjects: true }) as string[]
+  const count = messages.length
   const [i, setI] = useState<number | null>(null)
   useEffect(() => {
-    if (!on) return
     const id = setInterval(() => setI((n) => (n === null ? 0 : (n + 1) % count)), 2800)
     return () => clearInterval(id)
-  }, [on, count])
-  return on ? i : null
+  }, [count])
+  return <p className="head-sub preparing-line"><SunSpinner />{i === null ? text ?? t('prepare') : messages[i]}</p>
 }
 
 function useTall(): number {

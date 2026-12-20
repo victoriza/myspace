@@ -18,6 +18,17 @@ export function Greeting({ place, festa, rose, onPlace, placeLabel }: { place?: 
   )
 }
 
+/** v0.57 — a small sun turning slowly. Only a rotation of one small layer, so it keeps turning (on the phone's
+ * graphics chip) even while the app is busy. */
+export function SunSpinner() {
+  return (
+    <svg className="sun-spinner" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.6" />
+      <path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8" />
+    </svg>
+  )
+}
+
 /** Small sun-over-waves strip shown while the feed refreshes in the background. */
 /** v0.55 — waiting in the shape of what's coming: the same groups and rows, one warm light passing from tile to tile. */
 export function WaitCards({ text, count = 3 }: { text: string; count?: number }) {

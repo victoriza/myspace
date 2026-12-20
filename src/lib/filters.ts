@@ -83,6 +83,10 @@ function wordRx(phrase: string, flags = 'u'): RegExp {
   return new RegExp('(^|[^\\p{L}\\p{N}])' + escapeRx(phrase) + '(?=$|[^\\p{L}\\p{N}])', flags)
 }
 
+/** Is the phrase there, as whole words? The plain search goes first: hundreds of phrases × every story of the day, and
+ * a pattern is slow the first time it runs (v0.57: 0.8 s on a slow phone, right when the app opens). */
+const said = (phrase: string, rx: RegExp, text: string) => text.includes(phrase) && rx.test(text)
+
 const CLICKBAIT_RX = [...new Set(CLICKBAIT.map(normalize))].map((p) => [p, wordRx(p)] as const)
 const HYPE_STRONG_RX = [...new Set(HYPE_STRONG.map(normalize))].map((p) => [p, wordRx(p)] as const)
 const HYPE_SOFT_RX = [...new Set(HYPE_SOFT.map(normalize))].map((p) => [p, wordRx(p)] as const)
@@ -116,37 +120,37 @@ export function scoreText(title: string, summary = '', blockWords: string[] = []
   }
 
   for (const [p, rx] of PSEUDO_RX) {
-    if (rx.test(nt)) return { score: 99, reasons: ['pseudoscience: ' + p], blocked: true }
+    if (said(p, rx, nt)) return { score: 99, reasons: ['pseudoscience: ' + p], blocked: true }
   }
 
   for (const [p, rx] of GUIDE_STRONG_RX) {
-    if (rx.test(nt)) {
+    if (said(p, rx, nt)) {
       score += 3
       reasons.push('guide: ' + p)
     }
   }
   for (const [p, rx] of GUIDE_SOFT_RX) {
-    if (rx.test(nt)) {
+    if (said(p, rx, nt)) {
       score += 1
       reasons.push('guide: ' + p)
     }
   }
 
   for (const [p, rx] of HYPE_STRONG_RX) {
-    if (rx.test(nt)) {
+    if (said(p, rx, nt)) {
       score += 2
       reasons.push('hype: ' + p)
     }
   }
   for (const [p, rx] of HYPE_SOFT_RX) {
-    if (rx.test(nt)) {
+    if (said(p, rx, nt)) {
       score += 1
       reasons.push('hype: ' + p)
     }
   }
 
   for (const [p, rx] of CLICKBAIT_RX) {
-    if (rx.test(nt)) {
+    if (said(p, rx, nt)) {
       score += 2
       reasons.push(p)
     }
@@ -222,10 +226,11 @@ export function politicalMatch(title: string, summary = ''): string | null {
   const nt = normalize(title)
   const ns = normalize(summary.slice(0, 400))
   for (const [p, rx] of POLITICS_RX) {
-    if (rx.test(nt) || rx.test(ns)) return p
+    if (said(p, rx, nt) || said(p, rx, ns)) return p
   }
   const raw = title + ' \n ' + summary.slice(0, 400)
   for (const [p, rx] of PARTY_RX) {
+    if (!raw.includes(p)) continue
     rx.lastIndex = 0
     let m: RegExpExecArray | null
     while ((m = rx.exec(raw))) {

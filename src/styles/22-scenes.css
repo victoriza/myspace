@@ -17,6 +17,11 @@
 .opening-more .head-sub { margin-top: 5px; max-width: 34ch; text-wrap: balance; }
 .opening-btn { margin-top: 16px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; animation: sf-fadein .9s ease both; }
 
+/* It's working: a small sun turning; its rays take some of the words' ink, so they show on a light sky too. */
+.preparing-line { display: flex; align-items: center; gap: 9px; }
+.sun-spinner { flex: none; fill: #F4C860; stroke: color-mix(in srgb, #F4C860 45%, var(--hero-ink)); stroke-width: 1.9; stroke-linecap: round; will-change: transform; animation: sf-turn 6s linear infinite; }
+@keyframes sf-turn { to { transform: rotate(360deg); } }
+
 /* Today made again: it comes softly over the page it's about to bring back. */
 .opening.preparing { animation: sf-fadein .5s ease both; }
 

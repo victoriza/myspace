@@ -5,7 +5,7 @@ import { cityById, clock, sunTimes } from '../lib/sun'
 import { kindOf } from '../lib/weather'
 import type { Lang } from '../lib/types'
 import { useApp } from '../state'
-import { Opening, type Leaving } from './Opening'
+import { Opening, Preparing, type Leaving } from './Opening'
 
 const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
 const KEY = 'sf.morning.v1'
@@ -58,7 +58,7 @@ export function Morning({ ready, leaving, keepWords, onContinue }: { ready: bool
     <Opening view={hasCityTab(settings.city) ? 'city' : 'sea'} leaving={leaving} keepWords={keepWords} className={`morning${ready ? ' is-ready' : ''}`} sub={date.charAt(0).toUpperCase() + date.slice(1)} onClick={ready ? onContinue : undefined}>
       <div className="opening-more">
         <p className="head-sub">{line}{weatherBit ? ` ${t('morning.weather', { weather: weatherBit })}` : ''}</p>
-        <p className="head-sub">{ready ? t('morning.ready', { count: settings.minutesPerDay }) : t('morning.preparing')}</p>
+        {ready ? <p className="head-sub">{t('morning.ready', { count: settings.minutesPerDay })}</p> : <Preparing text={t('morning.preparing')} />}
         {ready ? <button className="opening-btn" onClick={(e) => { e.stopPropagation(); onContinue() }}>{t('morning.start')}</button> : null}
       </div>
     </Opening>

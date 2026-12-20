@@ -61,3 +61,10 @@
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
+
+/* v0.28.5 (lost in v0.54, back in v0.57) — the sky's endless slow loops hold still while you scroll, under an open
+   item or the opening, and while the balcony glides up: every frame goes to what's moving. Birds and the shooting
+   star wait until they can be seen. */
+:is(html.is-scrolling, .page-covered, .pane-covered, :root:has(.opening.glide) .pane) :is(.sky-clouds .cloud, .sky-stars span, .sky-sun, .sky-wave, .sky-fog span),
+.opening.glide :is(.sky-clouds .cloud, .sky-stars span, .sky-wave, .sky-fog span),
+:is(.page-covered, .pane-covered) :is(.sky-birds, .sky-bird, .sky-shoot) { animation-play-state: paused; }

@@ -135,9 +135,10 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
   // v0.24.1: on a night with something in the sky, the city line says so (the sky's maths loads a moment after the Feed).
   const [skyReady, setSkyReady] = useState(false)
   useEffect(() => {
-    const id = setTimeout(() => setSkyReady(true), 1200)
+    if (away) return // not under the opening, nor while the balcony glides up (1.1 s)
+    const id = setTimeout(() => setSkyReady(true), 2000)
     return () => clearTimeout(id)
-  }, [])
+  }, [away])
   const tonight = useTonightSky(hasCity && skyReady)
   const skyEvent = tonight?.tonight[0]
   // v0.24: pull the Feed down at the top and the sea rises; let go and it settles while the feed refreshes.

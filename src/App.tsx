@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next'
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fromLocation, toPath } from './lib/paths'
 import { cityPatch } from './lib/sources'
@@ -43,11 +42,12 @@ const PREPARE_MIN_MS = 2400
 const MORNING_MIN_MS = 4400
 
 export default function App() {
-  const { t } = useTranslation()
   const route = useRoute()
   const { settings, refresh, loading, today, seen, feedChanged, clearFeedChanged, markFeedChanged, updateSettings } = useApp()
   useEffect(() => trackDayPart(), [])
   const [splash, setSplash] = useState(true)
+  /** Today has been read (or was already here): its page can be built, even if the opening stays a little longer. */
+  const [fetched, setFetched] = useState(false)
   // v0.16: the first morning open of the day shows a short sunrise instead of the plain loading screen.
   const [morning] = useState(() => settings.onboarded && route[0] !== 'join' && morningDue())
   useEffect(() => {
@@ -124,7 +124,16 @@ export default function App() {
 
   // v0.55: once today is ready the opening stays a moment longer, over the page: the balcony glides up to its place
   // and the page comes with it. Then it's gone (`opened`) until the next new day.
-  const waiting = morningHold || splash || renewing || (loading && !today)
+  // v0.57: the page is built and painted under the opening first (`built`, `drawn`), so the glide has the phone to
+  // itself: building it in the glide's first frame was a visible stop.
+  const built = fetched && !renewing && !(loading && !today)
+  const [drawn, setDrawn] = useState(false)
+  useEffect(() => {
+    if (!built) return setDrawn(false)
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setDrawn(true))))
+    return () => cancelAnimationFrame(id)
+  }, [built])
+  const waiting = morningHold || splash || !built || !drawn
   // v0.56: back on Hoy after changing what shapes it, or on a new afternoon: the same balcony («Preparando lo de
   // hoy…») over the tabs, which stay alive under it, until today is made again. It takes this open's one moment.
   const [preparing, setPreparing] = useState(false)
@@ -160,7 +169,10 @@ export default function App() {
   // First load: show the calm splash, fetch today's feed, then route.
   useEffect(() => {
     const started = Date.now()
-    const done = () => setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
+    const done = () => {
+      setFetched(true)
+      setTimeout(() => setSplash(false), Math.max(0, (morning ? MORNING_MIN_MS : SPLASH_MIN_MS) - (Date.now() - started)))
+    }
     if (!settings.onboarded) {
       // The Feed and Ciudad open as they are; a link from home and Why have their own screens; anything else
       // (Tú, an article from yesterday…) opens on the Feed.
@@ -179,11 +191,11 @@ export default function App() {
 
   // If everything is already seen today, open on the "closed until tomorrow" screen.
   useEffect(() => {
-    if (splash || !today || route.length) return
+    if (!fetched || !today || route.length) return
     if (loadClosedDay() === today.day || (today.items.length && today.items.every((i) => seen[i.id]))) go('done')
-    // only right after the splash
+    // only once, when the app opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [splash])
+  }, [fetched])
 
   // Back to the app: the same day just refreshes; a new day (the app was left open since yesterday) starts like a
   // fresh open — Buenos días in the morning, else the balcony preparing today (v0.56) — on today's Feed, at the top.
@@ -215,9 +227,9 @@ export default function App() {
   // One scene from the first moment to its last (the key keeps it), so nothing on it starts again as it leaves.
   const keepWords = tab === 'feed'
   const opening = opened && !held ? null : (held ? morningHold : morningScene)
-    ? <Morning key="opening" ready={!splash && !renewing && !(loading && !today)} leaving={held ? undefined : leaving} keepWords={keepWords} onContinue={endMorning} />
-    : <Opening key="opening" view={tab === 'city' && hasCityTab(settings.city) ? 'city' : 'sea'} leaving={held ? undefined : leaving} keepWords={keepWords} sub={preparing ? t('prepare') : undefined} className={preparing ? 'preparing' : ''} />
-  if (waiting) return <>{opening}</>
+    ? <Morning key="opening" ready={!splash && built} leaving={held ? undefined : leaving} keepWords={keepWords} onContinue={endMorning} />
+    : <Opening key="opening" view={tab === 'city' && hasCityTab(settings.city) ? 'city' : 'sea'} leaving={held ? undefined : leaving} keepWords={keepWords} className={preparing ? 'preparing' : ''} />
+  if (!built) return <>{opening}</>
 
   // v0.18: sub-pages (a Header with Back) come in 12 px from the right; tab pages only cross-fade their content.
   const isSub = ([name, arg]: string[]) => (name === 'you' && !!arg) || (name === 'city' && !!arg && arg !== 'finde') || ['filters', 'sources', 'add', 'about', 'how', 'changelog', 'join'].includes(name)
@@ -227,7 +239,7 @@ export default function App() {
         const r = tabRoutes[t]
         const active = t === tab
         return (
-          <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && (covered || preparing)} onElement={(el) => (paneEls.current[t] = el)}>
+          <Pane key={`${dayEpoch}:${t}`} routeKey={r.join('/')} active={active} covered={active && (covered || held)} onElement={(el) => (paneEls.current[t] = el)}>
             <div key={pageKey(r)} className={`page${isSub(r) ? ' page-sub' : ''}`}>
               <Page routeKey={r.join('/')} feedCovered={t === 'feed' && active && covered} />
             </div>
@@ -235,8 +247,8 @@ export default function App() {
         )
       })}
       {!tab ? (
-        <div key={`${dayEpoch}:${baseKey}`} className={`page page-full${isSub(base) ? ' page-sub' : ''}${covered ? ' page-covered' : ''}`} inert={covered} aria-hidden={covered || undefined}>
-          <PaneHidden.Provider value={covered}>
+        <div key={`${dayEpoch}:${baseKey}`} className={`page page-full${isSub(base) ? ' page-sub' : ''}${covered || held ? ' page-covered' : ''}`} inert={covered || held} aria-hidden={covered || held || undefined}>
+          <PaneHidden.Provider value={covered || held}>
             <Page routeKey={baseKey} feedCovered={covered} />
           </PaneHidden.Provider>
         </div>

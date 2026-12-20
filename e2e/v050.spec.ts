@@ -18,6 +18,7 @@ async function open(page: Page, when: number, path: string, { weather = 'clear' 
   }, [new Date(when).toDateString(), saved] as const)
   await page.goto(path)
   await page.locator('.pane .balcony').first().waitFor({ timeout: 20_000 })
+  await expect(page.locator('.opening')).toHaveCount(0, { timeout: 20_000 }) // v0.57: the page is there before the opening ends
 }
 
 test('Hoy: the balcony looks out to sea, and the page starts right under it', async ({ page }) => {

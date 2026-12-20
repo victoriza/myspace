@@ -13,7 +13,7 @@ test('the update bar is above the sun: its button gets the tap', async ({ page }
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/')
   const sun = page.locator('.sky-tap').first()
-  await expect(sun).toBeAttached({ timeout: 20_000 })
+  await expect(sun).toBeVisible({ timeout: 20_000 })
   // The bar as the app draws it when a new version is waiting, at the sun's height.
   await page.evaluate(() => {
     const sun = document.querySelector('.sky-tap') as HTMLElement

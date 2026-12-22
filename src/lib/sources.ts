@@ -76,7 +76,7 @@ export const ALL_SOURCES: Source[] = [
   { id: 'dezeen', name: 'Dezeen', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.dezeen.com/feed/', site: 'https://www.dezeen.com/', topic: 'art', often: 'daily' },
 
   // Music
-  { id: 'bandcamp-daily', name: 'Bandcamp Daily', lang: 'en', type: 'news', kind: 'rss', url: 'https://daily.bandcamp.com/feed', site: 'https://daily.bandcamp.com/', topic: 'music', onWithTopic: true, often: 'daily' },
+  { id: 'bandcamp-daily', name: 'Bandcamp Daily', lang: 'en', type: 'news', kind: 'rss', url: 'https://daily.bandcamp.com/feed/', site: 'https://daily.bandcamp.com/', topic: 'music', onWithTopic: true, often: 'daily' },
 
   // Culture & ideas
   { id: 'marginalian', name: 'The Marginalian', lang: 'en', type: 'newsletter', kind: 'rss', url: 'https://www.themarginalian.org/feed/', topic: 'culture', onWithTopic: true, often: 'few' },

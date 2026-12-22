@@ -2,7 +2,8 @@ import type { FeedItem, Lang, Source } from './types'
 
 /** Parses RSS 2.0 / RSS 1.0 / Atom (incl. YouTube channel feeds) into feed items. */
 export function parseFeed(xml: string, source: Source): FeedItem[] {
-  const doc = new DOMParser().parseFromString(xml, 'application/xml')
+  // v0.64.4: Divulcat sends a blank line before `<?xml`, which strict XML refuses; a BOM does the same.
+  const doc = new DOMParser().parseFromString(xml.replace(/^[\s\uFEFF]+/, ''), 'application/xml')
   if (doc.getElementsByTagName('parsererror').length) return []
   const entries = [...byLocal(doc.documentElement, 'item', true), ...byLocal(doc.documentElement, 'entry', true)]
   const items: FeedItem[] = []

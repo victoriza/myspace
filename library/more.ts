@@ -57,12 +57,12 @@ export const WIKI_CATEGORIES: Record<Lang, string[]> = {
 /** Spanish and English: an article is kept only if one of its categories names a calm subject. Catalan's are already chosen. */
 export const WIKI_CALM: Record<Lang, RegExp | null> = {
   ca: null,
-  es: /\b(especies|aves|mamíferos|plantas|árboles|flores|peces|insectos|hongos|astronom|planetas|satélites|estrellas|galaxias|geolog|minerales|volcanes|ríos|lagos|montañas|islas|parques|jardines|puentes|catedrales|iglesias|castillos|faros|museos|pinturas|pintores|escultur|compositores|óperas|novelas|poetas|científicos|matemátic|físic|químic|biolog|inventos|exploradores|gastronom|platos|lenguas)/i,
+  es: /\b(especies|aves|mamíferos|plantas|árboles|flores|peces|insectos|hongos|astronom|planetas|satélites|estrellas|galaxias|geolog|minerales|volcanes|ríos|lagos|montañas|islas|parques|jardines|puentes|catedrales|iglesias|castillos|faros|museos|pinturas|pintores|escultur|compositores|óperas|novelas|poetas|científicos|matemátic|físic|químic|biolog|bioquím|genétic|proteín|anatom|botánic|zoolog|ecolog|ciencias|científic|arquitectura|arqueolog|patrimonio de la humanidad|inventos|exploradores|gastronom|platos|lenguas)/i,
   en: /\b(species|birds?|mammals?|plants?|trees?|flowers?|fish|insects?|fungi|astronom|planets?|moons?|stars|galax|geolog|minerals?|volcan|rivers?|lakes?|mountains?|islands?|national parks?|gardens?|bridges?|cathedrals?|churches|castles?|lighthouses?|museums?|paintings?|painters?|sculpt|composers?|operas?|novels?|poets?|scientists?|mathemati|physic|chemi|biolog|inventions?|explorers?|cuisine|dishes|languages?)\b/i,
 }
 /** Never: wars, battles, crimes, disasters, politics (in any of the three languages). */
 export const WIKI_NEVER = new RegExp(
-  '\\b(?:guerra|guerras|war|wars|battle|battles|batalla|batalles|army|armies|nazi|nazis|crime|crimes|crímenes|disaster|disasters|desastre|desastres|hurricane|hurricanes|huracán|earthquake|terremoto|terratrèmol|shipwreck|naufragi|naufragio|masacre|massacre|murder|murders)\\b' +
+  '\\b(?:guerra|guerras|war|wars|battle|battles|batalla|batalles|army|armies|nazi|nazis|crime|crimes|crímenes|disaster|disasters|desastre|desastres|hurricane|hurricanes|huracán|earthquake|terremoto|terratrèmol|shipwreck|naufragi|naufragio|masacre|massacre|murder|murders|atentado|atentados|atemptat|atemptats|attack|attacks)\\b' +
     '|\\b(?:militar|military|ejército|exèrcit|polític|politic|asesin|assassin|terroris|dictad|dictat|genocid|epidemi|pandemi)',
   'i',
 )
@@ -124,10 +124,10 @@ export interface StoryPick {
 export const STORIES: StoryPick[] = [
   { lang: 'ca', page: "D'aquí i d'allà/El pati blau", author: 'Santiago Rusiñol' },
   { lang: 'ca', page: "D'aquí i d'allà/Jardins de secà", author: 'Santiago Rusiñol' },
-  { lang: 'ca', page: 'Qüento de Nadal', author: 'Apel·les Mestres' },
   { lang: 'ca', page: 'Contes (Andersen) - El vell acluca-ulls', author: 'Hans Christian Andersen' },
   { lang: 'ca', page: 'Contes (Andersen) - La princesa i el pesol', author: 'Hans Christian Andersen' },
-  { lang: 'ca', page: 'El soldadet de plom', author: 'Hans Christian Andersen' },
+  { lang: 'ca', page: "La dòna d'aigua i altres contalles - L'intrepid soldat de plom", author: 'Hans Christian Andersen' },
+  { lang: 'ca', page: 'Contes. Segona serie/El vestit nou del tzar', author: 'Lev Tolstoi' },
   { lang: 'ca', page: 'Contes. Primera serie/El jutge savi', author: 'Lev Tolstoi' },
   { lang: 'ca', page: 'Contes. Segona serie/El tzar i la camisa', author: 'Lev Tolstoi' },
   { lang: 'ca', page: 'Rondalles de Mallorca/En Pere de sa butza', author: 'Antoni M. Alcover' },
@@ -140,16 +140,16 @@ export const STORIES: StoryPick[] = [
   { lang: 'es', page: 'El palacio del sol', author: 'Rubén Darío' },
   { lang: 'es', page: 'El velo de la reina Mab', author: 'Rubén Darío' },
   { lang: 'en', page: 'The Gift of the Magi', author: 'O. Henry' },
-  { lang: 'en', page: 'The Last Leaf', author: 'O. Henry' },
+  { lang: 'en', page: 'The Trimmed Lamp (1907)/The Last Leaf', author: 'O. Henry' },
   { lang: 'en', page: 'The Selfish Giant', author: 'Oscar Wilde' },
   { lang: 'en', page: 'The Happy Prince', author: 'Oscar Wilde' },
   { lang: 'en', page: 'The Nightingale and the Rose', author: 'Oscar Wilde' },
   { lang: 'en', page: 'The Remarkable Rocket', author: 'Oscar Wilde' },
   { lang: 'en', page: 'The Velveteen Rabbit', author: 'Margery Williams' },
-  { lang: 'en', page: 'The Ugly Duckling', author: 'Hans Christian Andersen' },
+  { lang: 'en', page: 'The Orange Fairy Book/The Ugly Duckling', author: 'Hans Christian Andersen' },
 ]
-/** A story is an evening's read: shorter is a fragment, longer is a book. */
-export const STORY_WORDS = { min: 300, max: 7000 }
+/** A story is an evening's read: shorter is a fragment, longer is a book (some fairy tales are barely 250 words). */
+export const STORY_WORDS = { min: 200, max: 7000 }
 
 export const storyId = (p: StoryPick) => `story:${p.lang}:${p.page}`
 export const wikisourceHost = (lang: Lang) => `${lang}.wikisource.org`

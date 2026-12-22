@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.64.2',
+    quiet: true,
+    notes: {
+      es: ['Fuera las fuentes que no encajaban: Hacker News (solo enlaces), Game Developer (noticias de la industria), DeVuego (no responde) y Dayoscript (sin vídeos nuevos).'],
+      en: ['Sources that didn’t fit are out: Hacker News (links only), Game Developer (industry news), DeVuego (doesn’t answer) and Dayoscript (no new videos).'],
+      ca: ['Fora les fonts que no hi encaixaven: Hacker News (només enllaços), Game Developer (notícies de la indústria), DeVuego (no respon) i Dayoscript (sense vídeos nous).'],
+    },
+  },
+  {
     version: '0.64.1',
     quiet: true,
     notes: {

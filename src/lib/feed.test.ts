@@ -102,22 +102,22 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.64.1', '0.64.0'])
-    expect(notesSince('0.64.1')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.64.2', '0.64.1'])
+    expect(notesSince('0.64.2')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
     const s = defaultSettings()
     expect(s.topicsOff).toContain('games')
-    const items = [item(1, { sourceId: 'game-developer', title: 'How a tiny team built a cosy farming game' }), item(2, { sourceId: 'owid' })]
+    const items = [item(1, { sourceId: 'anaitgames', title: 'How a tiny team built a cosy farming game' }), item(2, { sourceId: 'owid' })]
     expect(buildDailyFeed(items, s, {}, now).items.map((i) => i.id)).toEqual(['i2'])
     const on = { ...s, topicsOff: [] }
     expect(buildDailyFeed(items, on, {}, now).items.map((i) => i.id).sort()).toEqual(['i1', 'i2'])
   })
 
   it('switching videogames on brings its sources (in languages you read)', () => {
-    expect(sourcesForTopic('games', 'es')).toEqual(['game-developer', 'devuego', 'anaitgames', 'yt-gmtk', 'yt-noclip', 'yt-dayoscript'])
-    expect(sourcesForTopic('games', 'en')).toEqual(['game-developer', 'yt-gmtk', 'yt-noclip'])
+    expect(sourcesForTopic('games', 'es')).toEqual(['anaitgames', 'yt-gmtk', 'yt-noclip'])
+    expect(sourcesForTopic('games', 'en')).toEqual(['yt-gmtk', 'yt-noclip'])
   })
 
   it('every suggested source has a one-line description in ES, EN and CA, and a unique id', () => {
@@ -290,13 +290,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.64.1 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.64.2 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.64.1', '0.64.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.64.2', '0.64.1'])
   })
 })
 

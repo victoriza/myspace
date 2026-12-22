@@ -95,7 +95,7 @@ export const ALL_SOURCES: Source[] = [
 
   // Tech
   { id: 'smashing', name: 'Smashing Magazine', lang: 'en', type: 'tech', kind: 'rss', url: 'https://www.smashingmagazine.com/feed/', topic: 'tech', onWithTopic: true, often: 'daily' },
-  { id: 'hn', name: 'Hacker News', lang: 'en', type: 'tech', kind: 'hn', topic: 'tech', onWithTopic: true, often: 'daily' },
+  { id: 'hn', name: 'Hacker News', lang: 'en', type: 'tech', kind: 'hn', topic: 'tech', onWithTopic: true, blocked: 'links only, half unreadable, mostly debate (checked 22 Dec 2026)', often: 'daily' },
 
   // Barcelona (v0.14) — on when the person picks Barcelona in Personalizar → Tu ciudad. Science and culture made here; no city-hall politics.
   { id: 'isglobal', name: 'ISGlobal', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.isglobal.org/en/feeds/-/rss/all', site: 'https://www.isglobal.org/', topic: 'science', angle: 'progress', city: 'barcelona', often: 'few' },
@@ -117,12 +117,12 @@ export const ALL_SOURCES: Source[] = [
   { id: 'yt-academiaplay', name: 'Academia Play', lang: 'es', type: 'video', kind: 'youtube', handle: '@AcademiaPlay', topic: 'history', onWithTopic: true, often: 'weekly' },
   { id: 'yt-altozano', name: 'Jaime Altozano', lang: 'es', type: 'video', kind: 'youtube', handle: '@JaimeAltozano', topic: 'music', onWithTopic: true, often: 'weekly' },
   // Videogames — off until "Videojuegos" is switched on in Interests. Craft and culture, not hype.
-  { id: 'game-developer', name: 'Game Developer', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.gamedeveloper.com/rss.xml', site: 'https://www.gamedeveloper.com/', topic: 'games', onWithTopic: true, often: 'daily' },
-  { id: 'devuego', name: 'DeVuego', lang: 'es', type: 'news', kind: 'rss', url: 'https://www.devuego.es/blog/feed/', site: 'https://www.devuego.es/blog/', topic: 'games', onWithTopic: true, often: 'few' },
+  { id: 'game-developer', name: 'Game Developer', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.gamedeveloper.com/rss.xml', site: 'https://www.gamedeveloper.com/', topic: 'games', onWithTopic: true, blocked: 'industry news: lawsuits, layoffs, rows (checked 22 Dec 2026)', often: 'daily' },
+  { id: 'devuego', name: 'DeVuego', lang: 'es', type: 'news', kind: 'rss', url: 'https://www.devuego.es/blog/feed/', site: 'https://www.devuego.es/blog/', topic: 'games', onWithTopic: true, blocked: 'refuses servers, HTTP 403 (checked 22 Dec 2026)', often: 'few' },
   { id: 'anaitgames', name: 'AnaitGames', lang: 'es', type: 'news', kind: 'rss', url: 'https://www.anaitgames.com/feed', site: 'https://www.anaitgames.com/', topic: 'games', onWithTopic: true, often: 'daily' },
   { id: 'yt-gmtk', name: "Game Maker's Toolkit", lang: 'en', type: 'video', kind: 'youtube', channelId: 'UCqJ-Xo29CKyLTjn6z2XwYAw', topic: 'games', onWithTopic: true, often: 'weekly' },
   { id: 'yt-noclip', name: 'Noclip', lang: 'en', type: 'video', kind: 'youtube', handle: '@NoclipDocs', topic: 'games', onWithTopic: true, often: 'weekly' },
-  { id: 'yt-dayoscript', name: 'Dayoscript', lang: 'es', type: 'video', kind: 'youtube', handle: '@Dayoscript', topic: 'games', onWithTopic: true, often: 'weekly' },
+  { id: 'yt-dayoscript', name: 'Dayoscript', lang: 'es', type: 'video', kind: 'youtube', handle: '@Dayoscript', topic: 'games', onWithTopic: true, blocked: 'nothing new for years (checked 22 Dec 2026)', often: 'weekly' },
 ]
 
 export const SUGGESTED_SOURCES: Source[] = ALL_SOURCES.filter((s) => !s.blocked && !s.libraryOnly)

@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.63.0',
+    notes: {
+      es: ['Nada de titulares sueltos: cuando una fuente solo da el titular o un avance, Balcó abre la página y trae el artículo entero; si no puede, no lo muestra.'],
+      en: ['No more bare headlines: when a source only gives a title or a teaser, Balcó opens the page and brings the whole article; if it can’t, it leaves it out.'],
+      ca: ['Res de titulars solts: quan una font només dona el titular o un avançament, Balcó obre la pàgina i porta l’article sencer; si no pot, no el mostra.'],
+    },
+  },
+  {
     version: '0.62.0',
     quiet: true,
     notes: {

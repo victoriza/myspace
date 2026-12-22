@@ -67,10 +67,11 @@ export interface FilterOutcome {
  * Pictures and videos don't count words.
  */
 export const MIN_WORDS = 50
-/** v0.58: below MIN_WORDS a story is "Breu" (a title, a line and its site), not hidden; only an empty one is. */
-export const BRIEF_MIN_WORDS = 5
-/** …and only a few of them a day, so teasers never fill it. */
-export const BRIEF_PER_DAY = 3
+/**
+ * v0.63 (Victor: "only a tweet long should not be shared here"): below MIN_WORDS a story is hidden as too short
+ * («Massa curt»). Before that, the phone opens the article's own page for teasers and link-only stories (teasers.ts):
+ * those that give their full text come in as full articles.
+ */
 /** v0.58: at least this share of the day goes to full articles from the world, before pictures, videos and the city. */
 export const READING_SHARE = 0.5
 const TEXT_TYPES = new Set<FeedItem['type']>(['news', 'newsletter', 'tech'])
@@ -101,8 +102,7 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
     else if (seen[item.id]) hidden.push({ item, reason: 'seen' })
     else if (item.type === 'video' && settings.skipShorts && item.isShort) hidden.push({ item, reason: 'short' })
     else if (settings.blockedChannels.includes(item.sourceId)) hidden.push({ item, reason: 'channel' })
-    // v0.58: Hacker News is a list of links by design; others need a few words to show.
-    else if (TEXT_TYPES.has(item.type) && (src as { kind?: string } | undefined)?.kind !== 'hn' && readableWords(item) < BRIEF_MIN_WORDS) hidden.push({ item, reason: 'thin', kind: 'thin' })
+    else if (TEXT_TYPES.has(item.type) && readableWords(item) < MIN_WORDS) hidden.push({ item, reason: 'thin', kind: 'thin' })
     // v0.26.1: an invitation to an event whose dates have all gone by.
     else if (TEXT_TYPES.has(item.type) && isPastEvent(item, now)) hidden.push({ item, reason: 'past', kind: 'past' })
     else {
@@ -159,10 +159,8 @@ export function pickDaily(
   }
   // v0.58: full articles from the world first, up to half the day (the last may run longer, within the day). Before,
   // pictures, a video and the newest Barcelona stories could take the whole day and leave no article.
-  const isBrief = (i: FeedItem) => TEXT_TYPES.has(i.type) && readableWords(i) < MIN_WORDS
-  const isReading = (i: FeedItem) => TEXT_TYPES.has(i.type) && !isLocal(i) && !isBrief(i)
+  const isReading = (i: FeedItem) => TEXT_TYPES.has(i.type) && !isLocal(i) && readableWords(i) >= MIN_WORDS
   let read = already.filter(isReading).reduce((sum, i) => sum + estimateMinutes(i), 0)
-  let briefs = already.filter(isBrief).length
   for (const item of sorted) {
     if (read >= budgetMinutes * READING_SHARE) break
     if (!isReading(item)) continue
@@ -215,8 +213,6 @@ export function pickDaily(
     if (n >= PER_SOURCE_CAP) continue
     const near = isLocal(item)
     if (near && local >= LOCAL_PER_DAY) continue
-    const brief = isBrief(item)
-    if (brief && briefs >= BRIEF_PER_DAY) continue
     const mins = estimateMinutes(item)
     if (item.type === 'video' && (videos >= MAX_VIDEOS_PER_DAY || mins > MAX_VIDEO_MINUTES)) continue
     if (used + mins > budgetMinutes) continue
@@ -227,7 +223,6 @@ export function pickDaily(
     picked.push(item)
     used += mins
     if (near) local++
-    if (brief) briefs++
     if (item.type === 'video') videos++
     if (used >= budgetMinutes) break
   }

@@ -9,6 +9,7 @@ import { applyDayPart } from './lib/daytime'
 import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
 import { allSources, anySource, inNewsLangs, sourceMeta } from './lib/sources'
 import { storyOfDay } from './lib/library'
+import { readTeasers } from './lib/teasers'
 import { familyKey } from './lib/familyKey'
 import { libraryItems } from './lib/libraryStore'
 import {
@@ -207,7 +208,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const start = dayStart(now, s.openHour)
       const seenBefore = Object.fromEntries(Object.entries(seenRef.current).filter(([, t]) => t < start))
       // The library goes last, so a story that's also new from its own source counts as new.
-      const flat = results.flat()
+      // v0.63: teasers and link-only stories get their article's own text when its page can be read.
+      const flat = await readTeasers(results.flat(), { seen: seenBefore, now, offline })
       const all = flat.filter((i) => !i.story).sort((a, b) => Number(!!a.library) - Number(!!b.library))
       const { items, filtered } = buildDailyFeed(all, s, seenBefore, now, keep)
       // v0.61: one story a day, in a language the person reads; the same one all day.

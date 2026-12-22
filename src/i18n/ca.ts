@@ -54,6 +54,7 @@ export const ca: typeof es = {
     evening: 'Bona nit',
   },
   interests: {
+    library: 'Per a qualsevol dia',
     title: 'Interessos',
     science: 'Ciència', planet: 'Planeta', progress: 'Progrés', society: 'Societat', solutions: 'Solucions', culture: 'Cultura i idees', tech: 'Tecnologia', games: 'Videojocs',
     nature: 'Natura i animals', space: 'Espai', mind: 'Ment i benestar', history: 'Història', art: 'Art i disseny', music: 'Música', places: 'Llocs',

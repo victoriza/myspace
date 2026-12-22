@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.60.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca: artículos que no caducan, preparados en casa, llenan los días tranquilos y se pueden leer sin conexión.'],
+      en: ['The library: articles that don’t date, prepared at home, fill quiet days and can be read offline.'],
+      ca: ['La biblioteca: articles que no caduquen, preparats a casa, omplen els dies tranquils i es poden llegir sense connexió.'],
+    },
+  },
+  {
     version: '0.59.0',
     notes: {
       es: ['Guarda una noticia para más tarde con el marcador: queda al final de Hoy, entera y sin conexión, hasta que la quites.', 'Las leídas se van solas al cabo de una semana.'],

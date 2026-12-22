@@ -43,3 +43,26 @@ describe('the library', () => {
     expect(i.content!.endsWith('</p>')).toBe(true)
   })
 })
+
+describe('the library in the app', () => {
+  it('takes only well-formed stories and marks them', async () => {
+    const { cleanLibrary } = await import('./libraryStore')
+    const ok = item('ok', 'nuvol', 50)
+    const out = cleanLibrary({ items: [ok, { id: 'x' }, { ...ok, id: 'js', link: 'javascript:alert(1)' }] })
+    expect(out.map((i) => i.id)).toEqual(['ok'])
+    expect(out[0].library).toBe(true)
+    expect(() => cleanLibrary('<html>')).toThrow()
+  })
+  it('only fills the time the new stories leave, and old library stories still count', async () => {
+    const { pickDaily, filterItems } = await import('./feed')
+    const { defaultSettings } = await import('./storage')
+    const fresh = Array.from({ length: 3 }, (_, i) => item('n' + i, 'ethic', 0.1, { content: '<p>' + 'w '.repeat(440) + '</p>' }))
+    const lib = Array.from({ length: 6 }, (_, i) => ({ ...item('l' + i, 'nuvol', 30 + i, { content: '<p>' + 'w '.repeat(440) + '</p>' }), library: true }))
+    const s = { ...defaultSettings(), enabledSources: ['ethic'] }
+    const { kept } = filterItems([...fresh, ...lib], s, {}, now)
+    expect(kept.filter((i) => i.library).length).toBe(6) // a month old is fine for the library
+    const day = pickDaily(kept, 20)
+    expect(day.slice(0, 3).every((i) => !i.library)).toBe(true)
+    expect(day.some((i) => i.library)).toBe(true)
+  })
+})

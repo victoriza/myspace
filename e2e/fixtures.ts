@@ -26,6 +26,8 @@ function rss(title: string, now: number): string {
 
 /** Every feed answers with the same calm stories (titles made unique per source — the app merges duplicates); YouTube, Wikipedia and Hacker News stay empty. */
 export async function mockNetwork(page: Page, now: number) {
+  // v0.60: no library unless a test gives one (a library that can't be read is a source that failed).
+  await page.route('**/api/library', (route) => route.fulfill({ status: 503, body: '{}' }))
   await page.route('**/api/relay**', (route) => {
     const target = new URL(route.request().url()).searchParams.get('url') ?? ''
     if (/youtube\.com/.test(target)) return route.fulfill({ status: 404, body: '' })

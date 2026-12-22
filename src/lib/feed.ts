@@ -97,7 +97,7 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
     // v0.48: news in a language the person turned off (pictures show in any).
     else if (item.type !== 'picture' && src && !inNewsLangs(src, settings)) hidden.push({ item, reason: 'type' })
     else if (topic && !isLocalSource(item.sourceId) && settings.topicsOff?.includes(interestOf(topic))) hidden.push({ item, reason: 'type' })
-    else if (now - item.date > MAX_AGE[item.type]) hidden.push({ item, reason: 'old' })
+    else if (!item.library && now - item.date > MAX_AGE[item.type]) hidden.push({ item, reason: 'old' })
     else if (seen[item.id]) hidden.push({ item, reason: 'seen' })
     else if (item.type === 'video' && settings.skipShorts && item.isShort) hidden.push({ item, reason: 'short' })
     else if (settings.blockedChannels.includes(item.sourceId)) hidden.push({ item, reason: 'channel' })
@@ -137,7 +137,8 @@ export function pickDaily(
   const topicCap = Math.max(TOPIC_MIN_MINUTES, Math.round(budgetMinutes * TOPIC_SHARE))
   const perTopic = new Map<Topic, number>()
   const inDay = new Set(already.map((i) => i.id))
-  const sorted = [...items].filter((i) => !inDay.has(i.id)).sort((a, b) => b.date - a.date)
+  // v0.60: what's new first; the library only fills the time that's left.
+  const sorted = [...items].filter((i) => !inDay.has(i.id)).sort((a, b) => Number(!!a.library) - Number(!!b.library) || b.date - a.date)
   const perSource = new Map<string, number>()
   const picked: FeedItem[] = []
   let used = 0

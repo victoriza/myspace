@@ -54,6 +54,7 @@ export const en: typeof es = {
     evening: 'Good evening',
   },
   interests: {
+    library: 'For any day',
     title: 'Interests',
     science: 'Science', planet: 'Planet', progress: 'Progress', society: 'Society', solutions: 'Solutions', culture: 'Culture & ideas', tech: 'Technology', games: 'Videogames',
     nature: 'Nature & animals', space: 'Space', mind: 'Mind & wellbeing', history: 'History', art: 'Art & design', music: 'Music', places: 'Places',

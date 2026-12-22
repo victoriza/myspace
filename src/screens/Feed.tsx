@@ -7,6 +7,7 @@ import { firstInVisit, reducedMotion } from '../lib/motion'
 import { useDayState } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
+import i18n from '../i18n'
 import { Icon } from '../components/ui'
 import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../components/Rows'
 import { Tabs } from '../components/Tabs'
@@ -322,7 +323,9 @@ function storyLine(item: FeedItem, t: TFunction): string {
   if (item.type === 'picture') return source
   if (item.type === 'video') return line(source, videoLength(item))
   const mins = estimateMinutes(item)
-  return line(source, mins < 1 ? t('feed.brief').toLowerCase() : t('feed.minRead', { count: Math.round(mins) }))
+  // v0.60: a library article from another month says which.
+  const month = item.library && Date.now() - item.date > 7 * 24 * 3600e3 ? new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(item.date) : undefined
+  return line(source, month, mins < 1 ? t('feed.brief').toLowerCase() : t('feed.minRead', { count: Math.round(mins) }))
 }
 
 // v0.32: memoised, so Hoy re-rendering (an item opening or closing over it) doesn't redraw every row.

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.58.0',
+    quiet: true,
+    notes: {
+      es: ['Lo de hoy vuelve a traer artículos: la mitad del tiempo es para leer, antes que imágenes, vídeos y la ciudad.', 'Las fuentes que solo envían un avance salen como «Breve» (como mucho 3 al día).', '«Ocultado hoy» agrupa por fuente.'],
+      en: ['Today’s brings articles again: half the time is for reading, before pictures, videos and the city.', 'Sources that only send a teaser show as “Brief” (3 a day at most).', '“Hidden today” is grouped by source.'],
+      ca: ['L’avui torna a portar articles: la meitat del temps és per llegir, abans que imatges, vídeos i la ciutat.', 'Les fonts que només envien un avançament surten com a «Breu» (com a molt 3 al dia).', '«Amagat avui» s’agrupa per font.'],
+    },
+  },
+  {
     version: '0.57.0',
     quiet: true,
     notes: {

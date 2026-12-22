@@ -8,6 +8,21 @@ export function Filters() {
   const { t } = useTranslation()
   const { settings, updateSettings, refresh, today, showFiltered } = useApp()
   const filtered = today?.filtered ?? []
+  // v0.58: grouped by source, so one busy source (Hacker News) never hides what else was set aside.
+  const bySource = new Map<string, typeof filtered>()
+  for (const h of filtered) bySource.set(h.item.sourceName, [...(bySource.get(h.item.sourceName) ?? []), h])
+  const groups = [...bySource.entries()]
+  const why = (h: (typeof filtered)[number]) =>
+    t(`hidden.kind.${h.kind}`) + (h.word ? ` «${h.word === 'ALL CAPS' || h.word === 'caps words' ? t('hidden.caps') : h.word}»` : '')
+  const row = (h: (typeof filtered)[number], withSource: boolean) => (
+    <li key={h.item.id} className="hidden-row">
+      <span className="hidden-text">
+        <span className="hidden-title">{h.item.title}</span>
+        <span className="muted small">{withSource ? `${h.item.sourceName} · ${why(h)}` : why(h)}</span>
+      </span>
+      <button className="pill" onClick={() => showFiltered(h.item.id)}>{t('filters.show')}</button>
+    </li>
+  )
   const [word, setWord] = useState('')
   const change = (patch: Parameters<typeof updateSettings>[0]) => {
     updateSettings(patch)
@@ -68,18 +83,26 @@ export function Filters() {
           <h2 className="card-title" id="hidden-today">{t('hidden.title')}{filtered.length ? ` · ${filtered.length}` : ''}</h2>
           {filtered.length ? (
             <ul className="hidden-list">
-              {filtered.map((h) => (
-                <li key={h.item.id} className="hidden-row">
-                  <span className="hidden-text">
-                    <span className="hidden-title">{h.item.title}</span>
-                    <span className="muted small">
-                      {h.item.sourceName} · {t(`hidden.kind.${h.kind}`)}
-                      {h.word ? ` «${h.word === 'ALL CAPS' || h.word === 'caps words' ? t('hidden.caps') : h.word}»` : ''}
-                    </span>
-                  </span>
-                  <button className="pill" onClick={() => showFiltered(h.item.id)}>{t('filters.show')}</button>
-                </li>
-              ))}
+              {groups.map(([source, items]) =>
+                items.length === 1 ? (
+                  row(items[0], true)
+                ) : (
+                  <li key={source} className="hidden-group">
+                    <details>
+                      <summary className="hidden-row">
+                        <span className="hidden-text">
+                          <span className="hidden-title">{source}</span>
+                          <span className="muted small">
+                            {new Set(items.map(why)).size === 1 ? `${items.length} · ${why(items[0])}` : items.length}
+                          </span>
+                        </span>
+                        <span className="hidden-chevron" aria-hidden="true">{Icon.chevron}</span>
+                      </summary>
+                      <ul className="hidden-list">{items.map((h) => row(h, false))}</ul>
+                    </details>
+                  </li>
+                ),
+              )}
             </ul>
           ) : (
             <p className="muted small">{t('hidden.none')}</p>

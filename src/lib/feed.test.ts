@@ -30,9 +30,13 @@ describe('feed pipeline', () => {
     const long = item(10, { sourceId: 'long', content: '<p>' + 'word '.repeat(220 * 15) + '</p>' }) // 15 min read
     const short = item(11, { sourceId: 'short', words: TWO_MIN })
     const picked = pickDaily([...videos, long, short], 30)
-    expect(picked.filter((i) => i.type === 'video').length).toBe(2) // 20 min
-    expect(picked.map((i) => i.id)).toContain('i11') // 2 min still fits
-    expect(picked.map((i) => i.id)).not.toContain('i10') // 15 min doesn't
+    // v0.58: the 15-min article goes first (half the day is for reading), then one video; the 2-min one still fits.
+    expect(picked.map((i) => i.id)).toContain('i10')
+    expect(picked.filter((i) => i.type === 'video').length).toBe(1)
+    expect(picked.map((i) => i.id)).toContain('i11')
+    expect(totalMinutes(picked)).toBeLessThanOrEqual(30)
+    // Without an article that long, two videos still come.
+    expect(pickDaily([...videos, short], 30).filter((i) => i.type === 'video').length).toBe(2)
     expect(estimateMinutes(long)).toBe(15)
   })
 
@@ -98,8 +102,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.57.0', '0.56.1'])
-    expect(notesSince('0.57.0')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.58.0', '0.57.0'])
+    expect(notesSince('0.58.0')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -171,10 +175,39 @@ describe('feed pipeline', () => {
     ]
     const all = [...news, ...pics, ...vids]
     const videosAt = (b: number) => pickDaily(all, b).filter((i) => i.type === 'video').map((i) => i.id)
-    expect(videosAt(10)).toEqual(['i42']) // 10 min: only the 4-min one fits next to 2 pictures
-    expect(videosAt(20)[0]).toBe('i41') // 20 min: the newest video that fits (+ a short 2nd one if ≥5 min stay to read)
-    expect(videosAt(30).length).toBe(2) // 30 min: two, still ≥5 min to read
-    for (const b of [10, 20, 30]) expect(totalMinutes(pickDaily(all, b))).toBeLessThanOrEqual(b)
+    // v0.58: half the day is read first, so videos take what's left of the other half.
+    expect(videosAt(10)).toEqual([])
+    expect(videosAt(20).length).toBe(1)
+    expect(videosAt(30).length).toBeGreaterThanOrEqual(1)
+    for (const b of [10, 20, 30]) {
+      const day = pickDaily(all, b)
+      expect(totalMinutes(day)).toBeLessThanOrEqual(b)
+      expect(totalMinutes(day.filter((i) => i.type === 'news'))).toBeGreaterThanOrEqual(Math.min(b / 2, 7)) // 14 short stories = 7 min
+    }
+  })
+
+  it('v0.58: pictures, a video and the newest Barcelona stories never leave the day without articles', () => {
+    const H = 3600e3
+    const local = Array.from({ length: 6 }, (_, i) => item(60 + i, { sourceId: 'bcn' + (i % 2), words: 450, date: now - i * H }))
+    const world = Array.from({ length: 6 }, (_, i) => item(70 + i, { sourceId: 'w' + i, words: 1100, date: now - (10 + i) * H })) // ≈ 5 min each
+    const pics = Array.from({ length: 6 }, (_, i) => item(80 + i, { type: 'picture', sourceId: 'p' + i, date: now - 2 * H }))
+    const vid = item(90, { type: 'video', sourceId: 'v', minutes: 10, date: now - 30 * H })
+    const isLocal = (i: FeedItem) => i.sourceId.startsWith('bcn')
+    for (const b of [10, 20, 30]) {
+      const day = pickDaily([...local, ...world, ...pics, vid], b, () => undefined, isLocal)
+      const reading = day.filter((i) => i.sourceId.startsWith('w'))
+      expect(reading.length).toBeGreaterThan(0)
+      expect(totalMinutes(reading)).toBeGreaterThanOrEqual(b / 2 - 5)
+      expect(day.filter(isLocal).length).toBeLessThanOrEqual(3)
+      expect(totalMinutes(day)).toBeLessThanOrEqual(b)
+    }
+  })
+
+  it('v0.58: teasers are «Breu», at most 3 a day; Hacker News links count too', () => {
+    const teasers = Array.from({ length: 8 }, (_, i) => item(100 + i, { sourceId: 't' + i, summary: 'A short teaser of some twenty words only.', words: 20 }))
+    const day = pickDaily(teasers, 30)
+    expect(day.length).toBe(3)
+    expect(estimateMinutes(day[0])).toBe(0.5)
   })
 
   it('never puts two videos in a row when it can avoid it', () => {
@@ -264,13 +297,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.57.0 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.58.0 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.57.0', '0.56.1'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.58.0', '0.57.0'])
   })
 })
 
@@ -297,17 +330,18 @@ describe('v0.11 listening', () => {
 })
 
 describe('too-short articles', () => {
-  it('keeps articles with ≥ 50 words to show, hides shorter ones as "thin"; pictures and videos are exempt', () => {
+  it('keeps anything with a few words to show (under 50 it is «Breu»), hides empty ones as "thin"; pictures and videos are exempt', () => {
     const s = { ...defaultSettings(), types: { news: true, video: true, newsletter: true, tech: true, picture: true } }
     const items = [
-      item(1, { summary: 'Only a few words here.' }),
+      item(1, { summary: 'Two words' }),
+      item(6, { summary: 'Only a few words here.' }), // v0.58: a teaser is kept, shown as «Breu»
       item(2, { summary: '', content: '<p>' + LONG + '</p>' }),
       item(3, { type: 'picture', summary: '' }),
       item(4, { type: 'video', summary: '', minutes: 5 }),
       item(5),
     ]
     const { kept, hidden } = filterItems(items, s, {}, now)
-    expect(kept.map((i) => i.id).sort()).toEqual(['i2', 'i3', 'i4', 'i5'])
+    expect(kept.map((i) => i.id).sort()).toEqual(['i2', 'i3', 'i4', 'i5', 'i6'])
     expect(hidden.find((h) => h.item.id === 'i1')).toMatchObject({ reason: 'thin', kind: 'thin' })
     expect(readableWords({ summary: 'a b c' })).toBe(3)
     // A long description is cut for the card, but its real length counts.

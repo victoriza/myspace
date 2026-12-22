@@ -218,3 +218,11 @@ html, body, .page { overflow-x: clip; } /* never wider than the phone (v0.20.1) 
 .update-close svg { width: 16px; height: 16px; }
 .whats-new { padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .whats-new ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+
+/* v0.58: «Amagat avui» grouped by source; a group opens in place. */
+.hidden-group > details > summary { list-style: none; cursor: pointer; min-height: 44px; }
+.hidden-group > details > summary::-webkit-details-marker { display: none; }
+.hidden-group .hidden-chevron { flex-shrink: 0; display: inline-flex; transition: transform var(--t-tap) var(--ease-soft); }
+.hidden-group > details[open] .hidden-chevron { transform: rotate(90deg); }
+.hidden-group > details > .hidden-list { padding-left: 12px; }
+@media (prefers-reduced-motion: reduce) { .hidden-group .hidden-chevron { transition: none; } }

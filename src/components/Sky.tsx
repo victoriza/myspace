@@ -90,7 +90,7 @@ function SkyLayers({ scene, height, low = false }: { scene: SkyScene; height: nu
           {[0.22, 0.45, 0.68].map((t, i) => <span key={i} style={{ top: `${t * 100}%`, animationDelay: `${-i * 7}s` }} />)}
         </div>
       ) : null}
-      {w.rain > 0 || w.snow > 0 ? <div className={`sky-rain${w.snow > 0 ? ' snow' : ''}`} style={{ opacity: Math.max(w.rain, w.snow) * 0.75, ...windStyle }} /> : null}
+      {w.rain > 0 || w.snow > 0 ? <div className={`sky-rain${w.snow > 0 ? ' snow' : ''}`} style={{ opacity: Math.max(w.rain, w.snow) * 0.75, ...windStyle }}><i className="rain-far" /><i className="rain-near" /></div> : null}
     </>
   )
 }

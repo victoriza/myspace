@@ -9,6 +9,7 @@ const l = (es: string, en: string, ca: string): Line => ({ es, en, ca })
 
 export const SOURCE_INFO: Record<string, Line> = {
   'positive-news': l('Periodismo constructivo desde el Reino Unido', 'Constructive journalism from the UK', 'Periodisme constructiu des del Regne Unit'),
+  library: l('Artículos que no caducan, preparados en casa', 'Articles that don’t date, prepared at home', 'Articles que no caduquen, preparats a casa'),
   'reasons-cheerful': l('Soluciones que funcionan, contadas con calma', 'Solutions that work, told calmly', 'Solucions que funcionen, explicades amb calma'),
   'good-news-network': l('Buenas noticias de todo el mundo', 'Good news from around the world', 'Bones notícies de tot el món'),
   'good-good-good': l('Buenas noticias reales, no solo bonitas', 'Real good news, not just feel-good', 'Bones notícies reals, no només boniques'),

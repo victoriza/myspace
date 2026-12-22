@@ -60,6 +60,7 @@ export function Sources() {
   type Group = { id: string; label: string; list: Source[] }
   const groups: Group[] = []
   const add = (id: string, label: string, list: Source[]) => list.length && groups.push({ id, label, list })
+  add('library', t('interests.library'), shown.filter((s) => s.kind === 'library'))
   add('custom', t('interests.yours'), shown.filter((s) => s.custom && !s.topic))
   // Local sources (Personalizar → Tu ciudad) get the city's own group.
   const city = cityById(settings.city)
@@ -82,7 +83,7 @@ export function Sources() {
           <span className="source-name">
             <strong>{s.name}</strong>
             {s.type === 'video' || s.type === 'newsletter' ? <TypeTag type={s.type} /> : null}
-            {s.type !== 'picture' ? <abbr className="lang-tag" title={t(`langs.${s.lang}`)}>{s.lang.toUpperCase()}</abbr> : null}
+            {s.type !== 'picture' && s.kind !== 'library' ? <abbr className="lang-tag" title={t(`langs.${s.lang}`)}>{s.lang.toUpperCase()}</abbr> : null}
           </span>
           <span className={`small ${h.down ? 'warn' : 'muted'}`}>{on ? h.text : t('sources.off')}</span>
         </span>

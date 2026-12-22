@@ -32,7 +32,7 @@ export const V09_INTERESTS: Topic[] = ['science', 'planet', 'progress', 'society
  */
 export type Angle = 'good' | 'progress' | 'solutions'
 
-export type SourceKind = 'rss' | 'youtube' | 'wikipedia' | 'hn'
+export type SourceKind = 'rss' | 'youtube' | 'wikipedia' | 'hn' | 'library'
 
 export interface Source {
   /** v0.58.2: switched off and out of sight (why, and when it was checked): never listed, fetched or turned on. */
@@ -91,6 +91,8 @@ export interface FeedItem {
   /** Exact length in seconds (videos), when known. */
   seconds?: number
   isShort?: boolean
+  /** v0.60: from the library (prepared at home, any age): only fills time the new stories leave. */
+  library?: boolean
   /** v0.26.1: the feed gave no date we could read; `date` is when we first saw it (kept across fetches). */
   undated?: boolean
 }

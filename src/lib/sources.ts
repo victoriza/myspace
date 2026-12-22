@@ -10,6 +10,8 @@ import type { Lang, Settings, Source, Topic } from './types'
  * switched on. Remove `blocked` to bring one back (v0.58.2, Victor: keep them in the code, easier to revert).
  */
 export const ALL_SOURCES: Source[] = [
+  // v0.60: the library, prepared at home (see proposal-library.md). Its articles keep their own sources.
+  { id: 'library', name: 'Biblioteca', lang: 'es', type: 'news', kind: 'library', defaultOn: true, often: 'daily' },
   // Progress, solutions & good news
   { id: 'positive-news', name: 'Positive News', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.positive.news/feed/', topic: 'society', angle: 'good', defaultOn: true, blocked: 'anti-bot wall for servers (checked 22 Dec 2026)', often: 'daily' },
   { id: 'reasons-cheerful', name: 'Reasons to be Cheerful', lang: 'en', type: 'news', kind: 'rss', url: 'https://reasonstobecheerful.world/feed', topic: 'solutions', angle: 'solutions', defaultOn: true, often: 'few' },
@@ -147,7 +149,8 @@ export function newsLangs(s: Pick<Settings, 'newsLangs'>): Lang[] {
 
 /** Whether a source's items reach Hoy with these news languages. Pictures show in any language. */
 export function inNewsLangs(src: Pick<Source, 'lang' | 'type'> | undefined, s: Pick<Settings, 'newsLangs'>): boolean {
-  return !src || src.type === 'picture' || newsLangs(s).includes(src.lang)
+  // The library holds every language; each of its articles is checked against its own source.
+  return !src || src.type === 'picture' || (src as Partial<Source>).kind === 'library' || newsLangs(s).includes(src.lang)
 }
 
 /** A source in this language can be read by someone using the app in `appLang` (English is for everyone; Catalan users read Spanish too). */

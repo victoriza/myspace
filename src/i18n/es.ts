@@ -52,6 +52,7 @@ export const es = {
     evening: 'Buenas noches',
   },
   interests: {
+    library: 'Para cualquier día',
     title: 'Intereses',
     science: 'Ciencia', planet: 'Planeta', progress: 'Progreso', society: 'Sociedad', solutions: 'Soluciones', culture: 'Cultura e ideas', tech: 'Tecnología', games: 'Videojuegos',
     nature: 'Naturaleza y animales', space: 'Espacio', mind: 'Mente y bienestar', history: 'Historia', art: 'Arte y diseño', music: 'Música', places: 'Lugares',

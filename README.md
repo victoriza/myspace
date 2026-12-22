@@ -17,9 +17,10 @@ version is in [`src/lib/changelog.ts`](src/lib/changelog.ts) (shown in the app a
 
 - **Everything runs on the phone.** Sources, filters, the daily pick, what you've seen, your settings and your saved
   plan stay in the browser. There's no account, no login, no API keys and no database.
-- **One small server piece**, [`api/relay.ts`](api/relay.ts), reads public feeds and pages for the app (browsers
+- **Two small server pieces.** [`api/relay.ts`](api/relay.ts) reads public feeds and pages for the app (browsers
   block most sites from being read directly). It only accepts requests from the app's own site, is rate-limited,
-  is capped at 3 MB and refuses private addresses.
+  is capped at 3 MB and refuses private addresses. [`api/library.ts`](api/library.ts) serves the family library
+  (see [The library](#the-library-family-only)).
 - **Privacy.** Vercel Web Analytics counts visits anonymously, without cookies. [`src/lib/analytics.ts`](src/lib/analytics.ts)
   drops everything after the page's path, so it never sees an article or screen.
 - **Calm by design.** Warm colours, a living sky that follows the real time and weather, slow animations that play
@@ -56,6 +57,42 @@ the address breaks) and how often it posts. Each source's one-line description i
 To suggest a new source, it has to be calm and evidence-based, post a few times a day at most, and not end up mostly
 in "Ocultado hoy".
 
+A source that stops working stays in the code with `blocked: '<why> (checked <date>)'`: it's hidden, never fetched
+and never switched on. Deleting that line brings it back.
+
+### The library (family only)
+
+For science, nature, places or history, a month-old article is as good as today's. The library is a set of up to
+200 such articles, prepared at home, that fills the time the day's new stories leave and can be read offline. It
+also brings in sources that block servers but open fine from a home connection.
+
+```
+Victor's PC ── npm run library ──▶ library.json ──push──▶ private repo victoriza/myspace-library
+                                                              │ (read-only token on Vercel)
+phones with the family key ◀── /api/library on balco.app ◀────┘
+```
+
+- **Making it** ([`library/build.ts`](library/build.ts), rules in [`src/lib/library.ts`](src/lib/library.ts)):
+  reads the sources with lasting topics (blocked ones included), keeps only full articles that pass the calm and
+  politics filters, merges them with the last library (each topic stays for 30–120 days; at most 20 per source and
+  200 in all) and writes `library.json`. It's run by hand from time to time, on Windows, in a separate clone:
+  ```bash
+  git pull
+  npm run library -- --out ..\myspace-library --push
+  ```
+  It prints ✓ / · / ✗ for each source. Refreshing it is part of the source check (every 120 days at most).
+- **Serving it** ([`api/library.ts`](api/library.ts)): reads `library.json` from the private repo with
+  `LIBRARY_TOKEN`, and answers only requests from the app that carry the family key (`FAMILY_KEY`); anyone else
+  gets "not found". Never cached at the edge.
+- **On the phone** ([`src/lib/libraryStore.ts`](src/lib/libraryStore.ts)): read at most every 12 hours and kept
+  for offline days. Its articles keep their own source's name, come after everything new, show their month when
+  older than a week, and respect the sources you switched off. If it can't be read, Fonts says "No respon" for
+  Biblioteca and the day is built as usual.
+- **Joining** ([`src/lib/familyKey.ts`](src/lib/familyKey.ts)): a phone gets the key once, from
+  `https://www.balco.app/unirse/casa/<key>` (letters, digits, `-` and `_`, 16 or more), or from the
+  "Pasa el teu Balcó a algú de casa" link sent from a phone that has it. Without the key, Biblioteca doesn't appear
+  at all. Changing `FAMILY_KEY` on Vercel shuts out every old link.
+
 ## Ciudad (Barcelona)
 
 New people start with Barcelona as their city. The first step of setup shows the city choice first, so anyone
@@ -88,6 +125,8 @@ facts, and a unit test fails when the last check by hand is more than 120 days o
 
 ```
 api/relay.ts              The relay (Vercel function)
+api/library.ts            The family library (Vercel function; api/ files don't import each other)
+library/build.ts          Makes library.json on the PC (npm run library)
 src/App.tsx               Routes; the three tabs stay alive as panes; items open as a layer over the page
 src/router.ts, lib/paths.ts  Plain addresses for every screen (/escena/, /cine/<film>, /leer/<id>, /tu…)
 src/state.tsx             App state, refresh, offline
@@ -131,3 +170,10 @@ Vercel builds every push to `main` (Vite is detected automatically). The app liv
 (`.app` only works over HTTPS, which Vercel provides). To install it on Android, open the site in Chrome and choose
 **menu ⋮ → Install app**; on an iPhone, open it in Safari and choose **Share → Add to Home Screen**. When a new
 version is out, the app updates quietly in the background or offers "Nueva versión disponible".
+
+The library needs two environment variables on Vercel (Production and Preview); after changing them, redeploy:
+
+| Variable | What it is |
+|---|---|
+| `LIBRARY_TOKEN` | A fine-grained GitHub token with read-only Contents access to `victoriza/myspace-library` only |
+| `FAMILY_KEY` | The family key in the `/unirse/casa/<key>` link: letters, digits, `-` and `_`, 16 or more |

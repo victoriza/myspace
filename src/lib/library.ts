@@ -11,13 +11,14 @@ import type { FeedItem, Source, Topic } from './types'
 
 /** Topics that age well. Tech and games are left out (they date fast); society keeps only a month. */
 export const LASTING: Partial<Record<Topic, number>> = {
-  science: 120, space: 120, nature: 120, planet: 120, places: 120, history: 120, culture: 120, art: 120, mind: 120,
-  solutions: 90, progress: 90, society: 30, music: 60,
+  // v0.64.1 (Victor): lasting things last — a year for what doesn't date, less for what does.
+  science: 365, space: 365, nature: 365, planet: 365, places: 365, history: 365, culture: 365, art: 365, mind: 365,
+  solutions: 180, progress: 180, society: 60, music: 120,
 }
 export const LIBRARY_MAX = 600
 export const PER_SOURCE = 40
 /** v0.61: Wikipedia's best articles and the stories have no topic: how long they stay, and how many per language. */
-export const LIBRARY_ONLY_DAYS: Partial<Record<Source['kind'], number>> = { wikibest: 180, story: 3650 }
+export const LIBRARY_ONLY_DAYS: Partial<Record<Source['kind'], number>> = { wikibest: 730, story: 3650 }
 export const PER_LIBRARY_ONLY = 30
 /** Longer texts are cut at a paragraph near here (the reader links to the original). */
 export const MAX_CONTENT = 40_000

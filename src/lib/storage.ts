@@ -28,6 +28,8 @@ function write(key: string, value: unknown) {
 const K = {
   settings: 'sf.settings.v1',
   seen: 'sf.seen.v1',
+  /** v0.64.1: library articles you've read, remembered for a year (they stay in the library that long). */
+  seenLong: 'sf.seenlong.v1',
   today: 'sf.today.v1',
   cache: 'sf.cache.v1',
   channels: 'sf.channels.v1',
@@ -133,7 +135,21 @@ export function loadSeen(): Record<string, number> {
   const seen = read<Record<string, number>>(K.seen, {})
   const cutoff = Date.now() - MONTH
   for (const [id, t] of Object.entries(seen)) if (t < cutoff) delete seen[id]
-  return seen
+  // Library articles stay up to a year: what you read of them is remembered as long, so nothing comes back.
+  return { ...loadSeenLong(), ...seen }
+}
+const YEAR = 400 * 24 * 60 * 60 * 1000
+function loadSeenLong(): Record<string, number> {
+  const long = read<Record<string, number>>(K.seenLong, {})
+  const cutoff = Date.now() - YEAR
+  for (const [id, t] of Object.entries(long)) if (t < cutoff) delete long[id]
+  return long
+}
+/** v0.64.1: remember a read library article for a year. */
+export function rememberLong(id: string, at = Date.now()) {
+  const long = loadSeenLong()
+  long[id] = at
+  write(K.seenLong, long)
 }
 export const saveSeen = (s: Record<string, number>) => write(K.seen, s)
 

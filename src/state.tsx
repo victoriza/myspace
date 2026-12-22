@@ -22,6 +22,7 @@ import {
   loadSettings,
   loadToday,
   saveCache,
+  rememberLong,
   saveSeen,
   saveSettings,
   saveToday,
@@ -151,6 +152,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     seenRef.current = next
     saveSeen(next)
     setSeen(next)
+    // v0.64.1: a library article is remembered for a year (it may stay in the library that long).
+    const saved = loadToday()
+    if (saved?.items.find((i) => i.id === id)?.library || saved?.story?.id === id || laterItem(id)?.library) rememberLong(id)
   }, [])
 
   const refresh = useCallback(async (opts: { force?: boolean; topUp?: boolean } = {}) => {

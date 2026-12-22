@@ -27,7 +27,7 @@ describe('the library', () => {
   it('merges without repeats, ages each topic, newest first, capped per source and overall', () => {
     const t = (id: string) => topics[id]
     const merged = mergeLibrary(
-      [item('old-sci', 'sci', 100), item('old-soc', 'soc', 40), item('dup', 'sci', 5)],
+      [item('old-sci', 'sci', 300), item('old-soc', 'soc', 70), item('dup', 'sci', 5)],
       [item('dup', 'sci', 5), item('new', 'sci', 1), item('t', 'tech', 1)],
       t,
       now,
@@ -52,7 +52,7 @@ describe('v0.61: Wikipedia and stories in the library', () => {
     const wiki = Array.from({ length: 30 }, (_, i) => item('w' + i, 'wiki-best-ca', 100 + i * 0.1))
     const merged = mergeLibrary([], wiki, () => undefined, now)
     expect(merged.length).toBe(PER_LIBRARY_ONLY)
-    expect(mergeLibrary([], [item('w-old', 'wiki-best-ca', 200)], () => undefined, now)).toEqual([])
+    expect(mergeLibrary([], [item('w-old', 'wiki-best-ca', 800)], () => undefined, now)).toEqual([])
   })
   it('stories sit outside the overall cap, so newer articles never push them out', () => {
     const stories = Array.from({ length: 8 }, (_, i) => item('s' + i, 'story-ca', 900, { story: true }))
@@ -191,5 +191,18 @@ describe('the library in the app', () => {
     const day = pickDaily(kept, 20)
     expect(day.slice(0, 3).every((i) => !i.library)).toBe(true)
     expect(day.some((i) => i.library)).toBe(true)
+  })
+})
+
+describe('v0.64.1: read library articles are remembered for a year', () => {
+  it('a library article read long ago is still "seen"; an ordinary one is forgotten after a month', async () => {
+    const { rememberLong, loadSeen, saveSeen } = await import('./storage')
+    localStorage.clear()
+    const old = Date.now() - 200 * DAY
+    saveSeen({ plain: old })
+    rememberLong('lib', old)
+    const seen = loadSeen()
+    expect(seen.lib).toBe(old)
+    expect(seen.plain).toBeUndefined()
   })
 })

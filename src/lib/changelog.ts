@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.64.1',
+    quiet: true,
+    notes: {
+      es: ['Lo que no caduca dura más en la biblioteca (un año la ciencia, la naturaleza o la historia), y lo que ya leíste de ella no vuelve.'],
+      en: ['What doesn’t date stays longer in the library (a year for science, nature or history), and what you’ve read of it doesn’t come back.'],
+      ca: ['El que no caduca dura més a la biblioteca (un any la ciència, la natura o la història), i el que ja n’has llegit no torna.'],
+    },
+  },
+  {
     version: '0.64.0',
     quiet: true,
     notes: {

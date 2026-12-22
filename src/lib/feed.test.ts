@@ -102,8 +102,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.58.0', '0.57.0'])
-    expect(notesSince('0.58.0')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.58.1', '0.58.0'])
+    expect(notesSince('0.58.1')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -283,7 +283,7 @@ describe('next item', () => {
 describe('the page', () => {
   it('opens with the newest picture, groups the rest, and «Siguiente» follows what you see', () => {
     const it_ = (id: string, type: 'news' | 'picture' | 'video', sourceId = 'x') => ({ ...item(1), id, type, sourceId })
-    const day = [it_('far', 'news', 'quanta'), it_('v', 'video'), it_('p1', 'picture'), it_('good', 'news', 'positive-news'), it_('p2', 'picture')]
+    const day = [it_('far', 'news', 'quanta'), it_('v', 'video'), it_('p1', 'picture'), it_('good', 'news', 'optimist-daily'), it_('p2', 'picture')]
     const page = frontPage(day)
     expect(page.hero?.id).toBe('p1')
     expect(page.groups.map((g) => g.id)).toEqual(['good', 'far', 'watch', 'pictures'])
@@ -297,13 +297,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.58.0 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.58.1 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.58.0', '0.57.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.58.1', '0.58.0'])
   })
 })
 

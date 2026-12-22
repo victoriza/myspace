@@ -54,7 +54,7 @@ describe('news languages (v0.48)', () => {
     const custom = { id: 'mine', name: 'Mine', lang: 'ca' as const, type: 'news' as const, kind: 'rss' as const, custom: true }
     const { kept } = filterItems(
       [
-        item('a', 'positive-news'), // English
+        item('a', 'optimist-daily'), // English
         item('b', 'noticias-positivas', { type: 'newsletter' }), // Spanish
         item('c', 'nasa-apod', { type: 'picture' }), // English picture
         item('d', 'mine'), // the person's own, in Catalan

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.58.1',
+    quiet: true,
+    notes: {
+      es: ['Fuera cinco fuentes que ya no dejan leerse (Positive News, Jane Goodall, Sàpiens, Núvol) o han cerrado (Hay luz al final del túnel). The Optimist Daily, activada de inicio.'],
+      en: ['Five sources gone that no longer let Balcó read them (Positive News, Jane Goodall, Sàpiens, Núvol) or have closed (Hay luz al final del túnel). The Optimist Daily is on from the start.'],
+      ca: ['Fora cinc fonts que ja no es deixen llegir (Positive News, Jane Goodall, Sàpiens, Núvol) o han tancat (Hay luz al final del túnel). The Optimist Daily, activada d’inici.'],
+    },
+  },
+  {
     version: '0.58.0',
     quiet: true,
     notes: {

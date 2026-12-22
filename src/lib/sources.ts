@@ -7,16 +7,14 @@ import type { Lang, Settings, Source, Topic } from './types'
  */
 export const SUGGESTED_SOURCES: Source[] = [
   // Progress, solutions & good news
-  { id: 'positive-news', name: 'Positive News', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.positive.news/feed/', topic: 'society', angle: 'good', defaultOn: true, often: 'daily' },
   { id: 'reasons-cheerful', name: 'Reasons to be Cheerful', lang: 'en', type: 'news', kind: 'rss', url: 'https://reasonstobecheerful.world/feed', topic: 'solutions', angle: 'solutions', defaultOn: true, often: 'few' },
   { id: 'good-news-network', name: 'Good News Network', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.goodnewsnetwork.org/feed/', site: 'https://www.goodnewsnetwork.org/', topic: 'society', angle: 'good', often: 'daily' },
   { id: 'good-good-good', name: 'Good Good Good', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.goodgoodgood.co/articles/rss.xml', site: 'https://www.goodgoodgood.co/articles', topic: 'society', angle: 'good', often: 'daily' },
-  { id: 'optimist-daily', name: 'The Optimist Daily', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.optimistdaily.com/feed', topic: 'society', angle: 'good', often: 'daily' },
+  { id: 'optimist-daily', name: 'The Optimist Daily', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.optimistdaily.com/feed/', topic: 'society', angle: 'good', defaultOn: true, often: 'daily' },
   { id: 'fix-the-news', name: 'Fix The News', lang: 'en', type: 'newsletter', kind: 'rss', url: 'https://substack.fixthenews.com/feed', topic: 'progress', angle: 'progress', defaultOn: true, often: 'weekly' },
   { id: 'noticias-positivas', name: 'Noticias Positivas', lang: 'es', type: 'newsletter', kind: 'rss', url: 'https://noticiaspositivas.substack.com/feed', topic: 'society', angle: 'good', defaultOn: true, often: 'weekly' },
   { id: 'owid', name: 'Our World in Data', lang: 'en', type: 'news', kind: 'rss', url: 'https://ourworldindata.org/atom-data-insights.xml', topic: 'progress', angle: 'progress', defaultOn: true, often: 'daily' },
   { id: 'en-positivo', name: 'En Positivo', lang: 'es', type: 'news', kind: 'rss', url: 'https://www.enpositivo.com/feed/', site: 'https://www.enpositivo.com/', topic: 'society', angle: 'good', defaultOn: true, often: 'daily' },
-  { id: 'hay-luz', name: 'Hay luz al final del túnel', lang: 'es', type: 'news', kind: 'rss', url: 'https://www.hayluzalfinaldeltunel.com/feed/', site: 'https://www.hayluzalfinaldeltunel.com/', topic: 'society', angle: 'good', often: 'daily' },
   { id: 'ethic', name: 'Ethic', lang: 'es', type: 'news', kind: 'rss', url: 'https://ethic.es/feed/', topic: 'planet', angle: 'solutions', defaultOn: true, often: 'daily' },
   { id: 'conversation-es', name: 'The Conversation España', lang: 'es', type: 'news', kind: 'rss', url: 'https://theconversation.com/articles.atom?language=es', topic: 'science', often: 'daily' },
 
@@ -28,7 +26,6 @@ export const SUGGESTED_SOURCES: Source[] = [
 
   // Nature & animals
   { id: 'quanta-biology', name: 'Quanta · Biology', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.quantamagazine.org/biology/feed/', topic: 'nature', often: 'few' },
-  { id: 'jane-goodall', name: 'Jane Goodall · Good for All News', lang: 'en', type: 'news', kind: 'rss', url: 'https://news.janegoodall.org/feed/', site: 'https://news.janegoodall.org/', topic: 'nature', angle: 'good', often: 'few' },
   { id: 'hakai', name: 'Hakai Magazine', lang: 'en', type: 'news', kind: 'rss', url: 'https://hakaimagazine.com/feed/', site: 'https://hakaimagazine.com/', topic: 'nature', often: 'few' },
 
   // Places
@@ -56,7 +53,6 @@ export const SUGGESTED_SOURCES: Source[] = [
   // History
   { id: 'public-domain-review', name: 'The Public Domain Review', lang: 'en', type: 'news', kind: 'rss', url: 'https://publicdomainreview.org/rss.xml', site: 'https://publicdomainreview.org/', topic: 'history', onWithTopic: true, often: 'weekly' },
   { id: 'smithsonian-history', name: 'Smithsonian · History', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.smithsonianmag.com/rss/history/', site: 'https://www.smithsonianmag.com/history/', topic: 'history', onWithTopic: true, often: 'daily' },
-  { id: 'sapiens', name: 'Sàpiens', lang: 'ca', type: 'news', kind: 'rss', url: 'https://www.sapiens.cat/rss', site: 'https://www.sapiens.cat/', topic: 'history', onWithTopic: true, often: 'daily' },
 
   // Art & design
   { id: 'colossal', name: 'Colossal', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.thisiscolossal.com/feed/', site: 'https://www.thisiscolossal.com/', topic: 'art', onWithTopic: true, often: 'daily' },
@@ -68,7 +64,6 @@ export const SUGGESTED_SOURCES: Source[] = [
   // Culture & ideas
   { id: 'marginalian', name: 'The Marginalian', lang: 'en', type: 'newsletter', kind: 'rss', url: 'https://www.themarginalian.org/feed/', topic: 'culture', onWithTopic: true, often: 'few' },
   { id: 'aeon', name: 'Aeon', lang: 'en', type: 'news', kind: 'rss', url: 'https://aeon.co/feed.rss', site: 'https://aeon.co/', topic: 'culture', often: 'daily' },
-  { id: 'nuvol', name: 'Núvol', lang: 'ca', type: 'news', kind: 'rss', url: 'https://www.nuvol.com/feed', site: 'https://www.nuvol.com/', topic: 'culture', onWithTopic: true, often: 'daily' },
 
   // Pictures of the day
   { id: 'nasa-apod', name: 'NASA APOD', lang: 'en', type: 'picture', kind: 'rss', url: 'https://apod.nasa.gov/apod.rss', topic: 'space', defaultOn: true, often: 'daily' },
@@ -116,7 +111,7 @@ export const SUGGESTED_SOURCES: Source[] = [
  * Suggested sources people were already offered in v0.1. Used once to switch on new defaults for existing users.
  * Fix The News is left out on purpose: it became on-by-default in v0.2, so it counts as new.
  */
-export const V01_SOURCE_IDS = ['positive-news', 'reasons-cheerful', 'optimist-daily', 'noticias-positivas', 'owid', 'en-positivo', 'hay-luz', 'ethic', 'conversation-es', 'metode', 'ciencia-oberta', 'quanta-physics', 'quanta-biology', 'nasa-apod', 'wikipedia-potd', 'smashing', 'hn', 'marginalian', 'yt-kurzgesagt', 'yt-kurzgesagt-es', 'yt-3b1b', 'yt-curiosamente', 'yt-quantumfracture', 'yt-cdeciencia', 'yt-teded', 'yt-minutephysics']
+export const V01_SOURCE_IDS = ['reasons-cheerful', 'optimist-daily', 'noticias-positivas', 'owid', 'en-positivo', 'ethic', 'conversation-es', 'metode', 'ciencia-oberta', 'quanta-physics', 'quanta-biology', 'nasa-apod', 'wikipedia-potd', 'smashing', 'hn', 'marginalian', 'yt-kurzgesagt', 'yt-kurzgesagt-es', 'yt-3b1b', 'yt-curiosamente', 'yt-quantumfracture', 'yt-cdeciencia', 'yt-teded', 'yt-minutephysics']
 
 const BY_ID = new Map(SUGGESTED_SOURCES.map((s) => [s.id, s]))
 /** Topic and angle of a suggested source (custom sources have none). */

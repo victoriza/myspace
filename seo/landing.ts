@@ -30,7 +30,7 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
     whatYouGet: 'Qué encontrarás',
     items: ['Buenas noticias, progreso y soluciones', 'Ciencia, imágenes del día y vídeos tranquilos', 'Un rato por la mañana: 10, 20 o 30 minutos, y se acaba', 'En Barcelona: cine, comedia e impro, música, exposiciones y dónde comer'],
     about: [
-      ['Hoy: noticias positivas, ciencia e imágenes', 'Buenas noticias con datos, progreso y soluciones, ciencia, espacio y naturaleza, e imágenes del día, de fuentes como Positive News, Reasons to be Cheerful, Agencia SINC, la NASA o la ESA. Tú eliges los temas y las fuentes; el feed de cada día dura unos minutos y se acaba.'],
+      ['Hoy: noticias positivas, ciencia e imágenes', 'Buenas noticias con datos, progreso y soluciones, ciencia, espacio y naturaleza, e imágenes del día, de fuentes como The Optimist Daily, Reasons to be Cheerful, Agencia SINC, la NASA o la ESA. Tú eliges los temas y las fuentes; el feed de cada día dura unos minutos y se acaba.'],
       ['Ciudad: planes en Barcelona esta semana', 'Cine, comedia, impro y teatro en salas pequeñas, conciertos y jam sessions en salas pequeñas, exposiciones y ferias, un libro de una librería de la ciudad, y dónde comer o tomar un vermut. Pocos planes al día, con sus horas y precios, y un plan para el finde que puedes compartir.'],
       ['Sin cuenta y sin anuncios', 'No hace falta registrarse: todo se guarda en tu móvil. Se instala como app en Android y en iPhone, y está en español, catalán e inglés.'],
     ],
@@ -43,7 +43,7 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
     whatYouGet: 'What you’ll find',
     items: ['Good news, progress and solutions', 'Science, pictures of the day and calm videos', 'A moment in the morning: 10, 20 or 30 minutes, then it ends', 'In Barcelona: films, comedy and impro, music, exhibitions and where to eat'],
     about: [
-      ['Today: positive news, science and pictures', 'Good news with evidence, progress and solutions, science, space and nature, and pictures of the day, from sources like Positive News, Reasons to be Cheerful, Our World in Data, NASA and ESA. You choose the topics and the sources; each day’s feed takes a few minutes, then it ends.'],
+      ['Today: positive news, science and pictures', 'Good news with evidence, progress and solutions, science, space and nature, and pictures of the day, from sources like The Optimist Daily, Reasons to be Cheerful, Our World in Data, NASA and ESA. You choose the topics and the sources; each day’s feed takes a few minutes, then it ends.'],
       ['City: things to do in Barcelona this week', 'Films, stand-up comedy, impro and theatre in small rooms, gigs and jam sessions in small venues, exhibitions and fairs, a book from a local bookshop, and where to eat or have a vermouth. A few plans a day, with their times and prices, and a weekend plan you can share.'],
       ['No account, no ads', 'No sign-up: everything stays on your phone. It installs as an app on Android and iPhone, in English, Spanish and Catalan.'],
     ],
@@ -56,7 +56,7 @@ const META: Record<Lang, { title: string; tagline: string; description: string; 
     whatYouGet: 'Què hi trobaràs',
     items: ['Bones notícies, progrés i solucions', 'Ciència, imatges del dia i vídeos tranquils', 'Una estona al matí: 10, 20 o 30 minuts, i s’acaba', 'A Barcelona: cinema, comèdia i impro, música, exposicions i on menjar'],
     about: [
-      ['Avui: notícies positives, ciència i imatges', 'Bones notícies amb dades, progrés i solucions, ciència, espai i natura, i imatges del dia, de fonts com Positive News, Reasons to be Cheerful, Revista Mètode, la NASA o l’ESA. Tu tries els temes i les fonts; el feed de cada dia dura uns minuts i s’acaba.'],
+      ['Avui: notícies positives, ciència i imatges', 'Bones notícies amb dades, progrés i solucions, ciència, espai i natura, i imatges del dia, de fonts com The Optimist Daily, Reasons to be Cheerful, Revista Mètode, la NASA o l’ESA. Tu tries els temes i les fonts; el feed de cada dia dura uns minuts i s’acaba.'],
       ['Ciutat: plans a Barcelona aquesta setmana', 'Cinema, comèdia, impro i teatre en sales petites, concerts i jam sessions en sales petites, exposicions i fires, un llibre d’una llibreria de la ciutat, i on menjar o fer un vermut. Pocs plans al dia, amb les hores i els preus, i un pla per al cap de setmana que pots compartir.'],
       ['Sense compte i sense anuncis', 'No cal registrar-se: tot es guarda al mòbil. S’instal·la com una app a Android i a iPhone, i és en català, castellà i anglès.'],
     ],

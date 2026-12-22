@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.59.0',
+    notes: {
+      es: ['Guarda una noticia para más tarde con el marcador: queda al final de Hoy, entera y sin conexión, hasta que la quites.', 'Las leídas se van solas al cabo de una semana.'],
+      en: ['Save a story for later with the bookmark: it waits at the end of Today, whole and offline, until you take it off.', 'Read ones leave by themselves after a week.'],
+      ca: ['Desa una notícia per més tard amb el marcador: queda al final d’Avui, sencera i sense connexió, fins que la treguis.', 'Les llegides se’n van soles al cap d’una setmana.'],
+    },
+  },
+  {
     version: '0.58.1',
     quiet: true,
     notes: {

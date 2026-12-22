@@ -432,6 +432,12 @@ export const en: typeof es = {
       more: 'More plans',
     },
   },
+  later: {
+    title: 'For later',
+    save: 'Save “{{title}}” for later',
+    unsave: 'Remove “{{title}}” from For later',
+    saved: 'Saved for later',
+  },
   feed: {
     good: 'Good news',
     far: 'To look further',

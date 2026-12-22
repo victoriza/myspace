@@ -432,6 +432,12 @@ export const ca: typeof es = {
       more: 'Més plans',
     },
   },
+  later: {
+    title: 'Per més tard',
+    save: 'Desar «{{title}}» per més tard',
+    unsave: 'Treure «{{title}}» de Per més tard',
+    saved: 'Desat per més tard',
+  },
   feed: {
     good: 'Bones notícies',
     far: 'Per mirar més lluny',

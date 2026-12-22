@@ -430,6 +430,12 @@ export const es = {
       more: 'Más planes',
     },
   },
+  later: {
+    title: 'Para más tarde',
+    save: 'Guardar «{{title}}» para más tarde',
+    unsave: 'Quitar «{{title}}» de Para más tarde',
+    saved: 'Guardado para más tarde',
+  },
   feed: {
     good: 'Buenas noticias',
     far: 'Para mirar más lejos',

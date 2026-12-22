@@ -80,7 +80,9 @@ phones with the family key ◀── /api/library on balco.app ◀────�
   200 in all) and writes `index.json` plus the text in parts of about 400 KB (`parts/`, each named by its
   content, so a part never changes; format in [`src/lib/libraryFormat.ts`](src/lib/libraryFormat.ts)). It's run by hand from time to time, on Windows, in a separate clone:
   ```bash
+  git checkout main
   git pull
+  npm install
   npm run library -- --out ..\myspace-library --push
   ```
   It prints ✓ / · / ✗ for each source. Refreshing it is part of the source check (every 120 days at most).

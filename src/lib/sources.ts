@@ -12,6 +12,13 @@ import type { Lang, Settings, Source, Topic } from './types'
 export const ALL_SOURCES: Source[] = [
   // v0.60: the library, prepared at home (see proposal-library.md). Its articles keep their own sources.
   { id: 'library', name: 'Biblioteca', lang: 'es', type: 'news', kind: 'library', defaultOn: true, often: 'daily' },
+  // v0.61: only in the library (made on the PC): Wikipedia's best articles and public-domain stories, one source per language.
+  { id: 'wiki-best-ca', name: 'Viquipèdia', lang: 'ca', type: 'news', kind: 'wikibest', site: 'https://ca.wikipedia.org/', libraryOnly: true, often: 'daily' },
+  { id: 'wiki-best-es', name: 'Wikipedia', lang: 'es', type: 'news', kind: 'wikibest', site: 'https://es.wikipedia.org/', libraryOnly: true, often: 'daily' },
+  { id: 'wiki-best-en', name: 'Wikipedia', lang: 'en', type: 'news', kind: 'wikibest', site: 'https://en.wikipedia.org/', libraryOnly: true, often: 'daily' },
+  { id: 'story-ca', name: 'Viquitexts', lang: 'ca', type: 'news', kind: 'story', site: 'https://ca.wikisource.org/', libraryOnly: true, often: 'daily' },
+  { id: 'story-es', name: 'Wikisource', lang: 'es', type: 'news', kind: 'story', site: 'https://es.wikisource.org/', libraryOnly: true, often: 'daily' },
+  { id: 'story-en', name: 'Wikisource', lang: 'en', type: 'news', kind: 'story', site: 'https://en.wikisource.org/', libraryOnly: true, often: 'daily' },
   // Progress, solutions & good news
   { id: 'positive-news', name: 'Positive News', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.positive.news/feed/', topic: 'society', angle: 'good', defaultOn: true, blocked: 'anti-bot wall for servers (checked 22 Dec 2026)', often: 'daily' },
   { id: 'reasons-cheerful', name: 'Reasons to be Cheerful', lang: 'en', type: 'news', kind: 'rss', url: 'https://reasonstobecheerful.world/feed', topic: 'solutions', angle: 'solutions', defaultOn: true, often: 'few' },
@@ -34,7 +41,7 @@ export const ALL_SOURCES: Source[] = [
 
   // Nature & animals
   { id: 'quanta-biology', name: 'Quanta · Biology', lang: 'en', type: 'news', kind: 'rss', url: 'https://www.quantamagazine.org/biology/feed/', topic: 'nature', often: 'few' },
-  { id: 'jane-goodall', name: 'Jane Goodall · Good for All News', lang: 'en', type: 'news', kind: 'rss', url: 'https://news.janegoodall.org/feed/', site: 'https://news.janegoodall.org/', topic: 'nature', angle: 'good', blocked: 'anti-bot wall; moved to janegoodall.org/good-for-all-news/ (checked 22 Dec 2026)', often: 'few' },
+  { id: 'jane-goodall', name: 'Jane Goodall · Good for All News', lang: 'en', type: 'news', kind: 'rss', url: 'https://janegoodall.org/good-for-all-news/feed/', site: 'https://janegoodall.org/good-for-all-news/', topic: 'nature', angle: 'good', blocked: 'anti-bot wall; moved to janegoodall.org/good-for-all-news/ (checked 22 Dec 2026)', often: 'few' },
   { id: 'hakai', name: 'Hakai Magazine', lang: 'en', type: 'news', kind: 'rss', url: 'https://hakaimagazine.com/feed/', site: 'https://hakaimagazine.com/', topic: 'nature', often: 'few' },
 
   // Places
@@ -118,7 +125,7 @@ export const ALL_SOURCES: Source[] = [
   { id: 'yt-dayoscript', name: 'Dayoscript', lang: 'es', type: 'video', kind: 'youtube', handle: '@Dayoscript', topic: 'games', onWithTopic: true, often: 'weekly' },
 ]
 
-export const SUGGESTED_SOURCES: Source[] = ALL_SOURCES.filter((s) => !s.blocked)
+export const SUGGESTED_SOURCES: Source[] = ALL_SOURCES.filter((s) => !s.blocked && !s.libraryOnly)
 
 /**
  * Suggested sources people were already offered in v0.1. Used once to switch on new defaults for existing users.
@@ -129,6 +136,9 @@ export const V01_SOURCE_IDS = ['reasons-cheerful', 'optimist-daily', 'noticias-p
 const BY_ID = new Map(SUGGESTED_SOURCES.map((s) => [s.id, s]))
 /** Topic and angle of a suggested source (custom sources have none). */
 export const sourceMeta = (id: string): Source | undefined => BY_ID.get(id)
+const ANY = new Map(ALL_SOURCES.map((s) => [s.id, s]))
+/** v0.61: any source we know, blocked and library-only ones too (their library articles keep their language and topic). */
+export const anySource = (id: string): Source | undefined => ANY.get(id)
 
 export function defaultEnabledSources(lang?: Lang): string[] {
   return SUGGESTED_SOURCES.filter((s) => s.defaultOn || (lang && s.defaultOnFor?.includes(lang))).map((s) => s.id)

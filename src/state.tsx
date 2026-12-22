@@ -7,7 +7,8 @@ import { fetchSource } from './lib/fetchers'
 import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
 import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
-import { allSources, inNewsLangs, sourceMeta } from './lib/sources'
+import { allSources, anySource, inNewsLangs, sourceMeta } from './lib/sources'
+import { storyOfDay } from './lib/library'
 import { familyKey } from './lib/familyKey'
 import { libraryItems } from './lib/libraryStore'
 import {
@@ -206,9 +207,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const start = dayStart(now, s.openHour)
       const seenBefore = Object.fromEntries(Object.entries(seenRef.current).filter(([, t]) => t < start))
       // The library goes last, so a story that's also new from its own source counts as new.
-      const all = results.flat().sort((a, b) => Number(!!a.library) - Number(!!b.library))
+      const flat = results.flat()
+      const all = flat.filter((i) => !i.story).sort((a, b) => Number(!!a.library) - Number(!!b.library))
       const { items, filtered } = buildDailyFeed(all, s, seenBefore, now, keep)
-      const next = { day, items, filtered }
+      // v0.61: one story a day, in a language the person reads; the same one all day.
+      const stories = flat.filter((i) => i.story && s.types.news && inNewsLangs(anySource(i.sourceId), s))
+      const story = (keep && current?.story) || storyOfDay(stories, day, seenBefore)
+      const next = { day, items, filtered, story }
       saveToday(next)
       setToday(next)
       setFailed(failed)
@@ -224,7 +229,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // v0.59: a story saved «para más tarde» opens after its day too.
-  const itemById = useCallback((id: string) => today?.items.find((i) => i.id === id) ?? laterItem(id), [today])
+  const itemById = useCallback((id: string) => today?.items.find((i) => i.id === id) ?? (today?.story?.id === id ? today.story : undefined) ?? laterItem(id), [today])
 
   const removeSource = useCallback((sourceId: string, keepItemId?: string) => {
     const prevEnabled = settingsRef.current.enabledSources

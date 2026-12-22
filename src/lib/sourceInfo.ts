@@ -9,6 +9,12 @@ const l = (es: string, en: string, ca: string): Line => ({ es, en, ca })
 
 export const SOURCE_INFO: Record<string, Line> = {
   'positive-news': l('Periodismo constructivo desde el Reino Unido', 'Constructive journalism from the UK', 'Periodisme constructiu des del Regne Unit'),
+  'wiki-best-ca': l('Los mejores artículos de la Viquipèdia: naturaleza, ciencia, arte y lugares', 'The best articles of the Catalan Wikipedia: nature, science, art and places', 'Els millors articles de la Viquipèdia: natura, ciència, art i llocs'),
+  'wiki-best-es': l('Los artículos destacados de Wikipedia en español', 'Featured articles of the Spanish Wikipedia', 'Els articles destacats de la Wikipedia en castellà'),
+  'wiki-best-en': l('Los artículos destacados de Wikipedia en inglés', 'Featured articles of the English Wikipedia', 'Els articles destacats de la Wikipedia en anglès'),
+  'story-ca': l('Un cuento de dominio público en catalán, de Viquitexts', 'A public-domain story in Catalan, from Viquitexts', 'Un conte de domini públic en català, de Viquitexts'),
+  'story-es': l('Un cuento de dominio público en castellano, de Wikisource', 'A public-domain story in Spanish, from Wikisource', 'Un conte de domini públic en castellà, de Wikisource'),
+  'story-en': l('Un cuento de dominio público en inglés, de Wikisource', 'A public-domain story in English, from Wikisource', 'Un conte de domini públic en anglès, de Wikisource'),
   library: l('Artículos que no caducan, preparados en casa', 'Articles that don’t date, prepared at home', 'Articles que no caduquen, preparats a casa'),
   'reasons-cheerful': l('Soluciones que funcionan, contadas con calma', 'Solutions that work, told calmly', 'Solucions que funcionen, explicades amb calma'),
   'good-news-network': l('Buenas noticias de todo el mundo', 'Good news from around the world', 'Bones notícies de tot el món'),

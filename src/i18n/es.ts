@@ -438,6 +438,7 @@ export const es = {
     saved: 'Guardado para más tarde',
   },
   feed: {
+    story: 'Un cuento para hoy',
     good: 'Buenas noticias',
     far: 'Para mirar más lejos',
     near: 'Cerca de ti',

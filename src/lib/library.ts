@@ -1,5 +1,6 @@
 import { readableWords, MIN_WORDS } from './feed'
 import { politicalMatch, scoreText, threshold } from './filters'
+import { anySource } from './sources'
 import type { FeedItem, Source, Topic } from './types'
 
 /**
@@ -21,6 +22,9 @@ export const LASTING: Partial<Record<Topic, number>> = {
 }
 export const LIBRARY_MAX = 200
 export const PER_SOURCE = 20
+/** v0.61: Wikipedia's best articles and the stories have no topic: how long they stay, and how many per language. */
+export const LIBRARY_ONLY_DAYS: Partial<Record<Source['kind'], number>> = { wikibest: 180, story: 3650 }
+export const PER_LIBRARY_ONLY = 12
 /** Longer texts are cut at a paragraph near here (the reader links to the original). */
 export const MAX_CONTENT = 40_000
 const DAY = 24 * 3600e3
@@ -47,18 +51,36 @@ export function mergeLibrary(old: FeedItem[], fresh: FeedItem[], topicOf: (sourc
   const byId = new Map<string, FeedItem>()
   for (const i of [...fresh, ...old]) if (!byId.has(i.id)) byId.set(i.id, trim(i))
   const alive = [...byId.values()].filter((i) => {
-    const days = LASTING[topicOf(i.sourceId) as Topic]
+    const days = LASTING[topicOf(i.sourceId) as Topic] ?? LIBRARY_ONLY_DAYS[anySource(i.sourceId)?.kind as Source['kind']]
     return days !== undefined && now - i.date < days * DAY
   })
   alive.sort((a, b) => b.date - a.date)
   const perSource = new Map<string, number>()
   const out: FeedItem[] = []
+  let articles = 0
   for (const i of alive) {
     const n = perSource.get(i.sourceId) ?? 0
-    if (n >= PER_SOURCE) continue
+    if (n >= (anySource(i.sourceId)?.libraryOnly ? PER_LIBRARY_ONLY : PER_SOURCE)) continue
+    // v0.61: the stories sit outside the overall cap (they'd be pushed out by newer articles).
+    if (!i.story) {
+      if (articles >= LIBRARY_MAX) continue
+      articles++
+    }
     perSource.set(i.sourceId, n + 1)
     out.push(i)
-    if (out.length >= LIBRARY_MAX) break
   }
   return out
+}
+
+/**
+ * v0.61: the story for a day, among those the person can read (their languages) and hasn't opened before today:
+ * a steady pick for the whole day (the same story all day, another tomorrow). When all are read, they come round again.
+ */
+export function storyOfDay(stories: FeedItem[], day: string, seenBefore: Record<string, number>): FeedItem | undefined {
+  if (!stories.length) return undefined
+  const unread = stories.filter((s) => !seenBefore[s.id])
+  const pool = (unread.length ? unread : stories).slice().sort((a, b) => a.id.localeCompare(b.id))
+  let h = 0
+  for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return pool[h % pool.length]
 }

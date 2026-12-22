@@ -142,6 +142,8 @@ export interface TodayFeed {
   items: FeedItem[]
   /** What the calm/politics filters set aside today. */
   filtered?: HiddenItem[]
+  /** v0.61: today's story from the library (its own place at the end of Avui; not part of the day's minutes). */
+  story?: FeedItem
 }
 export const loadToday = () => read<TodayFeed | null>(K.today, null)
 export const saveToday = (t: TodayFeed) => write(K.today, t)

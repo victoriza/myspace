@@ -7,6 +7,14 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.61.0',
+    notes: {
+      es: ['Un cuento para hoy: cada día, un cuento clásico de dominio público al final de Hoy.', 'La biblioteca crece: artículos completos de fuentes que solo daban un avance, y los mejores artículos de Wikipedia.'],
+      en: ['A story for today: each day, a classic public-domain story at the end of Today.', 'The library grows: full articles from sources that only sent a teaser, and Wikipedia’s best articles.'],
+      ca: ['Un conte per avui: cada dia, un conte clàssic de domini públic al final d’Avui.', 'La biblioteca creix: articles sencers de fonts que només donaven un avançament, i els millors articles de la Viquipèdia.'],
+    },
+  },
+  {
     version: '0.60.2',
     quiet: true,
     notes: {

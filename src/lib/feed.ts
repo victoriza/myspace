@@ -1,6 +1,6 @@
 import { isPastEvent } from './pastevent'
 import { explain, politicalMatch, scoreText, threshold, type HiddenKind } from './filters'
-import { inNewsLangs, interestOf, isLocalSource, sourceMeta } from './sources'
+import { anySource, inNewsLangs, interestOf, isLocalSource, sourceMeta } from './sources'
 import type { FeedItem, Settings, Topic } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -92,7 +92,7 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
     if (seenIds.has(item.id)) continue
     seenIds.add(item.id)
     const topic = topicFor(item.sourceId)
-    const src = sourceMeta(item.sourceId) ?? custom.get(item.sourceId)
+    const src = sourceMeta(item.sourceId) ?? custom.get(item.sourceId) ?? (item.library ? anySource(item.sourceId) : undefined)
     if (!settings.types[item.type]) hidden.push({ item, reason: 'type' })
     // v0.48: news in a language the person turned off (pictures show in any).
     else if (item.type !== 'picture' && src && !inNewsLangs(src, settings)) hidden.push({ item, reason: 'type' })
@@ -277,7 +277,7 @@ const MAX_HIDDEN_LISTED = 200
 /** Topic of any source: suggested ones, or the topic the person picked for their own. */
 export function sourceTopics(settings: Pick<Settings, 'customSources'>): (sourceId: string) => Topic | undefined {
   const custom = new Map(settings.customSources.map((s) => [s.id, s.topic]))
-  return (id) => sourceMeta(id)?.topic ?? custom.get(id)
+  return (id) => sourceMeta(id)?.topic ?? custom.get(id) ?? anySource(id)?.topic
 }
 
 /** The whole pipeline: filter → pick → order. */

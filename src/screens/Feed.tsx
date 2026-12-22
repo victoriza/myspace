@@ -227,6 +227,13 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
           </Group>
         ) : null}
 
+        {/* v0.61: today's story from the library, in its own place; the same one all day. */}
+        {today?.story && filter !== 'picture' ? (
+          <Group id="feed-story" title={t('feed.story')} side={t('feed.minutes', { count: totalMinutes([today.story]) })}>
+            <ul><StoryRow {...story(today.story)} /></ul>
+          </Group>
+        ) : null}
+
         {!items.length ? (
           !loading ? (
             <div className="page-empty">

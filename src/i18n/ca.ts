@@ -440,6 +440,7 @@ export const ca: typeof es = {
     saved: 'Desat per més tard',
   },
   feed: {
+    story: 'Un conte per avui',
     good: 'Bones notícies',
     far: 'Per mirar més lluny',
     near: 'A prop teu',

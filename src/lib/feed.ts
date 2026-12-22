@@ -104,7 +104,14 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
     else if (settings.blockedChannels.includes(item.sourceId)) hidden.push({ item, reason: 'channel' })
     else if (TEXT_TYPES.has(item.type) && readableWords(item) < MIN_WORDS) hidden.push({ item, reason: 'thin', kind: 'thin' })
     // v0.26.1: an invitation to an event whose dates have all gone by.
-    else if (TEXT_TYPES.has(item.type) && isPastEvent(item, now)) hidden.push({ item, reason: 'past', kind: 'past' })
+    else if (TEXT_TYPES.has(item.type) && !item.library && isPastEvent(item, now)) hidden.push({ item, reason: 'past', kind: 'past' })
+    // v0.64: library articles were filtered on the PC at the strictest level (calm and politics), so the phone only
+    // checks the person's own blocked words for them.
+    else if (item.library) {
+      const own = settings.blockWords.length ? scoreText(item.title, item.summary, settings.blockWords) : null
+      if (own?.blocked) hidden.push({ item, reason: 'calm', ...explain(own.reasons) })
+      else kept.push(item)
+    }
     else {
       const politics = settings.hidePolitics ? politicalMatch(item.title, item.summary) : null
       if (politics) {

@@ -36,7 +36,7 @@ export function worthOpening(item: FeedItem, minWords: number, readable: number)
 
 export const WIKI_UA = 'BalcoLibrary/1.0 (https://www.balco.app; family reading list)'
 /** New Wikipedia articles added per language and run (the library keeps at most PER_LIBRARY_ONLY of each). */
-export const WIKI_PER_RUN = 4
+export const WIKI_PER_RUN = 8
 /** Each article is cut near here, at the end of a paragraph (the reader links to the whole article). */
 export const WIKI_WORDS = 1400
 
@@ -72,7 +72,7 @@ export function wikiOk(lang: Lang, title: string, lead: string, categories: stri
   if (WIKI_NEVER.test(title) || WIKI_NEVER.test(lead) || categories.some((c) => WIKI_NEVER.test(c))) return false
   if (politicalMatch(title, lead)) return false
   const s = scoreText(title, lead)
-  if (s.blocked || s.score >= threshold('balanced')) return false
+  if (s.blocked || s.score >= threshold('strict')) return false
   const calm = WIKI_CALM[lang]
   return !calm || categories.some((c) => calm.test(c))
 }

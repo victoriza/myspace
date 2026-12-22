@@ -76,8 +76,8 @@ phones with the family key ◀── /api/library on balco.app ◀────�
 
 - **Making it** ([`library/build.ts`](library/build.ts), rules in [`src/lib/library.ts`](src/lib/library.ts)):
   reads the sources with lasting topics (blocked ones included), keeps only full articles that pass the calm and
-  politics filters, merges them with the last library (each topic stays for 30–120 days; at most 20 per source and
-  200 in all) and writes `index.json` plus the text in parts of about 400 KB (`parts/`, each named by its
+  politics filters, merges them with the last library (each topic stays for 30–120 days; at most 40 per source and
+  600 in all) and writes `index.json` plus the text in parts of about 400 KB (`parts/`, each named by its
   content, so a part never changes; format in [`src/lib/libraryFormat.ts`](src/lib/libraryFormat.ts)). It's run by hand from time to time, on Windows, in a separate clone:
   ```bash
   git checkout main

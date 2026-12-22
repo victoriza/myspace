@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.64.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca puede ser tres veces más grande, y cada día se mira solo una parte, por turnos: más variedad y menos trabajo para el móvil.'],
+      en: ['The library can be three times bigger, and each day only a part of it is looked at, in turns: more variety and less work for the phone.'],
+      ca: ['La biblioteca pot ser tres vegades més gran, i cada dia només se’n mira una part, per torns: més varietat i menys feina per al mòbil.'],
+    },
+  },
+  {
     version: '0.63.0',
     notes: {
       es: ['Nada de titulares sueltos: cuando una fuente solo da el titular o un avance, Balcó abre la página y trae el artículo entero; si no puede, no lo muestra.'],

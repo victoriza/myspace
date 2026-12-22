@@ -71,7 +71,8 @@ function readOld(): FeedItem[] {
   }
   return []
 }
-const oldItems = readOld()
+// v0.64: older entries are checked again at today's (strictest) level, so the phone can trust every article.
+const oldItems = readOld().filter((i) => i.story || i.sourceId.startsWith('wiki-best-') || worthKeeping(i))
 const addedAt = new Map(oldItems.map((i) => [i.id, i.addedAt]))
 const known = new Set(addedAt.keys())
 const sources = librarySources(ALL_SOURCES)

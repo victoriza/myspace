@@ -8,7 +8,7 @@ import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
 import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
 import { allSources, anySource, inNewsLangs, sourceMeta } from './lib/sources'
-import { storyOfDay } from './lib/library'
+import { librarySlice, storyOfDay } from './lib/library'
 import { readTeasers } from './lib/teasers'
 import { familyKey } from './lib/familyKey'
 import { libraryItems } from './lib/libraryStore'
@@ -182,7 +182,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
               if (fetched) cache[src.id] = { at: now, items: [...items].sort((a, b) => b.date - a.date).slice(0, 15), okAt: now }
               const known = new Set(s.enabledSources)
               // An article from a source you switched off stays out; blocked sources only live here.
-              return items.filter((i) => !sourceMeta(i.sourceId) || known.has(i.sourceId))
+              // v0.64: only today's slice of the library (a quarter, turning by the date); stories all, for the day's pick.
+              return librarySlice(items, day).filter((i) => !sourceMeta(i.sourceId) || known.has(i.sourceId))
             } catch {
               if (!offline) cache[src.id] = { at: now, items: [], error: true, okAt: cache[src.id]?.okAt }
               return []

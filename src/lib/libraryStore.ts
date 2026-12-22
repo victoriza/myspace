@@ -1,3 +1,4 @@
+import { familyKey } from './familyKey'
 import type { FeedItem } from './types'
 
 /**
@@ -44,8 +45,10 @@ export async function libraryItems(now = Date.now(), offline = false): Promise<{
   const saved = loadLibrary()
   if (saved && (offline || now - saved.at < LIBRARY_EVERY)) return { items: saved.items, fetched: false }
   if (offline) throw new Error('offline')
+  const key = familyKey()
+  if (!key) throw new Error('not family')
   try {
-    const res = await fetch('/api/library', { signal: AbortSignal.timeout(20_000) })
+    const res = await fetch('/api/library', { headers: { 'x-balco-key': key }, signal: AbortSignal.timeout(20_000) })
     if (!res.ok) throw new Error(String(res.status))
     const items = cleanLibrary(await res.json())
     saveLibrary({ at: now, items })

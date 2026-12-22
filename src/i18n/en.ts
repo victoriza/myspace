@@ -556,6 +556,7 @@ export const en: typeof es = {
     setupText: 'Here’s how I have my Balcó: a calm moment of good news that ends, and plans in the city. Open it to start with my interests and sources:',
   },
   join: {
+    homeReady: 'Home library ready',
     planTitle: 'A plan for the weekend',
     setupTitle: 'My home’s Balcó',
     planIntro: 'Someone at home sent you their plan in {{city}}. Add it to Your plan so you both have it.',

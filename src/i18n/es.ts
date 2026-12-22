@@ -554,6 +554,7 @@ export const es = {
     setupText: 'Te paso cómo tengo mi Balcó: un rato tranquilo de buenas noticias que se acaba, y planes en la ciudad. Ábrelo y empieza con mis intereses y fuentes:',
   },
   join: {
+    homeReady: 'Biblioteca de casa, lista',
     planTitle: 'Un plan para el finde',
     setupTitle: 'El Balcó de mi casa',
     planIntro: 'Alguien de casa te ha pasado su plan en {{city}}. Añádelo a Tu plan y lo tendréis los dos.',

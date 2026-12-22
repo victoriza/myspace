@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.60.1',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca es solo para casa: llega con un enlace de la familia.'],
+      en: ['The library is only for home: it comes with a family link.'],
+      ca: ['La biblioteca és només per a casa: arriba amb un enllaç de la família.'],
+    },
+  },
+  {
     version: '0.60.0',
     quiet: true,
     notes: {

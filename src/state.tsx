@@ -8,6 +8,7 @@ import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
 import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
 import { allSources, inNewsLangs, sourceMeta } from './lib/sources'
+import { familyKey } from './lib/familyKey'
 import { libraryItems } from './lib/libraryStore'
 import {
   clearAll,
@@ -165,7 +166,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLoading(true)
       const cache = loadCache()
       // Sources in a news language that's off aren't fetched (v0.48); they come back when it's on again.
-      const enabled = allSources(s.customSources).filter((src) => s.enabledSources.includes(src.id) && inNewsLangs(src, s))
+      // The library is only for phones with the family key (v0.60.1).
+      const enabled = allSources(s.customSources).filter((src) => s.enabledSources.includes(src.id) && inNewsLangs(src, s) && (src.kind !== 'library' || !!familyKey()))
       const failed: string[] = []
       // Offline: build the day from what's saved instead of reporting every source as failed.
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false

@@ -8,12 +8,15 @@ const DAY = 24 * 3600e3
 const text = '<p>' + Array.from({ length: 700 }, (_, i) => 'word' + i).join(' ') + '</p>'
 const story = (id: string, sourceId: string, sourceName: string, daysAgo: number) => ({ id, sourceId, sourceName, type: 'news', title: `Library story ${id}`, link: `https://x.test/${id}`, date: now - daysAgo * DAY, summary: 'A calm piece that lasts.', content: text })
 
-async function open(page: Page, library?: object) {
+const KEY = 'family-key-for-tests-0123'
+
+async function open(page: Page, library?: object, home = true) {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.clock.setFixedTime(new Date(now))
   await mockNetwork(page, now)
   await mockWeather(page, 'sunny', now)
-  if (library) await page.route('**/api/library', (r) => r.fulfill({ json: library }))
+  if (library) await page.route('**/api/library', (r) => (r.request().headers()['x-balco-key'] === KEY ? r.fulfill({ json: library }) : r.fulfill({ status: 404, body: '{}' })))
+  if (home) await page.addInitScript((k) => localStorage.setItem('sf.home.v1', k), KEY)
   await seedReturningUser(page, pkg.version, { city: 'barcelona', minutesPerDay: 30 })
   await morningSeen(page)
   await page.goto('/en/')
@@ -40,4 +43,21 @@ test('no library: the day is built as before, and Sources just says it isn’t a
   const row = page.locator('.source-row', { hasText: 'Biblioteca' })
   await expect(row).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'For any day' })).toBeVisible()
+})
+
+test('without the family key there is no library: not asked for, not listed; the home link brings it', async ({ page }) => {
+  let asked = 0
+  page.on('request', (r) => r.url().includes('/api/library') && asked++)
+  await open(page, { version: 1, builtAt: now, items: [story('nuvol-1', 'nuvol', 'Núvol', 20)] }, false)
+  expect(asked).toBe(0)
+  const today = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.today.v1')!).items as { library?: boolean }[])
+  expect(today.some((i) => i.library)).toBe(false)
+  await page.goto('/tu/fuentes')
+  await expect(page.locator('.source-row').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.source-row', { hasText: 'Biblioteca' })).toHaveCount(0)
+  // The home link: the key stays on the phone and the day is made again with the library.
+  await page.goto(`/unirse/casa/${KEY}`)
+  await expect(page.locator('.toast')).toBeVisible({ timeout: 20_000 })
+  expect(await page.evaluate(() => localStorage.getItem('sf.home.v1'))).toBe(KEY)
+  await expect.poll(async () => page.evaluate(() => (JSON.parse(localStorage.getItem('sf.today.v1')!).items as { library?: boolean }[]).some((i) => i.library)), { timeout: 20_000 }).toBe(true)
 })

@@ -8,6 +8,7 @@
  */
 import type { SavedItem, SavedPlan } from './cityplan'
 import { SITE } from './share'
+import { familyKey, isFamilyKey } from './familyKey'
 import { SUGGESTED_SOURCES } from './sources'
 import { cityById } from './sun'
 import { CONTENT_TYPES, INTERESTS, type ContentType, type Lang, type Settings, type Source, type Topic } from './types'
@@ -19,7 +20,8 @@ export const SETUP_KEYS = [
   'cityWeather', 'citySky', 'sunCompanion',
 ] as const satisfies readonly (keyof Settings)[]
 
-export type SharedSetup = Partial<Pick<Settings, (typeof SETUP_KEYS)[number]>>
+/** `homeKey` (v0.60.1): the family key, only when the phone that made the link has it. */
+export type SharedSetup = Partial<Pick<Settings, (typeof SETUP_KEYS)[number]>> & { homeKey?: string }
 
 export type Shared = { kind: 'plan'; plan: SavedPlan } | { kind: 'setup'; setup: SharedSetup }
 
@@ -156,6 +158,7 @@ export function cleanSetup(x: unknown): SharedSetup | null {
   const city = str(o.city, 40)
   if (city && cityById(city)) out.city = city
   if (o.cityCompany === 'solo' || o.cityCompany === 'pair' || o.cityCompany === 'friends') out.cityCompany = o.cityCompany
+  if (isFamilyKey(o.homeKey)) out.homeKey = o.homeKey
   return out.enabledSources?.length || out.city ? out : null
 }
 
@@ -163,6 +166,8 @@ export function cleanSetup(x: unknown): SharedSetup | null {
 export function setupOf(s: Settings): SharedSetup {
   const out: Record<string, unknown> = {}
   for (const k of SETUP_KEYS) if (s[k] !== undefined) out[k] = s[k]
+  const home = familyKey()
+  if (home) out.homeKey = home
   return out as SharedSetup
 }
 

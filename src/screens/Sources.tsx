@@ -9,6 +9,7 @@ import { cityById } from '../lib/sun'
 import { loadCache, type SourceCache } from '../lib/storage'
 import { timeAgo } from '../lib/time'
 import { INTERESTS, type Lang, type Source, type Topic } from '../lib/types'
+import { familyKey } from '../lib/familyKey'
 import { go } from '../router'
 import { useApp } from '../state'
 
@@ -52,7 +53,9 @@ export function Sources() {
 
   // Grouped by interest; pictures of the day and your own sources get their own groups.
   const q = query.trim().toLowerCase()
-  const found = q ? mine.filter((s) => s.name.toLowerCase().includes(q) || (s.url && hostOf(s.url).includes(q))) : mine
+  // v0.60.1: without the family key there's no library to list.
+  const home = !!familyKey()
+  const found = (q ? mine.filter((s) => s.name.toLowerCase().includes(q) || (s.url && hostOf(s.url).includes(q))) : mine).filter((s) => home || s.kind !== 'library')
   // v0.48: sources in a news language that's off fold into one line («En otros idiomas · N»).
   const shown = found.filter((s) => inNewsLangs(s, settings))
   const elsewhere = found.filter((s) => !inNewsLangs(s, settings))

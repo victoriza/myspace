@@ -1,8 +1,10 @@
 /**
  * The library for the Balcó app (see project doc `proposal-library.md`): `library.json` from the private repository
  * victoriza/myspace-library, read with a read-only key kept on Vercel (`LIBRARY_TOKEN`, never in the app or the code).
- * Same-origin only, like the relay; cached at the edge for an hour. Any failure is a plain error: the app treats the
- * library as a source that didn't answer and goes on.
+ * Same-origin only, like the relay, and only for the family (v0.60.1): the request must carry the family key
+ * (`x-balco-key`, kept on the family's phones) equal to `FAMILY_KEY` on Vercel; anyone else gets "not found". Never cached
+ * at the edge (the edge would hand it to anyone); the phone keeps its own copy. Any failure is a plain error: the app
+ * treats the library as a source that didn't answer and goes on.
  */
 import { isSameOrigin } from './relay'
 
@@ -12,8 +14,17 @@ function fail(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 }
 
+/** Same length and every character compared, so the time taken says nothing about the key. */
+function sameKey(given: string | null, wanted: string | undefined): boolean {
+  if (!given || !wanted || given.length !== wanted.length) return false
+  let diff = 0
+  for (let i = 0; i < wanted.length; i++) diff |= given.charCodeAt(i) ^ wanted.charCodeAt(i)
+  return diff === 0
+}
+
 export async function GET(request: Request): Promise<Response> {
   if (!isSameOrigin(request)) return fail(403, 'only for the Balcó app')
+  if (!sameKey(request.headers.get('x-balco-key'), process.env.FAMILY_KEY)) return fail(404, 'not found')
   const token = process.env.LIBRARY_TOKEN
   if (!token) return fail(503, 'no library')
   try {
@@ -23,7 +34,7 @@ export async function GET(request: Request): Promise<Response> {
     })
     if (!res.ok) return fail(502, `library ${res.status}`)
     return new Response(await res.text(), {
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400', 'x-robots-tag': 'noindex' },
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' },
     })
   } catch {
     return fail(502, 'library unreachable')

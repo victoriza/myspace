@@ -556,6 +556,7 @@ export const ca: typeof es = {
     setupText: 'Et passo com tinc el meu Balcó: una estona tranquil·la de bones notícies que s’acaba, i plans a la ciutat. Obre’l i comença amb els meus interessos i fonts:',
   },
   join: {
+    homeReady: 'Biblioteca de casa, a punt',
     planTitle: 'Un pla per al cap de setmana',
     setupTitle: 'El Balcó de casa meva',
     planIntro: 'Algú de casa t’ha passat el seu pla a {{city}}. Afegeix-lo a El teu pla i el tindreu tots dos.',

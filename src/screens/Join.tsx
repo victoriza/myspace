@@ -12,6 +12,8 @@ import { cityPatch, SUGGESTED_SOURCES } from '../lib/sources'
 import { loadCityPlan, saveCityPlan } from '../lib/storage'
 import { cityById } from '../lib/sun'
 import { INTERESTS, type Lang } from '../lib/types'
+import { setFamilyKey } from '../lib/familyKey'
+import { toast } from '../components/Toast'
 import { goReplace } from '../router'
 import { useApp } from '../state'
 
@@ -22,6 +24,32 @@ const LOCALE: Record<Lang, string> = { es: 'es-ES', en: 'en-GB', ca: 'ca-ES' }
  * ("Usar este feed"). Nothing is changed until the person taps; "Ahora no" leaves everything as it was.
  */
 export function Join({ kind, code }: { kind?: string; code?: string }) {
+  if (kind === 'casa') return <HomeKey code={code} />
+  return <SharedJoin kind={kind} code={code} />
+}
+
+/** v0.60.1 — `/unirse/casa/<key>`: this phone gets the family key (the home library), then on to Hoy. */
+function HomeKey({ code }: { code?: string }) {
+  const { t } = useTranslation()
+  const { refresh } = useApp()
+  const [ok] = useState(() => !!code && setFamilyKey(code))
+  useEffect(() => {
+    if (!ok) return
+    void refresh({ force: true })
+    goReplace()
+    // After this render, so the toast's host is there.
+    window.setTimeout(() => toast(t('join.homeReady')), 0)
+  }, [ok, refresh, t])
+  if (ok) return null
+  return (
+    <div className="screen join">
+      <Header title={t('join.setupTitle')} onBack={() => goReplace()} />
+      <main className="stack"><Broken /></main>
+    </div>
+  )
+}
+
+function SharedJoin({ kind, code }: { kind?: string; code?: string }) {
   const { t } = useTranslation()
   const [shared, setShared] = useState<Shared | null | undefined>(undefined)
   useEffect(() => {
@@ -101,8 +129,10 @@ function SetupJoin({ setup }: { setup: NonNullable<Extract<Shared, { kind: 'setu
   const sources = setup.enabledSources?.length ?? 0
   const city = cityById(setup.city)
   const use = () => {
+    const { homeKey, ...rest } = setup
+    if (homeKey) setFamilyKey(homeKey)
     updateSettings({
-      ...setup,
+      ...rest,
       city: setup.city,
       knownSources: SUGGESTED_SOURCES.map((s) => s.id),
       knownInterests: INTERESTS,

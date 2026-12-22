@@ -35,6 +35,8 @@ export type Angle = 'good' | 'progress' | 'solutions'
 export type SourceKind = 'rss' | 'youtube' | 'wikipedia' | 'hn'
 
 export interface Source {
+  /** v0.58.2: switched off and out of sight (why, and when it was checked): never listed, fetched or turned on. */
+  blocked?: string
   id: string
   name: string
   lang: Lang

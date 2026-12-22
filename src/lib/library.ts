@@ -5,15 +5,9 @@ import type { FeedItem, Source, Topic } from './types'
 
 /**
  * The library (see project doc `proposal-library.md`): lasting articles prepared on Victor's PC, kept in the private
- * repository `victoriza/myspace-library` as `library.json`, for the app to fill quiet days and read offline.
- * This file holds what the script and (later) the app share: the format and the choosing.
+ * repository `victoriza/myspace-library`, for the app to fill quiet days and read offline. This file holds the
+ * choosing; the format (v0.62: an index and parts) is in libraryFormat.ts.
  */
-export interface Library {
-  version: 1
-  /** When this file was made, ms. */
-  builtAt: number
-  items: FeedItem[]
-}
 
 /** Topics that age well. Tech and games are left out (they date fast); society keeps only a month. */
 export const LASTING: Partial<Record<Topic, number>> = {

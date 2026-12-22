@@ -331,7 +331,7 @@ function storyLine(item: FeedItem, t: TFunction): string {
   if (item.type === 'video') return line(source, videoLength(item))
   const mins = estimateMinutes(item)
   // v0.60: a library article from another month says which.
-  const month = item.library && Date.now() - item.date > 7 * 24 * 3600e3 ? new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(item.date) : undefined
+  const month = item.library && !item.timeless && Date.now() - item.date > 7 * 24 * 3600e3 ? new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(item.date) : undefined
   return line(source, month, mins < 1 ? t('feed.brief').toLowerCase() : t('feed.minRead', { count: Math.round(mins) }))
 }
 

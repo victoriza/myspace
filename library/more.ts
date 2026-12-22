@@ -91,8 +91,8 @@ export const WIKI_CREDIT: Record<Lang, string> = {
   en: 'Text from Wikipedia, licensed CC BY-SA 4.0.',
 }
 
-/** The reading part of an article: up to its references, cut near `max` words at the end of a paragraph, with the credit. */
-export function trimWiki(html: string, lang: Lang, url: string, max = WIKI_WORDS): { content: string; words: number } {
+/** The reading part of an article: up to its references, cut near `max` words at the end of a paragraph. */
+export function trimWiki(html: string, max = WIKI_WORDS): { content: string; words: number } {
   const doc = new JSDOM(`<div id="w">${html}</div>`).window.document
   const root = doc.getElementById('w')!
   let stop = false
@@ -110,14 +110,6 @@ export function trimWiki(html: string, lang: Lang, url: string, max = WIKI_WORDS
   }
   // An empty heading left at the end looks odd.
   while (root.lastElementChild && /^H[2-6]$/.test(root.lastElementChild.tagName)) root.lastElementChild.remove()
-  const credit = doc.createElement('p')
-  const em = doc.createElement('em')
-  const a = doc.createElement('a')
-  a.href = url
-  a.textContent = WIKI_CREDIT[lang]
-  em.append(a)
-  credit.append(em)
-  root.append(credit)
   return { content: root.innerHTML, words: count }
 }
 

@@ -37,19 +37,18 @@ describe('Wikipedia’s best articles', () => {
     // "warm" is not "war".
     expect(wikiOk('en', 'Gulf Stream', 'A warm ocean current.', ['Category:Ocean currents', 'Category:Rivers'])).toBe(true)
   })
-  it('keeps the reading part: up to the references, cut at a paragraph, with the credit and licence', () => {
+  it('keeps the reading part: up to the references, cut at a paragraph', () => {
     const html = `<p>Lead.</p><h2 data-mw-anchor="x">Description</h2>${para(900)}${para(900)}<h2>History</h2>${para(300)}<h2>Referències</h2><ul><li>Ref</li></ul>`
-    const r = trimWiki(html, 'ca', 'https://ca.wikipedia.org/wiki/Pa', 1400)
+    const r = trimWiki(html, 1400)
     expect(r.content).toContain('Description')
     expect(r.content).not.toContain('History')
     expect(r.content).not.toContain('Ref</li>')
     expect(r.content).not.toContain('data-mw')
-    expect(r.content).toContain(WIKI_CREDIT.ca)
-    expect(r.content).toContain('https://ca.wikipedia.org/wiki/Pa')
+    expect(r.content).not.toContain(WIKI_CREDIT.ca) // v0.62: the credit is its own field, shown under the text
     expect(r.words).toBeGreaterThanOrEqual(1400)
   })
   it('a short article keeps everything but its references', () => {
-    const r = trimWiki(`<p>Lead.</p>${para(300)}<h2>See also</h2><ul><li>Other</li></ul>`, 'en', 'https://en.wikipedia.org/wiki/X')
+    const r = trimWiki(`<p>Lead.</p>${para(300)}<h2>See also</h2><ul><li>Other</li></ul>`)
     expect(r.content).not.toContain('Other')
     expect(r.words).toBeGreaterThan(300)
   })

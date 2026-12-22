@@ -121,6 +121,9 @@ export function Article({ id }: { id: string }) {
           </div>
         )}
 
+        {/* v0.62: where it comes from and its licence (Wikipedia's CC BY-SA). */}
+        {item.credit ? <p className="muted small">{item.credit}</p> : null}
+
         <div className="reader-end" aria-hidden="true" ref={endRef}>
           <svg width="56" height="22" viewBox="0 0 56 22"><circle className="end-sun" cx="28" cy="12" r="6" fill="#E9B949" /><rect x="0" y="12" width="56" height="10" fill="var(--paper)" /><path d="M6 15c4-3 8 3 12 0s8 3 12 0 8 3 12 0 8 3 8 1" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" /></svg>
         </div>

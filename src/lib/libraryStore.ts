@@ -1,60 +1,67 @@
 import { familyKey } from './familyKey'
+import { kvDelete, kvGet, kvKeys, kvSet } from './kv'
+import { cleanEntries, cleanIndex, fromEntry, type LibraryEntry } from './libraryFormat'
 import type { FeedItem } from './types'
 
 /**
- * v0.60 — the library on the phone: the last copy that came from balco.app (`/api/library`), whole, so a quiet or
- * offline day can still be filled. Kept apart from the sources' cache (which keeps only 15 items each).
+ * The library on the phone (v0.62: in IndexedDB, as the parts that came from balco.app's `/api/library`). The index
+ * says which parts make the library now; only the ones not yet on the phone are downloaded, and the ones that left
+ * are deleted. Kept whole for quiet and offline days.
  */
-const KEY = 'sf.library.v1'
-/** Read again at most this often (the library is made once a day at home). */
+const STATE = 'library:state'
+const PART = 'library:part:'
+/** Read again at most this often (the library is made at home, by hand, now and then). */
 export const LIBRARY_EVERY = 12 * 3600e3
 
-interface Stored {
+interface State {
+  /** When the index was last read, ms. */
   at: number
-  items: FeedItem[]
+  parts: string[]
 }
 
-export function loadLibrary(): Stored | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || 'null') as Stored | null
-    return s && Array.isArray(s.items) ? s : null
-  } catch {
-    return null
-  }
+export async function loadLibraryState(): Promise<State | undefined> {
+  return kvGet<State>(STATE)
 }
 
-function saveLibrary(s: Stored) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(s))
-  } catch {
-    /* full storage: this visit still has it */
-  }
+async function savedItems(state: State): Promise<FeedItem[]> {
+  const parts = await Promise.all(state.parts.map((p) => kvGet<LibraryEntry[]>(PART + p)))
+  return parts.flatMap((p) => p ?? []).map(fromEntry)
 }
 
-/** Only well-formed stories, marked as coming from the library. */
-export function cleanLibrary(raw: unknown): FeedItem[] {
-  const items = (raw as { items?: unknown })?.items
-  if (!Array.isArray(items)) throw new Error('not a library')
-  return items
-    .filter((i): i is FeedItem => !!i && typeof i.id === 'string' && typeof i.title === 'string' && typeof i.link === 'string' && /^https?:\/\//.test(i.link) && typeof i.date === 'number' && typeof i.sourceId === 'string')
-    .map((i) => ({ ...i, type: 'news' as const, library: true }))
+async function getJson(url: string, key: string): Promise<unknown> {
+  const res = await fetch(url, { headers: { 'x-balco-key': key }, signal: AbortSignal.timeout(20_000) })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.json()
 }
 
 /** The library's stories: read from balco.app when the saved one is old, else the saved one. Throws if there's none. */
 export async function libraryItems(now = Date.now(), offline = false): Promise<{ items: FeedItem[]; fetched: boolean }> {
-  const saved = loadLibrary()
-  if (saved && (offline || now - saved.at < LIBRARY_EVERY)) return { items: saved.items, fetched: false }
+  // The old single-file copy (v0.60) lived in localStorage; its room is better left to the rest.
+  try {
+    localStorage.removeItem('sf.library.v1')
+  } catch {
+    /* nothing to free */
+  }
+  const saved = await loadLibraryState()
+  if (saved && (offline || now - saved.at < LIBRARY_EVERY)) return { items: await savedItems(saved), fetched: false }
   if (offline) throw new Error('offline')
   const key = familyKey()
   if (!key) throw new Error('not family')
   try {
-    const res = await fetch('/api/library', { headers: { 'x-balco-key': key }, signal: AbortSignal.timeout(20_000) })
-    if (!res.ok) throw new Error(String(res.status))
-    const items = cleanLibrary(await res.json())
-    saveLibrary({ at: now, items })
-    return { items, fetched: true }
+    const index = cleanIndex(await getJson('/api/library', key))
+    const have = new Set((await kvKeys()).filter((k) => k.startsWith(PART)).map((k) => k.slice(PART.length)))
+    for (const p of index.parts) {
+      if (have.has(p.name)) continue
+      const entries = cleanEntries(await getJson(`/api/library?part=${encodeURIComponent(p.name)}`, key))
+      await kvSet(PART + p.name, entries)
+    }
+    const wanted = new Set(index.parts.map((p) => p.name))
+    for (const name of have) if (!wanted.has(name)) await kvDelete(PART + name)
+    const state: State = { at: now, parts: index.parts.map((p) => p.name) }
+    await kvSet(STATE, state)
+    return { items: await savedItems(state), fetched: true }
   } catch (e) {
-    if (saved) return { items: saved.items, fetched: false }
+    if (saved) return { items: await savedItems(saved), fetched: false }
     throw e
   }
 }

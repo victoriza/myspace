@@ -1,6 +1,6 @@
 /**
- * The library for the Balcó app (see project doc `proposal-library.md`): `library.json` from the private repository
- * victoriza/myspace-library, read with a read-only key kept on Vercel (`LIBRARY_TOKEN`, never in the app or the code).
+ * The library for the Balcó app (see project doc `proposal-library.md`): `index.json` and its parts from the private
+ * repository victoriza/myspace-library, read with a read-only key kept on Vercel (`LIBRARY_TOKEN`, never in the app or the code).
  * Same-origin only, like the relay, and only for the family (v0.60.1): the request must carry the family key
  * (`x-balco-key`, kept on the family's phones) equal to `FAMILY_KEY` on Vercel; anyone else gets "not found". Never cached
  * at the edge (the edge would hand it to anyone); the phone keeps its own copy. Any failure is a plain error: the app
@@ -24,7 +24,10 @@ function isSameOrigin(request: Request): boolean {
   }
 }
 
-const FILE = 'https://api.github.com/repos/victoriza/myspace-library/contents/library.json'
+/** v0.62: the library is an index plus parts (see src/lib/libraryFormat.ts); `?part=<name>` asks for one part. */
+const REPO = 'https://api.github.com/repos/victoriza/myspace-library/contents/'
+/** Same shape as PART_NAME in libraryFormat.ts (files in api/ don't import each other). */
+const PART_NAME = /^(items|stories)-[a-f0-9]{10}\.json$/
 
 function fail(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
@@ -44,13 +47,16 @@ export async function GET(request: Request): Promise<Response> {
   const token = process.env.LIBRARY_TOKEN
   if (!token) return fail(503, 'no library')
   try {
-    const res = await fetch(FILE, {
+    const part = new URL(request.url).searchParams.get('part')
+    if (part !== null && !PART_NAME.test(part)) return fail(400, 'not a part')
+    const res = await fetch(REPO + (part ? `parts/${part}` : 'index.json'), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github.raw+json', 'user-agent': 'balco-library', 'x-github-api-version': '2022-11-28' },
       signal: AbortSignal.timeout(10_000),
     })
     if (!res.ok) return fail(502, `library ${res.status}`)
     return new Response(await res.text(), {
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' },
+      // A part never changes (its name is its content's hash): the phone's own browser may keep it. The index may change.
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': part ? 'private, max-age=31536000, immutable' : 'private, no-store', 'x-robots-tag': 'noindex' },
     })
   } catch {
     return fail(502, 'library unreachable')

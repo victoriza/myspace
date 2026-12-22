@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.64.3',
+    quiet: true,
+    notes: {
+      es: ['Tecnología trae dos fuentes nuevas: Low-tech Magazine (en inglés y en español) y Hackaday.'],
+      en: ['Technology has two new sources: Low-tech Magazine (in English and Spanish) and Hackaday.'],
+      ca: ['Tecnologia porta dues fonts noves: Low-tech Magazine (en anglès i en castellà) i Hackaday.'],
+    },
+  },
+  {
     version: '0.64.2',
     quiet: true,
     notes: {

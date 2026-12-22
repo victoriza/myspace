@@ -95,6 +95,9 @@ export const ALL_SOURCES: Source[] = [
 
   // Tech
   { id: 'smashing', name: 'Smashing Magazine', lang: 'en', type: 'tech', kind: 'rss', url: 'https://www.smashingmagazine.com/feed/', topic: 'tech', onWithTopic: true, often: 'daily' },
+  { id: 'lowtech', name: 'Low-tech Magazine', lang: 'en', type: 'tech', kind: 'rss', url: 'https://solar.lowtechmagazine.com/posts/index.xml', site: 'https://solar.lowtechmagazine.com/', topic: 'tech', onWithTopic: true, often: 'few' },
+  { id: 'lowtech-es', name: 'Low-tech Magazine (ES)', lang: 'es', type: 'tech', kind: 'rss', url: 'https://solar.lowtechmagazine.com/es/posts/index.xml', site: 'https://solar.lowtechmagazine.com/es/', topic: 'tech', onWithTopic: true, often: 'few' },
+  { id: 'hackaday', name: 'Hackaday', lang: 'en', type: 'tech', kind: 'rss', url: 'https://hackaday.com/blog/feed/', site: 'https://hackaday.com/', topic: 'tech', onWithTopic: true, often: 'daily' },
   { id: 'hn', name: 'Hacker News', lang: 'en', type: 'tech', kind: 'hn', topic: 'tech', onWithTopic: true, blocked: 'links only, half unreadable, mostly debate (checked 22 Dec 2026)', often: 'daily' },
 
   // Barcelona (v0.14) — on when the person picks Barcelona in Personalizar → Tu ciudad. Science and culture made here; no city-hall politics.

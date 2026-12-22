@@ -36,12 +36,14 @@ version is in [`src/lib/changelog.ts`](src/lib/changelog.ts) (shown in the app a
 
 1. **Collect** the latest items of every source you follow (cached; a source that fails keeps its last good items).
 2. **Keep** what's recent and not seen before.
-3. **Filter out** content types you turned off, politics, drama and clickbait (the calm filter in
-   [`src/lib/filters.ts`](src/lib/filters.ts)), invitations to events already past, items too short to read,
+3. **Read the page** of anything that's only a title or a teaser (Hacker News, many newsletters): the phone opens
+   the article through the relay and keeps its main text ([`src/lib/teasers.ts`](src/lib/teasers.ts)).
+4. **Filter out** content types you turned off, politics, drama and clickbait (the calm filter in
+   [`src/lib/filters.ts`](src/lib/filters.ts)), invitations to events already past, items too short to read (under 50 words),
    blocked words and YouTube Shorts. What's left out is listed in "Ocultado hoy".
-4. **Pick** what fits your daily time (10, 20 or 30 minutes): at most 3 per source, no topic over its share,
+5. **Pick** what fits your daily time (10, 20 or 30 minutes): at most 3 per source, no topic over its share,
    a few pictures and 1–2 videos, and up to 3 local items with a city.
-5. **Order** so that two videos or two pictures never come in a row.
+6. **Order** so that two videos or two pictures never come in a row.
 
 The feed day starts at 07:00. Pulling the Feed down tops it up to your time without reshuffling what's there.
 You can also listen to the day's headlines, or to a whole article, with the phone's own voice.

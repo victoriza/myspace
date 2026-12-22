@@ -7,6 +7,8 @@
  */
 import { Readability } from '@mozilla/readability'
 import { JSDOM } from 'jsdom'
+import { articleFromDoc, type PageArticle } from '../src/lib/readPage'
+export { PAGE_MIN_WORDS } from '../src/lib/readPage'
 import { politicalMatch, scoreText, threshold } from '../src/lib/filters'
 import type { FeedItem, Lang } from '../src/lib/types'
 
@@ -14,19 +16,12 @@ const words = (text: string) => (text.trim() ? text.trim().split(/\s+/).length :
 
 /* ------------------------------------------------------------------ 1. full text from the article's page */
 
-/** A page that gives fewer words than this is a paywall, a cookie wall or another teaser: not kept. */
-export const PAGE_MIN_WORDS = 250
 /** At most this many article pages opened per source and run (gentle with the sites; the library fills over runs). */
 export const PAGES_PER_SOURCE = 10
 
-/** The main text of an article page, or null when there's none worth keeping. */
-export function readArticle(html: string, url: string): { content: string; words: number; image?: string } | null {
-  const doc = new JSDOM(html, { url }).window.document
-  const image = doc.querySelector('meta[property="og:image"]')?.getAttribute('content') || undefined
-  const art = new Readability(doc).parse()
-  if (!art?.content || !art.textContent) return null
-  const n = words(art.textContent)
-  return n >= PAGE_MIN_WORDS ? { content: art.content, words: n, image } : null
+/** The main text of an article page, or null when there's none worth keeping (shared with the phone: src/lib/readPage.ts). */
+export function readArticle(html: string, url: string): PageArticle | null {
+  return articleFromDoc(new JSDOM(html, { url }).window.document)
 }
 
 /** A teaser worth opening: too short to read, but calm and not political. */

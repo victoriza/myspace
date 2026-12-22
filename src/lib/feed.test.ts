@@ -102,8 +102,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.62.0', '0.61.0'])
-    expect(notesSince('0.62.0')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.63.0', '0.62.0'])
+    expect(notesSince('0.63.0')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -203,13 +203,6 @@ describe('feed pipeline', () => {
     }
   })
 
-  it('v0.58: teasers are «Breu», at most 3 a day; Hacker News links count too', () => {
-    const teasers = Array.from({ length: 8 }, (_, i) => item(100 + i, { sourceId: 't' + i, summary: 'A short teaser of some twenty words only.', words: 20 }))
-    const day = pickDaily(teasers, 30)
-    expect(day.length).toBe(3)
-    expect(estimateMinutes(day[0])).toBe(0.5)
-  })
-
   it('never puts two videos in a row when it can avoid it', () => {
     const items = [
       item(1, { type: 'video', sourceId: 'v1' }),
@@ -297,13 +290,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.62.0 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.63.0 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.62.0', '0.61.0'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.63.0', '0.62.0'])
   })
 })
 
@@ -330,19 +323,19 @@ describe('v0.11 listening', () => {
 })
 
 describe('too-short articles', () => {
-  it('keeps anything with a few words to show (under 50 it is «Breu»), hides empty ones as "thin"; pictures and videos are exempt', () => {
+  it('v0.63: hides anything under 50 words as "thin" (a tweet is not an article); pictures and videos are exempt', () => {
     const s = { ...defaultSettings(), types: { news: true, video: true, newsletter: true, tech: true, picture: true } }
     const items = [
       item(1, { summary: 'Two words' }),
-      item(6, { summary: 'Only a few words here.' }), // v0.58: a teaser is kept, shown as «Breu»
+      item(6, { summary: 'Only a few words here.' }), // v0.63: a teaser whose page can't be read is hidden
       item(2, { summary: '', content: '<p>' + LONG + '</p>' }),
       item(3, { type: 'picture', summary: '' }),
       item(4, { type: 'video', summary: '', minutes: 5 }),
       item(5),
     ]
     const { kept, hidden } = filterItems(items, s, {}, now)
-    expect(kept.map((i) => i.id).sort()).toEqual(['i2', 'i3', 'i4', 'i5', 'i6'])
-    expect(hidden.find((h) => h.item.id === 'i1')).toMatchObject({ reason: 'thin', kind: 'thin' })
+    expect(kept.map((i) => i.id).sort()).toEqual(['i2', 'i3', 'i4', 'i5'])
+    for (const id of ['i1', 'i6']) expect(hidden.find((h) => h.item.id === id)).toMatchObject({ reason: 'thin', kind: 'thin' })
     expect(readableWords({ summary: 'a b c' })).toBe(3)
     // A long description is cut for the card, but its real length counts.
     expect(readableWords({ summary: 'short card text…', words: 120 })).toBe(120)
@@ -383,8 +376,8 @@ describe('analytics privacy', () => {
 describe('v0.20.2: quiet patches never hide the release card', () => {
   it('shows 0.20.0 to someone coming from 0.19.x even with two quiet patches on top', async () => {
     const { loudNotesSince } = await import('./changelog')
-    expect(loudNotesSince('0.19.1').map((e) => e.version)).toEqual(['0.61.0', '0.59.0'])
-    expect(loudNotesSince('0.20.0').map((e) => e.version)).toEqual(['0.61.0', '0.59.0']) // the quiet 0.20.x patches are skipped
+    expect(loudNotesSince('0.19.1').map((e) => e.version)).toEqual(['0.63.0', '0.61.0'])
+    expect(loudNotesSince('0.20.0').map((e) => e.version)).toEqual(['0.63.0', '0.61.0']) // the quiet 0.20.x patches are skipped
   })
 })
 

@@ -24,12 +24,12 @@ async function open(page: Page, library?: object, home = true) {
 }
 
 test('library stories fill the day after the new ones; a switched-off source stays out; old ones say their month', async ({ page }) => {
-  await open(page, { version: 1, builtAt: now, items: [story('nuvol-1', 'nuvol', 'Núvol', 20), story('dez-1', 'dezeen', 'Dezeen', 2), { id: 'bad' }] })
+  await open(page, { version: 1, builtAt: now, items: [story('pn-1', 'positive-news', 'Positive News', 20), story('dez-1', 'dezeen', 'Dezeen', 2), { id: 'bad' }] })
   const today = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.today.v1')!).items as { id: string; library?: boolean }[])
   const lib = today.filter((i) => i.library).map((i) => i.id)
-  expect(lib).toEqual(['nuvol-1']) // Dezeen isn't switched on; the broken entry is dropped
+  expect(lib).toEqual(['pn-1']) // Dezeen isn't switched on; the broken entry is dropped
   expect(today.findIndex((i) => i.library)).toBeGreaterThan(0)
-  await expect(page.locator('.pane .list-row', { hasText: 'Library story nuvol-1' })).toContainText('Núvol, December')
+  await expect(page.locator('.pane .list-row', { hasText: 'Library story pn-1' })).toContainText('Positive News, December')
   // Kept on the phone for offline days.
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sf.library.v1')!).items.length)).toBe(2)
 })
@@ -48,7 +48,7 @@ test('no library: the day is built as before, and Sources just says it isn’t a
 test('without the family key there is no library: not asked for, not listed; the home link brings it', async ({ page }) => {
   let asked = 0
   page.on('request', (r) => r.url().includes('/api/library') && asked++)
-  await open(page, { version: 1, builtAt: now, items: [story('nuvol-1', 'nuvol', 'Núvol', 20)] }, false)
+  await open(page, { version: 1, builtAt: now, items: [story('pn-1', 'positive-news', 'Positive News', 20)] }, false)
   expect(asked).toBe(0)
   const today = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.today.v1')!).items as { library?: boolean }[])
   expect(today.some((i) => i.library)).toBe(false)
@@ -60,4 +60,23 @@ test('without the family key there is no library: not asked for, not listed; the
   await expect(page.locator('.toast')).toBeVisible({ timeout: 20_000 })
   expect(await page.evaluate(() => localStorage.getItem('sf.home.v1'))).toBe(KEY)
   await expect.poll(async () => page.evaluate(() => (JSON.parse(localStorage.getItem('sf.today.v1')!).items as { library?: boolean }[]).some((i) => i.library)), { timeout: 20_000 }).toBe(true)
+})
+
+test('v0.61: one story a day from the library, in its own place at the end of Avui', async ({ page }) => {
+  const tale = { ...story('story:es:El rubí', 'story-es', 'Rubén Darío', 3), title: 'El rubí', story: true }
+  const other = { ...story('story:ca:El pati blau', 'story-ca', 'Santiago Rusiñol', 3), title: 'El pati blau', story: true }
+  await page.addInitScript(() => {
+    const s = JSON.parse(localStorage.getItem('sf.settings.v1') || '{}')
+    localStorage.setItem('sf.settings.v1', JSON.stringify({ ...s, newsLangs: ['es', 'en'] }))
+  })
+  await open(page, { version: 1, builtAt: now, items: [tale, other] })
+  const group = page.locator('section[aria-labelledby="feed-story"]')
+  await expect(group).toBeVisible()
+  await expect(group.locator('.list-row')).toHaveCount(1)
+  await expect(group).toContainText('El rubí') // Catalan is off: the Catalan story isn't offered
+  await expect(group).toContainText('Rubén Darío')
+  const today = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.today.v1')!))
+  expect(today.items.some((i: { story?: boolean }) => i.story)).toBe(false) // not part of the day's minutes
+  await group.locator('.list-row').first().click()
+  await expect(page.locator('.item-layer h1')).toContainText('El rubí')
 })

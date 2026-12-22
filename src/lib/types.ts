@@ -32,11 +32,14 @@ export const V09_INTERESTS: Topic[] = ['science', 'planet', 'progress', 'society
  */
 export type Angle = 'good' | 'progress' | 'solutions'
 
-export type SourceKind = 'rss' | 'youtube' | 'wikipedia' | 'hn' | 'library'
+/** v0.61: 'wikibest' (Wikipedia's best articles) and 'story' (a public-domain story) only come through the library. */
+export type SourceKind = 'rss' | 'youtube' | 'wikipedia' | 'hn' | 'library' | 'wikibest' | 'story'
 
 export interface Source {
   /** v0.58.2: switched off and out of sight (why, and when it was checked): never listed, fetched or turned on. */
   blocked?: string
+  /** v0.61: only read on the PC for the library (never listed in Fonts or fetched by the phone). */
+  libraryOnly?: boolean
   id: string
   name: string
   lang: Lang
@@ -93,6 +96,8 @@ export interface FeedItem {
   isShort?: boolean
   /** v0.60: from the library (prepared at home, any age): only fills time the new stories leave. */
   library?: boolean
+  /** v0.61: a public-domain story from the library: one a day, in its own place at the end of Avui. */
+  story?: boolean
   /** v0.26.1: the feed gave no date we could read; `date` is when we first saw it (kept across fetches). */
   undated?: boolean
 }

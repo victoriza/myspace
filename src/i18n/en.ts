@@ -440,6 +440,7 @@ export const en: typeof es = {
     saved: 'Saved for later',
   },
   feed: {
+    story: 'A story for today',
     good: 'Good news',
     far: 'To look further',
     near: 'Near you',

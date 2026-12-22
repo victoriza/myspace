@@ -81,6 +81,11 @@ phones with the family key ◀── /api/library on balco.app ◀────�
   npm run library -- --out ..\myspace-library --push
   ```
   It prints ✓ / · / ✗ for each source. Refreshing it is part of the source check (every 120 days at most).
+- **More in it** (v0.61, [`library/more.ts`](library/more.ts)): when a feed only sends a teaser, the script opens the
+  article's own page and keeps its main text (Mozilla's Readability); a few of Wikipedia's best articles on calm
+  subjects (nature, science, art, places, food) in Catalan, Spanish and English, cut before the references and
+  credited (CC BY-SA); and 25 hand-picked public-domain stories from Wikisource, one a day in Avui's «Un conte per
+  avui».
 - **Serving it** ([`api/library.ts`](api/library.ts)): reads `library.json` from the private repo with
   `LIBRARY_TOKEN`, and answers only requests from the app that carry the family key (`FAMILY_KEY`); anyone else
   gets "not found". Never cached at the edge.

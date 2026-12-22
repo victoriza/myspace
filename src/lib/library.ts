@@ -14,11 +14,11 @@ export const LASTING: Partial<Record<Topic, number>> = {
   science: 120, space: 120, nature: 120, planet: 120, places: 120, history: 120, culture: 120, art: 120, mind: 120,
   solutions: 90, progress: 90, society: 30, music: 60,
 }
-export const LIBRARY_MAX = 200
-export const PER_SOURCE = 20
+export const LIBRARY_MAX = 600
+export const PER_SOURCE = 40
 /** v0.61: Wikipedia's best articles and the stories have no topic: how long they stay, and how many per language. */
 export const LIBRARY_ONLY_DAYS: Partial<Record<Source['kind'], number>> = { wikibest: 180, story: 3650 }
-export const PER_LIBRARY_ONLY = 12
+export const PER_LIBRARY_ONLY = 30
 /** Longer texts are cut at a paragraph near here (the reader links to the original). */
 export const MAX_CONTENT = 40_000
 const DAY = 24 * 3600e3
@@ -31,7 +31,8 @@ export function worthKeeping(item: FeedItem): boolean {
   if (readableWords(item) < MIN_WORDS) return false
   if (politicalMatch(item.title, item.summary)) return false
   const s = scoreText(item.title, item.summary)
-  return !s.blocked && s.score < threshold('balanced')
+  // v0.64: the strictest level, so the phone needn't run these filters again on library articles.
+  return !s.blocked && s.score < threshold('strict')
 }
 
 function trim(item: FeedItem): FeedItem {
@@ -77,4 +78,26 @@ export function storyOfDay(stories: FeedItem[], day: string, seenBefore: Record<
   let h = 0
   for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0
   return pool[h % pool.length]
+}
+
+/** v0.64: the library is looked at in this many slices, one a day, so a big library costs the phone little each day. */
+export const LIBRARY_SLICES = 4
+/** …only once it's this big: a small library is looked at whole. */
+export const SLICE_FROM = 150
+
+/**
+ * Today's slice of the library: each entry belongs to one slice (by its id), and the slices take turns by the date —
+ * over LIBRARY_SLICES days every entry has its turn, and the same newest ones don't always come first.
+ * Stories aren't sliced (one is picked for the day on its own).
+ */
+export function librarySlice(items: FeedItem[], day: string, slices = LIBRARY_SLICES): FeedItem[] {
+  if (items.filter((i) => !i.story).length <= SLICE_FROM) return items
+  const turn = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400e3) % slices
+  return items.filter((i) => i.story || hashOf(i.id) % slices === turn)
+}
+
+function hashOf(s: string): number {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0
+  return h
 }

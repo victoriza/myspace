@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_SOURCES } from './sources'
-import { LIBRARY_MAX, librarySources, MAX_CONTENT, mergeLibrary, PER_LIBRARY_ONLY, PER_SOURCE, storyOfDay, worthKeeping } from './library'
+import { LIBRARY_MAX, LIBRARY_SLICES, librarySlice, SLICE_FROM, librarySources, MAX_CONTENT, mergeLibrary, PER_LIBRARY_ONLY, PER_SOURCE, storyOfDay, worthKeeping } from './library'
 import { defaultSettings } from './storage'
 import { filterItems } from './feed'
 import type { FeedItem, Topic } from './types'
@@ -35,7 +35,7 @@ describe('the library', () => {
     expect(merged.map((i) => i.id)).toEqual(['new', 'dup', 'old-sci'])
     const many = Array.from({ length: 300 }, (_, i) => item('s' + i, 'sci', i * 0.1))
     expect(mergeLibrary([], many, t, now).length).toBe(PER_SOURCE)
-    const spread = Array.from({ length: 300 }, (_, i) => item('x' + i, 'src' + (i % 30), 1))
+    const spread = Array.from({ length: 1000 }, (_, i) => item('x' + i, 'src' + (i % 40), 1))
     expect(mergeLibrary([], spread, () => 'science', now).length).toBe(LIBRARY_MAX)
   })
   it('cuts very long texts at a paragraph', () => {
@@ -56,7 +56,7 @@ describe('v0.61: Wikipedia and stories in the library', () => {
   })
   it('stories sit outside the overall cap, so newer articles never push them out', () => {
     const stories = Array.from({ length: 8 }, (_, i) => item('s' + i, 'story-ca', 900, { story: true }))
-    const spread = Array.from({ length: 300 }, (_, i) => item('x' + i, 'src' + (i % 30), 1))
+    const spread = Array.from({ length: 1000 }, (_, i) => item('x' + i, 'src' + (i % 40), 1))
     const merged = mergeLibrary(stories, spread, (id) => (id.startsWith('src') ? 'science' : undefined), now)
     expect(merged.filter((i) => i.story).length).toBe(8)
     expect(merged.filter((i) => !i.story).length).toBe(LIBRARY_MAX)
@@ -77,6 +77,36 @@ describe('v0.61: Wikipedia and stories in the library', () => {
     const nuvol = item('n', 'nuvol', 1, { library: true })
     const kept = filterItems([ca, es, nuvol], { ...s, hidePolitics: false }, {}, now).kept.map((i) => i.id)
     expect(kept).toEqual(['wes'])
+  })
+})
+
+describe('v0.64: a big library, a little each day', () => {
+  it('a small library is looked at whole; a big one a slice a day, every entry once over the turns', () => {
+    const few = Array.from({ length: 40 }, (_, i) => item('f' + i, 'aeon', 1))
+    expect(librarySlice(few, '2026-12-22')).toHaveLength(40)
+    const many = Array.from({ length: 600 }, (_, i) => item('m' + i, 'aeon', 1))
+    const tale = item('s', 'story-es', 0, { story: true })
+    const seen = new Set<string>()
+    for (let d = 22; d < 22 + LIBRARY_SLICES; d++) {
+      const slice = librarySlice([...many, tale], `2026-12-${d}`)
+      expect(slice).toContain(tale)
+      const arts = slice.filter((i) => !i.story)
+      expect(arts.length).toBeGreaterThan(100)
+      expect(arts.length).toBeLessThan(200)
+      for (const a of arts) {
+        expect(seen.has(a.id)).toBe(false)
+        seen.add(a.id)
+      }
+    }
+    expect(seen.size).toBe(600)
+    expect(SLICE_FROM).toBeLessThan(LIBRARY_MAX)
+  })
+  it('library articles skip the calm and politics filters (done on the PC), but not the person’s own blocked words', () => {
+    const s = { ...defaultSettings(), blockWords: ['tortilla'] }
+    const pol = item('p', 'positive-news', 1, { library: true, title: 'Parliament votes on the election budget' })
+    const own = item('o', 'positive-news', 1, { library: true, title: 'The perfect tortilla' })
+    const kept = filterItems([pol, own], s, {}, now).kept.map((i) => i.id)
+    expect(kept).toEqual(['p'])
   })
 })
 

@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.62.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca llega por partes y se guarda en el móvil sin límite de espacio: puede crecer sin hacerse pesada.'],
+      en: ['The library comes in parts and is kept on the phone without a size limit: it can grow without getting heavy.'],
+      ca: ['La biblioteca arriba per parts i es desa al mòbil sense límit d’espai: pot créixer sense fer-se pesada.'],
+    },
+  },
+  {
     version: '0.61.0',
     notes: {
       es: ['Un cuento para hoy: cada día, un cuento clásico de dominio público al final de Hoy.', 'La biblioteca crece: artículos completos de fuentes que solo daban un avance, y los mejores artículos de Wikipedia.'],

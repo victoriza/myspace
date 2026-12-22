@@ -81,13 +81,74 @@ describe('v0.61: Wikipedia and stories in the library', () => {
 })
 
 describe('the library in the app', () => {
-  it('takes only well-formed stories and marks them', async () => {
-    const { cleanLibrary } = await import('./libraryStore')
-    const ok = item('ok', 'nuvol', 50)
-    const out = cleanLibrary({ items: [ok, { id: 'x' }, { ...ok, id: 'js', link: 'javascript:alert(1)' }] })
-    expect(out.map((i) => i.id)).toEqual(['ok'])
-    expect(out[0].library).toBe(true)
-    expect(() => cleanLibrary('<html>')).toThrow()
+  it('v0.62: entries are checked one by one, and come back as the day’s stories', async () => {
+    const { cleanEntries, fromEntry, toEntry } = await import('./libraryFormat')
+    const ok = toEntry(item('ok', 'positive-news', 50), 'en', now - 3 * DAY)
+    const out = cleanEntries({ entries: [ok, { id: 'x' }, { ...ok, id: 'js', link: 'javascript:alert(1)' }, { ...ok, id: 'xx', lang: 'fr' }] })
+    expect(out.map((e) => e.id)).toEqual(['ok'])
+    const back = fromEntry(out[0])
+    expect(back).toMatchObject({ id: 'ok', library: true, date: now - 50 * DAY, addedAt: now - 3 * DAY })
+    expect(back.timeless).toBeUndefined()
+    const wiki = fromEntry(toEntry(item('w', 'wiki-best-ca', 0, { credit: 'CC BY-SA' }), 'ca', now - DAY))
+    expect(wiki).toMatchObject({ timeless: true, date: now - DAY, credit: 'CC BY-SA' })
+    expect(fromEntry(toEntry(item('s', 'story-es', 0, { story: true }), 'es', now)).story).toBe(true)
+    expect(() => cleanEntries('<html>')).toThrow()
+  })
+  it('v0.62: parts of a few hundred KB, stories apart, named by their content so old parts keep their names', async () => {
+    const { splitParts, toEntry, cleanIndex, PART_NAME } = await import('./libraryFormat')
+    const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(10, '0') }
+    const big = '<p>' + 'word '.repeat(4000) + '</p>'
+    const entries = Array.from({ length: 30 }, (_, i) => toEntry(item('a' + i, 'positive-news', 1, { content: big }), 'en', now - (30 - i) * DAY))
+    const stories = [toEntry(item('s1', 'story-es', 0, { story: true }), 'es', now)]
+    const parts = splitParts([...entries, ...stories], hash, 100_000)
+    expect(parts.every((p) => p.json.length < 130_000)).toBe(true)
+    expect(parts.filter((p) => p.ref.kind === 'stories')).toHaveLength(1)
+    expect(parts.every((p) => PART_NAME.test(p.ref.name))).toBe(true)
+    expect(parts.reduce((n, p) => n + p.ref.count, 0)).toBe(31)
+    // One more article: only the last items part changes; the earlier ones keep their names.
+    const more = splitParts([...entries, toEntry(item('new', 'positive-news', 0, { content: big }), 'en', now), ...stories], hash, 100_000)
+    const names = new Set(more.map((p) => p.ref.name))
+    const before = parts.filter((p) => p.ref.kind === 'items').map((p) => p.ref.name)
+    expect(before.slice(0, -1).every((n) => names.has(n))).toBe(true)
+    expect(cleanIndex({ version: 2, builtAt: now, parts: [parts[0].ref, { name: '../secrets', kind: 'items' }] }).parts).toHaveLength(1)
+    expect(() => cleanIndex({ version: 1, items: [] })).toThrow()
+  })
+  it('v0.62: the phone downloads only the parts it hasn’t got, and drops the ones that left', async () => {
+    const { resetKvMemory } = await import('./kv')
+    const { setFamilyKey } = await import('./familyKey')
+    const { libraryItems, LIBRARY_EVERY } = await import('./libraryStore')
+    const { toEntry, LIBRARY_VERSION } = await import('./libraryFormat')
+    resetKvMemory()
+    setFamilyKey('family-key-for-tests-0123')
+    const part = (ids: string[]) => ({ version: LIBRARY_VERSION, entries: ids.map((id) => toEntry(item(id, 'positive-news', 2), 'en', now)) })
+    const files: Record<string, unknown> = { 'items-aaaaaaaaaa.json': part(['a', 'b']), 'items-bbbbbbbbbb.json': part(['c']) }
+    let index = { version: 2, builtAt: now, parts: [{ name: 'items-aaaaaaaaaa.json', kind: 'items' }, { name: 'items-bbbbbbbbbb.json', kind: 'items' }] }
+    const asked: string[] = []
+    const realFetch = globalThis.fetch
+    globalThis.fetch = (async (url: string) => {
+      asked.push(url)
+      const name = new URL(url, 'https://x.test').searchParams.get('part')
+      return new Response(JSON.stringify(name ? files[name] : index))
+    }) as typeof fetch
+    try {
+      const first = await libraryItems(now)
+      expect(first.items.map((i) => i.id).sort()).toEqual(['a', 'b', 'c'])
+      expect(asked.filter((u) => u.includes('part=')).length).toBe(2)
+      // Within 12 hours: nothing asked.
+      asked.length = 0
+      await libraryItems(now + 3600e3)
+      expect(asked).toEqual([])
+      // A new library: one part stays, one leaves, one is new — only the new one is downloaded.
+      files['items-cccccccccc.json'] = part(['d'])
+      index = { ...index, parts: [index.parts[0], { name: 'items-cccccccccc.json', kind: 'items' }] }
+      const later = await libraryItems(now + LIBRARY_EVERY + 1)
+      expect(later.items.map((i) => i.id).sort()).toEqual(['a', 'b', 'd'])
+      expect(asked.filter((u) => u.includes('part='))).toEqual(['/api/library?part=items-cccccccccc.json'])
+      // Offline: the saved library.
+      expect((await libraryItems(now + 2 * LIBRARY_EVERY, true)).items).toHaveLength(3)
+    } finally {
+      globalThis.fetch = realFetch
+    }
   })
   it('only fills the time the new stories leave, and old library stories still count', async () => {
     const { pickDaily, filterItems } = await import('./feed')

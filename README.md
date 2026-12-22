@@ -67,7 +67,7 @@ For science, nature, places or history, a month-old article is as good as today'
 also brings in sources that block servers but open fine from a home connection.
 
 ```
-Victor's PC ── npm run library ──▶ library.json ──push──▶ private repo victoriza/myspace-library
+Victor's PC ── npm run library ──▶ index + parts ──push──▶ private repo victoriza/myspace-library
                                                               │ (read-only token on Vercel)
 phones with the family key ◀── /api/library on balco.app ◀────┘
 ```
@@ -75,7 +75,8 @@ phones with the family key ◀── /api/library on balco.app ◀────�
 - **Making it** ([`library/build.ts`](library/build.ts), rules in [`src/lib/library.ts`](src/lib/library.ts)):
   reads the sources with lasting topics (blocked ones included), keeps only full articles that pass the calm and
   politics filters, merges them with the last library (each topic stays for 30–120 days; at most 20 per source and
-  200 in all) and writes `library.json`. It's run by hand from time to time, on Windows, in a separate clone:
+  200 in all) and writes `index.json` plus the text in parts of about 400 KB (`parts/`, each named by its
+  content, so a part never changes; format in [`src/lib/libraryFormat.ts`](src/lib/libraryFormat.ts)). It's run by hand from time to time, on Windows, in a separate clone:
   ```bash
   git pull
   npm run library -- --out ..\myspace-library --push
@@ -86,11 +87,11 @@ phones with the family key ◀── /api/library on balco.app ◀────�
   subjects (nature, science, art, places, food) in Catalan, Spanish and English, cut before the references and
   credited (CC BY-SA); and 25 hand-picked public-domain stories from Wikisource, one a day in Avui's «Un conte per
   avui».
-- **Serving it** ([`api/library.ts`](api/library.ts)): reads `library.json` from the private repo with
+- **Serving it** ([`api/library.ts`](api/library.ts)): reads `index.json` and, when asked, one part from the private repo with
   `LIBRARY_TOKEN`, and answers only requests from the app that carry the family key (`FAMILY_KEY`); anyone else
   gets "not found". Never cached at the edge.
-- **On the phone** ([`src/lib/libraryStore.ts`](src/lib/libraryStore.ts)): read at most every 12 hours and kept
-  for offline days. Its articles keep their own source's name, come after everything new, show their month when
+- **On the phone** ([`src/lib/libraryStore.ts`](src/lib/libraryStore.ts)): the index is read at most every 12 hours,
+  only the parts not on the phone yet are downloaded, and they're kept in IndexedDB (no 5 MB limit) for offline days. Its articles keep their own source's name, come after everything new, show their month when
   older than a week, and respect the sources you switched off. If it can't be read, Fonts says "No respon" for
   Biblioteca and the day is built as usual.
 - **Joining** ([`src/lib/familyKey.ts`](src/lib/familyKey.ts)): a phone gets the key once, from
@@ -131,7 +132,7 @@ facts, and a unit test fails when the last check by hand is more than 120 days o
 ```
 api/relay.ts              The relay (Vercel function)
 api/library.ts            The family library (Vercel function; api/ files don't import each other)
-library/build.ts          Makes library.json on the PC (npm run library)
+library/build.ts          Makes the library on the PC (npm run library)
 src/App.tsx               Routes; the three tabs stay alive as panes; items open as a layer over the page
 src/router.ts, lib/paths.ts  Plain addresses for every screen (/escena/, /cine/<film>, /leer/<id>, /tu…)
 src/state.tsx             App state, refresh, offline

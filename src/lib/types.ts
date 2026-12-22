@@ -98,6 +98,12 @@ export interface FeedItem {
   library?: boolean
   /** v0.61: a public-domain story from the library: one a day, in its own place at the end of Avui. */
   story?: boolean
+  /** v0.62: from the library, Wikipedia or a story: no date of its own to show. */
+  timeless?: boolean
+  /** v0.62: when it entered the library, ms (library items only). */
+  addedAt?: number
+  /** v0.62: where it comes from and its licence, shown under the text (Wikipedia's CC BY-SA). */
+  credit?: string
   /** v0.26.1: the feed gave no date we could read; `date` is when we first saw it (kept across fetches). */
   undated?: boolean
 }

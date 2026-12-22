@@ -54,6 +54,7 @@ export const ca: typeof es = {
     evening: 'Bona nit',
   },
   interests: {
+    library: 'Per a qualsevol dia',
     title: 'Interessos',
     science: 'Ciència', planet: 'Planeta', progress: 'Progrés', society: 'Societat', solutions: 'Solucions', culture: 'Cultura i idees', tech: 'Tecnologia', games: 'Videojocs',
     nature: 'Natura i animals', space: 'Espai', mind: 'Ment i benestar', history: 'Història', art: 'Art i disseny', music: 'Música', places: 'Llocs',
@@ -432,7 +433,14 @@ export const ca: typeof es = {
       more: 'Més plans',
     },
   },
+  later: {
+    title: 'Per més tard',
+    save: 'Desar «{{title}}» per més tard',
+    unsave: 'Treure «{{title}}» de Per més tard',
+    saved: 'Desat per més tard',
+  },
   feed: {
+    story: 'Un conte per avui',
     good: 'Bones notícies',
     far: 'Per mirar més lluny',
     near: 'A prop teu',
@@ -549,6 +557,7 @@ export const ca: typeof es = {
     setupText: 'Et passo com tinc el meu Balcó: una estona tranquil·la de bones notícies que s’acaba, i plans a la ciutat. Obre’l i comença amb els meus interessos i fonts:',
   },
   join: {
+    homeReady: 'Biblioteca de casa, a punt',
     planTitle: 'Un pla per al cap de setmana',
     setupTitle: 'El Balcó de casa meva',
     planIntro: 'Algú de casa t’ha passat el seu pla a {{city}}. Afegeix-lo a El teu pla i el tindreu tots dos.',

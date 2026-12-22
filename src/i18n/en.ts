@@ -54,6 +54,7 @@ export const en: typeof es = {
     evening: 'Good evening',
   },
   interests: {
+    library: 'For any day',
     title: 'Interests',
     science: 'Science', planet: 'Planet', progress: 'Progress', society: 'Society', solutions: 'Solutions', culture: 'Culture & ideas', tech: 'Technology', games: 'Videogames',
     nature: 'Nature & animals', space: 'Space', mind: 'Mind & wellbeing', history: 'History', art: 'Art & design', music: 'Music', places: 'Places',
@@ -432,7 +433,14 @@ export const en: typeof es = {
       more: 'More plans',
     },
   },
+  later: {
+    title: 'For later',
+    save: 'Save “{{title}}” for later',
+    unsave: 'Remove “{{title}}” from For later',
+    saved: 'Saved for later',
+  },
   feed: {
+    story: 'A story for today',
     good: 'Good news',
     far: 'To look further',
     near: 'Near you',
@@ -549,6 +557,7 @@ export const en: typeof es = {
     setupText: 'Here’s how I have my Balcó: a calm moment of good news that ends, and plans in the city. Open it to start with my interests and sources:',
   },
   join: {
+    homeReady: 'Home library ready',
     planTitle: 'A plan for the weekend',
     setupTitle: 'My home’s Balcó',
     planIntro: 'Someone at home sent you their plan in {{city}}. Add it to Your plan so you both have it.',

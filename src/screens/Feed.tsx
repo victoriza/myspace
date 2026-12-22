@@ -1,10 +1,13 @@
 import { usePaneHidden } from '../lib/scrollRoot'
+import { LaterButton } from '../components/LaterButton'
+import { useLater } from '../lib/later'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { firstInVisit, reducedMotion } from '../lib/motion'
 import { useDayState } from '../lib/remember'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
+import i18n from '../i18n'
 import { Icon } from '../components/ui'
 import { BigCard, EndMark, Group, line, ListRow, Tile, TileIcon } from '../components/Rows'
 import { Tabs } from '../components/Tabs'
@@ -158,6 +161,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
     '--hero-sub': ink.heroSub,
   } as CSSProperties
 
+  const later = useLater().filter((l) => l.item.type !== 'picture')
   const story = (item: FeedItem, i?: number) => ({ item, isSeen: !!seen[item.id], justRead: item.id === justRead, onOpen, arriveIndex: arrive ? i : undefined })
 
   return (
@@ -213,6 +217,20 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
               <ListRow className="seen-toggle" lead={<Tile>{TileIcon.check}</Tile>} title={t('feed.seenToggle', { count: old.length })} onClick={() => setShowOld((v) => !v)} expanded={showOld} end={<span className={`row-turn down${showOld ? ' open' : ''}`}>{Icon.chevron}</span>} />
               {showOld ? old.map((item) => <StoryRow key={item.id} {...story(item)} light />) : null}
             </ul>
+          </Group>
+        ) : null}
+
+        {/* v0.59: what you saved to read another time. Nothing saved, nothing here. */}
+        {later.length && filter !== 'picture' ? (
+          <Group id="feed-later" title={t('later.title')} side={String(later.length)}>
+            <ul>{later.map((l) => <StoryRow key={l.item.id} item={l.item} isSeen={!!l.readAt || !!seen[l.item.id]} justRead={false} onOpen={onOpen} />)}</ul>
+          </Group>
+        ) : null}
+
+        {/* v0.61: today's story from the library, in its own place; the same one all day. */}
+        {today?.story && filter !== 'picture' ? (
+          <Group id="feed-story" title={t('feed.story')} side={t('feed.minutes', { count: totalMinutes([today.story]) })}>
+            <ul><StoryRow {...story(today.story)} /></ul>
           </Group>
         ) : null}
 
@@ -312,7 +330,9 @@ function storyLine(item: FeedItem, t: TFunction): string {
   if (item.type === 'picture') return source
   if (item.type === 'video') return line(source, videoLength(item))
   const mins = estimateMinutes(item)
-  return line(source, mins < 1 ? t('feed.brief').toLowerCase() : t('feed.minRead', { count: Math.round(mins) }))
+  // v0.60: a library article from another month says which.
+  const month = item.library && !item.timeless && Date.now() - item.date > 7 * 24 * 3600e3 ? new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(item.date) : undefined
+  return line(source, month, mins < 1 ? t('feed.brief').toLowerCase() : t('feed.minRead', { count: Math.round(mins) }))
 }
 
 // v0.32: memoised, so Hoy re-rendering (an item opening or closing over it) doesn't redraw every row.
@@ -336,7 +356,7 @@ const StoryRow = memo(function StoryRow({ item, isSeen, justRead, onOpen, light 
       meta={storyLine(item, t)}
       dot={isSeen || light ? undefined : t('feed.new')}
       onClick={() => openStory(item, onOpen)}
-      end={null}
+      end={item.type === 'picture' ? null : <LaterButton item={item} />}
     />
   )
 })

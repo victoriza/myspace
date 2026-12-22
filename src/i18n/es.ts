@@ -52,6 +52,7 @@ export const es = {
     evening: 'Buenas noches',
   },
   interests: {
+    library: 'Para cualquier día',
     title: 'Intereses',
     science: 'Ciencia', planet: 'Planeta', progress: 'Progreso', society: 'Sociedad', solutions: 'Soluciones', culture: 'Cultura e ideas', tech: 'Tecnología', games: 'Videojuegos',
     nature: 'Naturaleza y animales', space: 'Espacio', mind: 'Mente y bienestar', history: 'Historia', art: 'Arte y diseño', music: 'Música', places: 'Lugares',
@@ -430,7 +431,14 @@ export const es = {
       more: 'Más planes',
     },
   },
+  later: {
+    title: 'Para más tarde',
+    save: 'Guardar «{{title}}» para más tarde',
+    unsave: 'Quitar «{{title}}» de Para más tarde',
+    saved: 'Guardado para más tarde',
+  },
   feed: {
+    story: 'Un cuento para hoy',
     good: 'Buenas noticias',
     far: 'Para mirar más lejos',
     near: 'Cerca de ti',
@@ -547,6 +555,7 @@ export const es = {
     setupText: 'Te paso cómo tengo mi Balcó: un rato tranquilo de buenas noticias que se acaba, y planes en la ciudad. Ábrelo y empieza con mis intereses y fuentes:',
   },
   join: {
+    homeReady: 'Biblioteca de casa, lista',
     planTitle: 'Un plan para el finde',
     setupTitle: 'El Balcó de mi casa',
     planIntro: 'Alguien de casa te ha pasado su plan en {{city}}. Añádelo a Tu plan y lo tendréis los dos.',

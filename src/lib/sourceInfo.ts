@@ -9,6 +9,13 @@ const l = (es: string, en: string, ca: string): Line => ({ es, en, ca })
 
 export const SOURCE_INFO: Record<string, Line> = {
   'positive-news': l('Periodismo constructivo desde el Reino Unido', 'Constructive journalism from the UK', 'Periodisme constructiu des del Regne Unit'),
+  'wiki-best-ca': l('Los mejores artículos de la Viquipèdia: naturaleza, ciencia, arte y lugares', 'The best articles of the Catalan Wikipedia: nature, science, art and places', 'Els millors articles de la Viquipèdia: natura, ciència, art i llocs'),
+  'wiki-best-es': l('Los artículos destacados de Wikipedia en español', 'Featured articles of the Spanish Wikipedia', 'Els articles destacats de la Wikipedia en castellà'),
+  'wiki-best-en': l('Los artículos destacados de Wikipedia en inglés', 'Featured articles of the English Wikipedia', 'Els articles destacats de la Wikipedia en anglès'),
+  'story-ca': l('Un cuento de dominio público en catalán, de Viquitexts', 'A public-domain story in Catalan, from Viquitexts', 'Un conte de domini públic en català, de Viquitexts'),
+  'story-es': l('Un cuento de dominio público en castellano, de Wikisource', 'A public-domain story in Spanish, from Wikisource', 'Un conte de domini públic en castellà, de Wikisource'),
+  'story-en': l('Un cuento de dominio público en inglés, de Wikisource', 'A public-domain story in English, from Wikisource', 'Un conte de domini públic en anglès, de Wikisource'),
+  library: l('Artículos que no caducan, preparados en casa', 'Articles that don’t date, prepared at home', 'Articles que no caduquen, preparats a casa'),
   'reasons-cheerful': l('Soluciones que funcionan, contadas con calma', 'Solutions that work, told calmly', 'Solucions que funcionen, explicades amb calma'),
   'good-news-network': l('Buenas noticias de todo el mundo', 'Good news from around the world', 'Bones notícies de tot el món'),
   'good-good-good': l('Buenas noticias reales, no solo bonitas', 'Real good news, not just feel-good', 'Bones notícies reals, no només boniques'),
@@ -60,6 +67,9 @@ export const SOURCE_INFO: Record<string, Line> = {
   'beteve-cultura': l('La cultura de Barcelona, de la tele local', 'Barcelona culture, from the local TV', 'La cultura de Barcelona, de la tele local'),
   'ara-bsc': l('El superordenador de Barcelona, en el Ara', 'Barcelona’s supercomputer, in the Ara', 'El superordinador de Barcelona, a l’Ara'),
   'wikipedia-potd': l('La imagen del día de Wikipedia', "Wikipedia's picture of the day", 'La imatge del dia de la Viquipèdia'),
+  lowtech: l('Tecnología sencilla y sostenible, artículos largos de una web que funciona con energía solar', 'Simple, sustainable technology: long articles from a solar-powered website', 'Tecnologia senzilla i sostenible: articles llargs d’una web que funciona amb energia solar'),
+  'lowtech-es': l('Low-tech Magazine en español: tecnología sencilla y sostenible', 'Low-tech Magazine in Spanish: simple, sustainable technology', 'Low-tech Magazine en castellà: tecnologia senzilla i sostenible'),
+  hackaday: l('Proyectos de gente que construye y repara cosas', 'Projects from people who build and fix things', 'Projectes de gent que construeix i repara coses'),
   smashing: l('Diseño y desarrollo web', 'Web design and development', 'Disseny i desenvolupament web'),
   hn: l('Lo más votado de Hacker News', 'Top of Hacker News', 'El més votat de Hacker News'),
   'yt-kurzgesagt': l('Ciencia animada, en inglés', 'Animated science', 'Ciència animada, en anglès'),

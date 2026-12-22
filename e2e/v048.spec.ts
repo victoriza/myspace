@@ -35,7 +35,7 @@ test('News languages: turning English off leaves English news out of Today, pict
   await goInApp(page, '/')
   await page.waitForFunction(() => {
     const items = (JSON.parse(localStorage.getItem('sf.today.v1') || '{}').items ?? []) as { sourceId: string }[]
-    return items.length > 0 && !items.some((i) => i.sourceId === 'positive-news')
+    return items.length > 0 && !items.some((i) => i.sourceId === 'optimist-daily')
   }, undefined, { timeout: 20_000 })
   const today = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.today.v1') || '{}').items as { sourceId: string; type: string }[])
   expect(today.some((i) => i.type === 'picture')).toBe(true)
@@ -55,11 +55,11 @@ test('Sources: each one shows its language; those in a language that is off fold
   await expect(fold).toBeVisible({ timeout: 20_000 })
   await expect(fold).toContainText('English')
   await expect(fold).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.locator('.source-row', { hasText: 'Positive News' })).toHaveCount(0)
+  await expect(page.locator('.source-row', { hasText: 'Reasons to be Cheerful' })).toHaveCount(0)
   await expect(page.locator('.lang-tag', { hasText: 'ES' }).first()).toBeVisible()
   await fold.click()
   await expect(fold).toHaveAttribute('aria-expanded', 'true')
-  const row = page.locator('.source-row', { hasText: 'Positive News' })
+  const row = page.locator('.source-row', { hasText: 'Reasons to be Cheerful' })
   await expect(row).toBeVisible()
   await expect(row.locator('.lang-tag')).toHaveText('EN')
   await page.screenshot({ path: 'test-results/v048-sources.png', fullPage: true })

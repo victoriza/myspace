@@ -1,4 +1,6 @@
 import DOMPurify from 'dompurify'
+import { LaterButton } from '../components/LaterButton'
+import { markLaterRead } from '../lib/later'
 import { scroller, useScrollRoot } from '../lib/scrollRoot'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +21,7 @@ const SIZES = [16, 18, 21]
 
 export function Article({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
-  const { itemById, markSeen, settings } = useApp()
+  const { itemById, markSeen, settings, today } = useApp()
   const pillRef = useRef<HTMLSpanElement | null>(null)
   const item = itemById(id)
   const [size, setSize] = useState(1)
@@ -42,6 +44,7 @@ export function Article({ id }: { id: string }) {
 
   useEffect(() => {
     if (item) markSeen(item.id)
+    if (item) markLaterRead(item.id)
   }, [item, markSeen])
 
   const html = useMemo(() => {
@@ -72,6 +75,7 @@ export function Article({ id }: { id: string }) {
   // "In short" only helps on longer articles; on short ones (or summary-only feeds) it would repeat the text.
   const showInShort = !!item.summary && item.type !== 'picture' && words >= 250
 
+  const inToday = !!today?.items.some((i) => i.id === item.id)
   const textLang = itemLang(item.sourceId, i18n.language as 'es')
   return (
     <div className="screen reader">
@@ -80,6 +84,7 @@ export function Article({ id }: { id: string }) {
         <header className="reader-header on-strip">
           <button className="icon-btn" aria-label={t('nav.back')} onClick={back}>{Icon.back}</button>
           {showSun ? <span ref={pillRef} className="read-pill" aria-hidden="true" /> : null}
+          {item.type !== 'picture' ? <LaterButton item={item} /> : null}
           <button className="icon-btn aa" aria-label={t('article.textSize')} onClick={() => setSize((s) => (s + 1) % SIZES.length)}>Aa</button>
         </header>
       </SkyStrip>
@@ -116,6 +121,9 @@ export function Article({ id }: { id: string }) {
           </div>
         )}
 
+        {/* v0.62: where it comes from and its licence (Wikipedia's CC BY-SA). */}
+        {item.credit ? <p className="muted small">{item.credit}</p> : null}
+
         <div className="reader-end" aria-hidden="true" ref={endRef}>
           <svg width="56" height="22" viewBox="0 0 56 22"><circle className="end-sun" cx="28" cy="12" r="6" fill="#E9B949" /><rect x="0" y="12" width="56" height="10" fill="var(--paper)" /><path d="M6 15c4-3 8 3 12 0s8 3 12 0 8 3 12 0 8 3 8 1" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" /></svg>
         </div>
@@ -128,7 +136,8 @@ export function Article({ id }: { id: string }) {
         <RemoveSource item={item} />
       </main>
 
-      <NextBar currentId={item.id} />
+      {/* A story saved for later from another day isn't in today's order: Back closes it. */}
+      {inToday ? <NextBar currentId={item.id} /> : null}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { laterItem } from './lib/later'
 import i18n from './i18n'
 import { buildDailyFeed, dayKey } from './lib/feed'
 import { keepFirstSeen } from './lib/parse'
@@ -6,7 +7,11 @@ import { fetchSource } from './lib/fetchers'
 import { cityById, setSkyPlace } from './lib/sun'
 import { applyDayPart } from './lib/daytime'
 import { getWeather, loadWeather, usable, type Weather } from './lib/weather'
-import { allSources, inNewsLangs } from './lib/sources'
+import { allSources, anySource, inNewsLangs, sourceMeta } from './lib/sources'
+import { librarySlice, storyOfDay } from './lib/library'
+import { readTeasers } from './lib/teasers'
+import { familyKey } from './lib/familyKey'
+import { libraryItems } from './lib/libraryStore'
 import {
   clearAll,
   dropOldPlansCard,
@@ -17,6 +22,7 @@ import {
   loadSettings,
   loadToday,
   saveCache,
+  rememberLong,
   saveSeen,
   saveSettings,
   saveToday,
@@ -146,6 +152,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     seenRef.current = next
     saveSeen(next)
     setSeen(next)
+    // v0.64.1: a library article is remembered for a year (it may stay in the library that long).
+    const saved = loadToday()
+    if (saved?.items.find((i) => i.id === id)?.library || saved?.story?.id === id || laterItem(id)?.library) rememberLong(id)
   }, [])
 
   const refresh = useCallback(async (opts: { force?: boolean; topUp?: boolean } = {}) => {
@@ -163,12 +172,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLoading(true)
       const cache = loadCache()
       // Sources in a news language that's off aren't fetched (v0.48); they come back when it's on again.
-      const enabled = allSources(s.customSources).filter((src) => s.enabledSources.includes(src.id) && inNewsLangs(src, s))
+      // The library is only for phones with the family key (v0.60.1).
+      const enabled = allSources(s.customSources).filter((src) => s.enabledSources.includes(src.id) && inNewsLangs(src, s) && (src.kind !== 'library' || !!familyKey()))
       const failed: string[] = []
       // Offline: build the day from what's saved instead of reporting every source as failed.
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false
       const results = await Promise.all(
         enabled.map(async (src) => {
+          // v0.60: the library keeps its own copy on the phone; a library that can't be read is just a source that failed.
+          if (src.kind === 'library') {
+            try {
+              const { items, fetched } = await libraryItems(now, offline)
+              if (fetched) cache[src.id] = { at: now, items: [...items].sort((a, b) => b.date - a.date).slice(0, 15), okAt: now }
+              const known = new Set(s.enabledSources)
+              // An article from a source you switched off stays out; blocked sources only live here.
+              // v0.64: only today's slice of the library (a quarter, turning by the date); stories all, for the day's pick.
+              return librarySlice(items, day).filter((i) => !sourceMeta(i.sourceId) || known.has(i.sourceId))
+            } catch {
+              if (!offline) cache[src.id] = { at: now, items: [], error: true, okAt: cache[src.id]?.okAt }
+              return []
+            }
+          }
           const cached = cache[src.id]
           if (cached && (offline || (!cached.error && now - cached.at < CACHE_FRESH_MS))) return cached.items
           if (offline) return []
@@ -188,8 +212,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Items already seen *today* stay in today's feed (under "Seen earlier").
       const start = dayStart(now, s.openHour)
       const seenBefore = Object.fromEntries(Object.entries(seenRef.current).filter(([, t]) => t < start))
-      const { items, filtered } = buildDailyFeed(results.flat(), s, seenBefore, now, keep)
-      const next = { day, items, filtered }
+      // The library goes last, so a story that's also new from its own source counts as new.
+      // v0.63: teasers and link-only stories get their article's own text when its page can be read.
+      const flat = await readTeasers(results.flat(), { seen: seenBefore, now, offline })
+      const all = flat.filter((i) => !i.story).sort((a, b) => Number(!!a.library) - Number(!!b.library))
+      const { items, filtered } = buildDailyFeed(all, s, seenBefore, now, keep)
+      // v0.61: one story a day, in a language the person reads; the same one all day.
+      const stories = flat.filter((i) => i.story && s.types.news && inNewsLangs(anySource(i.sourceId), s))
+      const story = (keep && current?.story) || storyOfDay(stories, day, seenBefore)
+      const next = { day, items, filtered, story }
       saveToday(next)
       setToday(next)
       setFailed(failed)
@@ -204,7 +235,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const itemById = useCallback((id: string) => today?.items.find((i) => i.id === id), [today])
+  // v0.59: a story saved «para más tarde» opens after its day too.
+  const itemById = useCallback((id: string) => today?.items.find((i) => i.id === id) ?? (today?.story?.id === id ? today.story : undefined) ?? laterItem(id), [today])
 
   const removeSource = useCallback((sourceId: string, keepItemId?: string) => {
     const prevEnabled = settingsRef.current.enabledSources

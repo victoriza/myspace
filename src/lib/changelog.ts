@@ -7,6 +7,111 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.64.3',
+    quiet: true,
+    notes: {
+      es: ['Tecnología trae dos fuentes nuevas: Low-tech Magazine (en inglés y en español) y Hackaday.'],
+      en: ['Technology has two new sources: Low-tech Magazine (in English and Spanish) and Hackaday.'],
+      ca: ['Tecnologia porta dues fonts noves: Low-tech Magazine (en anglès i en castellà) i Hackaday.'],
+    },
+  },
+  {
+    version: '0.64.2',
+    quiet: true,
+    notes: {
+      es: ['Fuera las fuentes que no encajaban: Hacker News (solo enlaces), Game Developer (noticias de la industria), DeVuego (no responde) y Dayoscript (sin vídeos nuevos).'],
+      en: ['Sources that didn’t fit are out: Hacker News (links only), Game Developer (industry news), DeVuego (doesn’t answer) and Dayoscript (no new videos).'],
+      ca: ['Fora les fonts que no hi encaixaven: Hacker News (només enllaços), Game Developer (notícies de la indústria), DeVuego (no respon) i Dayoscript (sense vídeos nous).'],
+    },
+  },
+  {
+    version: '0.64.1',
+    quiet: true,
+    notes: {
+      es: ['Lo que no caduca dura más en la biblioteca (un año la ciencia, la naturaleza o la historia), y lo que ya leíste de ella no vuelve.'],
+      en: ['What doesn’t date stays longer in the library (a year for science, nature or history), and what you’ve read of it doesn’t come back.'],
+      ca: ['El que no caduca dura més a la biblioteca (un any la ciència, la natura o la història), i el que ja n’has llegit no torna.'],
+    },
+  },
+  {
+    version: '0.64.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca puede ser tres veces más grande, y cada día se mira solo una parte, por turnos: más variedad y menos trabajo para el móvil.'],
+      en: ['The library can be three times bigger, and each day only a part of it is looked at, in turns: more variety and less work for the phone.'],
+      ca: ['La biblioteca pot ser tres vegades més gran, i cada dia només se’n mira una part, per torns: més varietat i menys feina per al mòbil.'],
+    },
+  },
+  {
+    version: '0.63.0',
+    notes: {
+      es: ['Nada de titulares sueltos: cuando una fuente solo da el titular o un avance, Balcó abre la página y trae el artículo entero; si no puede, no lo muestra.'],
+      en: ['No more bare headlines: when a source only gives a title or a teaser, Balcó opens the page and brings the whole article; if it can’t, it leaves it out.'],
+      ca: ['Res de titulars solts: quan una font només dona el titular o un avançament, Balcó obre la pàgina i porta l’article sencer; si no pot, no el mostra.'],
+    },
+  },
+  {
+    version: '0.62.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca llega por partes y se guarda en el móvil sin límite de espacio: puede crecer sin hacerse pesada.'],
+      en: ['The library comes in parts and is kept on the phone without a size limit: it can grow without getting heavy.'],
+      ca: ['La biblioteca arriba per parts i es desa al mòbil sense límit d’espai: pot créixer sense fer-se pesada.'],
+    },
+  },
+  {
+    version: '0.61.0',
+    notes: {
+      es: ['Un cuento para hoy: cada día, un cuento clásico de dominio público al final de Hoy.', 'La biblioteca crece: artículos completos de fuentes que solo daban un avance, y los mejores artículos de Wikipedia.'],
+      en: ['A story for today: each day, a classic public-domain story at the end of Today.', 'The library grows: full articles from sources that only sent a teaser, and Wikipedia’s best articles.'],
+      ca: ['Un conte per avui: cada dia, un conte clàssic de domini públic al final d’Avui.', 'La biblioteca creix: articles sencers de fonts que només donaven un avançament, i els millors articles de la Viquipèdia.'],
+    },
+  },
+  {
+    version: '0.60.2',
+    quiet: true,
+    notes: {
+      es: ['La lluvia cae seguida, sin saltos, en dos capas.'],
+      en: ['The rain falls steadily now, without jumps, in two layers.'],
+      ca: ['La pluja cau seguida, sense salts, en dues capes.'],
+    },
+  },
+  {
+    version: '0.60.1',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca es solo para casa: llega con un enlace de la familia.'],
+      en: ['The library is only for home: it comes with a family link.'],
+      ca: ['La biblioteca és només per a casa: arriba amb un enllaç de la família.'],
+    },
+  },
+  {
+    version: '0.60.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca: artículos que no caducan, preparados en casa, llenan los días tranquilos y se pueden leer sin conexión.'],
+      en: ['The library: articles that don’t date, prepared at home, fill quiet days and can be read offline.'],
+      ca: ['La biblioteca: articles que no caduquen, preparats a casa, omplen els dies tranquils i es poden llegir sense connexió.'],
+    },
+  },
+  {
+    version: '0.59.0',
+    notes: {
+      es: ['Guarda una noticia para más tarde con el marcador: queda al final de Hoy, entera y sin conexión, hasta que la quites.', 'Las leídas se van solas al cabo de una semana.'],
+      en: ['Save a story for later with the bookmark: it waits at the end of Today, whole and offline, until you take it off.', 'Read ones leave by themselves after a week.'],
+      ca: ['Desa una notícia per més tard amb el marcador: queda al final d’Avui, sencera i sense connexió, fins que la treguis.', 'Les llegides se’n van soles al cap d’una setmana.'],
+    },
+  },
+  {
+    version: '0.58.1',
+    quiet: true,
+    notes: {
+      es: ['Fuera cinco fuentes que ya no dejan leerse (Positive News, Jane Goodall, Sàpiens, Núvol) o han cerrado (Hay luz al final del túnel). The Optimist Daily, activada de inicio.'],
+      en: ['Five sources gone that no longer let Balcó read them (Positive News, Jane Goodall, Sàpiens, Núvol) or have closed (Hay luz al final del túnel). The Optimist Daily is on from the start.'],
+      ca: ['Fora cinc fonts que ja no es deixen llegir (Positive News, Jane Goodall, Sàpiens, Núvol) o han tancat (Hay luz al final del túnel). The Optimist Daily, activada d’inici.'],
+    },
+  },
+  {
     version: '0.58.0',
     quiet: true,
     notes: {

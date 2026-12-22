@@ -1,6 +1,6 @@
 import { isPastEvent } from './pastevent'
 import { explain, politicalMatch, scoreText, threshold, type HiddenKind } from './filters'
-import { inNewsLangs, interestOf, isLocalSource, sourceMeta } from './sources'
+import { anySource, inNewsLangs, interestOf, isLocalSource, sourceMeta } from './sources'
 import type { FeedItem, Settings, Topic } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -67,10 +67,11 @@ export interface FilterOutcome {
  * Pictures and videos don't count words.
  */
 export const MIN_WORDS = 50
-/** v0.58: below MIN_WORDS a story is "Breu" (a title, a line and its site), not hidden; only an empty one is. */
-export const BRIEF_MIN_WORDS = 5
-/** …and only a few of them a day, so teasers never fill it. */
-export const BRIEF_PER_DAY = 3
+/**
+ * v0.63 (Victor: "only a tweet long should not be shared here"): below MIN_WORDS a story is hidden as too short
+ * («Massa curt»). Before that, the phone opens the article's own page for teasers and link-only stories (teasers.ts):
+ * those that give their full text come in as full articles.
+ */
 /** v0.58: at least this share of the day goes to full articles from the world, before pictures, videos and the city. */
 export const READING_SHARE = 0.5
 const TEXT_TYPES = new Set<FeedItem['type']>(['news', 'newsletter', 'tech'])
@@ -92,19 +93,25 @@ export function filterItems(items: FeedItem[], settings: Settings, seen: Record<
     if (seenIds.has(item.id)) continue
     seenIds.add(item.id)
     const topic = topicFor(item.sourceId)
-    const src = sourceMeta(item.sourceId) ?? custom.get(item.sourceId)
+    const src = sourceMeta(item.sourceId) ?? custom.get(item.sourceId) ?? (item.library ? anySource(item.sourceId) : undefined)
     if (!settings.types[item.type]) hidden.push({ item, reason: 'type' })
     // v0.48: news in a language the person turned off (pictures show in any).
     else if (item.type !== 'picture' && src && !inNewsLangs(src, settings)) hidden.push({ item, reason: 'type' })
     else if (topic && !isLocalSource(item.sourceId) && settings.topicsOff?.includes(interestOf(topic))) hidden.push({ item, reason: 'type' })
-    else if (now - item.date > MAX_AGE[item.type]) hidden.push({ item, reason: 'old' })
+    else if (!item.library && now - item.date > MAX_AGE[item.type]) hidden.push({ item, reason: 'old' })
     else if (seen[item.id]) hidden.push({ item, reason: 'seen' })
     else if (item.type === 'video' && settings.skipShorts && item.isShort) hidden.push({ item, reason: 'short' })
     else if (settings.blockedChannels.includes(item.sourceId)) hidden.push({ item, reason: 'channel' })
-    // v0.58: Hacker News is a list of links by design; others need a few words to show.
-    else if (TEXT_TYPES.has(item.type) && (src as { kind?: string } | undefined)?.kind !== 'hn' && readableWords(item) < BRIEF_MIN_WORDS) hidden.push({ item, reason: 'thin', kind: 'thin' })
+    else if (TEXT_TYPES.has(item.type) && readableWords(item) < MIN_WORDS) hidden.push({ item, reason: 'thin', kind: 'thin' })
     // v0.26.1: an invitation to an event whose dates have all gone by.
-    else if (TEXT_TYPES.has(item.type) && isPastEvent(item, now)) hidden.push({ item, reason: 'past', kind: 'past' })
+    else if (TEXT_TYPES.has(item.type) && !item.library && isPastEvent(item, now)) hidden.push({ item, reason: 'past', kind: 'past' })
+    // v0.64: library articles were filtered on the PC at the strictest level (calm and politics), so the phone only
+    // checks the person's own blocked words for them.
+    else if (item.library) {
+      const own = settings.blockWords.length ? scoreText(item.title, item.summary, settings.blockWords) : null
+      if (own?.blocked) hidden.push({ item, reason: 'calm', ...explain(own.reasons) })
+      else kept.push(item)
+    }
     else {
       const politics = settings.hidePolitics ? politicalMatch(item.title, item.summary) : null
       if (politics) {
@@ -137,7 +144,8 @@ export function pickDaily(
   const topicCap = Math.max(TOPIC_MIN_MINUTES, Math.round(budgetMinutes * TOPIC_SHARE))
   const perTopic = new Map<Topic, number>()
   const inDay = new Set(already.map((i) => i.id))
-  const sorted = [...items].filter((i) => !inDay.has(i.id)).sort((a, b) => b.date - a.date)
+  // v0.60: what's new first; the library only fills the time that's left.
+  const sorted = [...items].filter((i) => !inDay.has(i.id)).sort((a, b) => Number(!!a.library) - Number(!!b.library) || b.date - a.date)
   const perSource = new Map<string, number>()
   const picked: FeedItem[] = []
   let used = 0
@@ -158,10 +166,8 @@ export function pickDaily(
   }
   // v0.58: full articles from the world first, up to half the day (the last may run longer, within the day). Before,
   // pictures, a video and the newest Barcelona stories could take the whole day and leave no article.
-  const isBrief = (i: FeedItem) => TEXT_TYPES.has(i.type) && readableWords(i) < MIN_WORDS
-  const isReading = (i: FeedItem) => TEXT_TYPES.has(i.type) && !isLocal(i) && !isBrief(i)
+  const isReading = (i: FeedItem) => TEXT_TYPES.has(i.type) && !isLocal(i) && readableWords(i) >= MIN_WORDS
   let read = already.filter(isReading).reduce((sum, i) => sum + estimateMinutes(i), 0)
-  let briefs = already.filter(isBrief).length
   for (const item of sorted) {
     if (read >= budgetMinutes * READING_SHARE) break
     if (!isReading(item)) continue
@@ -214,8 +220,6 @@ export function pickDaily(
     if (n >= PER_SOURCE_CAP) continue
     const near = isLocal(item)
     if (near && local >= LOCAL_PER_DAY) continue
-    const brief = isBrief(item)
-    if (brief && briefs >= BRIEF_PER_DAY) continue
     const mins = estimateMinutes(item)
     if (item.type === 'video' && (videos >= MAX_VIDEOS_PER_DAY || mins > MAX_VIDEO_MINUTES)) continue
     if (used + mins > budgetMinutes) continue
@@ -226,7 +230,6 @@ export function pickDaily(
     picked.push(item)
     used += mins
     if (near) local++
-    if (brief) briefs++
     if (item.type === 'video') videos++
     if (used >= budgetMinutes) break
   }
@@ -276,7 +279,7 @@ const MAX_HIDDEN_LISTED = 200
 /** Topic of any source: suggested ones, or the topic the person picked for their own. */
 export function sourceTopics(settings: Pick<Settings, 'customSources'>): (sourceId: string) => Topic | undefined {
   const custom = new Map(settings.customSources.map((s) => [s.id, s.topic]))
-  return (id) => sourceMeta(id)?.topic ?? custom.get(id)
+  return (id) => sourceMeta(id)?.topic ?? custom.get(id) ?? anySource(id)?.topic
 }
 
 /** The whole pipeline: filter → pick → order. */

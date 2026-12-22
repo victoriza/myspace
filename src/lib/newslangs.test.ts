@@ -54,7 +54,7 @@ describe('news languages (v0.48)', () => {
     const custom = { id: 'mine', name: 'Mine', lang: 'ca' as const, type: 'news' as const, kind: 'rss' as const, custom: true }
     const { kept } = filterItems(
       [
-        item('a', 'positive-news'), // English
+        item('a', 'optimist-daily'), // English
         item('b', 'noticias-positivas', { type: 'newsletter' }), // Spanish
         item('c', 'nasa-apod', { type: 'picture' }), // English picture
         item('d', 'mine'), // the person's own, in Catalan
@@ -64,5 +64,18 @@ describe('news languages (v0.48)', () => {
       now,
     )
     expect(kept.map((i) => i.id)).toEqual(['b', 'c'])
+  })
+})
+
+describe('v0.58.2 blocked sources stay in the code, out of sight', () => {
+  it('are kept with a note, and never offered, listed or switched on', async () => {
+    const { ALL_SOURCES, SUGGESTED_SOURCES, defaultEnabledSources } = await import('./sources')
+    const blocked = ALL_SOURCES.filter((s) => s.blocked)
+    expect(blocked.map((s) => s.id).sort()).toEqual(['devuego', 'game-developer', 'hay-luz', 'hn', 'jane-goodall', 'nuvol', 'positive-news', 'sapiens', 'yt-dayoscript'])
+    for (const s of blocked) {
+      expect(s.blocked).toMatch(/checked \d+ \w+ 20\d\d/)
+      expect(SUGGESTED_SOURCES.some((x) => x.id === s.id)).toBe(false)
+      for (const l of ['es', 'en', 'ca'] as const) expect(defaultEnabledSources(l)).not.toContain(s.id)
+    }
   })
 })

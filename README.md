@@ -17,9 +17,10 @@ version is in [`src/lib/changelog.ts`](src/lib/changelog.ts) (shown in the app a
 
 - **Everything runs on the phone.** Sources, filters, the daily pick, what you've seen, your settings and your saved
   plan stay in the browser. There's no account, no login, no API keys and no database.
-- **One small server piece**, [`api/relay.ts`](api/relay.ts), reads public feeds and pages for the app (browsers
+- **Two small server pieces.** [`api/relay.ts`](api/relay.ts) reads public feeds and pages for the app (browsers
   block most sites from being read directly). It only accepts requests from the app's own site, is rate-limited,
-  is capped at 3 MB and refuses private addresses.
+  is capped at 3 MB and refuses private addresses. [`api/library.ts`](api/library.ts) serves the family library
+  (see [The library](#the-library-family-only)).
 - **Privacy.** Vercel Web Analytics counts visits anonymously, without cookies. [`src/lib/analytics.ts`](src/lib/analytics.ts)
   drops everything after the page's path, so it never sees an article or screen.
 - **Calm by design.** Warm colours, a living sky that follows the real time and weather, slow animations that play
@@ -35,12 +36,14 @@ version is in [`src/lib/changelog.ts`](src/lib/changelog.ts) (shown in the app a
 
 1. **Collect** the latest items of every source you follow (cached; a source that fails keeps its last good items).
 2. **Keep** what's recent and not seen before.
-3. **Filter out** content types you turned off, politics, drama and clickbait (the calm filter in
-   [`src/lib/filters.ts`](src/lib/filters.ts)), invitations to events already past, items too short to read,
+3. **Read the page** of anything that's only a title or a teaser (Hacker News, many newsletters): the phone opens
+   the article through the relay and keeps its main text ([`src/lib/teasers.ts`](src/lib/teasers.ts)).
+4. **Filter out** content types you turned off, politics, drama and clickbait (the calm filter in
+   [`src/lib/filters.ts`](src/lib/filters.ts)), invitations to events already past, items too short to read (under 50 words),
    blocked words and YouTube Shorts. What's left out is listed in "Ocultado hoy".
-4. **Pick** what fits your daily time (10, 20 or 30 minutes): at most 3 per source, no topic over its share,
+5. **Pick** what fits your daily time (10, 20 or 30 minutes): at most 3 per source, no topic over its share,
    a few pictures and 1–2 videos, and up to 3 local items with a city.
-5. **Order** so that two videos or two pictures never come in a row.
+6. **Order** so that two videos or two pictures never come in a row.
 
 The feed day starts at 07:00. Pulling the Feed down tops it up to your time without reshuffling what's there.
 You can also listen to the day's headlines, or to a whole article, with the phone's own voice.
@@ -55,6 +58,50 @@ the address breaks) and how often it posts. Each source's one-line description i
 
 To suggest a new source, it has to be calm and evidence-based, post a few times a day at most, and not end up mostly
 in "Ocultado hoy".
+
+A source that stops working stays in the code with `blocked: '<why> (checked <date>)'`: it's hidden, never fetched
+and never switched on. Deleting that line brings it back.
+
+### The library (family only)
+
+For science, nature, places or history, a month-old article is as good as today's. The library is a set of up to
+200 such articles, prepared at home, that fills the time the day's new stories leave and can be read offline. It
+also brings in sources that block servers but open fine from a home connection.
+
+```
+Victor's PC ── npm run library ──▶ index + parts ──push──▶ private repo victoriza/myspace-library
+                                                              │ (read-only token on Vercel)
+phones with the family key ◀── /api/library on balco.app ◀────┘
+```
+
+- **Making it** ([`library/build.ts`](library/build.ts), rules in [`src/lib/library.ts`](src/lib/library.ts)):
+  reads the sources with lasting topics (blocked ones included), keeps only full articles that pass the calm and
+  politics filters, merges them with the last library (each topic stays for 30–120 days; at most 40 per source and
+  600 in all) and writes `index.json` plus the text in parts of about 400 KB (`parts/`, each named by its
+  content, so a part never changes; format in [`src/lib/libraryFormat.ts`](src/lib/libraryFormat.ts)). It's run by hand from time to time, on Windows, in a separate clone:
+  ```bash
+  git checkout main
+  git pull
+  npm install
+  npm run library -- --out ..\myspace-library --push
+  ```
+  It prints ✓ / · / ✗ for each source. Refreshing it is part of the source check (every 120 days at most).
+- **More in it** (v0.61, [`library/more.ts`](library/more.ts)): when a feed only sends a teaser, the script opens the
+  article's own page and keeps its main text (Mozilla's Readability); a few of Wikipedia's best articles on calm
+  subjects (nature, science, art, places, food) in Catalan, Spanish and English, cut before the references and
+  credited (CC BY-SA); and 25 hand-picked public-domain stories from Wikisource, one a day in Avui's «Un conte per
+  avui».
+- **Serving it** ([`api/library.ts`](api/library.ts)): reads `index.json` and, when asked, one part from the private repo with
+  `LIBRARY_TOKEN`, and answers only requests from the app that carry the family key (`FAMILY_KEY`); anyone else
+  gets "not found". Never cached at the edge.
+- **On the phone** ([`src/lib/libraryStore.ts`](src/lib/libraryStore.ts)): the index is read at most every 12 hours,
+  only the parts not on the phone yet are downloaded, and they're kept in IndexedDB (no 5 MB limit) for offline days. Its articles keep their own source's name, come after everything new, show their month when
+  older than a week, and respect the sources you switched off. If it can't be read, Fonts says "No respon" for
+  Biblioteca and the day is built as usual.
+- **Joining** ([`src/lib/familyKey.ts`](src/lib/familyKey.ts)): a phone gets the key once, from
+  `https://www.balco.app/unirse/casa/<key>` (letters, digits, `-` and `_`, 16 or more), or from the
+  "Pasa el teu Balcó a algú de casa" link sent from a phone that has it. Without the key, Biblioteca doesn't appear
+  at all. Changing `FAMILY_KEY` on Vercel shuts out every old link.
 
 ## Ciudad (Barcelona)
 
@@ -88,6 +135,8 @@ facts, and a unit test fails when the last check by hand is more than 120 days o
 
 ```
 api/relay.ts              The relay (Vercel function)
+api/library.ts            The family library (Vercel function; api/ files don't import each other)
+library/build.ts          Makes the library on the PC (npm run library)
 src/App.tsx               Routes; the three tabs stay alive as panes; items open as a layer over the page
 src/router.ts, lib/paths.ts  Plain addresses for every screen (/escena/, /cine/<film>, /leer/<id>, /tu…)
 src/state.tsx             App state, refresh, offline
@@ -131,3 +180,10 @@ Vercel builds every push to `main` (Vite is detected automatically). The app liv
 (`.app` only works over HTTPS, which Vercel provides). To install it on Android, open the site in Chrome and choose
 **menu ⋮ → Install app**; on an iPhone, open it in Safari and choose **Share → Add to Home Screen**. When a new
 version is out, the app updates quietly in the background or offers "Nueva versión disponible".
+
+The library needs two environment variables on Vercel (Production and Preview); after changing them, redeploy:
+
+| Variable | What it is |
+|---|---|
+| `LIBRARY_TOKEN` | A fine-grained GitHub token with read-only Contents access to `victoriza/myspace-library` only |
+| `FAMILY_KEY` | The family key in the `/unirse/casa/<key>` link: letters, digits, `-` and `_`, 16 or more |

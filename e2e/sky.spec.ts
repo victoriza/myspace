@@ -131,7 +131,24 @@ test('reduce motion: the weather is drawn still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, at(13), 'rain')
   await feedReady(page)
-  await expect(page.locator('.sky-rain')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.sky-rain .rain-far')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.sky-rain .rain-near')).toHaveCSS('animation-name', 'none')
+})
+
+test('rain loops without a jump: each layer moves by exactly one tile', async ({ page }) => {
+  await open(page, at(13), 'rain')
+  await feedReady(page)
+  const layers = await page.locator('.sky-rain i').evaluateAll((els) => els.map((el) => {
+    const cs = getComputedStyle(el)
+    const [w, h] = (cs.getPropertyValue('mask-size') || cs.getPropertyValue('-webkit-mask-size')).split(' ').map(parseFloat)
+    let to = ''
+    for (const sheet of [...document.styleSheets]) for (const rule of [...sheet.cssRules]) {
+      if (rule instanceof CSSKeyframesRule && rule.name === cs.animationName) to = (rule.cssRules[rule.cssRules.length - 1] as CSSKeyframeRule).style.transform
+    }
+    return { w, h, to }
+  }))
+  expect(layers).toHaveLength(2)
+  for (const { w, h, to } of layers) expect(to).toBe(`translate(-${w}px, ${h}px)`)
 })
 
 test('the morning goes on by itself a moment after the feed is ready', async ({ page }) => {

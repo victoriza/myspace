@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { setFamilyKey } from './familyKey'
 import { tonightPick, type SavedPlan } from './cityplan'
 import type { CityWeek } from './cityweek'
 import { cleanPlan, cleanSetup, decodePayload, encodePayload, mergePlans, readShared, setupOf, shareUrl } from './familyshare'
@@ -116,5 +117,18 @@ describe('v0.17 — calm', () => {
     resetMoments()
     expect(claimMoment('whatsNew')).toBe(true)
     expect(claimMoment('install')).toBe(false)
+  })
+})
+
+describe('v0.60.1 — the family key in a setup link', () => {
+  beforeEach(() => localStorage.clear())
+  it('travels only from a phone that has it, and only a well-formed one is accepted', () => {
+    const base = { enabledSources: ['library'], city: 'barcelona' }
+    expect(setupOf(defaultSettings()).homeKey).toBeUndefined()
+    expect(setFamilyKey('short')).toBe(false)
+    expect(setFamilyKey('family-key-for-tests-0123')).toBe(true)
+    expect(setupOf(defaultSettings()).homeKey).toBe('family-key-for-tests-0123')
+    expect(cleanSetup({ ...base, homeKey: 'family-key-for-tests-0123' })?.homeKey).toBe('family-key-for-tests-0123')
+    expect(cleanSetup({ ...base, homeKey: 'bad key <script>' })?.homeKey).toBeUndefined()
   })
 })

@@ -6,7 +6,23 @@
  * at the edge (the edge would hand it to anyone); the phone keeps its own copy. Any failure is a plain error: the app
  * treats the library as a source that didn't answer and goes on.
  */
-import { isSameOrigin } from './relay'
+
+/**
+ * Same check as the relay's. Kept here because Vercel runs each function as its own ES module and can't
+ * resolve `./relay` without a file extension (ERR_MODULE_NOT_FOUND on 22 Dec 2026).
+ */
+function isSameOrigin(request: Request): boolean {
+  const site = request.headers.get('sec-fetch-site')
+  if (site) return site === 'same-origin'
+  const self = new URL(request.url).host
+  const from = request.headers.get('origin') || request.headers.get('referer')
+  if (!from) return false
+  try {
+    return new URL(from).host === self
+  } catch {
+    return false
+  }
+}
 
 const FILE = 'https://api.github.com/repos/victoriza/myspace-library/contents/library.json'
 

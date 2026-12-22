@@ -117,7 +117,7 @@ test('v0.56: after changing your interests, today is prepared on the balcony and
   await expect(page.locator('.card').first()).toBeVisible()
   await page.locator('.pane:not(.pane-away)').evaluate((e) => e.setAttribute('data-mark', 'same'))
   await goInApp(page, '/tu/feed')
-  await page.locator('main button[aria-pressed], main [role="switch"]').first().click()
+  await page.locator('.pane:not(.pane-away) main button[aria-pressed], .pane:not(.pane-away) main [role="switch"]').first().click()
   await page.locator('.bottom-nav').getByText('Today').click()
   const scene = page.locator('.opening.preparing')
   await expect(scene).toContainText('Preparing today…')

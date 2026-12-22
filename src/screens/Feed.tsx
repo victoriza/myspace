@@ -1,4 +1,6 @@
 import { usePaneHidden } from '../lib/scrollRoot'
+import { LaterButton } from '../components/LaterButton'
+import { useLater } from '../lib/later'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { almanacFor, type AlmanacLine } from '../lib/almanac'
 import { firstInVisit, reducedMotion } from '../lib/motion'
@@ -158,6 +160,7 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
     '--hero-sub': ink.heroSub,
   } as CSSProperties
 
+  const later = useLater().filter((l) => l.item.type !== 'picture')
   const story = (item: FeedItem, i?: number) => ({ item, isSeen: !!seen[item.id], justRead: item.id === justRead, onOpen, arriveIndex: arrive ? i : undefined })
 
   return (
@@ -213,6 +216,13 @@ export const Feed = memo(function Feed({ openSky = false, covered = false }: { o
               <ListRow className="seen-toggle" lead={<Tile>{TileIcon.check}</Tile>} title={t('feed.seenToggle', { count: old.length })} onClick={() => setShowOld((v) => !v)} expanded={showOld} end={<span className={`row-turn down${showOld ? ' open' : ''}`}>{Icon.chevron}</span>} />
               {showOld ? old.map((item) => <StoryRow key={item.id} {...story(item)} light />) : null}
             </ul>
+          </Group>
+        ) : null}
+
+        {/* v0.59: what you saved to read another time. Nothing saved, nothing here. */}
+        {later.length && filter !== 'picture' ? (
+          <Group id="feed-later" title={t('later.title')} side={String(later.length)}>
+            <ul>{later.map((l) => <StoryRow key={l.item.id} item={l.item} isSeen={!!l.readAt || !!seen[l.item.id]} justRead={false} onOpen={onOpen} />)}</ul>
           </Group>
         ) : null}
 
@@ -336,7 +346,7 @@ const StoryRow = memo(function StoryRow({ item, isSeen, justRead, onOpen, light 
       meta={storyLine(item, t)}
       dot={isSeen || light ? undefined : t('feed.new')}
       onClick={() => openStory(item, onOpen)}
-      end={null}
+      end={item.type === 'picture' ? null : <LaterButton item={item} />}
     />
   )
 })

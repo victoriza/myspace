@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { laterItem } from './lib/later'
 import i18n from './i18n'
 import { buildDailyFeed, dayKey } from './lib/feed'
 import { keepFirstSeen } from './lib/parse'
@@ -204,7 +205,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const itemById = useCallback((id: string) => today?.items.find((i) => i.id === id), [today])
+  // v0.59: a story saved «para más tarde» opens after its day too.
+  const itemById = useCallback((id: string) => today?.items.find((i) => i.id === id) ?? laterItem(id), [today])
 
   const removeSource = useCallback((sourceId: string, keepItemId?: string) => {
     const prevEnabled = settingsRef.current.enabledSources

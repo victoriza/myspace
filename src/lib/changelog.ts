@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.65.0',
+    quiet: true,
+    notes: {
+      es: ['La biblioteca de casa ya no tiene tope: guarda lo que dura (hasta un año), mira unos 200 artículos al día y el móvil solo descarga lo nuevo.'],
+      en: ['The home library has no ceiling now: it keeps what lasts (up to a year), looks at about 200 articles a day, and phones download only what’s new.'],
+      ca: ['La biblioteca de casa ja no té sostre: guarda el que dura (fins a un any), mira uns 200 articles al dia i el mòbil només baixa el que és nou.'],
+    },
+  },
+  {
     version: '0.64.4',
     quiet: true,
     notes: {

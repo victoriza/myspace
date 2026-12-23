@@ -15,8 +15,7 @@ export const LASTING: Partial<Record<Topic, number>> = {
   science: 365, space: 365, nature: 365, planet: 365, places: 365, history: 365, culture: 365, art: 365, mind: 365,
   solutions: 180, progress: 180, society: 60, music: 120,
 }
-export const LIBRARY_MAX = 600
-export const PER_SOURCE = 40
+export const PER_SOURCE = 100
 /** v0.61: Wikipedia's best articles and the stories have no topic: how long they stay, and how many per language. */
 export const LIBRARY_ONLY_DAYS: Partial<Record<Source['kind'], number>> = { wikibest: 730, story: 3650 }
 export const PER_LIBRARY_ONLY = 30
@@ -53,15 +52,10 @@ export function mergeLibrary(old: FeedItem[], fresh: FeedItem[], topicOf: (sourc
   alive.sort((a, b) => b.date - a.date)
   const perSource = new Map<string, number>()
   const out: FeedItem[] = []
-  let articles = 0
+  // v0.65: no overall cap — each topic's lifetime decides what stays, and the per-source cap keeps any one source from filling it.
   for (const i of alive) {
     const n = perSource.get(i.sourceId) ?? 0
     if (n >= (anySource(i.sourceId)?.libraryOnly ? PER_LIBRARY_ONLY : PER_SOURCE)) continue
-    // v0.61: the stories sit outside the overall cap (they'd be pushed out by newer articles).
-    if (!i.story) {
-      if (articles >= LIBRARY_MAX) continue
-      articles++
-    }
     perSource.set(i.sourceId, n + 1)
     out.push(i)
   }
@@ -81,18 +75,17 @@ export function storyOfDay(stories: FeedItem[], day: string, seenBefore: Record<
   return pool[h % pool.length]
 }
 
-/** v0.64: the library is looked at in this many slices, one a day, so a big library costs the phone little each day. */
-export const LIBRARY_SLICES = 4
-/** …only once it's this big: a small library is looked at whole. */
-export const SLICE_FROM = 150
+/** v0.65: about this many library articles are looked at each day, however big the library grows (stories always whole). */
+export const SLICE_SIZE = 200
 
 /**
- * Today's slice of the library: each entry belongs to one slice (by its id), and the slices take turns by the date —
- * over LIBRARY_SLICES days every entry has its turn, and the same newest ones don't always come first.
- * Stories aren't sliced (one is picked for the day on its own).
+ * Today's slice of the library: the articles are split into as many slices as it takes to keep each near SLICE_SIZE,
+ * each article belongs to one (by its id), and the slices take turns by the date — every article has its turn.
  */
-export function librarySlice(items: FeedItem[], day: string, slices = LIBRARY_SLICES): FeedItem[] {
-  if (items.filter((i) => !i.story).length <= SLICE_FROM) return items
+export function librarySlice(items: FeedItem[], day: string, size = SLICE_SIZE): FeedItem[] {
+  const articles = items.filter((i) => !i.story).length
+  if (articles <= size) return items
+  const slices = Math.ceil(articles / size)
   const turn = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400e3) % slices
   return items.filter((i) => i.story || hashOf(i.id) % slices === turn)
 }

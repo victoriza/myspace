@@ -76,9 +76,9 @@ phones with the family key ◀── /api/library on balco.app ◀────�
 
 - **Making it** ([`library/build.ts`](library/build.ts), rules in [`src/lib/library.ts`](src/lib/library.ts)):
   reads the sources with lasting topics (blocked ones included), keeps only full articles that pass the calm and
-  politics filters, merges them with the last library (each topic stays for 30–120 days; at most 40 per source and
-  600 in all) and writes `index.json` plus the text in parts of about 400 KB (`parts/`, each named by its
-  content, so a part never changes; format in [`src/lib/libraryFormat.ts`](src/lib/libraryFormat.ts)). It's run by hand from time to time, on Windows, in a separate clone:
+  politics filters, merges them with the last library (each topic stays from 2 months to a year; at most 100 per source, no
+  overall limit) and writes `index.json` plus the text in parts of about 400 KB, grouped by month (`parts/`, each
+  named by its content, so a run only changes the newest and oldest months; format in [`src/lib/libraryFormat.ts`](src/lib/libraryFormat.ts)). It's run by hand from time to time, on Windows, in a separate clone:
   ```bash
   git checkout main
   git pull
@@ -95,7 +95,7 @@ phones with the family key ◀── /api/library on balco.app ◀────�
   `LIBRARY_TOKEN`, and answers only requests from the app that carry the family key (`FAMILY_KEY`); anyone else
   gets "not found". Never cached at the edge.
 - **On the phone** ([`src/lib/libraryStore.ts`](src/lib/libraryStore.ts)): the index is read at most every 12 hours,
-  only the parts not on the phone yet are downloaded, and they're kept in IndexedDB (no 5 MB limit) for offline days. Its articles keep their own source's name, come after everything new, show their month when
+  only the parts not on the phone yet are downloaded, and they're kept in IndexedDB (no 5 MB limit) for offline days. However big it grows, about 200 of its articles are looked at each day, in turns. Its articles keep their own source's name, come after everything new, show their month when
   older than a week, and respect the sources you switched off. If it can't be read, Fonts says "No respon" for
   Biblioteca and the day is built as usual.
 - **Joining** ([`src/lib/familyKey.ts`](src/lib/familyKey.ts)): a phone gets the key once, from

@@ -31,6 +31,10 @@ describe('Wikipedia’s best articles', () => {
     expect(wikiOk('en', 'Battle of the Somme', 'A battle of the First World War.', ['Category:Battles of World War I'])).toBe(false)
     expect(wikiOk('es', 'Logística británica en la campaña de Normandía', 'Durante la guerra…', ['Categoría:Batallas de la Segunda Guerra Mundial'])).toBe(false)
     expect(wikiOk('es', 'Colibrí zunzuncito', 'Un ave de Cuba.', ['Categoría:Aves de Cuba'])).toBe(true)
+    expect(wikiOk('es', 'Ácido desoxirribonucleico', 'Una molécula.', ['Categoría:Genética'])).toBe(true)
+    expect(wikiOk('es', 'Acrópolis de Atenas', 'Una ciudadela.', ['Categoría:Arquitectura de Grecia del siglo V a. C.'])).toBe(true)
+    expect(wikiOk('es', '7 World Trade Center', 'Un rascacielos.', ['Categoría:Rascacielos de Manhattan', 'Categoría:Atentados del 11 de septiembre de 2001'])).toBe(false)
+    expect(wikiOk('es', 'Blade Runner', 'Una película.', ['Categoría:Películas de ciencia ficción'])).toBe(false)
     // Catalan's categories are already calm subjects: only the words decide.
     expect(wikiOk('ca', 'Pa', 'El pa és un aliment.', [])).toBe(true)
     expect(wikiOk('ca', 'Setge de Barcelona', 'Un episodi de la guerra.', [])).toBe(false)

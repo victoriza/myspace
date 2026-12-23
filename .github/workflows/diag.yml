@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx vitest run diag/fix.test.ts --dir diag
+      - run: npx vitest run diag/wikies.test.ts --dir diag

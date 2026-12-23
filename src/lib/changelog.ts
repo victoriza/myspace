@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.64.4',
+    quiet: true,
+    notes: {
+      es: ['Vuelven Divulcat y Bandcamp Daily, que no llegaban; la biblioteca de casa lee bien todos sus cuentos y encuentra artículos destacados de la Wikipedia en español.'],
+      en: ['Divulcat and Bandcamp Daily are back (they weren’t arriving); the home library reads all its stories and finds featured articles on the Spanish Wikipedia.'],
+      ca: ['Tornen Divulcat i Bandcamp Daily, que no arribaven; la biblioteca de casa llegeix bé tots els contes i troba articles destacats de la Viquipèdia en castellà.'],
+    },
+  },
+  {
     version: '0.64.3',
     quiet: true,
     notes: {

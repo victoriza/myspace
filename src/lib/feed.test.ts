@@ -102,8 +102,8 @@ describe('feed pipeline', () => {
   it('shows what is new only for versions newer than the last one seen', () => {
     expect(compareVersions('0.10.0', '0.4.0')).toBeGreaterThan(0)
     expect(compareVersions('0.4.0', '0.4.0')).toBe(0)
-    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.64.3', '0.64.2'])
-    expect(notesSince('0.64.3')).toEqual([])
+    expect(notesSince('0.3.0').map((e) => e.version)).toEqual(['0.64.4', '0.64.3'])
+    expect(notesSince('0.64.4')).toEqual([])
   })
 
   it('leaves out switched-off interests (videogames start off)', () => {
@@ -241,6 +241,10 @@ describe('parsing', () => {
     expect(it0.summary).toBe('Short summary.')
     expect(it0.link).toBe('https://a.com/1')
   })
+  it('reads a feed that starts with a blank line (Divulcat)', () => {
+    const xml = `\n <?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>T</title><item><title>Criptografia</title><link>https://a.cat/1</link></item></channel></rss>`
+    expect(parseFeed(xml, src).map((i) => i.title)).toEqual(['Criptografia'])
+  })
   it('parses a YouTube Atom feed', () => {
     const xml = `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
       <title>Chan</title><entry><id>yt:video:abc</id><yt:videoId>abc</yt:videoId><title>How tides work</title>
@@ -290,13 +294,13 @@ describe('v0.10 sharing and contact', () => {
     const { issueUrl, landingUrl } = await import('./share')
     const url = issueUrl('Fuente sugerida: ', 'Enlace:\n', 'ca', 'about')
     expect(url.startsWith('https://github.com/victoriza/myspace/issues/new?title=Fuente%20sugerida')).toBe(true)
-    expect(decodeURIComponent(url)).toContain('Balcó 0.64.3 · ca · about')
+    expect(decodeURIComponent(url)).toContain('Balcó 0.64.4 · ca · about')
     expect(landingUrl('es')).toBe('https://www.balco.app/')
     expect(landingUrl('ca')).toBe('https://www.balco.app/ca/')
   })
   it('orders 0.10 after 0.9', async () => {
     const { notesSince } = await import('./changelog')
-    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.64.3', '0.64.2'])
+    expect(notesSince('0.9.3').map((e) => e.version)).toEqual(['0.64.4', '0.64.3'])
   })
 })
 

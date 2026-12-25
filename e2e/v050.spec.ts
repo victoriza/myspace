@@ -14,7 +14,7 @@ async function open(page: Page, when: number, path: string, { weather = 'clear' 
   await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
   await page.addInitScript(([d, n]) => {
     localStorage.setItem('sf.morning.v1', d as string)
-    if (n) localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: Array.from({ length: n as number }, (_, i) => ({ id: `comer-x${i}`, kind: 'comer', title: `Place ${i}` })) }))
+    if (n) localStorage.setItem('sf.cityplan.v2', JSON.stringify({ barcelona: { city: 'barcelona', items: Array.from({ length: n as number }, (_, i) => ({ id: `comer-x${i}`, kind: 'comer', title: `Place ${i}` })) } }))
   }, [new Date(when).toDateString(), saved] as const)
   await page.goto(path)
   await page.locator('.pane .balcony').first().waitFor({ timeout: 20_000 })

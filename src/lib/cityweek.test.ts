@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   decodeLatin1Base64,
-  fetchCityWeek,
   highlights,
   mergeFilms,
   parseBeteveConcerts,
@@ -14,6 +13,7 @@ import {
   type CityWeek,
 } from './cityweek'
 import { planIcs, planText, prunePlan, toggleSaved } from './cityplan'
+import { fetchCityWeek } from './citykit'
 
 // btoa reads each character as one byte: exactly Latin-1 for Spanish text.
 const latin1 = (s: string) => btoa(s)

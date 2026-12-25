@@ -30,13 +30,16 @@ export const IN_SEASON: { id: string; from: number; to: number }[] = [
 
 const inRange = (m: number, from: number, to: number) => (from <= to ? m >= from && m <= to : m >= from || m <= to)
 
-export function inSeason(month: number): string[] {
-  return IN_SEASON.filter((p) => inRange(month, p.from, p.to)).map((p) => p.id)
+/** v0.66: what's in season, per city (its region's produce calendar). Barcelona: Catalonia's (Canal Salut). */
+export const SEASONS: Record<string, typeof IN_SEASON> = { barcelona: IN_SEASON }
+
+export function inSeason(month: number, list = IN_SEASON): string[] {
+  return list.filter((p) => inRange(month, p.from, p.to)).map((p) => p.id)
 }
 
 /** Up to three of this month's products, turning day by day so the line doesn't repeat. */
-export function seasonPick(date: Date, n = 3): string[] {
-  const all = inSeason(date.getMonth() + 1)
+export function seasonPick(date: Date, n = 3, list = IN_SEASON): string[] {
+  const all = inSeason(date.getMonth() + 1, list)
   if (all.length <= n) return all
   const start = dayOfYear(date) % all.length
   return Array.from({ length: n }, (_, i) => all[(start + i) % all.length])
@@ -63,8 +66,9 @@ export type AlmanacLine = { kind: 'season'; items: string[] } | { kind: 'light';
 /** Today's line: season and daylight take turns (odd days season, in Catalonia only); otherwise daylight. */
 export function almanacFor(date: Date, city: City | undefined): AlmanacLine | null {
   if (!city) return null
-  if (city.id === 'barcelona' && dayOfYear(date) % 2 === 1) {
-    const items = seasonPick(date)
+  const season = SEASONS[city.id]
+  if (season && dayOfYear(date) % 2 === 1) {
+    const items = seasonPick(date, 3, season)
     if (items.length) return { kind: 'season', items }
   }
   const d = daylight(date, city)

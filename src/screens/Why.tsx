@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_CITY } from '../lib/citykit'
 import { Icon, LangSwitch } from '../components/ui'
 import { cityPatch, defaultEnabledSources } from '../lib/sources'
 import { back, go } from '../router'
@@ -48,7 +49,7 @@ export function Why() {
             className="btn-primary"
             onClick={() => {
               // v0.41: back to the Feed, with "Hazlo tuyo" open over it.
-              if (settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }), { silent: true })
+              if (settings.city === undefined) updateSettings(cityPatch(settings, { city: DEFAULT_CITY }), { silent: true })
               go()
               openMakeYours()
             }}

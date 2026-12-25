@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
+import { startIn } from '../../lib/citykit'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon, type TileIconName } from '../../components/Rows'
 import { BAR_GUIDES, barDirections, barMap, findBar, nearBars, type Bar } from '../../lib/bars'
 import { isSaved, type SavedItem } from '../../lib/cityplan'
-import { FOOD, foodMap, fromPoint, GUIDE_NAMES, pastFood, walkMinutes, weekFood, type FoodPlace } from '../../lib/food'
+import { FOOD, foodMap, GUIDE_NAMES, type Start, pastFood, walkMinutes, weekFood, type FoodPlace } from '../../lib/food'
 import { path } from '../../lib/paths'
 import { nearSpot, type Spot } from '../../lib/spots'
 import type { Lang } from '../../lib/types'
@@ -17,7 +18,7 @@ import { agendaItem, type Data, dayName, type Fmt, foodItem, Gone, MoreRow, type
  */
 
 /** A restaurant as a row: «Catalana, €€, ≈ 15 min a pie». */
-function foodRow(p: FoodPlace, data: Data, from: ReturnType<typeof fromPoint>, t: TFunction): PlanRow {
+function foodRow(p: FoodPlace, data: Data, from: Start, t: TFunction): PlanRow {
   const item = foodItem(p)
   return {
     kind: 'comer',
@@ -38,11 +39,11 @@ function BarRow({ bar, min }: { bar: Bar; min: number }) {
 export function FoodView({ data, f }: { data: Data; f: Fmt }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const opts = { from: settings.foodFrom, far: settings.foodFar }
+  const opts = { from: startIn(settings), far: settings.foodFar, city: settings.city }
   const food = weekFood(data.weekDay, opts)
   const past = pastFood(data.weekDay, opts)
   const [open, setOpen] = useState(false)
-  const from = fromPoint(settings.foodFrom)
+  const from = startIn(settings)
   return (
     <>
       {food.near.length || food.far ? (
@@ -89,7 +90,7 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
   const { settings } = useApp()
   const p = FOOD.find((x) => x.id === id)
   if (!p) return <Gone text={t('cityTab.food.gone')} view="comer" />
-  const from = fromPoint(settings.foodFrom)
+  const from = startIn(settings)
   const item = foodItem(p)
   return (
     <PlacePage
@@ -106,8 +107,8 @@ export function FoodPlaceView({ data, id }: { data: Data; id: string }) {
 export function FoodWeekRows({ data }: { data: Data }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const food = weekFood(data.weekDay, { from: settings.foodFrom, far: settings.foodFar })
-  const from = fromPoint(settings.foodFrom)
+  const food = weekFood(data.weekDay, { from: startIn(settings), far: settings.foodFar, city: settings.city })
+  const from = startIn(settings)
   return <>{[...food.near, ...(food.far ? [food.far] : [])].map((p) => <Row key={p.id} {...foodRow(p, data, from, t)} />)}</>
 }
 
@@ -120,7 +121,7 @@ export const barItem = (b: Bar): SavedItem => ({ id: `bar-${b.id}`, kind: 'comer
 export function BarsNear() {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const bars = nearBars(settings.foodFrom, settings.city)
+  const bars = nearBars(startIn(settings), settings.city)
   if (!bars.length) return null
   return <Group id="bars-near" title={t('cityTab.bars.near')}><ul>{bars.map(({ bar, min }) => <BarRow key={bar.id} bar={bar} min={min} />)}</ul></Group>
 }
@@ -149,7 +150,7 @@ export function BarPageView({ data, id }: { data: Data; id: string }) {
   const { settings } = useApp()
   const b = findBar(id)
   if (!b) return <Gone text={t('cityTab.food.gone')} view="comer" />
-  const from = fromPoint(settings.foodFrom)
+  const from = startIn(settings)
   const item = barItem(b)
   return (
     <PlacePage

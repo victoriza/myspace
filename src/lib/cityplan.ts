@@ -3,7 +3,8 @@
  * The plan lives only on the phone and is dropped once its days have passed.
  */
 import type { Lang } from './types'
-import { addDays, CINEMAS, dateOf, highlights, ymd, type CityWeek } from './cityweek'
+import { addDays, dateOf, highlights, ymd, type CityWeek } from './cityweek'
+import { cinemasIn } from './citykit'
 
 /* ------------------------------------------------------------------ restaurants */
 
@@ -126,7 +127,7 @@ export function tonightPick(plan: SavedPlan | null, week: CityWeek | null, now =
   if (next.length) return { kind: 'planTomorrow', time: next[0].time, title: next[0].title, place: next[0].place, of: next[0].kind }
   if (!week || now.getHours() < 16) return null
   const from = soon < '18:00' ? '18:00' : soon
-  const cinemas = CINEMAS[week.city] ?? []
+  const cinemas = cinemasIn(week.city)
   const order = (id: string) => {
     const i = cinemas.findIndex((c) => c.id === id)
     return i < 0 ? 99 : i

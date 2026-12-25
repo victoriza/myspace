@@ -13,7 +13,7 @@ async function setup(page: Page, at: number, { plan = false, morning = false } =
   await mockWeather(page, 'sunny', at)
   await seedReturningUser(page, pkg.version, { city: 'barcelona' }, { glide: true })
   if (!morning) await morningSeen(page)
-  if (plan) await page.addInitScript((p) => localStorage.setItem('sf.cityplan.v1', p), JSON.stringify(PLAN))
+  if (plan) await page.addInitScript((p) => localStorage.setItem('sf.cityplan.v2', p), JSON.stringify({ barcelona: PLAN }))
 }
 /** Today takes its time: the opening stays until `go` is called. */
 async function slowly(page: Page) {
@@ -83,7 +83,7 @@ test('what you saved for tonight waits at the end of Hoy; nothing saved, nothing
   await expect(page.locator('.tonight-row')).toHaveCount(0)
   // Saved in Ciudad and back: it's there without reloading.
   await page.getByRole('link', { name: 'City' }).or(page.getByRole('button', { name: 'City' })).first().click()
-  await page.evaluate((p) => localStorage.setItem('sf.cityplan.v1', p), JSON.stringify(PLAN))
+  await page.evaluate((p) => localStorage.setItem('sf.cityplan.v2', p), JSON.stringify({ barcelona: PLAN }))
   await page.locator('.bottom-nav').getByText('Today').click()
   const row = page.locator('.group:has(#feed-plan) .tonight-row')
   await expect(row).toContainText('Trío Nocturno')

@@ -11,7 +11,8 @@ import { artFor, PlanArt, type ArtKind } from '../../components/PlanArt'
 import { useOnline } from '../../components/bits'
 import { isSaved, prunePlan, toggleSaved, type SavedItem, type SavedPlan } from '../../lib/cityplan'
 import { foodMap, type FoodPlace } from '../../lib/food'
-import { CINEMAS, dateOf, fetchCityWeek, isFresh, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Highlight, type Session } from '../../lib/cityweek'
+import { cinemasIn, fetchCityWeek } from '../../lib/citykit'
+import { dateOf, isFresh, ymd, type AgendaItem, type CityWeek, type Film, type Gig, type Highlight, type Session } from '../../lib/cityweek'
 import { viaRelay } from '../../lib/fetchers'
 import { loadCityPlan, loadCityWeek, saveCityPlan, saveCityWeek } from '../../lib/storage'
 import type { Lang } from '../../lib/types'
@@ -51,14 +52,19 @@ export function useCity() {
   const { i18n } = useTranslation()
   const online = useOnline()
   const city = settings.city
-  const [week, setWeek] = useState<CityWeek | null>(() => {
-    const w = loadCityWeek()
-    return w && w.city === city ? w : null
-  })
+  const [week, setWeek] = useState<CityWeek | null>(() => loadCityWeek(city))
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const today = ymd(new Date())
-  const [plan, setPlan] = useState<SavedPlan | null>(() => prunePlan(loadCityPlan(), today))
+  const [plan, setPlan] = useState<SavedPlan | null>(() => prunePlan(loadCityPlan(city), today))
+  // v0.66: each city keeps its own week and plan — another city (travelling, or back home) brings its own.
+  const [shownCity, setShownCity] = useState(city)
+  if (shownCity !== city) {
+    setShownCity(city)
+    setWeek(loadCityWeek(city))
+    setPlan(prunePlan(loadCityPlan(city), today))
+    setFailed(false)
+  }
 
   // The week is read again when Ciudad opens or when you come back to the app (v0.41.3: the tab stays alive, so
   // a phone left open all day used to keep the morning's week) — only if the saved one is from another day, another
@@ -102,7 +108,7 @@ export function useCity() {
   const toggle = useCallback(
     (item: SavedItem) => {
       if (!city) return
-      const adding = !isSaved(loadCityPlan(), item.id)
+      const adding = !isSaved(loadCityPlan(city), item.id)
       setPlan((p) => {
         const next = toggleSaved(p, city, item)
         saveCityPlan(next)
@@ -370,7 +376,7 @@ export const secretaItem = (s: SecretaPlan, day: string, t: TFunction): SavedIte
 export const agendaItem = (a: AgendaItem, day: string): SavedItem => ({ id: `agenda-${a.id}`, kind: a.kind, title: a.title, place: a.place, placeId: placeOf(`${a.title} ${a.place ?? ''}`, a.at), day: a.until ? day : a.day, time: a.time, url: a.url })
 export const foodItem = (p: FoodPlace): SavedItem => ({ id: `food-${p.id}`, kind: 'comer', title: p.name, place: p.address, url: foodMap(p) })
 
-export const cinemaName = (city: string, id: string) => CINEMAS[city]?.find((c) => c.id === id)?.name ?? id
+export const cinemaName = (city: string, id: string) => cinemasIn(city).find((c) => c.id === id)?.name ?? id
 
 /** Up to `max` films for a day in the overview: special formats at the small cinema first. */
 export function filmsForDay(films: Film[], day: string, max: number): { film: Film; session: Session }[] {

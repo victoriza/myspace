@@ -11,8 +11,17 @@
  */
 export type Festa = 'nadal' | 'reis' | 'santjordi' | 'santjoan' | 'merce' | 'capdany'
 
-export function festaAt(date: Date, city: string | undefined): Festa | null {
-  if (city !== 'barcelona') return null
+/** v0.66: each city's festes (fixed dates); a city without any has none. */
+const FESTES: Record<string, { at: (date: Date) => Festa | null; day: (date: Date) => Festa | null }> = {
+  barcelona: { at: barcelonaAt, day: barcelonaDay },
+}
+
+export const festaAt = (date: Date, city: string | undefined): Festa | null => (city ? (FESTES[city]?.at(date) ?? null) : null)
+
+/** The day's greeting for Hecho por hoy and the Feed, when there is one (Sant Jordi, Sant Joan, La Mercè, Reis, Nadal, Cap d'Any). */
+export const festaDay = (date: Date, city: string | undefined): Festa | null => (city ? (FESTES[city]?.day(date) ?? null) : null)
+
+function barcelonaAt(date: Date): Festa | null {
   const m = date.getMonth() + 1
   const d = date.getDate()
   const h = date.getHours() + date.getMinutes() / 60
@@ -25,9 +34,7 @@ export function festaAt(date: Date, city: string | undefined): Festa | null {
   return null
 }
 
-/** The day's greeting for Hecho por hoy and the Feed, when there is one (Sant Jordi, Sant Joan, La Mercè, Reis, Nadal, Cap d'Any). */
-export function festaDay(date: Date, city: string | undefined): Festa | null {
-  if (city !== 'barcelona') return null
+function barcelonaDay(date: Date): Festa | null {
   const m = date.getMonth() + 1
   const d = date.getDate()
   if (m === 4 && d === 23) return 'santjordi'

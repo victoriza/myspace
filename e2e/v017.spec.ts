@@ -53,7 +53,7 @@ test('a plan link from someone at home: a new phone adds it, then starts the usu
   await axe(page)
   await page.getByRole('button', { name: 'Add to my plan' }).click()
   await expect(page).toHaveURL(/\/ciudad\/tu-plan$/)
-  const saved = await page.evaluate(() => [JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? 'null'), JSON.parse(localStorage.getItem('sf.settings.v1') ?? '{}').city])
+  const saved = await page.evaluate(() => [(JSON.parse(localStorage.getItem('sf.cityplan.v2') ?? '{}').barcelona ?? null), JSON.parse(localStorage.getItem('sf.settings.v1') ?? '{}').city])
   expect(saved[0].items[0].title).toBe('Paris, Texas')
   expect(saved[1]).toBe('barcelona')
 })
@@ -62,7 +62,7 @@ test('a plan link on a phone already set up: it lands in City → Weekend, next 
   const code = await encodePayload({ city: 'barcelona', items: [{ id: 'gig-y', kind: 'musica', title: 'Andrea Motis', place: 'Palau de la Música', day: '2026-12-12', time: '21:00' }] })
   await setup(page, 13)
   await page.addInitScript(() => {
-    if (!localStorage.getItem('sf.cityplan.v1')) localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'mine', kind: 'expo', title: 'Mine', day: '2026-12-13' }] }))
+    if (!localStorage.getItem('sf.cityplan.v2')) localStorage.setItem('sf.cityplan.v2', JSON.stringify({ barcelona: { city: 'barcelona', items: [{ id: 'mine', kind: 'expo', title: 'Mine', day: '2026-12-13' }] } }))
   })
   await page.goto(`/en/unirse/plan/${code}`)
   await page.getByRole('button', { name: 'Add to my plan' }).click()
@@ -120,7 +120,7 @@ test('City: each day shows its weather', async ({ page }) => {
 
 test('Done for today carries one line from City: your plan for tonight', async ({ page }) => {
   await setup(page, 18)
-  await page.addInitScript(() => localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'p', kind: 'cine', title: 'La Odisea', place: 'Phenomena', day: '2026-12-06', time: '21:00' }] })))
+  await page.addInitScript(() => localStorage.setItem('sf.cityplan.v2', JSON.stringify({ barcelona: { city: 'barcelona', items: [{ id: 'p', kind: 'cine', title: 'La Odisea', place: 'Phenomena', day: '2026-12-06', time: '21:00' }] } })))
   await page.goto('/en/hecho')
   const tonight = page.locator('.group:has(#done-tonight) .tonight-row')
   await expect(tonight).toContainText('21:00', { timeout: 20_000 })

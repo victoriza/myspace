@@ -55,7 +55,7 @@ test('a show’s page: its week, price and length, save a session, the room and 
   await expect(page.locator('.detail-head')).toContainText('from €14')
   await expect(page.locator('.session-row').first()).toContainText('20:30')
   await page.locator('.session-row').first().getByRole('button').first().click()
-  const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? '{}'))
+  const plan = await page.evaluate(() => (JSON.parse(localStorage.getItem('sf.cityplan.v2') ?? '{}').barcelona ?? {}))
   expect(plan.items[0]).toMatchObject({ kind: 'escena', title: 'Impro Show', day: '2026-12-12', time: '20:30', place: 'Teatreneu' })
   await expect(page.getByRole('link', { name: /Tickets on their site/ })).toHaveAttribute('href', 'https://www.teatreneu.com/')
   await expect(page.getByRole('link', { name: /^Teatreneu/ })).toHaveAttribute('href', /google\.com\/maps\/search/)

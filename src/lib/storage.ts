@@ -37,8 +37,8 @@ const K = {
   lastVersion: 'sf.version.v1',
   closedDay: 'sf.closed.v1',
   plans: 'sf.plans.v1',
-  cityWeek: 'sf.cityweek.v3',
-  cityPlan: 'sf.cityplan.v1',
+  cityWeek: 'sf.cityweek.v4',
+  cityPlan: 'sf.cityplan.v2',
   sky: 'sf.sky.v1',
 }
 
@@ -100,6 +100,8 @@ export function loadSettings(): Settings {
   delete s.perDay // v0 used an item count; now it's minutes
   delete (s as { shortcuts?: unknown }).shortcuts // v0.5.1: Instagram/TikTok shortcuts removed
   const merged: Settings = { ...d, ...s, types: { ...d.types, ...(s.types || {}) } }
+  // v0.66: Comer's starting point is kept per city; an older single value is simply dropped (the default comes back).
+  if (merged.foodFrom && (typeof merged.foodFrom !== 'object' || Array.isArray(merged.foodFrom))) delete merged.foodFrom
   // New suggested sources that are on by default: switch them on once for existing users.
   if (s.enabledSources) {
     const known = new Set(s.knownSources ?? V01_SOURCE_IDS)
@@ -184,12 +186,30 @@ export function dropOldPlansCard() {
   }
 }
 
-/** Ciudad: the week's films, concerts and agenda (refetched each day, or after 6 hours). */
-export const loadCityWeek = () => read<CityWeek | null>(K.cityWeek, null)
-export const saveCityWeek = (w: CityWeek | null) => write(K.cityWeek, w)
-/** Ciudad: the plan saved for the weekend (only on the phone; clears itself once its days pass). */
-export const loadCityPlan = () => read<SavedPlan | null>(K.cityPlan, null)
-export const saveCityPlan = (p: SavedPlan | null) => write(K.cityPlan, p)
+/**
+ * Ciudad: the week's films, concerts and agenda, kept per city (v0.66), so going away and coming back finds each
+ * city's week as it was. Only the last few cities are kept.
+ */
+const WEEKS_KEPT = 3
+const byCity = <T,>(key: string) => {
+  const all = read<Record<string, T>>(key, {})
+  return all && typeof all === 'object' && !Array.isArray(all) ? all : {}
+}
+export const loadCityWeek = (city: string | undefined): CityWeek | null => (city ? (byCity<CityWeek>(K.cityWeek)[city] ?? null) : null)
+export function saveCityWeek(w: CityWeek) {
+  const all = { ...byCity<CityWeek>(K.cityWeek), [w.city]: w }
+  const keep = Object.values(all).sort((a, b) => b.at - a.at).slice(0, WEEKS_KEPT)
+  write(K.cityWeek, Object.fromEntries(keep.map((x) => [x.city, x])))
+}
+/** Ciudad: Tu plan, kept per city (v0.66): each city's saved plans stay when you go somewhere else. */
+export const loadCityPlan = (city: string | undefined): SavedPlan | null => (city ? (byCity<SavedPlan>(K.cityPlan)[city] ?? null) : null)
+export function saveCityPlan(p: SavedPlan | null, city = p?.city) {
+  if (!city) return
+  const all = byCity<SavedPlan>(K.cityPlan)
+  if (p && p.items.length) all[city] = p
+  else delete all[city]
+  write(K.cityPlan, all)
+}
 
 export const loadChannelIds = () => read<Record<string, string>>(K.channels, {})
 export const saveChannelIds = (c: Record<string, string>) => write(K.channels, c)

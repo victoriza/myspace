@@ -9,7 +9,7 @@
 import { BARS, type BarKind } from '../src/lib/bars.ts'
 import { moreLinks } from '../src/lib/plans.ts'
 import { BOOK_FALLBACK, SHOPS } from '../src/lib/books.ts'
-import { CINEMAS } from '../src/lib/cityweek.ts'
+import { BARCELONA_CINEMAS } from '../src/lib/cityweek.ts'
 import { FOOD, GUIDE_NAMES } from '../src/lib/food.ts'
 import { STAGE_VENUES } from '../src/lib/stage.ts'
 import { VENUES } from '../src/lib/venues.ts'
@@ -40,7 +40,7 @@ const stage = (small: boolean): Entry[] =>
   STAGE_VENUES.filter((v) => v.small === small).map((v) => ({ name: v.name, meta: `${v.barrio} · ${v.address}`, url: v.site }))
 const music = (group: 'jazz' | 'rock'): Entry[] =>
   VENUES.filter((v) => v.city === 'barcelona' && v.group === group).map((v) => ({ name: v.name, meta: [v.barrio, v.address].filter(Boolean).join(' · '), url: v.website ?? v.agenda }))
-const cinemas = (): Entry[] => (CINEMAS.barcelona ?? []).map((c) => ({ name: c.name, meta: c.area, url: c.url }))
+const cinemas = (): Entry[] => BARCELONA_CINEMAS.map((c) => ({ name: c.name, meta: c.area, url: c.url }))
 const bars = (lang: Lang): Entry[] => BARS.map((b) => ({ name: b.name, meta: `${BAR_KIND[lang][b.kind]} · ${b.barrio}`, url: b.refs[0]?.url }))
 const food = (): Entry[] =>
   FOOD.map((f) => ({ name: f.name, meta: [f.barrio, [...new Set(f.refs.map((r) => GUIDE_NAMES[r.guide]))].join(', ')].join(' · '), url: f.refs[0]?.url }))

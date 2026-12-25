@@ -4,6 +4,7 @@ import { luminance, mix, sceneAt, skyText } from '../lib/sky'
 import { layersOf, moonPath } from '../lib/weather'
 import { useApp } from '../state'
 import { festaAt, hasFireworks, type Festa } from '../lib/festes'
+import { kitFor } from '../lib/citykit'
 import { meteorsTonight } from '../lib/skyevents-light'
 import { BALCONY_H, CITY_SEA_H, SEA_H, catTonight, nightOf, plantFor } from '../lib/balcony'
 import { Balcony } from './Balcony'
@@ -450,7 +451,7 @@ export function SkyStrip({ height, children, className = '', balcony, windowsOn 
         {balcony ? (
           <>
             <div className="balcony-sea" style={{ top: horizon, background: balconySea(scene).sea }} />
-            {city ? <ColourSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} /> : null}
+            {city && kitFor(settings.city)?.skyline === 'barcelona' ? <ColourSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} /> : null}
             <Waves top={horizon} scene={scene} balcony />
             <div className="balcony-place" style={{ bottom: 0 }}>
               <Balcony night={night} plant={plantFor(now)} garland={ink.light && festaAt(now, settings.city) === 'nadal'} cat={cat} boat={!city && !cat} />

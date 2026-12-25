@@ -9,6 +9,7 @@ import { dateOf, ymd } from '../lib/cityweek'
 import { mergePlans, readShared, type Shared } from '../lib/familyshare'
 import { prunePlan, type SavedPlan } from '../lib/cityplan'
 import { cityPatch, SUGGESTED_SOURCES } from '../lib/sources'
+import { travelPatch } from '../lib/citykit'
 import { loadCityPlan, saveCityPlan } from '../lib/storage'
 import { cityById } from '../lib/sun'
 import { INTERESTS, type Lang } from '../lib/types'
@@ -97,9 +98,11 @@ function PlanJoin({ plan }: { plan: SavedPlan }) {
   }
   const days = [...new Set(upcoming.items.map((i) => i.day ?? ''))].sort((a, b) => (a || '9').localeCompare(b || '9'))
   const add = () => {
-    if (settings.city !== plan.city) updateSettings({ ...cityPatch(settings, { city: plan.city }), cityTab: true }, { silent: true })
+    // v0.66: a plan for another city: with no city yet it becomes home; otherwise you're there for a while (home stays).
+    if (!settings.city) updateSettings({ ...cityPatch(settings, { city: plan.city }), cityTab: true }, { silent: true })
+    else if (settings.city !== plan.city) updateSettings({ ...travelPatch(settings, plan.city), cityTab: true }, { silent: true })
     else if (settings.cityTab === false) updateSettings({ cityTab: true }, { silent: true })
-    saveCityPlan(mergePlans(prunePlan(loadCityPlan(), today), upcoming))
+    saveCityPlan(mergePlans(prunePlan(loadCityPlan(plan.city), today), upcoming))
     goReplace('city', 'finde')
   }
   return (

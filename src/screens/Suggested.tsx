@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { homeCity } from '../lib/citykit'
 import { useTranslation } from 'react-i18next'
 import { SourceIcon } from '../components/bits'
 import { Header, hostOf, Icon, TypeTag } from '../components/ui'
@@ -82,8 +83,8 @@ function SourcesStep({ firstRun, interestsOn, onTopics, start }: { firstRun: boo
     updateSettings({ enabledSources: [...next] })
   }
 
-  // Local sources only show for the city the person picked (Personalizar → Tu ciudad), in its own group.
-  const city = cityById(settings.city)
+  // Local sources only show for home (Tú → Ciudad), in its own group — v0.66: not where you're travelling.
+  const city = cityById(homeCity(settings))
   const groups = (city ? [{ id: 'city', label: city.name, list: SUGGESTED_SOURCES.filter((s) => s.city === city.id) }] : [])
     .concat(interestsOn.map((topic) => ({ id: topic as string, label: t(`interests.${topic}`), list: SUGGESTED_SOURCES.filter((s) => s.topic === topic && !s.city && s.type !== 'picture' && readable(s)) })))
     .concat([{ id: 'pictures', label: t('interests.pictures'), list: SUGGESTED_SOURCES.filter((s) => s.type === 'picture' && (!s.topic || interestsOn.includes(s.topic))) }])

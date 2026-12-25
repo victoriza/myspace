@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hasCityTab } from '../lib/cityweek'
+import { hasCityTab } from '../lib/citykit'
 import { cityById, clock, sunTimes } from '../lib/sun'
 import { kindOf } from '../lib/weather'
 import type { Lang } from '../lib/types'

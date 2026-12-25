@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.66.0',
+    quiet: true,
+    notes: {
+      es: ['Balcó se prepara para viajar: cada ciudad guarda su plan y su semana, y lo de hoy sigue siendo el de casa.'],
+      en: ['Balcó gets ready to travel: each city keeps its own plan and week, and today’s list stays home’s.'],
+      ca: ['El Balcó es prepara per viatjar: cada ciutat guarda el seu pla i la seva setmana, i el d’avui continua sent el de casa.'],
+    },
+  },
+  {
     version: '0.65.0',
     quiet: true,
     notes: {

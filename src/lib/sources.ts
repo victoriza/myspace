@@ -203,18 +203,19 @@ export const citySourceIds = (city?: string): string[] => (city ? SUGGESTED_SOUR
 export const isLocalSource = (id: string): boolean => !!sourceMeta(id)?.city
 
 /**
- * Settings change for Personalizar → Tu ciudad: picking a city (or none) swaps the local sources,
+ * Settings change for Tú → Ciudad: picking home (or none) swaps the local sources,
  * and switching "Fuentes de <city>" on/off adds or removes them.
  */
 export function cityPatch(settings: Settings, change: { city?: string | null; cityNews?: boolean }): Partial<Settings> {
-  const city = change.city === undefined ? settings.city : change.city ?? undefined
+  // v0.66: this is home (Hoy's local news). Picking it also brings you there; switching the news leaves `city` alone.
+  const city = change.city === undefined ? (settings.homeCity ?? settings.city) : change.city ?? undefined
   const news = change.cityNews ?? settings.cityNews ?? true
   const allLocal = new Set(SUGGESTED_SOURCES.filter((s) => s.city).map((s) => s.id))
   // A local source the person turned on by hand (cityOff) stays on while the city stays the same.
   const chosen = new Set(SUGGESTED_SOURCES.filter((s) => s.city && s.city === city && s.cityOff).map((s) => s.id))
   const keep = settings.enabledSources.filter((id) => !allLocal.has(id) || chosen.has(id))
   const add = news ? citySourceIds(city) : []
-  return { city, cityNews: news, enabledSources: [...new Set([...keep, ...add])] }
+  return { ...(change.city !== undefined ? { city, homeCity: city } : {}), cityNews: news, enabledSources: [...new Set([...keep, ...add])] }
 }
 
 /** Language of an item's text when it differs from the app's (so screen readers pronounce it right). */

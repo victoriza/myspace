@@ -21,7 +21,7 @@ async function open(page: Page, path: string, { h = 11, width = 390, settings = 
   await mockWeather(page, 'sunny', when)
   await seedReturningUser(page, pkg.version, { city: 'barcelona', ...settings })
   await morningSeen(page)
-  await page.addInitScript(() => localStorage.setItem('sf.cityplan.v1', JSON.stringify({ city: 'barcelona', items: [{ id: 'a', kind: 'musica', title: 'Trío Nocturno', place: 'Harlem Jazz Club', placeId: 'harlem', day: '2026-12-19', time: '21:00' }, { id: 'c', kind: 'comer', title: 'Casa Amàlia', place: 'Ptge. del Mercat 4' }] })))
+  await page.addInitScript(() => localStorage.setItem('sf.cityplan.v2', JSON.stringify({ barcelona: { city: 'barcelona', items: [{ id: 'a', kind: 'musica', title: 'Trío Nocturno', place: 'Harlem Jazz Club', placeId: 'harlem', day: '2026-12-19', time: '21:00' }, { id: 'c', kind: 'comer', title: 'Casa Amàlia', place: 'Ptge. del Mercat 4' }] } })))
   await page.goto(path)
   await page.locator('.pane:not(.pane-away) .card').first().waitFor({ timeout: 20_000 })
   await weatherIn(page)

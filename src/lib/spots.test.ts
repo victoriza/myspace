@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { nudge, pickCalm } from './calm'
-import { CINEMAS } from './cityweek'
-import { geoOf } from './cityweek'
+import { BARCELONA_CINEMAS, geoOf } from './cityweek'
 import { landmarkIn, NEAR_WALK, nearSpot, SPOTS, spotId, spotOf } from './spots'
 import { STAGE_VENUES } from './stage'
 import { VENUES } from './venues'
 
 describe('spots (v0.49)', () => {
   it('every cinema, music room and stage room has a place on the map, inside Barcelona', () => {
-    const keys = [...CINEMAS.barcelona.map((c) => `cine:${c.id}`), ...VENUES.map((v) => `sala:${v.id}`), ...STAGE_VENUES.map((v) => `escena:${v.id}`)]
+    const keys = [...BARCELONA_CINEMAS.map((c) => `cine:${c.id}`), ...VENUES.map((v) => `sala:${v.id}`), ...STAGE_VENUES.map((v) => `escena:${v.id}`)]
     for (const k of keys) expect(SPOTS[k], k).toBeDefined()
     expect(Object.keys(SPOTS).sort()).toEqual([...keys].sort())
     for (const [k, s] of Object.entries(SPOTS)) {

@@ -136,8 +136,13 @@ export interface Settings {
   knownInterests?: Topic[]
   /** Hour of the day when tomorrow's feed opens. */
   openHour: number
-  /** Personalizar → Tu ciudad: a city id from CITIES (picked by hand; the phone's location is never used). */
+  /**
+   * The city you're in now: a city id from CITIES (picked by hand; the phone's location is never used). Ciudad, the
+   * sky and the weather follow it. v0.66: when travelling it differs from `homeCity`.
+   */
   city?: string
+  /** v0.66: home — Hoy's local news come from here wherever you are. Missing = same as `city`. */
+  homeCity?: string
   /** With a city: its local sources (only cities that have them). Default on. */
   cityNews?: boolean
   /** With a city that has one: the Ciudad tab (what's on this week). Default on. */
@@ -153,8 +158,11 @@ export interface Settings {
   citySky?: boolean
   /** Ciudad: who the plans are for — changes the copy between "tú" and "vosotros". Default 'solo'. */
   cityCompany?: 'solo' | 'pair' | 'friends'
-  /** v0.25: where Comer counts walks from (FOOD_FROM id; 'all' = the whole city). Default the Arc de Triomf metro station. Only on the phone. */
-  foodFrom?: string
+  /**
+   * Where Comer counts walks from, per city (v0.66): city id → a starting point of that city's kit ('all' = the whole
+   * city). Missing = the kit's default (Barcelona: the Arc de Triomf metro station). Only on the phone.
+   */
+  foodFrom?: Record<string, string>
   /** v0.25: a third, exceptional place further away every other week. Default on. */
   foodFar?: boolean
 }

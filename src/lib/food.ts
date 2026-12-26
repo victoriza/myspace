@@ -154,6 +154,10 @@ export function walkMinutes(a: { lat: number; lon: number }, b: { lat: number; l
 
 export const fromPoint = (id: string | undefined) => (id === 'all' ? null : FOOD_FROM.find((p) => p.id === (id ?? DEFAULT_FROM)) ?? FOOD_FROM[0])
 
+/** v0.66: a starting point given as an id of Barcelona's list, or already resolved from a city's kit (null = the whole city). */
+export type Start = { lat: number; lon: number } | null
+export const startOf = (from: string | Start | undefined): Start => (from === null || typeof from === 'object' ? from : fromPoint(from))
+
 // Weeks, the fixed shuffle and the turning live in rotation.ts (v0.27), shared with any future list.
 export { weekIndex, weekStart } from './rotation'
 
@@ -167,9 +171,9 @@ export interface WeekFood {
  * turning one a week, so nothing comes back for ~11 weeks with today's list — and, every other week and when
  * allowed, 1 exceptional place further away. Never more than 3.
  */
-export function weekFood(day: string, opts: { from?: string; far?: boolean; city?: string } = {}, list = FOOD): WeekFood {
+export function weekFood(day: string, opts: { from?: string | Start; far?: boolean; city?: string } = {}, list = FOOD): WeekFood {
   const pool = list.filter((p) => p.city === (opts.city ?? 'barcelona'))
-  const from = fromPoint(opts.from)
+  const from = startOf(opts.from)
   const isNear = (p: FoodPlace) => !from || walkMinutes(from, p) <= NEAR_MINUTES
   // One close by and one a bit further each week: the near places split in two halves by distance.
   const near = pool.filter(isNear)
@@ -182,7 +186,7 @@ export function weekFood(day: string, opts: { from?: string; far?: boolean; city
 }
 
 /** The places of the last `weeks` weeks (newest first, no repeats, none from this week). */
-export function pastFood(day: string, opts: { from?: string; far?: boolean } = {}, weeks = 3): FoodPlace[] {
+export function pastFood(day: string, opts: { from?: string | Start; far?: boolean; city?: string } = {}, weeks = 3): FoodPlace[] {
   const now = weekFood(day, opts)
   const seen = new Set([...now.near, ...(now.far ? [now.far] : [])].map((p) => p.id))
   const out: FoodPlace[] = []

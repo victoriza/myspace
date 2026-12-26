@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_SOURCES } from './sources'
-import { LIBRARY_MAX, LIBRARY_SLICES, librarySlice, SLICE_FROM, librarySources, MAX_CONTENT, mergeLibrary, PER_LIBRARY_ONLY, PER_SOURCE, storyOfDay, worthKeeping } from './library'
+import { librarySlice, SLICE_SIZE, librarySources, MAX_CONTENT, mergeLibrary, PER_LIBRARY_ONLY, PER_SOURCE, storyOfDay, worthKeeping } from './library'
 import { defaultSettings } from './storage'
 import { filterItems } from './feed'
 import type { FeedItem, Topic } from './types'
@@ -35,8 +35,9 @@ describe('the library', () => {
     expect(merged.map((i) => i.id)).toEqual(['new', 'dup', 'old-sci'])
     const many = Array.from({ length: 300 }, (_, i) => item('s' + i, 'sci', i * 0.1))
     expect(mergeLibrary([], many, t, now).length).toBe(PER_SOURCE)
+    // v0.65: no overall cap — 40 sources × 25 all stay; lifetimes and the per-source cap decide.
     const spread = Array.from({ length: 1000 }, (_, i) => item('x' + i, 'src' + (i % 40), 1))
-    expect(mergeLibrary([], spread, () => 'science', now).length).toBe(LIBRARY_MAX)
+    expect(mergeLibrary([], spread, () => 'science', now).length).toBe(1000)
   })
   it('cuts very long texts at a paragraph', () => {
     const huge = Array.from({ length: 400 }, (_, k) => `<p>Paragraph ${k} ${'word '.repeat(40)}</p>`).join('')
@@ -54,12 +55,11 @@ describe('v0.61: Wikipedia and stories in the library', () => {
     expect(merged.length).toBe(PER_LIBRARY_ONLY)
     expect(mergeLibrary([], [item('w-old', 'wiki-best-ca', 800)], () => undefined, now)).toEqual([])
   })
-  it('stories sit outside the overall cap, so newer articles never push them out', () => {
+  it('newer articles never push the stories out', () => {
     const stories = Array.from({ length: 8 }, (_, i) => item('s' + i, 'story-ca', 900, { story: true }))
     const spread = Array.from({ length: 1000 }, (_, i) => item('x' + i, 'src' + (i % 40), 1))
     const merged = mergeLibrary(stories, spread, (id) => (id.startsWith('src') ? 'science' : undefined), now)
     expect(merged.filter((i) => i.story).length).toBe(8)
-    expect(merged.filter((i) => !i.story).length).toBe(LIBRARY_MAX)
   })
   it('one story a day: the same all day, unread ones first, round again when all are read', () => {
     const st = ['a', 'b', 'c'].map((id) => item(id, 'story-es', 1, { story: true }))
@@ -81,25 +81,27 @@ describe('v0.61: Wikipedia and stories in the library', () => {
 })
 
 describe('v0.64: a big library, a little each day', () => {
-  it('a small library is looked at whole; a big one a slice a day, every entry once over the turns', () => {
-    const few = Array.from({ length: 40 }, (_, i) => item('f' + i, 'aeon', 1))
-    expect(librarySlice(few, '2026-12-22')).toHaveLength(40)
-    const many = Array.from({ length: 600 }, (_, i) => item('m' + i, 'aeon', 1))
-    const tale = item('s', 'story-es', 0, { story: true })
-    const seen = new Set<string>()
-    for (let d = 22; d < 22 + LIBRARY_SLICES; d++) {
-      const slice = librarySlice([...many, tale], `2026-12-${d}`)
-      expect(slice).toContain(tale)
-      const arts = slice.filter((i) => !i.story)
-      expect(arts.length).toBeGreaterThan(100)
-      expect(arts.length).toBeLessThan(200)
-      for (const a of arts) {
-        expect(seen.has(a.id)).toBe(false)
-        seen.add(a.id)
+  it('a small library is looked at whole; a big one about SLICE_SIZE a day, every entry once over the turns', () => {
+    const few = Array.from({ length: SLICE_SIZE }, (_, i) => item('f' + i, 'aeon', 1))
+    expect(librarySlice(few, '2026-12-22')).toHaveLength(SLICE_SIZE)
+    for (const total of [600, 2000]) {
+      const many = Array.from({ length: total }, (_, i) => item('m' + i, 'aeon', 1))
+      const tale = item('s', 'story-es', 0, { story: true })
+      const slices = Math.ceil(total / SLICE_SIZE)
+      const seen = new Set<string>()
+      for (let d = 0; d < slices; d++) {
+        const slice = librarySlice([...many, tale], new Date(now + d * DAY).toISOString().slice(0, 10))
+        expect(slice).toContain(tale)
+        const arts = slice.filter((i) => !i.story)
+        expect(arts.length).toBeGreaterThan(SLICE_SIZE * 0.6)
+        expect(arts.length).toBeLessThan(SLICE_SIZE * 1.4)
+        for (const a of arts) {
+          expect(seen.has(a.id)).toBe(false)
+          seen.add(a.id)
+        }
       }
+      expect(seen.size).toBe(total)
     }
-    expect(seen.size).toBe(600)
-    expect(SLICE_FROM).toBeLessThan(LIBRARY_MAX)
   })
   it('library articles skip the calm and politics filters (done on the PC), but not the person’s own blocked words', () => {
     const s = { ...defaultSettings(), blockWords: ['tortilla'] }
@@ -124,22 +126,26 @@ describe('the library in the app', () => {
     expect(fromEntry(toEntry(item('s', 'story-es', 0, { story: true }), 'es', now)).story).toBe(true)
     expect(() => cleanEntries('<html>')).toThrow()
   })
-  it('v0.62: parts of a few hundred KB, stories apart, named by their content so old parts keep their names', async () => {
+  it('v0.62/v0.65: parts of a few hundred KB, stories apart, by month, named by their content', async () => {
     const { splitParts, toEntry, cleanIndex, PART_NAME } = await import('./libraryFormat')
     const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(10, '0') }
     const big = '<p>' + 'word '.repeat(4000) + '</p>'
-    const entries = Array.from({ length: 30 }, (_, i) => toEntry(item('a' + i, 'positive-news', 1, { content: big }), 'en', now - (30 - i) * DAY))
+    // 90 articles published over three months (one every day), added to the library today.
+    const entries = Array.from({ length: 90 }, (_, i) => toEntry(item('a' + i, 'positive-news', 90 - i, { content: big }), 'en', now))
     const stories = [toEntry(item('s1', 'story-es', 0, { story: true }), 'es', now)]
     const parts = splitParts([...entries, ...stories], hash, 100_000)
     expect(parts.every((p) => p.json.length < 130_000)).toBe(true)
     expect(parts.filter((p) => p.ref.kind === 'stories')).toHaveLength(1)
     expect(parts.every((p) => PART_NAME.test(p.ref.name))).toBe(true)
-    expect(parts.reduce((n, p) => n + p.ref.count, 0)).toBe(31)
-    // One more article: only the last items part changes; the earlier ones keep their names.
-    const more = splitParts([...entries, toEntry(item('new', 'positive-news', 0, { content: big }), 'en', now), ...stories], hash, 100_000)
-    const names = new Set(more.map((p) => p.ref.name))
-    const before = parts.filter((p) => p.ref.kind === 'items').map((p) => p.ref.name)
-    expect(before.slice(0, -1).every((n) => names.has(n))).toBe(true)
+    expect(parts.reduce((n, p) => n + p.ref.count, 0)).toBe(91)
+    const months = (json: string) => new Set((JSON.parse(json).entries as { published: number }[]).map((e) => new Date(e.published).toISOString().slice(0, 7)))
+    expect(parts.filter((p) => p.ref.kind === 'items').every((p) => months(p.json).size === 1)).toBe(true)
+    // A run that adds today's article and drops the oldest: the months in between keep their parts and names.
+    const next = splitParts([...entries.slice(1), toEntry(item('new', 'positive-news', 0, { content: big }), 'en', now), ...stories], hash, 100_000)
+    const kept = new Set(next.map((p) => p.ref.name))
+    const middle = parts.filter((p) => p.ref.kind === 'items' && [...months(p.json)][0] === '2026-11')
+    expect(middle.length).toBeGreaterThan(0)
+    expect(middle.every((p) => kept.has(p.ref.name))).toBe(true)
     expect(cleanIndex({ version: 2, builtAt: now, parts: [parts[0].ref, { name: '../secrets', kind: 'items' }] }).parts).toHaveLength(1)
     expect(() => cleanIndex({ version: 1, items: [] })).toThrow()
   })

@@ -17,7 +17,7 @@ import { Filters } from './screens/Filters'
 import { GLIDE_MS, Opening, type Leaving } from './screens/Opening'
 import { markMorningShown, Morning, morningDue } from './screens/Morning'
 import { trackDayPart } from './lib/daytime'
-import { hasCityTab } from './lib/cityweek'
+import { DEFAULT_CITY, hasCityTab } from './lib/citykit'
 import { newVisit, reducedMotion } from './lib/motion'
 import { PaneHidden, ScrollRoot } from './lib/scrollRoot'
 import { lastPage, remember, saveScroll, tabOf, type Tab } from './lib/remember'
@@ -183,7 +183,7 @@ export default function App() {
         return
       }
       // A visitor starts in Barcelona (the sheet lets them pick another city, or none), set quietly.
-      if (settings.city === undefined) updateSettings(cityPatch(settings, { city: 'barcelona' }), { silent: true })
+      if (settings.city === undefined) updateSettings(cityPatch(settings, { city: DEFAULT_CITY }), { silent: true })
     }
     void refresh().then(done)
     // eslint-disable-next-line react-hooks/exhaustive-deps

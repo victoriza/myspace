@@ -1,5 +1,5 @@
 import type { Curated } from './curated'
-import { fromPoint, walkMinutes } from './food'
+import { startOf, walkMinutes, type Start } from './food'
 
 /**
  * v0.36 — Una caña cerca: classic bodegas, tabernas and vermuterías, hand-picked from the guides (Time Out Barcelona's
@@ -75,8 +75,8 @@ export const BARS_SHOWN = 3
  * The closest bars to Comer's starting point (`settings.foodFrom`), nearest first; ties keep the list's order.
  * With the whole city as the starting point ('all') there's no "near": no bars.
  */
-export function nearBars(from: string | undefined, city = 'barcelona', n = BARS_SHOWN, list = BARS): { bar: Bar; min: number }[] {
-  const p = fromPoint(from)
+export function nearBars(from: string | Start | undefined, city = 'barcelona', n = BARS_SHOWN, list = BARS): { bar: Bar; min: number }[] {
+  const p = startOf(from)
   if (!p) return []
   return list
     .filter((b) => b.city === city)

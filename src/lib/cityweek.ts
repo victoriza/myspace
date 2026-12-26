@@ -137,13 +137,11 @@ export interface Cinema {
   url: string
 }
 
-/** The cinemas Ciudad follows, per city. */
-export const CINEMAS: Record<string, Cinema[]> = {
-  barcelona: [
-    { id: 'phenomena', name: 'Phenomena', area: 'Sant Antoni M. Claret 168', url: 'https://phenomena-experience.com/index?pag=programacion-dias' },
-    { id: 'glories', name: 'Glòries', area: 'Diagonal 208', url: 'https://www.sensacine.com/cines/cine/E0442/' },
-  ],
-}
+/** Barcelona's cinemas (v0.66: each city's cinemas live in its kit, citykit.ts). */
+export const BARCELONA_CINEMAS: Cinema[] = [
+  { id: 'phenomena', name: 'Phenomena', area: 'Sant Antoni M. Claret 168', url: 'https://phenomena-experience.com/index?pag=programacion-dias' },
+  { id: 'glories', name: 'Glòries', area: 'Diagonal 208', url: 'https://www.sensacine.com/cines/cine/E0442/' },
+]
 
 /** v0.49.2: a row's own coordinates, when the agenda gives sensible ones (Barcelona and around). */
 export function geoOf(r: Record<string, unknown>): { lat: number; lon: number } | undefined {
@@ -151,9 +149,6 @@ export function geoOf(r: Record<string, unknown>): { lat: number; lon: number } 
   const lon = Number(r.geo_epgs_4326_lon)
   return lat > 41.2 && lat < 41.6 && lon > 1.9 && lon < 2.4 ? { lat: +lat.toFixed(5), lon: +lon.toFixed(5) } : undefined
 }
-
-/** Cities with a Ciudad tab (cinemas and an agenda wired in). */
-export const hasCityTab = (city?: string) => !!city && !!CINEMAS[city]
 
 /** Days the week view covers: today and the next seven. */
 export const WINDOW_DAYS = 8
@@ -323,7 +318,7 @@ export function parsePhenomena(html: string, from: string, to: string): Film[] {
         label,
         cycle: cycleRaw ? sentenceCase(cycleRaw.replace(/^ciclo:\s*/i, '')) : undefined,
         synopsis,
-        url: href && /^https:\/\/phenomena-experience\.com\//.test(href) ? href : CINEMAS.barcelona[0].url,
+        url: href && /^https:\/\/phenomena-experience\.com\//.test(href) ? href : BARCELONA_CINEMAS[0].url,
         sessions: [],
       }
       films.set(id, film)
@@ -675,17 +670,17 @@ async function fetchSensacine(cinema: Cinema, days: string[], get: Get): Promise
   return mergeFilms([...ok.map((r) => r.films), ...more.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))])
 }
 
-/** Fetches the window for a city; each source on its own, so one failing just leaves its part out. */
-export async function fetchCityWeek(city: string, lang: Lang, get: Get, now = new Date()): Promise<CityWeek | null> {
-  if (city !== 'barcelona') return null
+/** Barcelona's week (its kit's reader); each source on its own, so one failing just leaves its part out. */
+export async function readBarcelonaWeek(lang: Lang, get: Get, now = new Date()): Promise<CityWeek | null> {
+  const city = 'barcelona'
   const from = ymd(now)
   const days = windowDays(from)
   const to = days[days.length - 1]
   // The open agenda is read once: exhibitions/fairs and (v0.19) concerts at our rooms.
   const rows = fetchAgendaRows(now, new Date(now.getTime() + WINDOW_DAYS * DAY), get)
   const [phen, glor, gigs, agenda, bcnGigs, gafasGigs, central, giga, secreta, stage] = await Promise.allSettled([
-    get(CINEMAS.barcelona[0].url).then((h) => parsePhenomena(h, from, to)),
-    fetchSensacine(CINEMAS.barcelona[1], days, get),
+    get(BARCELONA_CINEMAS[0].url).then((h) => parsePhenomena(h, from, to)),
+    fetchSensacine(BARCELONA_CINEMAS[1], days, get),
     get('https://beteve.cat/agenda/concerts-barcelona-setmana/').then((h) => parseBeteveConcerts(h, from, to)),
     rows.then((r) => pickAgenda(r, from, lang)),
     rows.then((r) => pickConcerts(r, from, lang, city)),

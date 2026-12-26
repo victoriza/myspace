@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { homeCity } from '../lib/citykit'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { SourceIcon } from '../components/bits'
@@ -66,7 +67,7 @@ export function Sources() {
   add('library', t('interests.library'), shown.filter((s) => s.kind === 'library'))
   add('custom', t('interests.yours'), shown.filter((s) => s.custom && !s.topic))
   // Local sources (Personalizar → Tu ciudad) get the city's own group.
-  const city = cityById(settings.city)
+  const city = cityById(homeCity(settings))
   if (city) add('city', city.name, shown.filter((s) => s.city === city.id))
   INTERESTS.forEach((topic: Topic) => add(topic, t(`interests.${topic}`), shown.filter((s) => s.type !== 'picture' && !s.city && topicOf(s.id) === topic && !(s.custom && !s.topic))))
   add('pictures', t('interests.pictures'), shown.filter((s) => s.type === 'picture'))

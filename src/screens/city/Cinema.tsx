@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Glide } from '../../components/Glide'
 import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
 import { isSaved } from '../../lib/cityplan'
-import { CINEMAS, dateOf, highlights, type CityWeek, type Film, type Session } from '../../lib/cityweek'
+import { cinemasIn } from '../../lib/citykit'
+import { dateOf, highlights, type CityWeek, type Film, type Session } from '../../lib/cityweek'
 import { reducedMotion } from '../../lib/motion'
 import { toPath } from '../../lib/paths'
 import { useDayState } from '../../lib/remember'
@@ -89,7 +90,7 @@ export function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data
       setChanged((n) => n + 1)
     }, 160)
   }
-  const cinemas = CINEMAS[data.city!] ?? []
+  const cinemas = cinemasIn(data.city)
   const special = highlights(week).filter((p) => p.kind !== 'lastDays')[0]
   const heroFilm = special?.film.id
   const now = shown === data.today ? nowHM() : ''

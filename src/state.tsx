@@ -32,7 +32,7 @@ import type { FeedItem, Settings, Source } from './lib/types'
 
 const CACHE_FRESH_MS = 30 * 60 * 1000
 /** Settings that change what's in the feed. */
-const FEED_KEYS: (keyof Settings)[] = ['types', 'topicsOff', 'enabledSources', 'customSources', 'minutesPerDay', 'strictness', 'hidePolitics', 'skipShorts', 'blockWords', 'city', 'newsLangs']
+const FEED_KEYS: (keyof Settings)[] = ['types', 'topicsOff', 'enabledSources', 'customSources', 'minutesPerDay', 'strictness', 'hidePolitics', 'skipShorts', 'blockWords', 'homeCity', 'newsLangs']
 
 /** The sky follows the city's real sun when Tu ciudad → "Tu cielo de verdad" is on. */
 function applySky(s: Settings) {

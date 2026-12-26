@@ -28,7 +28,7 @@ export interface LibraryEntry {
   link: string
   /** When the source published it, ms (articles; Wikipedia and stories have none). */
   published?: number
-  /** When it entered the library, ms: decides how long Wikipedia and stories stay, and the order of the parts. */
+  /** When it entered the library, ms: decides how long Wikipedia and stories stay, and their month among the parts. */
   addedAt: number
   summary: string
   content: string
@@ -117,29 +117,42 @@ export function cleanIndex(raw: unknown): LibraryIndex {
 }
 
 /**
- * Entries → parts of about `maxBytes`: stories apart, the rest in the order they entered the library (oldest first),
- * so new entries land in a new last part and the earlier parts keep their names. `hash` names a part by its text.
+ * Entries → parts of about `maxBytes`: stories apart, the rest grouped by month (oldest first), so a run only renames
+ * the parts of the months it touched. `hash` names a part by its text.
  */
 export function splitParts(entries: LibraryEntry[], hash: (json: string) => string, maxBytes = PART_BYTES): { ref: PartRef; json: string }[] {
   const out: { ref: PartRef; json: string }[] = []
+  const flush = (kind: PartRef['kind'], chunk: LibraryEntry[]) => {
+    const json = JSON.stringify({ version: LIBRARY_VERSION, entries: chunk } satisfies LibraryPart)
+    out.push({ ref: { name: `${kind}-${hash(json).slice(0, 10)}.json`, kind, count: chunk.length, bytes: json.length }, json })
+  }
   for (const kind of ['items', 'stories'] as const) {
-    const mine = entries.filter((e) => (e.kind === 'story') === (kind === 'stories')).sort((a, b) => a.addedAt - b.addedAt || a.id.localeCompare(b.id))
-    let chunk: LibraryEntry[] = []
-    let size = 0
-    const flush = () => {
-      if (!chunk.length) return
-      const json = JSON.stringify({ version: LIBRARY_VERSION, entries: chunk } satisfies LibraryPart)
-      out.push({ ref: { name: `${kind}-${hash(json).slice(0, 10)}.json`, kind, count: chunk.length, bytes: json.length }, json })
-      chunk = []
-      size = 0
-    }
+    const mine = entries.filter((e) => (e.kind === 'story') === (kind === 'stories')).sort((a, b) => keyOf(a) - keyOf(b) || a.id.localeCompare(b.id))
+    // v0.65: one group per month, then cut by size inside it — a run changes the newest month and the oldest
+    // (where entries expire); the months between keep their parts and their names, so phones don't download them again.
+    const months = new Map<string, LibraryEntry[]>()
     for (const e of mine) {
-      const n = JSON.stringify(e).length
-      if (chunk.length && size + n > maxBytes) flush()
-      chunk.push(e)
-      size += n
+      const m = new Date(keyOf(e)).toISOString().slice(0, 7)
+      months.set(m, [...(months.get(m) ?? []), e])
     }
-    flush()
+    for (const group of months.values()) {
+      let chunk: LibraryEntry[] = []
+      let size = 0
+      for (const e of group) {
+        const n = JSON.stringify(e).length
+        if (chunk.length && size + n > maxBytes) {
+          flush(kind, chunk)
+          chunk = []
+          size = 0
+        }
+        chunk.push(e)
+        size += n
+      }
+      if (chunk.length) flush(kind, chunk)
+    }
   }
   return out
 }
+
+/** Where an entry sits in time: an article by when it was published (that's also when it expires), the rest by when it came in. */
+const keyOf = (e: LibraryEntry) => e.published ?? e.addedAt

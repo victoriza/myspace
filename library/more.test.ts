@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readArticle, readStory, STORIES, storyUrl, STORY_WORDS, summaryOf, trimWiki, WIKI_CREDIT, wikiOk, worthOpening } from './more'
+import { wikiStart, WIKI_LETTERS, readArticle, readStory, STORIES, storyUrl, STORY_WORDS, summaryOf, trimWiki, WIKI_CREDIT, wikiOk, worthOpening } from './more'
 import type { FeedItem } from '../src/lib/types'
 
 const para = (n: number, word = 'calm') => `<p>${Array.from({ length: n }, (_, i) => `${word}${i}`).join(' ')}.</p>`
@@ -78,5 +78,10 @@ describe('public-domain stories', () => {
   it('summaries are the first words', () => {
     expect(summaryOf('<p>One two three.</p>')).toBe('One two three.')
     expect(summaryOf(para(200)).length).toBeLessThanOrEqual(281)
+  })
+  it('starts each look in a category at a random letter', () => {
+    expect(wikiStart(() => 0)).toBe('A')
+    expect(wikiStart(() => 0.9999)).toBe('Z')
+    expect(new Set(Array.from({ length: 400 }, () => wikiStart())).size).toBe(WIKI_LETTERS.length)
   })
 })

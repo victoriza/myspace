@@ -51,7 +51,7 @@ test('a bar page: walk, who recommends it, directions and hours on the map, save
   const save = page.getByRole('button', { name: 'Save “Bodega Jané” to the plan' })
   await save.click()
   await expect(page.getByRole('button', { name: 'Remove “Bodega Jané” from the plan' })).toHaveAttribute('aria-pressed', 'true')
-  const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sf.cityplan.v1') ?? '{}'))
+  const plan = await page.evaluate(() => (JSON.parse(localStorage.getItem('sf.cityplan.v2') ?? '{}').barcelona ?? {}))
   expect(plan.items[0]).toMatchObject({ kind: 'comer', title: 'Bodega Jané' })
   expect(plan.items[0].day).toBeUndefined()
   await axe(page)
@@ -72,13 +72,13 @@ test('v0.54.1: the week names the bar near the evening’s plan, inside that pla
 })
 
 test('the starting point moves the bars: from Gràcia, Gràcia bodegas; the whole city: none', async ({ page }) => {
-  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: 'gracia' })
+  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: { barcelona: 'gracia' } })
   await expect(page.locator('.group:has(#bars-near) li')).toHaveCount(3, { timeout: 20_000 })
   for (const li of await page.locator('.group:has(#bars-near) li').all()) await expect(li).toContainText('Gràcia')
 })
 
 test('with the whole city as the starting point there is no "near", so no bars', async ({ page }) => {
-  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: 'all' })
+  await open(page, madrid(2026, 12, 11, 12), '/en/comer-y-beber/', { foodFrom: { barcelona: 'all' } })
   await expect(page.getByRole('heading', { level: 1, name: 'Food and drink' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.bar-row')).toHaveCount(0)
 })

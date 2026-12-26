@@ -60,6 +60,13 @@ export const WIKI_CALM: Record<Lang, RegExp | null> = {
   es: /\b(especies|aves|mamíferos|plantas|árboles|flores|peces|insectos|hongos|astronom|planetas|satélites|estrellas|galaxias|geolog|minerales|volcanes|ríos|lagos|montañas|islas|parques|jardines|puentes|catedrales|iglesias|castillos|faros|museos|pinturas|pintores|escultur|compositores|óperas|novelas|poetas|científicos|matemátic|físic|químic|biolog|bioquím|genétic|proteín|anatom|botánic|zoolog|ecolog|ciencias|científic|arquitectura|arqueolog|patrimonio de la humanidad|inventos|exploradores|gastronom|platos|lenguas)/i,
   en: /\b(species|birds?|mammals?|plants?|trees?|flowers?|fish|insects?|fungi|astronom|planets?|moons?|stars|galax|geolog|minerals?|volcan|rivers?|lakes?|mountains?|islands?|national parks?|gardens?|bridges?|cathedrals?|churches|castles?|lighthouses?|museums?|paintings?|painters?|sculpt|composers?|operas?|novels?|poets?|scientists?|mathemati|physic|chemi|biolog|inventions?|explorers?|cuisine|dishes|languages?)\b/i,
 }
+/**
+ * Where to start looking in a category: a random letter (v0.64.5). Starting at a random date didn't work —
+ * Spanish Wikipedia tagged most of its featured articles at once, so almost every date gave the same 20.
+ */
+export const WIKI_LETTERS = 'ABCDEFGHIJKLMNOPRSTUVZ'
+export const wikiStart = (random = Math.random) => WIKI_LETTERS[Math.floor(random() * WIKI_LETTERS.length)]
+
 /** Never: wars, battles, crimes, disasters, politics (in any of the three languages). */
 export const WIKI_NEVER = new RegExp(
   '\\b(?:guerra|guerras|war|wars|battle|battles|batalla|batalles|army|armies|nazi|nazis|crime|crimes|crímenes|disaster|disasters|desastre|desastres|hurricane|hurricanes|huracán|earthquake|terremoto|terratrèmol|shipwreck|naufragi|naufragio|masacre|massacre|murder|murders|atentado|atentados|atemptat|atemptats|attack|attacks)\\b' +

@@ -134,7 +134,6 @@ async function wikiApi(lang: Lang, params: Record<string, string>) {
   return res.json()
 }
 
-const randomStart = () => new Date(Date.UTC(2008, 0, 1) + Math.random() * (now - Date.UTC(2008, 0, 1))).toISOString()
 
 async function wiki(lang: Lang) {
   const name = `${anySource(`wiki-best-${lang}`)?.name} (${lang})`
@@ -144,7 +143,7 @@ async function wiki(lang: Lang) {
     for (let round = 0; round < 6 && added < more.WIKI_PER_RUN; round++) {
       const cats = more.WIKI_CATEGORIES[lang]
       const cat = cats[Math.floor(Math.random() * cats.length)]
-      const list = await wikiApi(lang, { action: 'query', list: 'categorymembers', cmtitle: cat, cmnamespace: '0', cmlimit: '20', cmsort: 'timestamp', cmdir: 'newer', cmstart: randomStart() })
+      const list = await wikiApi(lang, { action: 'query', list: 'categorymembers', cmtitle: cat, cmnamespace: '0', cmlimit: '20', cmsort: 'sortkey', cmstartsortkeyprefix: more.wikiStart() })
       const members = ((list.query?.categorymembers ?? []) as { pageid: number; title: string }[]).filter((m) => !known.has(`wiki:${lang}:${m.pageid}`))
       if (!members.length) continue
       const info = await wikiApi(lang, { action: 'query', prop: 'categories', clshow: '!hidden', cllimit: 'max', pageids: members.map((m) => m.pageid).join('|') })

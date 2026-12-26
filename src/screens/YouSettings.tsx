@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Header, Icon, Segmented, Switch } from '../components/ui'
-import { hasCityTab } from '../lib/cityweek'
+import { foodFromIn, foodFromPatch, homeCity, kitFor } from '../lib/citykit'
 import { useState } from 'react'
 import { allSources, cityPatch, citySourceIds, interestPatch, NEWS_LANGS, newsLangs, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
 import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
@@ -8,7 +8,6 @@ import { CONTENT_TYPES, INTEREST_GROUPS, type Lang, type Topic } from '../lib/ty
 import { go } from '../router'
 import { useApp } from '../state'
 import { TonightSheet } from '../components/SkySheet'
-import { DEFAULT_FROM, FOOD_FROM } from '../lib/food'
 
 /** The settings that shape the feed's change: rebuild today's feed with them (cached sources, no waiting). */
 function useChange() {
@@ -211,7 +210,7 @@ export function YouSky() {
 export function CityChoice({ labelledBy, pick }: { labelledBy: string; pick: (id: string | null) => void }) {
   const { t } = useTranslation()
   const { settings } = useApp()
-  const city = cityById(settings.city)
+  const city = cityById(homeCity(settings))
   const [other, setOther] = useState(() => !!city && city.id !== 'barcelona')
   const mode = !city ? 'none' : other || city.id !== 'barcelona' ? 'other' : 'barcelona'
   return (
@@ -239,7 +238,11 @@ export function CityChoice({ labelledBy, pick }: { labelledBy: string; pick: (id
 function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof useApp>['updateSettings']>[0]) => void }) {
   const { t } = useTranslation()
   const { settings, updateSettings } = useApp()
-  const city = cityById(settings.city)
+  // v0.66: this page is home's (its local news); Ciudad's own settings (the tab, Comer's starting point) are for the
+  // city you're in — the same one unless travelling.
+  const city = cityById(homeCity(settings))
+  const here = settings.city
+  const kit = kitFor(here)
   const pick = (id: string | null) => change(cityPatch(settings, { city: id }))
   const hasLocal = !!city && citySourceIds(city.id).length > 0
   return (
@@ -258,7 +261,7 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
                   </span>
                   <Switch label={t('city.news', { city: city.name })} checked={settings.cityNews !== false} onChange={(v) => change(cityPatch(settings, { cityNews: v }))} />
                 </div>
-                {hasCityTab(city.id) ? (
+                {kit ? (
                   <>
                     <div className="row">
                       <span className="row-text">
@@ -272,8 +275,8 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
                       {/* v0.25: where Comer counts walks from (public places only; stays on the phone). */}
                       <label className="city-select">
                         <span className="row-title">{t('city.foodFrom')}</span>
-                        <select value={settings.foodFrom ?? DEFAULT_FROM} onChange={(e) => updateSettings({ foodFrom: e.target.value }, { silent: true })}>
-                          {FOOD_FROM.map((p) => (
+                        <select value={foodFromIn(settings) ?? kit.defaultFoodFrom} onChange={(e) => updateSettings(foodFromPatch(settings, e.target.value), { silent: true })}>
+                          {kit.foodFrom.map((p) => (
                             <option key={p.id} value={p.id}>{p.name}</option>
                           ))}
                           <option value="all">{t('city.foodFromAll')}</option>

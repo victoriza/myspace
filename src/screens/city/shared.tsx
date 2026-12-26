@@ -451,7 +451,7 @@ export function dayItems(week: CityWeek, day: string, data: Data, caps = { films
   }
   for (const a of week.agenda.filter((x) => !x.until && x.day === day && (!from || !x.time || x.time >= from))) {
     const item = agendaItem(a, day)
-    add(item, { kind: a.kind, at: a.time ?? '' }, {}, { kind: a.kind, time: a.time, meta: a.place, href: a.url, lang: 'ca' })
+    add(item, { kind: a.kind, at: a.time ?? '' }, {}, { kind: a.kind, time: a.time, meta: a.place, href: a.url, lang: a.lang ?? 'ca' })
   }
   return out
 }

@@ -426,6 +426,78 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
   )
 }
 
+/* ---------- v0.67: Edinburgh from the balcony — the Castle on its rock, the Old Town, Arthur's Seat. ---------- */
+
+/** Old Town tenements, [x, width, height, wall]: tall and narrow, in grey sandstone. */
+const EDI_HOUSES: [number, number, number, number][] = [[20, 12, 20, 2], [32, 10, 24, 0], [42, 13, 18, 3], [276, 12, 30, 0], [288, 10, 34, 1], [298, 9, 27, 2], [318, 11, 31, 1], [329, 12, 25, 3], [341, 10, 21, 0]]
+const EDI_WALLS = ['#B9B0A1', '#A79F92', '#C3BAA9', '#9D9688']
+/** Windows that light up after dark in the tenements and the Castle. */
+const EDI_LIT: [number, number, number][] = [[24, 56, 0.4], [35, 52, 0.75], [279, 46, 0.1], [284, 52, 0.5], [291, 41, 0.3], [294, 49, 0.8], [301, 50, 0.2], [321, 45, 0.6], [325, 53, 0.4], [332, 50, 0.9], [344, 54, 0.35]]
+
+/** Edinburgh Castle on Castle Rock, 140 wide: the crag, the curtain wall with its battlements, the Great Hall's roof, the Palace, the round Half Moon Battery and the flag on top. */
+function EdinburghCastle({ c, lit }: Landmark) {
+  // After dark the castle is floodlit, as it is every night: its walls keep a warm, soft light over the dark rock.
+  const stone = lit ? '#A08A6A' : c('#BDB3A2'), shade = lit ? '#7F6C52' : c('#9F9586'), roof = lit ? '#5E5046' : c('#7E6F63')
+  const pale = lit ? '#AD9673' : c('#C7BDAB')
+  return (
+    <g className="edinburgh-castle" transform="translate(60 70) scale(1.25) translate(0 -70)">
+      {/* Castle Rock: dark basalt with a little green on its slopes. */}
+      <path d="M34 70L48 54Q56 45 70 42L98 38L132 37Q150 37 160 43L172 57L180 70Z" fill={c('#7F8476')} />
+      <path d="M40 70L52 57Q60 50 70 49L80 52L66 62L58 70Z" fill={c('#8E9A84')} />
+      <path d="M150 46L164 52L172 62L176 70H160L156 58Z" fill={c('#727767')} />
+      {/* The curtain wall with its battlements. */}
+      <path d="M66 41V32H140V40Z" fill={stone} />
+      {Array.from({ length: 15 }, (_, i) => <rect key={i} x={66 + i * 5} y="30" width="2.6" height="2.4" fill={stone} />)}
+      <path d="M66 39H140" stroke={shade} strokeWidth="1" />
+      {/* The Great Hall's pitched roof and the Palace block, with their windows. */}
+      <path d="M78 32V25H100V32Z" fill={stone} /><path d="M77 25L89 19L101 25Z" fill={roof} />
+      <path d="M103 32V22H128V32Z" fill={pale} /><path d="M103 22H128V20.6H103Z" fill={shade} />
+      {[106, 113, 120].map((x) => <rect key={x} x={x + 1.5} y="25" width="2" height="3.2" fill={lit ? LAMP : c('#6E665C')} />)}
+      {/* The Half Moon Battery, round, with the tower and the flag above it. */}
+      <path d="M130 41Q130 30 143 28.5Q156 30 156 41Z" fill={stone} />
+      <path d="M130 41Q130 34 135 31" fill="none" stroke={shade} strokeWidth="1" />
+      <path d="M140 29V19H147V29Z" fill={pale} />
+      {[140, 143, 146].map((x) => <rect key={x} x={x} y="17.6" width="1.5" height="1.6" fill={pale} />)}
+      <path d="M143.5 17.6V8.5" stroke={c('#6E665C')} strokeWidth=".7" />
+      <path d="M143.8 8.6L150 10.3L143.8 12Z" fill={c('#3E5C9A')} />
+      <path d="M144.2 9.2L149 10.3L144.2 11.4M144.2 11.4L149 9.2" stroke={c('#F1EDE4')} strokeWidth=".45" />
+    </g>
+  )
+}
+
+/** St Giles' crown spire over the Old Town roofs, 10 wide. */
+function StGiles({ c, lit }: Landmark) {
+  const stone = c('#ABA292')
+  return (
+    <g className="st-giles" transform="translate(307 0)">
+      <path d="M1 70V36H9V70Z" fill={stone} />
+      <path d="M0.5 36Q5 26 9.5 36" fill="none" stroke={stone} strokeWidth="1.2" />
+      <path d="M2 36Q5 31 8 36M5 27V36" fill="none" stroke={stone} strokeWidth=".9" />
+      <path d="M5 27V22" stroke={stone} strokeWidth="1" />
+      <rect x="3.6" y="41" width="2.8" height="4" fill={lit ? LAMP : c('#6E665C')} />
+    </g>
+  )
+}
+
+export function EdinburghSkyline({ look, night, haze, windows }: { look: SkyScene['look']; night: number; haze: number; windows: boolean }) {
+  const dark = mix(look.sky[0], '#000000', 0.2)
+  const c = (day: string) => mix(mix(day, look.sky[3], haze * 0.45), dark, night * 0.94)
+  return (
+    <svg className="sky-skyline in-colour" viewBox="0 0 390 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {/* Arthur's Seat, the sleeping lion, and Salisbury Crags below it. */}
+      <path d="M330 70Q346 54 358 47Q366 40 374 41Q381 30 390 33V70Z" fill={mix(c('#9FB39C'), look.sky[2], night * 0.25)} />
+      <path d="M348 70Q358 63 368 60L380 62L376 70Z" fill={mix(c('#8D9B83'), look.sky[2], night * 0.25)} />
+      <path d="M0 70V54Q30 44 70 52Q90 56 104 70Z" fill={mix(c('#A3BBA6'), look.sky[2], night * 0.25)} />
+      {EDI_HOUSES.map(([x, w, h, i]) => (
+        <g key={x}><rect x={x} y={70 - h} width={w} height={h} fill={c(EDI_WALLS[i % EDI_WALLS.length])} /><path d={`M${x - 0.5} ${70 - h}L${x + w / 2} ${66 - h}L${x + w + 0.5} ${70 - h}Z`} fill={c('#6F6459')} /></g>
+      ))}
+      <StGiles c={c} lit={night > 0.6} />
+      <EdinburghCastle c={c} lit={night > 0.6} />
+      {windows ? EDI_LIT.map(([x, y, d]) => <rect key={`${x}-${y}`} className="sky-window" x={x} y={y} width="2.2" height="3.2" fill={LAMP} style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
+    </svg>
+  )
+}
+
 /**
  * v0.23: `bar` = the page's title (and Back) shown in a slim bar at the top once the strip has scrolled away
  * (scroll-driven CSS, recent Chrome; elsewhere there is simply no bar). The strip's clouds drift slower than the page.
@@ -452,6 +524,7 @@ export function SkyStrip({ height, children, className = '', balcony, windowsOn 
           <>
             <div className="balcony-sea" style={{ top: horizon, background: balconySea(scene).sea }} />
             {city && kitFor(settings.city)?.skyline === 'barcelona' ? <ColourSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} /> : null}
+            {city && kitFor(settings.city)?.skyline === 'edinburgh' ? <EdinburghSkyline look={scene.look} night={night} haze={Math.max(scene.weather.cover, scene.weather.fog)} windows={ink.light || windowsOn} /> : null}
             <Waves top={horizon} scene={scene} balcony />
             <div className="balcony-place" style={{ bottom: 0 }}>
               <Balcony night={night} plant={plantFor(now)} garland={ink.light && festaAt(now, settings.city) === 'nadal'} cat={cat} boat={!city && !cat} />

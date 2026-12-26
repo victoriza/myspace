@@ -9,6 +9,7 @@ import { highlights, type CityWeek } from '../../lib/cityweek'
 import { shareUrl } from '../../lib/familyshare'
 import { sunsetSpot, weekendWalk, type Outdoor } from '../../lib/outdoors'
 import { moreLinks } from '../../lib/plans'
+import { kitFor } from '../../lib/citykit'
 import { useApp } from '../../state'
 import { cityById, clock, sunTimes } from '../../lib/sun'
 import type { Lang } from '../../lib/types'
@@ -71,13 +72,13 @@ export function WeekView({ week, data, f, days }: { week: CityWeek; data: Data; 
         </Group>
       ) : null}
       <Group id="city-eat-read" title={t('cityTab.eatAndRead')}>
-        <ul><FoodWeekRows data={data} /><BookWeekRow data={data} /></ul>
+        <ul><FoodWeekRows data={data} />{kitFor(data.city)?.books ? <BookWeekRow data={data} /> : null}</ul>
       </Group>
       <DayList entries={later} data={data} f={f} />
       <Failed week={week} />
       <EndMark title={t('cityTab.endTitle')} />
       <OutsideLinks />
-      <p className="page-note">{t('cityTab.sourcesLine')}</p>
+      <p className="page-note">{kitFor(data.city)?.credit ?? t('cityTab.sourcesLine')}</p>
     </>
   )
 }
@@ -135,7 +136,9 @@ export function SunsetRow({ data }: { data: Data }) {
 /** A quiet way to look further: other sites, never feeds (they have none, or need keys). */
 export function OutsideLinks() {
   const { t, i18n } = useTranslation()
-  return <LinksGroup id="city-outside" className="outside" title={t('cityTab.outside')} links={moreLinks(i18n.language as Lang).map((l) => ({ key: l.id, name: t(`cityTab.outsideLinks.${l.id}`), meta: l.name, href: l.url }))} />
+  const { settings } = useApp()
+  const links = kitFor(settings.city)?.links ?? moreLinks
+  return <LinksGroup id="city-outside" className="outside" title={t('cityTab.outside')} links={links(i18n.language as Lang).map((l) => ({ key: l.id, name: t(`cityTab.outsideLinks.${l.id}`), meta: l.name, href: l.url }))} />
 }
 
 /* ---------- Tu plan (v0.43, was «Finde»): everything saved, by day, then «Cuando quieras». v0.44: the weekend's ideas moved to Ciudad's «Este finde». */

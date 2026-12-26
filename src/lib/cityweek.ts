@@ -86,6 +86,8 @@ export interface AgendaItem {
   notable?: boolean
   /** v0.36.1: a fair about wine, cava, beer or food (also shown in Comer y beber). */
   food?: boolean
+  /** v0.67: the title's language when it isn't Catalan (the city's agenda is). */
+  lang?: Lang
   /** v0.49.2: where it is, from the agenda's own coordinates (for «Después» in Tu plan). */
   at?: { lat: number; lon: number }
 }

@@ -13,8 +13,8 @@ import { halves, shuffled, turn, weekIndex, weeksFrom } from './rotation'
  * so a walk is an estimate ("≈ 15 min a pie", rounded to 5 minutes). The starting point is a public place (by default
  * the Arc de Triomf metro station); the person can change it in Tú → Tu ciudad, and that stays on the phone.
  */
-export type Guide = 'timeout' | 'infatuation' | 'michelin' | 'repsol' | 'roam' | 'gastralia' | 'bcnurbana' | 'guidavera'
-export type Cuisine = 'catalan' | 'spanish' | 'tapas' | 'wine' | 'italian' | 'mexican' | 'indian' | 'grill' | 'mediterranean' | 'creative' | 'japanese' | 'modern'
+export type Guide = 'timeout' | 'infatuation' | 'michelin' | 'repsol' | 'roam' | 'gastralia' | 'bcnurbana' | 'guidavera' | 'timeoutEdinburgh'
+export type Cuisine = 'catalan' | 'spanish' | 'tapas' | 'wine' | 'italian' | 'mexican' | 'indian' | 'grill' | 'mediterranean' | 'creative' | 'japanese' | 'modern' | 'scottish' | 'pizza' | 'asian' | 'french'
 
 export const GUIDE_NAMES: Record<Guide, string> = {
   timeout: 'Time Out Barcelona',
@@ -25,19 +25,21 @@ export const GUIDE_NAMES: Record<Guide, string> = {
   gastralia: 'Gastralia',
   bcnurbana: 'Barcelona Urbana',
   guidavera: 'Guidavera',
+  timeoutEdinburgh: 'Time Out Edinburgh',
 }
 
 export interface FoodRef {
   guide: Guide
   url: string
   /** What the guide says, in one tag: a list rank, a star, a Sol. */
-  tag?: 'top50' | 'eixample' | 'star' | 'sol' | 'bib'
+  tag?: 'top50' | 'eixample' | 'star' | 'sol' | 'bib' | 'best'
   rank?: number
 }
 
 export interface FoodPlace extends Curated {
   id: string
-  city: 'barcelona'
+  /** v0.67: any city with a kit (citykit.ts). */
+  city: string
   name: string
   address: string
   barrio: string
@@ -126,6 +128,18 @@ export const FOOD: FoodPlace[] = [
     id: 'hisop', city: 'barcelona', name: 'Hisop', address: 'Passatge de Marimon 9', barrio: 'Sant Gervasi – Galvany', lat: 41.3945, lon: 2.146, cuisine: 'catalan', price: 3, exceptional: true,
     refs: [{ guide: 'michelin', url: 'https://guide.michelin.com/gb/en/catalunya/barcelona/restaurant/hisop', tag: 'star' }, { guide: 'timeout', url: TO50, tag: 'top50', rank: 16 }],
   },
+  // v0.67 — Edinburgh (Victor's trip, 28–31 Dec 2026): from Time Out Edinburgh's best restaurants (ranks as on https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh,
+  // checked 26 Dec 2026); addresses and coordinates from OpenStreetMap (Nominatim, 26 Dec 2026).
+  { id: 'edi-timberyard', city: 'edinburgh', name: 'Timberyard', address: '10 Lady Lawson Street', barrio: 'Tollcross', lat: 55.94635, lon: -3.20173, cuisine: 'scottish', exceptional: true, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 8 }] },
+  { id: 'edi-noto', city: 'edinburgh', name: 'Noto', address: '47a Thistle Street', barrio: 'New Town', lat: 55.95402, lon: -3.19925, cuisine: 'asian', exceptional: true, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 6 }] },
+  { id: 'edi-vinette', city: 'edinburgh', name: 'Vinette', address: '36 Broughton Street', barrio: 'Broughton', lat: 55.95812, lon: -3.18976, cuisine: 'french', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 12 }] },
+  { id: 'edi-nadair', city: 'edinburgh', name: 'Nadair', address: '15 Roseneath Street', barrio: 'Marchmont', lat: 55.93822, lon: -3.19275, cuisine: 'scottish', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 13 }] },
+  { id: 'edi-lucky-yu', city: 'edinburgh', name: 'Lucky Yu', address: '53–55 Broughton Street', barrio: 'Broughton', lat: 55.95783, lon: -3.18883, cuisine: 'japanese', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 14 }] },
+  { id: 'edi-outsider', city: 'edinburgh', name: 'The Outsider', address: '15–16 George IV Bridge', barrio: 'Old Town', lat: 55.94793, lon: -3.19195, cuisine: 'modern', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 15 }] },
+  { id: 'edi-civerinos', city: 'edinburgh', name: 'Civerinos', address: '5 Hunter Square', barrio: 'Old Town', lat: 55.94972, lon: -3.188, cuisine: 'pizza', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 18 }] },
+  { id: 'edi-margot', city: 'edinburgh', name: 'Margot', address: '7–8 Barclay Terrace', barrio: 'Bruntsfield', lat: 55.93957, lon: -3.20408, cuisine: 'wine', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 23 }] },
+  { id: 'edi-st-honore', city: 'edinburgh', name: 'Café St Honoré', address: '34 North West Thistle Street Lane', barrio: 'New Town', lat: 55.95409, lon: -3.20024, cuisine: 'french', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 24 }] },
+  { id: 'edi-mother-india', city: 'edinburgh', name: 'Mother India’s Café', address: '3–5 Infirmary Street', barrio: 'Old Town', lat: 55.94805, lon: -3.186, cuisine: 'indian', refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/restaurants/the-best-restaurants-in-edinburgh', tag: 'best', rank: 30 }] },
 ]
 
 /** Where walks are counted from: public places only (the person's choice stays on the phone). */

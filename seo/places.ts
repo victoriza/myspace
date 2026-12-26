@@ -23,7 +23,7 @@ export interface PlacePage {
   image: 'musica' | 'comer' | 'libros'
 }
 
-const BAR_KIND = { bodega: 'Bodega', taberna: 'Taberna', vermuteria: 'Vermutería' } as const
+const BAR_KIND = { bodega: 'Bodega', taberna: 'Taberna', vermuteria: 'Vermutería', pub: 'Pub' } as const
 const uniq = (xs: string[]) => [...new Set(xs)]
 
 export function placePages(): PlacePage[] {

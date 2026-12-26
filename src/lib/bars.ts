@@ -8,10 +8,10 @@ import { startOf, walkMinutes, type Start } from './food'
  * worked out from the address (on the Eixample grid where it applies), so walks are estimates rounded to 5 minutes,
  * counted from Comer's starting point. Re-checked in the 120-day source check (`sources-check.md`).
  */
-export type BarKind = 'bodega' | 'taberna' | 'vermuteria'
-export type BarGuide = 'timeout' | 'repsol'
+export type BarKind = 'bodega' | 'taberna' | 'vermuteria' | 'pub'
+export type BarGuide = 'timeout' | 'repsol' | 'timeoutEdinburgh'
 
-export const BAR_GUIDES: Record<BarGuide, string> = { timeout: 'Time Out Barcelona', repsol: 'Guía Repsol' }
+export const BAR_GUIDES: Record<BarGuide, string> = { timeout: 'Time Out Barcelona', repsol: 'Guía Repsol', timeoutEdinburgh: 'Time Out Edinburgh' }
 
 export interface BarRef {
   guide: BarGuide
@@ -20,7 +20,8 @@ export interface BarRef {
 
 export interface Bar extends Curated {
   id: string
-  city: 'barcelona'
+  /** v0.67: any city with a kit (citykit.ts). */
+  city: string
   name: string
   kind: BarKind
   address: string
@@ -66,6 +67,17 @@ export const BARS: Bar[] = [
   { id: 'bodega-marieta', city: 'barcelona', name: 'Bodega Marieta', kind: 'bodega', address: 'Badajoz 36', barrio: 'Poblenou', lat: 41.39608, lon: 2.1986, refs: [TOES('bares-y-pubs/bodega-marieta')] },
   { id: 'vermut-sifo', city: 'barcelona', name: 'Vermut & Sifó', kind: 'vermuteria', address: 'Bilbao 19', barrio: 'Poblenou', lat: 41.4015, lon: 2.2059, refs: [TOES('bares-y-pubs/vermut-sifo')] },
   { id: 'bodega-lluis', city: 'barcelona', name: 'Bodega Lluís', kind: 'bodega', address: 'Pinar del Río 74', barrio: 'Horta-Guinardó', lat: 41.4226, lon: 2.181, refs: [TO('restaurants/bodega-lluis')] },
+  // v0.67 — Edinburgh: from Time Out Edinburgh's best pubs (https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh, checked 26 Dec 2026); addresses and coordinates
+  // from OpenStreetMap (26 Dec 2026). No hours claimed.
+  { id: 'edi-jolly-judge', city: 'edinburgh', name: 'The Jolly Judge', kind: 'pub', address: '7 James Court', barrio: 'Old Town', lat: 55.94952, lon: -3.19395, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-bow-bar', city: 'edinburgh', name: 'The Bow Bar', kind: 'pub', address: '80 West Bow', barrio: 'Old Town', lat: 55.94842, lon: -3.19414, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-sandy-bells', city: 'edinburgh', name: 'Sandy Bell’s', kind: 'pub', address: '25 Forrest Road', barrio: 'Old Town', lat: 55.94608, lon: -3.19129, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-blue-blazer', city: 'edinburgh', name: 'The Blue Blazer', kind: 'pub', address: '2 Spittal Street', barrio: 'Tollcross', lat: 55.94595, lon: -3.20318, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-cloisters', city: 'edinburgh', name: 'Cloisters Bar', kind: 'pub', address: '26 Brougham Street', barrio: 'Tollcross', lat: 55.94327, lon: -3.20188, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-bennets', city: 'edinburgh', name: 'Bennets Bar', kind: 'pub', address: '8 Leven Street', barrio: 'Tollcross', lat: 55.94174, lon: -3.20321, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-cafe-royal', city: 'edinburgh', name: 'The Café Royal', kind: 'pub', address: '19 West Register Street', barrio: 'New Town', lat: 55.9538, lon: -3.19048, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-cumberland', city: 'edinburgh', name: 'The Cumberland Bar', kind: 'pub', address: '1–3 Cumberland Street', barrio: 'New Town', lat: 55.95897, lon: -3.19717, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
+  { id: 'edi-sheep-heid', city: 'edinburgh', name: 'The Sheep Heid Inn', kind: 'pub', address: '43–45 The Causeway', barrio: 'Duddingston', lat: 55.94198, lon: -3.14854, refs: [{ guide: 'timeoutEdinburgh', url: 'https://www.timeout.com/edinburgh/bars-and-pubs/the-best-pubs-in-edinburgh' }] },
 ]
 
 /** How many bars Comer shows: the closest few, never a long list. */

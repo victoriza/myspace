@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.67.0',
+    quiet: true,
+    notes: {
+      es: ['Edimburgo en Ciudad: el castillo desde el balcón, Hogmanay, folk en Sandy Bell’s, dónde comer y pubs a pie desde el castillo. En Tú → Ciudad, «Ahora estoy en».'],
+      en: ['Edinburgh in City: the castle from the balcony, Hogmanay, folk at Sandy Bell’s, places to eat and pubs within a walk of the castle. In You → City, «I’m in».'],
+      ca: ['Edimburg a Ciutat: el castell des del balcó, Hogmanay, folk al Sandy Bell’s, on menjar i pubs a peu des del castell. A Tu → Ciutat, «Ara sóc a».'],
+    },
+  },
+  {
     version: '0.66.0',
     quiet: true,
     notes: {

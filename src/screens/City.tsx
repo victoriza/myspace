@@ -9,7 +9,8 @@ import { TabHeader } from '../components/TabHeader'
 import { Tabs } from '../components/Tabs'
 import { Header } from '../components/ui'
 import { windowDays } from '../lib/cityweek'
-import { hasCityTab } from '../lib/citykit'
+import { hasCityTab, kitFor, travelling } from '../lib/citykit'
+import { cityById } from '../lib/sun'
 import { go } from '../router'
 import { useApp } from '../state'
 import { Bookmark, type View, useCity, useFormats } from './city/shared'
@@ -69,7 +70,8 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
     )
   }
 
-  const cityTitle = t('cityTab.title', { context: ctx })
+  // v0.67: away from home, the title names the city you're in.
+  const cityTitle = travelling(settings) ? (cityById(settings.city)?.name ?? t('cityTab.title', { context: ctx })) : t('cityTab.title', { context: ctx })
   const planTitle = t('cityTab.weekendTitle', { context: ctx })
   const saved = data.plan?.items.length ?? 0
   const r = f.range(days[0], days[days.length - 1])
@@ -86,7 +88,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
               <Bookmark filled={saved > 0} size={18} />{t('cityTab.planBtn')}{saved ? ` · ${saved}` : ''}
             </a>
           </TabHeader>
-          <Tabs label={t('cityTab.chips.label')} active={v || 'all'} items={[{ id: 'all', label: t('cityTab.chips.all'), href: path('city') }, ...SECTIONS.filter((x) => x.tab).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`), href: path(`city/${x.view}`) }))]} />
+          <Tabs label={t('cityTab.chips.label')} active={v || 'all'} items={[{ id: 'all', label: t('cityTab.chips.all'), href: path('city') }, ...SECTIONS.filter((x) => x.tab && (!kitFor(settings.city)?.sections || kitFor(settings.city)!.sections!.includes(x.view))).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`), href: path(`city/${x.view}`) }))]} />
         </>
       )}
       <main key={v} className={`page-main${firstOpen && !v ? ' first-open' : ''}`}>

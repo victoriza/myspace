@@ -101,6 +101,8 @@ export const en: typeof es = {
     groups: { news: 'News', video: 'Video channels', newsletter: 'Newsletters', tech: 'Tech', picture: 'Pictures' },
   },
   city: {
+    here: 'I’m in',
+    atHome: 'Home, {{city}}',
     foodFrom: 'Eating: walking from',
     foodFromAll: 'The whole city',
     foodFar: 'A third, further away, when it’s worth it',
@@ -226,7 +228,7 @@ export const en: typeof es = {
     bars: {
       fairs: 'On in the city this week',
       near: 'A beer nearby',
-      kind: { bodega: 'Bodega', taberna: 'Tavern', vermuteria: 'Vermouth bar' },
+      kind: { bodega: 'Bodega', taberna: 'Tavern', vermuteria: 'Vermouth bar', pub: 'Pub' },
       directions: 'Directions',
       hours: 'Opening hours, on the map',
     },
@@ -240,12 +242,12 @@ export const en: typeof es = {
       places_one: '{{count}} place',
       places_other: '{{count}} places',
       recommended: 'Who recommends it',
-      tag: { top50: 'The 50 best, no. {{n}}', eixample: 'Best in Eixample, Apr 2026', star: 'One star', sol: 'One Sol', bib: 'Bib Gourmand', listed: 'In their guide' },
+      tag: { top50: 'The 50 best, no. {{n}}', eixample: 'Best in Eixample, Apr 2026', star: 'One star', sol: 'One Sol', bib: 'Bib Gourmand', listed: 'In their guide', best: 'Among the best, no. {{n}}' },
       star: 'one star',
       sol: 'one Sol',
       top: 'no. {{n}}',
       gone: 'This place is no longer on the list.',
-      cuisine: { catalan: 'Catalan', spanish: 'Spanish', tapas: 'Tapas', wine: 'Wine bar', italian: 'Italian', mexican: 'Mexican', indian: 'Indian', grill: 'Grill', mediterranean: 'Mediterranean', creative: 'Creative', japanese: 'Japanese', modern: 'Modern' },
+      cuisine: { catalan: 'Catalan', spanish: 'Spanish', tapas: 'Tapas', wine: 'Wine bar', italian: 'Italian', mexican: 'Mexican', indian: 'Indian', grill: 'Grill', mediterranean: 'Mediterranean', creative: 'Creative', japanese: 'Japanese', modern: 'Modern', scottish: 'Scottish', pizza: 'Pizza', asian: 'Asian', french: 'French bistro' },
     },
     sunsetAt: 'Sunset at {{time}}',
     calm: {

@@ -13,6 +13,8 @@
  */
 import { readBarcelonaWeek, BARCELONA_CINEMAS, type Cinema, type CityWeek } from './cityweek'
 import { DEFAULT_FROM, FOOD_FROM } from './food'
+import { moreLinks } from './plans'
+import { EDINBURGH_FROM, EDINBURGH_LINKS, readEdinburghWeek } from './edinburgh'
 import type { Lang, Settings } from './types'
 
 type Get = (url: string) => Promise<string>
@@ -30,7 +32,15 @@ export interface CityKit {
   readWeek: (lang: Lang, get: Get, now: Date) => Promise<CityWeek | null>
   foodFrom: FoodFrom[]
   defaultFoodFrom: string
-  skyline?: 'barcelona'
+  skyline?: 'barcelona' | 'edinburgh'
+  /** v0.67: Ciudad's section words under the balcony (missing = all of them). */
+  sections?: string[]
+  /** v0.67: the book of the week (Barcelona's bookshops). */
+  books?: boolean
+  /** v0.67: «Más planes fuera de Balcó»: sites to look further, links only. */
+  links: (lang: Lang) => { id: 'concerts' | 'weekend' | 'fairs' | 'more'; name: string; url: string }[]
+  /** v0.67: the line naming where the week comes from (names only). Missing = Barcelona's own line. */
+  credit?: string
 }
 
 /** Where someone new starts (v0.37: Barcelona first). */
@@ -44,6 +54,20 @@ export const KITS: Record<string, CityKit> = {
     foodFrom: FOOD_FROM,
     defaultFoodFrom: DEFAULT_FROM,
     skyline: 'barcelona',
+    books: true,
+    links: moreLinks,
+  },
+  // v0.67 — Victor's trip, 28–31 Dec 2026: Hogmanay, folk nights, restaurants, pubs and outdoor spots, from the Castle.
+  edinburgh: {
+    id: 'edinburgh',
+    cinemas: [],
+    readWeek: readEdinburghWeek,
+    foodFrom: EDINBURGH_FROM,
+    defaultFoodFrom: 'castle',
+    skyline: 'edinburgh',
+    sections: ['comer'],
+    links: EDINBURGH_LINKS,
+    credit: 'Edinburgh’s Hogmanay, CAMRA, Time Out Edinburgh, OpenStreetMap',
   },
 }
 

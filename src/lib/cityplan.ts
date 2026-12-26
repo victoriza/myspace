@@ -5,6 +5,7 @@
 import type { Lang } from './types'
 import { addDays, dateOf, highlights, ymd, type CityWeek } from './cityweek'
 import { cinemasIn } from './citykit'
+import { cityById } from './sun'
 
 /* ------------------------------------------------------------------ restaurants */
 
@@ -76,6 +77,7 @@ const icsEscape = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').r
 export function planIcs(plan: SavedPlan, now = new Date()): string {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Balcó//Ciudad//ES', 'CALSCALE:GREGORIAN']
+  const tz = cityById(plan.city)?.tz ?? 'Europe/Madrid'
   for (const i of sortItems(plan.items)) {
     if (!i.day) continue
     const d = i.day.replace(/-/g, '')
@@ -84,7 +86,7 @@ export function planIcs(plan: SavedPlan, now = new Date()): string {
       const [h, m] = i.time.split(':').map(Number)
       const end = new Date(dateOf(i.day).getTime() + ((h + 2) * 60 + m) * 60000)
       const endStr = `${ymd(end).replace(/-/g, '')}T${String(end.getHours()).padStart(2, '0')}${String(end.getMinutes()).padStart(2, '0')}00`
-      lines.push(`DTSTART;TZID=Europe/Madrid:${d}T${i.time.replace(':', '')}00`, `DTEND;TZID=Europe/Madrid:${endStr}`)
+      lines.push(`DTSTART;TZID=${tz}:${d}T${i.time.replace(':', '')}00`, `DTEND;TZID=${tz}:${endStr}`)
     } else {
       lines.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${addDays(i.day, 1).replace(/-/g, '')}`)
     }

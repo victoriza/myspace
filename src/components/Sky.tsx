@@ -426,55 +426,144 @@ export function ColourSkyline({ look, night, haze, windows }: { look: SkyScene['
   )
 }
 
-/* ---------- v0.67: Edinburgh from the balcony — the Castle on its rock, the Old Town, Arthur's Seat. ---------- */
+/* ---------- v0.67: Edinburgh from the balcony, as seen from Princes Street (v0.67.1: at the Sagrada Família's level of detail). ---------- */
 
-/** Old Town tenements, [x, width, height, wall]: tall and narrow, in grey sandstone. */
-const EDI_HOUSES: [number, number, number, number][] = [[20, 12, 20, 2], [32, 10, 24, 0], [42, 13, 18, 3], [276, 12, 30, 0], [288, 10, 34, 1], [298, 9, 27, 2], [318, 11, 31, 1], [329, 12, 25, 3], [341, 10, 21, 0]]
+/** Old Town lands and New Town houses, [x, width, height, wall]: tall and narrow, in grey sandstone. */
+const EDI_HOUSES: [number, number, number, number][] = [[20, 12, 20, 2], [32, 10, 24, 0], [42, 13, 18, 3], [274, 11, 32, 0], [285, 10, 30, 1], [295, 9, 27, 2], [317, 11, 28, 1], [328, 10, 24, 3], [338, 9, 20, 0]]
 const EDI_WALLS = ['#B9B0A1', '#A79F92', '#C3BAA9', '#9D9688']
-/** Windows that light up after dark in the tenements and the Castle. */
-const EDI_LIT: [number, number, number][] = [[24, 56, 0.4], [35, 52, 0.75], [279, 46, 0.1], [284, 52, 0.5], [291, 41, 0.3], [294, 49, 0.8], [301, 50, 0.2], [321, 45, 0.6], [325, 53, 0.4], [332, 50, 0.9], [344, 54, 0.35]]
+/** Windows that light up after dark in the houses and Ramsay Garden. */
+const EDI_LIT: [number, number, number][] = [[24, 56, 0.4], [35, 52, 0.75], [244, 48.5, 0.15], [247.5, 53, 0.55], [277, 44, 0.1], [281, 50, 0.5], [288, 45, 0.3], [291, 53, 0.8], [298, 49, 0.2], [320, 47, 0.6], [324, 54, 0.4], [331, 51, 0.9], [341, 56, 0.35]]
+/** The trees of Princes Street Gardens at the rock's foot, [x, y, r, tone]. */
+const EDI_TREES: [number, number, number, number][] = [
+  // The back row, higher and darker, then the front row: different sizes and gaps, like a real treeline.
+  [66, 62.5, 4, 2], [86, 61.5, 4.6, 2], [101, 63, 3.6, 2], [123, 62, 4.2, 2], [149, 62.6, 3.8, 2], [171, 61.8, 4.4, 2], [198, 62.4, 4, 2], [222, 61.6, 4.6, 2], [243, 62.8, 3.8, 2],
+  [60, 66.5, 4.6, 0], [71, 65.2, 5.8, 1], [80.5, 67, 4.2, 0], [93, 65.6, 6.2, 1], [106, 67, 3.8, 0], [114, 65.8, 5, 1], [131, 66.4, 5.6, 0], [139.5, 67.4, 3.6, 1],
+  [152, 65.4, 6, 1], [164, 67, 4.4, 0], [176, 65.8, 5.4, 1], [185.5, 67.2, 3.8, 0], [196, 65.2, 6.2, 1], [210, 66.6, 4.8, 0], [219, 65.6, 5.2, 1], [233, 66.8, 4.4, 0], [244, 65.4, 5.6, 1], [256, 67.2, 4, 0],
+]
 
-/** Edinburgh Castle on Castle Rock, 140 wide: the crag, the curtain wall with its battlements, the Great Hall's roof, the Palace, the round Half Moon Battery and the flag on top. */
+/**
+ * Edinburgh Castle on Castle Rock, x 64–258: the basalt crag and its cliffs, the curtain wall with its battlements,
+ * the New Barracks, the War Memorial and the Great Hall under slate, the Royal Palace with its tower, corner turrets,
+ * clock and flag, the round Half Moon Battery with its gun ports, the Argyle Tower and the Gatehouse on the Esplanade.
+ */
 function EdinburghCastle({ c, lit }: Landmark) {
   // After dark the castle is floodlit, as it is every night: its walls keep a warm, soft light over the dark rock.
-  const stone = lit ? '#A08A6A' : c('#BDB3A2'), shade = lit ? '#7F6C52' : c('#9F9586'), roof = lit ? '#5E5046' : c('#7E6F63')
-  const pale = lit ? '#AD9673' : c('#C7BDAB')
+  const stone = lit ? '#A08A6A' : c('#BDB3A2'), shade = lit ? '#7F6C52' : c('#9F9586'), pale = lit ? '#AD9673' : c('#C9BEAB')
+  const slate = lit ? '#4F4741' : c('#6F6C6E'), palace = lit ? '#B19A74' : c('#C8B99E')
+  const win = lit ? LAMP : c('#6E665C'), dark = c('#5D5A55')
+  const rock = c('#7F8476'), cliff = c('#6B7065'), ledge = c('#8E9A84')
   return (
-    <g className="edinburgh-castle" transform="translate(60 70) scale(1.25) translate(0 -70)">
-      {/* Castle Rock: dark basalt with a little green on its slopes. */}
-      <path d="M34 70L48 54Q56 45 70 42L98 38L132 37Q150 37 160 43L172 57L180 70Z" fill={c('#7F8476')} />
-      <path d="M40 70L52 57Q60 50 70 49L80 52L66 62L58 70Z" fill={c('#8E9A84')} />
-      <path d="M150 46L164 52L172 62L176 70H160L156 58Z" fill={c('#727767')} />
-      {/* The curtain wall with its battlements. */}
-      <path d="M66 41V32H140V40Z" fill={stone} />
-      {Array.from({ length: 15 }, (_, i) => <rect key={i} x={66 + i * 5} y="30" width="2.6" height="2.4" fill={stone} />)}
-      <path d="M66 39H140" stroke={shade} strokeWidth="1" />
-      {/* The Great Hall's pitched roof and the Palace block, with their windows. */}
-      <path d="M78 32V25H100V32Z" fill={stone} /><path d="M77 25L89 19L101 25Z" fill={roof} />
-      <path d="M103 32V22H128V32Z" fill={pale} /><path d="M103 22H128V20.6H103Z" fill={shade} />
-      {[106, 113, 120].map((x) => <rect key={x} x={x + 1.5} y="25" width="2" height="3.2" fill={lit ? LAMP : c('#6E665C')} />)}
-      {/* The Half Moon Battery, round, with the tower and the flag above it. */}
-      <path d="M130 41Q130 30 143 28.5Q156 30 156 41Z" fill={stone} />
-      <path d="M130 41Q130 34 135 31" fill="none" stroke={shade} strokeWidth="1" />
-      <path d="M140 29V19H147V29Z" fill={pale} />
-      {[140, 143, 146].map((x) => <rect key={x} x={x} y="17.6" width="1.5" height="1.6" fill={pale} />)}
-      <path d="M143.5 17.6V8.5" stroke={c('#6E665C')} strokeWidth=".7" />
-      <path d="M143.8 8.6L150 10.3L143.8 12Z" fill={c('#3E5C9A')} />
-      <path d="M144.2 9.2L149 10.3L144.2 11.4M144.2 11.4L149 9.2" stroke={c('#F1EDE4')} strokeWidth=".45" />
+    <g className="edinburgh-castle">
+      {/* Castle Rock: steep cliffs to the north and west, the gentler ridge down to the Esplanade on the east. */}
+      <path d="M58 70L66 61Q74 55 83 53L91 47L97 42.5L104 40.5H213L221 43.5L229 46.5H246L253 50L259 57L266 70Z" fill={rock} />
+      <path d="M97 42.5L91 47L83 53Q74 55 66 61L70 70H84L88 60L95 52Z" fill={cliff} />
+      <path d="M213 40.5L221 43.5L222 52L216 60L209 52Z" fill={cliff} />
+      <path d="M101 44L97 55M108 43.5L105.5 57M118 43L116.5 51M131 43L130 49M188 43L190 52M199 43L201.5 55M207 43L210 57" stroke={cliff} strokeWidth=".9" strokeLinecap="round" />
+      <path d="M72 63Q82 57 93 59L89 66ZM140 47Q156 44 172 47.5L164 51Q151 49 140 47ZM226 50Q236 48 246 50.5L240 55Z" fill={ledge} />
+      {/* The trees of Princes Street Gardens. */}
+      {EDI_TREES.map(([x, y, r, t]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={c(['#6F8A6A', '#7E9A78', '#647D60'][t])} />)}
+
+      {/* The New Barracks, plain and long, with its rows of windows. */}
+      <path d="M100 39V30.5H130V39Z" fill={pale} />
+      <path d="M99.5 30.5H130.5V29.2H99.5Z" fill={shade} />
+      {[102, 105.4, 108.8, 112.2, 115.6, 119, 122.4, 125.8].map((x) => <path key={x} d={`M${x} 32.2h1.3v1.7h-1.3zM${x} 35.4h1.3v1.7h-1.3z`} fill={win} />)}
+      {/* The Scottish National War Memorial: tall windows, its roof and the small lantern on the ridge. */}
+      <path d="M132 39V27H150V39Z" fill={stone} />
+      <path d="M131 27.2L141 21L151 27.2Z" fill={slate} />
+      <path d="M140.2 21.6V18.2H141.8V21.6ZM139.8 18.4L141 16.4L142.2 18.4Z" fill={pale} />
+      {[134.6, 138.6, 142.6, 146.6].map((x) => <path key={x} d={`M${x} 36V30.6Q${x + 0.7} 29.4 ${x + 1.4} 30.6V36Z`} fill={win} />)}
+      {/* The Great Hall's steep roof, with its three windows. */}
+      <path d="M151 39V28.5H166V39Z" fill={pale} />
+      <path d="M150.4 28.7L158.5 22.8L166.6 28.7Z" fill={slate} />
+      {[154, 158, 162].map((x) => <path key={x} d={`M${x} 34V31.2Q${x + 0.6} 30.2 ${x + 1.2} 31.2V34Z`} fill={win} />)}
+      {/* The Royal Palace, and its tower with the clock, two corner turrets and the flag. */}
+      <path d="M166 39V24H190V39Z" fill={palace} />
+      <path d="M166 24H190V22.8H166Z" fill={shade} />
+      {[168.2, 171.6, 186.2].map((x) => <path key={x} d={`M${x} 27.2h1.5v2.2h-1.5zM${x} 32h1.5v2.2h-1.5z`} fill={win} />)}
+      <path d="M176 24V12.6H186V24Z" fill={palace} />
+      <path d="M183.6 12.6H186V24H183.6Z" fill={shade} />
+      {[176, 178.6, 181.2, 183.8].map((x) => <rect key={x} x={x} y="11.2" width="1.6" height="1.6" fill={palace} />)}
+      {[175.4, 186.6].map((x) => <g key={x}><path d={`M${x - 1.1} 17.5V12.8H${x + 1.1}V17.5Q${x} 18.6 ${x - 1.1} 17.5Z`} fill={pale} /><path d={`M${x - 1.4} 12.9L${x} 9.2L${x + 1.4} 12.9Z`} fill={slate} /></g>)}
+      <circle cx="181" cy="16.4" r="1.7" fill={lit ? '#FFF1C9' : c('#EDE6D8')} />
+      <path d="M181 16.4V15.2M181 16.4H181.9" stroke={dark} strokeWidth=".4" strokeLinecap="round" />
+      <path d="M181.2 21.6v-1.8h1.1v1.8z" fill={win} />
+      <path d="M181 11.2V1.6" stroke={dark} strokeWidth=".6" />
+      {/* The Union flag, as the castle flies it. */}
+      <path d="M181.3 1.8H188.3V5.8H181.3Z" fill={c('#2D4A8A')} />
+      <path d="M181.3 1.8L188.3 5.8M188.3 1.8L181.3 5.8" stroke={c('#F2EEE6')} strokeWidth=".7" />
+      <path d="M184.8 1.8V5.8M181.3 3.8H188.3" stroke={c('#F2EEE6')} strokeWidth="1.2" />
+      <path d="M184.8 1.8V5.8M181.3 3.8H188.3" stroke={c('#C2453F')} strokeWidth=".6" />
+
+      {/* The curtain wall along the rock's edge, with its battlements. */}
+      <path d="M96 42V37.4H214V42Z" fill={stone} />
+      {Array.from({ length: 30 }, (_, i) => <rect key={i} x={96.4 + i * 4} y="35.8" width="2.2" height="1.7" fill={stone} />)}
+      <path d="M96 40.8H214" stroke={shade} strokeWidth=".8" />
+      {/* The Half Moon Battery: a great round bastion facing the town, its gun ports along the top. */}
+      <path d="M187 43V28.6Q200.5 25.6 214.5 28.6L216.5 44Z" fill={stone} />
+      <path d="M207 26.9Q211.2 27.4 214.5 28.6L216.5 44H209.5Z" fill={shade} />
+      <path d="M187 28.6Q200.5 25.6 214.5 28.6" fill="none" stroke={pale} strokeWidth="1.1" />
+      <path d="M187.2 35.6Q200.5 33.2 215.4 35.6" fill="none" stroke={shade} strokeWidth=".7" />
+      {[190.5, 195.5, 200.5, 205.5, 210.5].map((x) => <rect key={x} x={x} y="30.2" width="1.8" height="1.6" fill={dark} />)}
+      {/* The Argyle Tower over the Portcullis Gate, and the Gatehouse on the Esplanade with its two turrets. */}
+      <path d="M214 46V33.4H222.4V46Z" fill={pale} />
+      <path d="M213.4 33.6L218.2 28.4L223 33.6Z" fill={slate} />
+      <path d="M217.4 38.4v-2.2h1.4v2.2z" fill={win} />
+      <path d="M224 48V39.6H238V48Z" fill={stone} />
+      {[224, 235.4].map((x) => <g key={x}><path d={`M${x} 48V36.2H${x + 2.6}V48Z`} fill={pale} /><path d={`M${x - 0.3} 36.4L${x + 1.3} 33.6L${x + 2.9} 36.4Z`} fill={slate} /></g>)}
+      {[227.4, 230.2, 233].map((x) => <rect key={x} x={x} y="38.4" width="1.6" height="1.4" fill={stone} />)}
+      <path d="M228.6 48V44.2Q231 41.6 233.4 44.2V48Z" fill={dark} />
     </g>
   )
 }
 
-/** St Giles' crown spire over the Old Town roofs, 10 wide. */
-function StGiles({ c, lit }: Landmark) {
-  const stone = c('#ABA292')
+/** Ramsay Garden, below the Esplanade: white harled walls, red sandstone, a gable and a round turret. */
+function RamsayGarden({ c, lit }: Landmark) {
+  const harl = c('#E6DCCB'), red = c('#B0644E')
   return (
-    <g className="st-giles" transform="translate(307 0)">
-      <path d="M1 70V36H9V70Z" fill={stone} />
-      <path d="M0.5 36Q5 26 9.5 36" fill="none" stroke={stone} strokeWidth="1.2" />
-      <path d="M2 36Q5 31 8 36M5 27V36" fill="none" stroke={stone} strokeWidth=".9" />
-      <path d="M5 27V22" stroke={stone} strokeWidth="1" />
-      <rect x="3.6" y="41" width="2.8" height="4" fill={lit ? LAMP : c('#6E665C')} />
+    <g className="ramsay-garden">
+      <path d="M240 58V45.4H251V58Z" fill={harl} />
+      <path d="M239.4 45.6L245.5 40L251.6 45.6Z" fill={red} />
+      <path d="M242.6 45.4L245.5 42.6L248.4 45.4M245.5 42.6V45.4" fill="none" stroke={c('#8D6A55')} strokeWidth=".5" />
+      <path d="M251 58V41.5H256V58Z" fill={harl} />
+      <path d="M250.6 41.7L253.5 36.4L256.4 41.7Z" fill={red} />
+      <path d="M240 50.4H256" stroke={red} strokeWidth=".7" />
+      <path d="M252.8 46.6v-1.8h1.3v1.8z" fill={lit ? LAMP : c('#7A6E62')} />
+    </g>
+  )
+}
+
+/** The Hub, once the Tolbooth Kirk: Edinburgh's tallest spire, with pinnacles round its foot. */
+function TheHub({ c, lit }: Landmark) {
+  const stone = c('#8E867A'), shade = c('#776F64')
+  return (
+    <g className="the-hub">
+      <path d="M262 70V34H272V70Z" fill={stone} />
+      <path d="M269.4 34H272V70H269.4Z" fill={shade} />
+      <path d="M264.6 44V39.4Q265.4 38 266.2 39.4V44ZM267.8 44V39.4Q268.6 38 269.4 39.4V44Z" fill={lit ? LAMP : c('#5F584F')} />
+      {[262.6, 267, 271.4].map((x) => <path key={x} d={`M${x - 0.8} 34.2L${x} 29.6L${x + 0.8} 34.2Z`} fill={stone} />)}
+      <path d="M263.8 34L267 5.5L270.2 34Z" fill={stone} />
+      <path d="M267 5.5L270.2 34H267.6Z" fill={shade} />
+      <path d="M265.3 24H268.7M265.9 17H268.1" stroke={shade} strokeWidth=".6" />
+    </g>
+  )
+}
+
+/** St Giles' crown spire: the square tower, eight ribs meeting in a crown, pinnacles and the small spire on top. */
+function StGiles({ c, lit }: Landmark) {
+  const stone = c('#A39A8C'), shade = c('#8C8477')
+  return (
+    <g className="st-giles">
+      <path d="M305 70V30H315V70Z" fill={stone} />
+      <path d="M312.6 30H315V70H312.6Z" fill={shade} />
+      <path d="M307.4 39V34.8Q308.1 33.6 308.8 34.8V39ZM311.2 39V34.8Q311.9 33.6 312.6 34.8V39Z" fill={lit ? LAMP : c('#655D52')} />
+      <path d="M304.6 30H315.4V28.8H304.6Z" fill={shade} />
+      {/* The crown: the outer ribs, the inner ribs, and the pinnacles along them. */}
+      <path d="M305.4 29Q305.6 21.6 310 19.4Q314.4 21.6 314.6 29" fill="none" stroke={stone} strokeWidth="1.1" />
+      <path d="M308 29Q308.2 23.4 310 19.4Q311.8 23.4 312 29" fill="none" stroke={stone} strokeWidth=".8" />
+      {[305.4, 314.6].map((x) => <path key={x} d={`M${x - 0.6} 29L${x} 24.6L${x + 0.6} 29Z`} fill={stone} />)}
+      <path d="M306.3 24.4V22.6M313.7 24.4V22.6M308.4 22.4V21M311.6 22.4V21" stroke={stone} strokeWidth=".6" strokeLinecap="round" />
+      <path d="M309.3 19.8L310 12.4L310.7 19.8Z" fill={stone} />
+      <path d="M310 12.6V10.6M309.3 11.2H310.7" stroke={shade} strokeWidth=".45" />
     </g>
   )
 }
@@ -482,17 +571,28 @@ function StGiles({ c, lit }: Landmark) {
 export function EdinburghSkyline({ look, night, haze, windows }: { look: SkyScene['look']; night: number; haze: number; windows: boolean }) {
   const dark = mix(look.sky[0], '#000000', 0.2)
   const c = (day: string) => mix(mix(day, look.sky[3], haze * 0.45), dark, night * 0.94)
+  const lit = night > 0.6
+  const far = (day: string) => mix(c(day), look.sky[2], night * 0.25)
   return (
     <svg className="sky-skyline in-colour" viewBox="0 0 390 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      {/* Arthur's Seat, the sleeping lion, and Salisbury Crags below it. */}
-      <path d="M330 70Q346 54 358 47Q366 40 374 41Q381 30 390 33V70Z" fill={mix(c('#9FB39C'), look.sky[2], night * 0.25)} />
-      <path d="M348 70Q358 63 368 60L380 62L376 70Z" fill={mix(c('#8D9B83'), look.sky[2], night * 0.25)} />
-      <path d="M0 70V54Q30 44 70 52Q90 56 104 70Z" fill={mix(c('#A3BBA6'), look.sky[2], night * 0.25)} />
+      {/* Arthur's Seat, the sleeping lion, with the Salisbury Crags' cliff band in front. */}
+      <path d="M328 70Q338 60 347 52L356 46Q362 40 367 34L371.5 27Q376.5 25.4 380 29.5Q385.5 35.5 390 38V70Z" fill={far('#9FB39C')} />
+      <path d="M367 34L371.5 27Q376.5 25.4 380 29.5L376 31Q372 30 367 34Z" fill={far('#8E9F8B')} />
+      <path d="M326 70V61L335 54H357L361 58.5L354 70Z" fill={far('#93A48D')} />
+      <path d="M335 54H357L358.6 56.4H336.2Z" fill={far('#B9AE98')} />
+      {/* Calton Hill's low slope behind the New Town, on the left. */}
+      <path d="M0 70V54Q30 44 70 52Q90 56 104 70Z" fill={far('#A3BBA6')} />
       {EDI_HOUSES.map(([x, w, h, i]) => (
-        <g key={x}><rect x={x} y={70 - h} width={w} height={h} fill={c(EDI_WALLS[i % EDI_WALLS.length])} /><path d={`M${x - 0.5} ${70 - h}L${x + w / 2} ${66 - h}L${x + w + 0.5} ${70 - h}Z`} fill={c('#6F6459')} /></g>
+        <g key={x}>
+          <rect x={x} y={70 - h} width={w} height={h} fill={c(EDI_WALLS[i % EDI_WALLS.length])} />
+          <path d={`M${x - 0.5} ${70 - h}L${x + w / 2} ${66 - h}L${x + w + 0.5} ${70 - h}Z`} fill={c('#6F6459')} />
+          <rect x={x + w - 3} y={67.6 - h - 2.4} width="1.6" height="3" fill={c('#8A8073')} />
+        </g>
       ))}
-      <StGiles c={c} lit={night > 0.6} />
-      <EdinburghCastle c={c} lit={night > 0.6} />
+      <RamsayGarden c={c} lit={lit} />
+      <TheHub c={c} lit={lit} />
+      <StGiles c={c} lit={lit} />
+      <EdinburghCastle c={c} lit={lit} />
       {windows ? EDI_LIT.map(([x, y, d]) => <rect key={`${x}-${y}`} className="sky-window" x={x} y={y} width="2.2" height="3.2" fill={LAMP} style={{ animationDelay: `${0.6 + d * 4}s` }} />) : null}
     </svg>
   )

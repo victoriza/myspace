@@ -9,6 +9,8 @@ import { BookPageView, BooksView, findBook } from './Books'
 import { BarPageView, FoodPlaceView, FoodView } from './Food'
 import { MusicView, VenueView, VenuesView } from './Music'
 import { ShowPageView, StageView } from './Stage'
+import { TripView } from './Trip'
+import { tripFor } from '../../lib/citykit'
 import { type Data, type Fmt, type Shared, type View, cinemaName, nextSession, shareLine } from './shared'
 import { stageVenue } from '../../lib/stage'
 import { findBar, findBar as barOf } from '../../lib/bars'
@@ -29,6 +31,8 @@ export interface CitySection {
   view: Exclude<View, '' | 'finde'>
   /** One of the words under the balcony (label `cityTab.chips.<view>`), in this order. The rest are detail pages. */
   tab?: boolean
+  /** v0.69: a word shown only sometimes (a trip while it lasts). */
+  shown?: (city: string | undefined, today: string) => boolean
   /** The header's title (default `cityTab.views.<view>`). */
   title?: (arg: string, data: Data, t: TFunction) => string
   /** Where Back goes (default the week). */
@@ -98,6 +102,7 @@ export const SECTIONS: CitySection[] = [
     },
   },
   { view: 'expos', tab: true, Page: ({ week, data, f, days }) => <AgendaView week={week} data={data} f={f} days={days} /> },
+  { view: 'viaje', tab: true, shown: (city, today) => !!tripFor(city, today), Page: ({ data, f }) => <TripView data={data} f={f} /> },
   {
     // v0.36 — a bar from "Una caña cerca" (Comer y beber).
     view: 'bar',

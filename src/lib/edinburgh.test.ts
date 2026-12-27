@@ -1,3 +1,5 @@
+import { tripFor } from './citykit'
+import { EDINBURGH_TRIP } from './edinburgh'
 import { describe, expect, it } from 'vitest'
 import { readEdinburghWeek, EDINBURGH_LINKS } from './edinburgh'
 import { hasCityTab, KITS, kitFor, startIn } from './citykit'
@@ -88,5 +90,22 @@ describe('v0.68 — a city kit has the same six sections as Barcelona', () => {
       expect(kit.id === 'barcelona' || (kit.bookPicks?.length ?? 0) > 0, kit.id).toBe(true)
       expect('sections' in kit, kit.id).toBe(false)
     }
+  })
+})
+
+describe('Tu viaje (v0.69)', () => {
+  it('shows only for Edinburgh, and only until the trip is over', () => {
+    expect(tripFor('edinburgh', '2026-12-27')).toBe(EDINBURGH_TRIP)
+    expect(tripFor('edinburgh', '2026-12-31')).toBe(EDINBURGH_TRIP)
+    expect(tripFor('edinburgh', '2027-01-01')).toBeUndefined()
+    expect(tripFor('barcelona', '2026-12-28')).toBeUndefined()
+  })
+  it('has every word in the three languages, dated days inside the trip, unique ids', () => {
+    const say = (x: unknown) => (typeof x === 'string' ? [x] : ['es', 'ca', 'en'].map((l) => (x as Record<string, string>)[l]))
+    const stops = [...EDINBURGH_TRIP.days.flatMap((d) => d.stops), ...(EDINBURGH_TRIP.night?.options ?? []), ...EDINBURGH_TRIP.keep]
+    for (const s of stops) for (const w of [...say(s.name), ...say(s.line)]) expect(w, s.id).toBeTruthy()
+    for (const d of EDINBURGH_TRIP.days) expect(d.day <= EDINBURGH_TRIP.until && d.day >= '2026-12-28').toBe(true)
+    expect(new Set(stops.map((s) => s.id)).size).toBe(stops.length)
+    for (const s of stops) if (s.url) expect(s.url).toMatch(/^https:\/\//)
   })
 })

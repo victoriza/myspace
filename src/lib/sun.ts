@@ -11,6 +11,8 @@ export interface City {
   name: string
   lat: number
   lon: number
+  /** v0.67: its time zone when it isn't Madrid's (the calendar file needs it). */
+  tz?: string
 }
 
 /** Cities you can pick in Personalizar → Tu ciudad. Only Barcelona has local sources for now. */
@@ -28,18 +30,19 @@ export const CITIES: City[] = [
   { id: 'lleida', name: 'Lleida', lat: 41.6176, lon: 0.62 },
   { id: 'andorra', name: 'Andorra la Vella', lat: 42.5063, lon: 1.5218 },
   { id: 'a-coruna', name: 'A Coruña', lat: 43.3623, lon: -8.4115 },
-  { id: 'las-palmas', name: 'Las Palmas', lat: 28.1235, lon: -15.4363 },
-  { id: 'lisboa', name: 'Lisboa', lat: 38.7223, lon: -9.1393 },
+  { id: 'las-palmas', name: 'Las Palmas', lat: 28.1235, lon: -15.4363, tz: 'Atlantic/Canary' },
+  { id: 'lisboa', name: 'Lisboa', lat: 38.7223, lon: -9.1393, tz: 'Europe/Lisbon' },
   { id: 'paris', name: 'Paris', lat: 48.8566, lon: 2.3522 },
-  { id: 'london', name: 'London', lat: 51.5072, lon: -0.1276 },
+  { id: 'london', name: 'London', lat: 51.5072, lon: -0.1276, tz: 'Europe/London' },
+  { id: 'edinburgh', name: 'Edinburgh', lat: 55.9533, lon: -3.1883, tz: 'Europe/London' },
   { id: 'berlin', name: 'Berlin', lat: 52.52, lon: 13.405 },
   { id: 'amsterdam', name: 'Amsterdam', lat: 52.3676, lon: 4.9041 },
   { id: 'roma', name: 'Roma', lat: 41.9028, lon: 12.4964 },
-  { id: 'new-york', name: 'New York', lat: 40.7128, lon: -74.006 },
-  { id: 'mexico', name: 'Ciudad de México', lat: 19.4326, lon: -99.1332 },
-  { id: 'bogota', name: 'Bogotá', lat: 4.711, lon: -74.0721 },
-  { id: 'buenos-aires', name: 'Buenos Aires', lat: -34.6037, lon: -58.3816 },
-  { id: 'santiago', name: 'Santiago de Chile', lat: -33.4489, lon: -70.6693 },
+  { id: 'new-york', name: 'New York', lat: 40.7128, lon: -74.006, tz: 'America/New_York' },
+  { id: 'mexico', name: 'Ciudad de México', lat: 19.4326, lon: -99.1332, tz: 'America/Mexico_City' },
+  { id: 'bogota', name: 'Bogotá', lat: 4.711, lon: -74.0721, tz: 'America/Bogota' },
+  { id: 'buenos-aires', name: 'Buenos Aires', lat: -34.6037, lon: -58.3816, tz: 'America/Argentina/Buenos_Aires' },
+  { id: 'santiago', name: 'Santiago de Chile', lat: -33.4489, lon: -70.6693, tz: 'America/Santiago' },
 ]
 
 export const cityById = (id?: string): City | undefined => CITIES.find((c) => c.id === id)

@@ -10,6 +10,7 @@ describe('v0.25 — Comer: two a week, from trusted guides', () => {
       expect(p.refs.length, p.id).toBeGreaterThan(0)
       for (const r of p.refs) expect(r.url, p.id).toMatch(/^https:\/\//)
       expect(p.address, p.id).toBeTruthy()
+      if (p.city !== 'barcelona') continue
       expect(p.lat).toBeGreaterThan(41.35)
       expect(p.lat).toBeLessThan(41.45)
       expect(p.lon).toBeGreaterThan(2.1)

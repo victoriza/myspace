@@ -48,6 +48,19 @@ export const SUNSET_SPOTS: Outdoor[] = [
     map: maps('Tibidabo, Barcelona'),
     refs: ['https://barcelonaurbana.com/blog/amanecer-barcelona-miradores', 'https://barcelonaurbana.com/blog/mejores-terrazas-atardecer-barcelona'],
   },
+  {
+    id: 'edi-calton-hill',
+    city: 'edinburgh',
+    name: 'Calton Hill',
+    area: 'New Town',
+    text: {
+      es: 'Una colina en pleno centro, de subida corta: el castillo, Arthur’s Seat y el mar del Forth alrededor.',
+      en: 'A hill in the middle of town, a short climb: the castle, Arthur’s Seat and the Firth of Forth all around.',
+      ca: 'Un turó al bell mig, de pujada curta: el castell, Arthur’s Seat i el mar del Forth al voltant.',
+    },
+    map: maps('Calton Hill, Edinburgh'),
+    refs: ['https://edinburgh.org/things-to-do/attractions/calton-hill', 'https://www.openstreetmap.org/search?query=Calton%20Hill%20Edinburgh'],
+  },
 ]
 
 /** Walks for a good weekend day: open paths, no tickets. */
@@ -90,6 +103,19 @@ export const WALKS: Outdoor[] = [
     },
     map: maps('Jardins de Laribal, Barcelona'),
     refs: ['https://es.wikipedia.org/wiki/Monta%C3%B1a_de_Montju%C3%AFc'],
+  },
+  {
+    id: 'edi-arthurs-seat',
+    city: 'edinburgh',
+    name: 'Arthur’s Seat',
+    area: 'Holyrood Park',
+    text: {
+      es: 'El volcán apagado de Holyrood Park, con caminos que suben a la cima y la ciudad entera abajo.',
+      en: 'The extinct volcano in Holyrood Park, with paths up to the top and the whole city below.',
+      ca: 'El volcà apagat de Holyrood Park, amb camins que pugen al cim i tota la ciutat a sota.',
+    },
+    map: maps('Arthur’s Seat, Edinburgh'),
+    refs: ['https://www.historicenvironment.scot/visit-a-place/places/holyrood-park/', 'https://www.openstreetmap.org/search?query=Arthur%27s%20Seat%20Edinburgh'],
   },
 ]
 

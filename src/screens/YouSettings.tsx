@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Header, Icon, Segmented, Switch } from '../components/ui'
-import { foodFromIn, foodFromPatch, homeCity, kitFor } from '../lib/citykit'
+import { foodFromIn, foodFromPatch, homeCity, kitFor, KITS, travelPatch } from '../lib/citykit'
 import { useState } from 'react'
 import { allSources, cityPatch, citySourceIds, interestPatch, NEWS_LANGS, newsLangs, readableIn, SUGGESTED_SOURCES } from '../lib/sources'
 import { CITIES, cityById, clock, sunTimes } from '../lib/sun'
@@ -250,6 +250,18 @@ function CitySection({ change }: { change: (patch: Parameters<ReturnType<typeof 
       <h2 className="section-label" id="city-title">{t('city.title')}</h2>
       <section className="card pad-card stack-tight" aria-labelledby="city-title">
         <CityChoice labelledBy="city-title" pick={pick} />
+        {/* v0.67: travelling — Ciudad, the sky and the weather move to where you are; Hoy and home stay. */}
+        {city && Object.keys(KITS).some((id) => id !== city.id) ? (
+          <label className="city-select">
+            <span className="row-title">{t('city.here')}</span>
+            <select value={here ?? city.id} onChange={(e) => updateSettings(travelPatch(settings, e.target.value === city.id ? null : e.target.value), { silent: true })}>
+              <option value={city.id}>{t('city.atHome', { city: city.name })}</option>
+              {Object.keys(KITS).filter((id) => id !== city.id).map((id) => (
+                <option key={id} value={id}>{cityById(id)?.name ?? id}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         {city ? (
           <div className="list city-rows">
             {hasLocal ? (

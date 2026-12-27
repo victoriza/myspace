@@ -99,6 +99,8 @@ export const es = {
     groups: { news: 'Noticias', video: 'Canales de vídeo', newsletter: 'Newsletters', tech: 'Tecnología', picture: 'Imágenes' },
   },
   city: {
+    here: 'Ahora estoy en',
+    atHome: 'Casa, {{city}}',
     foodFrom: 'Comer: a pie desde',
     foodFromAll: 'Toda la ciudad',
     foodFar: 'Un tercero más lejos, si vale la pena',
@@ -224,7 +226,7 @@ export const es = {
     bars: {
       fairs: 'Esta semana en la ciudad',
       near: 'Una caña cerca',
-      kind: { bodega: 'Bodega', taberna: 'Taberna', vermuteria: 'Vermutería' },
+      kind: { bodega: 'Bodega', taberna: 'Taberna', vermuteria: 'Vermutería', pub: 'Pub' },
       directions: 'Cómo llegar',
       hours: 'Horario, en el mapa',
     },
@@ -238,12 +240,12 @@ export const es = {
       places_one: '{{count}} sitio',
       places_other: '{{count}} sitios',
       recommended: 'Dónde lo recomiendan',
-      tag: { top50: 'Los 50 mejores, n.º {{n}}', eixample: 'Los mejores del Eixample, abr 2026', star: 'Una estrella', sol: 'Un Sol', bib: 'Bib Gourmand', listed: 'En su guía' },
+      tag: { top50: 'Los 50 mejores, n.º {{n}}', eixample: 'Los mejores del Eixample, abr 2026', star: 'Una estrella', sol: 'Un Sol', bib: 'Bib Gourmand', listed: 'En su guía', best: 'Entre los mejores, n.º {{n}}' },
       star: 'una estrella',
       sol: 'un Sol',
       top: 'n.º {{n}}',
       gone: 'Este sitio ya no está en la lista.',
-      cuisine: { catalan: 'Cocina catalana', spanish: 'Cocina española', tapas: 'Tapas', wine: 'Bar de vinos', italian: 'Italiana', mexican: 'Mexicana', indian: 'India', grill: 'A la brasa', mediterranean: 'Mediterránea', creative: 'Cocina creativa', japanese: 'Japonesa', modern: 'Cocina de autor' },
+      cuisine: { catalan: 'Cocina catalana', spanish: 'Cocina española', tapas: 'Tapas', wine: 'Bar de vinos', italian: 'Italiana', mexican: 'Mexicana', indian: 'India', grill: 'A la brasa', mediterranean: 'Mediterránea', creative: 'Cocina creativa', japanese: 'Japonesa', modern: 'Cocina de autor', scottish: 'Cocina escocesa', pizza: 'Pizza', asian: 'Asiática', french: 'Bistró francés' },
     },
     sunsetAt: 'Atardecer a las {{time}}',
     calm: {

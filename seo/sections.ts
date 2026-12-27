@@ -31,9 +31,9 @@ export interface SectionPage {
 }
 
 const BAR_KIND: Record<Lang, Record<BarKind, string>> = {
-  es: { bodega: 'bodega', taberna: 'taberna', vermuteria: 'vermutería' },
-  en: { bodega: 'bodega', taberna: 'tavern', vermuteria: 'vermouth bar' },
-  ca: { bodega: 'bodega', taberna: 'taverna', vermuteria: 'vermuteria' },
+  es: { bodega: 'bodega', taberna: 'taberna', vermuteria: 'vermutería', pub: 'pub' },
+  en: { bodega: 'bodega', taberna: 'tavern', vermuteria: 'vermouth bar', pub: 'pub' },
+  ca: { bodega: 'bodega', taberna: 'taverna', vermuteria: 'vermuteria', pub: 'pub' },
 }
 
 const stage = (small: boolean): Entry[] =>
@@ -41,9 +41,9 @@ const stage = (small: boolean): Entry[] =>
 const music = (group: 'jazz' | 'rock'): Entry[] =>
   VENUES.filter((v) => v.city === 'barcelona' && v.group === group).map((v) => ({ name: v.name, meta: [v.barrio, v.address].filter(Boolean).join(' · '), url: v.website ?? v.agenda }))
 const cinemas = (): Entry[] => BARCELONA_CINEMAS.map((c) => ({ name: c.name, meta: c.area, url: c.url }))
-const bars = (lang: Lang): Entry[] => BARS.map((b) => ({ name: b.name, meta: `${BAR_KIND[lang][b.kind]} · ${b.barrio}`, url: b.refs[0]?.url }))
+const bars = (lang: Lang): Entry[] => BARS.filter((b) => b.city === 'barcelona').map((b) => ({ name: b.name, meta: `${BAR_KIND[lang][b.kind]} · ${b.barrio}`, url: b.refs[0]?.url }))
 const food = (): Entry[] =>
-  FOOD.map((f) => ({ name: f.name, meta: [f.barrio, [...new Set(f.refs.map((r) => GUIDE_NAMES[r.guide]))].join(', ')].join(' · '), url: f.refs[0]?.url }))
+  FOOD.filter((f) => f.city === 'barcelona').map((f) => ({ name: f.name, meta: [f.barrio, [...new Set(f.refs.map((r) => GUIDE_NAMES[r.guide]))].join(', ')].join(' · '), url: f.refs[0]?.url }))
 // The prize isn't a shop: it heads its own list below.
 const shops = (): Entry[] => [SHOPS.gigamesh, SHOPS.lacentral].map((s) => ({ name: s.name, meta: 'Barcelona', url: s.url }))
 const prizes = (): Entry[] => BOOK_FALLBACK.map((b) => ({ name: b.name, meta: `${b.author} · ${b.prize}`, url: typeof b.refs[0] === 'string' ? b.refs[0] : undefined }))

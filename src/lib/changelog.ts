@@ -7,6 +7,24 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.67.1',
+    quiet: true,
+    notes: {
+      es: ['Edimburgo, dibujada con más detalle: el castillo con su palacio, la bandera y la Half Moon Battery, Ramsay Garden, el Hub y la corona de St Giles.'],
+      en: ['Edinburgh, drawn in more detail: the castle with its palace, flag and Half Moon Battery, Ramsay Garden, the Hub and St Giles’ crown.'],
+      ca: ['Edimburg, dibuixada amb més detall: el castell amb el palau, la bandera i la Half Moon Battery, Ramsay Garden, el Hub i la corona de St Giles.'],
+    },
+  },
+  {
+    version: '0.67.0',
+    quiet: true,
+    notes: {
+      es: ['Edimburgo en Ciudad: el castillo desde el balcón, Hogmanay, folk en Sandy Bell’s, dónde comer y pubs a pie desde el castillo. En Tú → Ciudad, «Ahora estoy en».'],
+      en: ['Edinburgh in City: the castle from the balcony, Hogmanay, folk at Sandy Bell’s, places to eat and pubs within a walk of the castle. In You → City, «I’m in».'],
+      ca: ['Edimburg a Ciutat: el castell des del balcó, Hogmanay, folk al Sandy Bell’s, on menjar i pubs a peu des del castell. A Tu → Ciutat, «Ara sóc a».'],
+    },
+  },
+  {
     version: '0.66.0',
     quiet: true,
     notes: {

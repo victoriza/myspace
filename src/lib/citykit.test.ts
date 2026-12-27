@@ -15,6 +15,7 @@ const valencia: CityKit = {
   readWeek: async (_lang, _get, now) => week('valencia', now.getTime()),
   foodFrom: [{ id: 'mercat', name: 'Mercat Central', lat: 39.4735, lon: -0.379 }],
   defaultFoodFrom: 'mercat',
+  links: () => [],
 }
 const week = (city: string, at: number): CityWeek => ({ city, from: '2026-12-25', at, films: [], gigs: [], agenda: [], shows: [], readings: [], secreta: [], failed: [] })
 const plan = (city: string, id: string): SavedPlan => ({ city, items: [{ id, kind: 'plan', title: id, day: '2027-01-02' }] }) as SavedPlan

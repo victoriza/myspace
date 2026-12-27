@@ -101,6 +101,8 @@ export const ca: typeof es = {
     groups: { news: 'Notícies', video: 'Canals de vídeo', newsletter: 'Butlletins', tech: 'Tecnologia', picture: 'Imatges' },
   },
   city: {
+    here: 'Ara sóc a',
+    atHome: 'Casa, {{city}}',
     foodFrom: 'Menjar: a peu des de',
     foodFromAll: 'Tota la ciutat',
     foodFar: 'Un tercer més lluny, si val la pena',
@@ -226,7 +228,7 @@ export const ca: typeof es = {
     bars: {
       fairs: 'Aquesta setmana a la ciutat',
       near: 'Una canya a prop',
-      kind: { bodega: 'Bodega', taberna: 'Taverna', vermuteria: 'Vermuteria' },
+      kind: { bodega: 'Bodega', taberna: 'Taverna', vermuteria: 'Vermuteria', pub: 'Pub' },
       directions: 'Com arribar-hi',
       hours: 'Horari, al mapa',
     },
@@ -240,12 +242,12 @@ export const ca: typeof es = {
       places_one: '{{count}} lloc',
       places_other: '{{count}} llocs',
       recommended: 'On el recomanen',
-      tag: { top50: 'Els 50 millors, núm. {{n}}', eixample: 'Els millors de l’Eixample, abr 2026', star: 'Una estrella', sol: 'Un Sol', bib: 'Bib Gourmand', listed: 'A la seva guia' },
+      tag: { top50: 'Els 50 millors, núm. {{n}}', eixample: 'Els millors de l’Eixample, abr 2026', star: 'Una estrella', sol: 'Un Sol', bib: 'Bib Gourmand', listed: 'A la seva guia', best: 'Entre els millors, núm. {{n}}' },
       star: 'una estrella',
       sol: 'un Sol',
       top: 'núm. {{n}}',
       gone: 'Aquest lloc ja no és a la llista.',
-      cuisine: { catalan: 'Cuina catalana', spanish: 'Cuina espanyola', tapas: 'Tapes', wine: 'Bar de vins', italian: 'Italiana', mexican: 'Mexicana', indian: 'Índia', grill: 'A la brasa', mediterranean: 'Mediterrània', creative: 'Cuina creativa', japanese: 'Japonesa', modern: 'Cuina d’autor' },
+      cuisine: { catalan: 'Cuina catalana', spanish: 'Cuina espanyola', tapas: 'Tapes', wine: 'Bar de vins', italian: 'Italiana', mexican: 'Mexicana', indian: 'Índia', grill: 'A la brasa', mediterranean: 'Mediterrània', creative: 'Cuina creativa', japanese: 'Japonesa', modern: 'Cuina d’autor', scottish: 'Cuina escocesa', pizza: 'Pizza', asian: 'Asiàtica', french: 'Bistrot francès' },
     },
     sunsetAt: 'Posta de sol a les {{time}}',
     calm: {

@@ -224,6 +224,7 @@ export const en: typeof es = {
       tickets: 'Tickets on their site',
       guide: 'In the Barcelona Guide',
       guideName: 'Barcelona Guide',
+      more: 'More performances on its site.',
     },
     bars: {
       fairs: 'On in the city this week',

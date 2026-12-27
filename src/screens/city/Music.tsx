@@ -1,3 +1,4 @@
+import { kitFor } from '../../lib/citykit'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DetailHead, EndMark, Group, line, ListRow, Tile, TileIcon } from '../../components/Rows'
@@ -170,7 +171,7 @@ export function MusicView({ week, data, f, days }: { week: CityWeek; data: Data;
       <EndMark title={t('cityTab.endTitle')} />
       <MoreMusic genre={genre} />
       <p className="page-note">{t('cityTab.live.regularHint')}</p>
-      <p className="page-note">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a>, <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a>, <a href="https://www.lasgafasdemike.com/agenda" target="_blank" rel="noopener noreferrer">Las Gafas de Mike</a></p>
+      {kitFor(data.city)?.credits?.musica ? <p className="page-note">{kitFor(data.city)!.credits!.musica}</p> : <p className="page-note">{t('cityTab.live.sourcesLine')} <a href="https://beteve.cat/agenda/concerts-barcelona-setmana/" target="_blank" rel="noopener noreferrer">betevé</a>, <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a>, <a href="https://www.lasgafasdemike.com/agenda" target="_blank" rel="noopener noreferrer">Las Gafas de Mike</a></p>}
     </>
   )
 }

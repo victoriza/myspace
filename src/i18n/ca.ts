@@ -224,6 +224,7 @@ export const ca: typeof es = {
       tickets: 'Entrades a la seva web',
       guide: 'A la Guia de Barcelona',
       guideName: 'Guia de Barcelona',
+      more: 'Més funcions al seu web.',
     },
     bars: {
       fairs: 'Aquesta setmana a la ciutat',

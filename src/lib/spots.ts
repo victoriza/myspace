@@ -16,6 +16,10 @@ export const SPOTS: Record<string, Spot> = {
   // Cinemas
   'cine:phenomena': { lat: 41.41242, lon: 2.17576 }, // Sant Antoni Maria Claret 168 (agenda: no. 167, across the street)
   'cine:glories': { lat: 41.40494, lon: 2.19248 }, // Diagonal 208 (agenda: Diagonal 200, the same block)
+  // v0.68 — Edinburgh (OpenStreetMap, 27 Dec 2026)
+  'cine:cameo': { lat: 55.94278, lon: -3.20393 }, // 38 Home Street
+  'escena:the-stand': { lat: 55.95572, lon: -3.19229 }, // 5 York Place
+  'escena:lyceum': { lat: 55.94701, lon: -3.20435 }, // 30b Grindlay Street
   // Music rooms
   'sala:soda-acustic': { lat: 41.40311, lon: 2.15701 }, // Guilleries 6
   'sala:23-robadors': { lat: 41.37966, lon: 2.17075 }, // Robador 23

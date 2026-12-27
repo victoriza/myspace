@@ -15,7 +15,7 @@ export type StageKind = 'comedia' | 'impro' | 'teatro'
 export const STAGE_KINDS: StageKind[] = ['comedia', 'impro', 'teatro']
 
 export interface StageVenue extends Curated {
-  city: 'barcelona'
+  city: string
   /** How the agenda spells the street (matched with ILIKE '%road%') and the street number. */
   road: string
   number: string
@@ -55,17 +55,22 @@ export const STAGE_VENUES: StageVenue[] = [
   v('gaudi', 'Teatre Gaudí', 'Sant Antoni Maria Claret', '120', 'Sant Antoni M. Claret, 120', 'Sagrada Família', 'https://teatregaudibarcelona.com/', '99400788651', false),
   v('goya', 'Teatre Goya', 'Joaqu', '68', 'Joaquín Costa, 68', 'el Raval', 'https://www.teatregoya.cat/', '99400787013', false),
   v('villarroel', 'La Villarroel', 'Villarroel', '87', 'Villarroel, 87', 'Eixample', 'https://www.lavillarroel.cat/', '99400786391', false),
+  // v0.68 — Edinburgh (Victor's trip): hand-picked shows (edinburgh.ts), never matched against Barcelona's agenda.
+  { id: 'the-stand', city: 'edinburgh', name: 'The Stand Comedy Club', road: '', number: '', address: '5 York Place', barrio: 'New Town', small: true, site: 'https://www.thestand.co.uk/', refs: [{ url: 'https://www.thestand.co.uk/performance/21406/the-thursday-show/20261210/faqs' }] },
+  { id: 'lyceum', city: 'edinburgh', name: 'Royal Lyceum Theatre', road: '', number: '', address: 'Grindlay Street', barrio: 'West End', small: false, site: 'https://lyceum.org.uk/', refs: [{ url: 'https://lyceum.org.uk/events/a-christmas-carol' }] },
 ]
 
 export const stageVenue = (id: string) => STAGE_VENUES.find((x) => x.id === id)
-export const stageMap = (x: StageVenue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.name}, ${x.address}, Barcelona`)}`
+export const stageMap = (x: StageVenue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.name}, ${x.address}, ${x.city === 'edinburgh' ? 'Edinburgh' : 'Barcelona'}`)}`
+/** Barcelona's rooms: the ones matched against the city's open agenda. */
+const BCN_STAGE = () => STAGE_VENUES.filter((x) => x.city === 'barcelona')
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** The room a row's address belongs to (street spelled loosely, number exact). */
 export function venueAt(road: string, number: string): StageVenue | undefined {
   const r = fold(road)
-  return STAGE_VENUES.find((x) => x.number === String(number).trim() && r.includes(fold(x.road)))
+  return BCN_STAGE().find((x) => x.number === String(number).trim() && r.includes(fold(x.road)))
 }
 
 /* ------------------------------------------------------------------ titles */
@@ -246,6 +251,8 @@ export interface Show {
   /** Last day of its run (may be after the window). */
   until: string
   url: string
+  /** v0.68: only some sessions are known (a hand-picked show); its page says there are more on the room's site. */
+  more?: boolean
 }
 
 /** The agenda's rows at our rooms → the window's shows, with their sessions. Rows with no readable session are left out. */
@@ -286,4 +293,4 @@ export function pickShows(rows: Record<string, unknown>[], days: string[], lang:
 
 /** The SQL condition for "at one of our rooms". */
 export const stageWhere = () =>
-  STAGE_VENUES.map((x) => `("addresses_road_name" ILIKE '%${x.road.replace(/'/g, "''")}%' AND "addresses_start_street_number"='${x.number}')`).join(' OR ')
+  BCN_STAGE().map((x) => `("addresses_road_name" ILIKE '%${x.road.replace(/'/g, "''")}%' AND "addresses_start_street_number"='${x.number}')`).join(' OR ')

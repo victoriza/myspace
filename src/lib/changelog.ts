@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.68.0',
+    quiet: true,
+    notes: {
+      es: ['Edimburgo con las mismas secciones que Barcelona: el cine del Cameo, comedia y teatro, conciertos de Hogmanay y folk, exposiciones y el mercado de Navidad, y un libro para leer allí.'],
+      en: ['Edinburgh with the same sections as Barcelona: the Cameo’s films, comedy and theatre, Hogmanay concerts and folk, exhibitions and the Christmas market, and a book to read there.'],
+      ca: ['Edimburg amb les mateixes seccions que Barcelona: el cinema del Cameo, comèdia i teatre, concerts de Hogmanay i folk, exposicions i el mercat de Nadal, i un llibre per llegir-hi.'],
+    },
+  },
+  {
     version: '0.67.1',
     quiet: true,
     notes: {

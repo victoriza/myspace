@@ -1,3 +1,4 @@
+import { kitFor } from '../../lib/citykit'
 import { useMemo } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -90,7 +91,7 @@ export function StageView({ week, data, f, days }: { week: CityWeek; data: Data;
         {!shows.length ? <p className="page-empty">{kind === 'all' ? t('cityTab.stage.empty') : t('cityTab.stage.emptyKind', { kind: t(`cityTab.stage.kinds.${kind}`) })}</p> : null}
       </FadeList>
       <EndMark title={t('cityTab.endTitle')} />
-      <p className="page-note">{t('cityTab.live.sourcesLine')} <a href="https://guia.barcelona.cat/" target="_blank" rel="noopener noreferrer">{t('cityTab.stage.guideName')}</a>, <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a></p>
+      {kitFor(data.city)?.credits?.escena ? <p className="page-note">{kitFor(data.city)!.credits!.escena}</p> : <p className="page-note">{t('cityTab.live.sourcesLine')} <a href="https://guia.barcelona.cat/" target="_blank" rel="noopener noreferrer">{t('cityTab.stage.guideName')}</a>, <a href="https://opendata-ajuntament.barcelona.cat/" target="_blank" rel="noopener noreferrer">Open Data BCN</a></p>}
     </>
   )
 }
@@ -132,12 +133,13 @@ export function ShowPageView({ week, data, f, id }: { week: CityWeek; data: Data
           ))}
         </ul>
       </Group>
+      {s.more ? <p className="page-note">{t('cityTab.stage.more')}</p> : null}
       {v ? (
         <Group id="show-room" title={t('cityTab.stage.room')} className="links-group">
           <ul>
             <ListRow lead={<Tile>{TileIcon.map}</Tile>} title={v.name} meta={line(v.address, v.barrio)} href={stageMap(v)} external />
             <ListRow lead={<Tile tone="escena">{TileIcon.ticket}</Tile>} title={t('cityTab.stage.tickets')} meta={v.name} href={v.site} external />
-            <ListRow lead={<Tile>{TileIcon.link}</Tile>} title={t('cityTab.stage.guide')} meta={t('cityTab.stage.guideName')} href={s.url} external />
+            {v.city === 'barcelona' ? <ListRow lead={<Tile>{TileIcon.link}</Tile>} title={t('cityTab.stage.guide')} meta={t('cityTab.stage.guideName')} href={s.url} external /> : null}
           </ul>
         </Group>
       ) : null}

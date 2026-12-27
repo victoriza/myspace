@@ -1,16 +1,22 @@
+import { KITS } from './citykit'
 import { describe, expect, it } from 'vitest'
 import { nudge, pickCalm } from './calm'
-import { BARCELONA_CINEMAS, geoOf } from './cityweek'
+import { geoOf } from './cityweek'
 import { landmarkIn, NEAR_WALK, nearSpot, SPOTS, spotId, spotOf } from './spots'
 import { STAGE_VENUES } from './stage'
 import { VENUES } from './venues'
 
 describe('spots (v0.49)', () => {
-  it('every cinema, music room and stage room has a place on the map, inside Barcelona', () => {
-    const keys = [...BARCELONA_CINEMAS.map((c) => `cine:${c.id}`), ...VENUES.map((v) => `sala:${v.id}`), ...STAGE_VENUES.map((v) => `escena:${v.id}`)]
+  it('every cinema, music room and stage room has a place on the map, inside its city', () => {
+    const keys = [...Object.values(KITS).flatMap((k) => k.cinemas.map((c) => `cine:${c.id}`)), ...VENUES.map((v) => `sala:${v.id}`), ...STAGE_VENUES.map((v) => `escena:${v.id}`)]
     for (const k of keys) expect(SPOTS[k], k).toBeDefined()
     expect(Object.keys(SPOTS).sort()).toEqual([...keys].sort())
+    const edinburgh = new Set(['cine:cameo', ...STAGE_VENUES.filter((v) => v.city === 'edinburgh').map((v) => `escena:${v.id}`)])
     for (const [k, s] of Object.entries(SPOTS)) {
+      if (edinburgh.has(k)) {
+        expect(s.lat > 55.9 && s.lat < 55.99 && s.lon > -3.28 && s.lon < -3.1, k).toBe(true)
+        continue
+      }
       expect(s.lat, k).toBeGreaterThan(41.32)
       expect(s.lat, k).toBeLessThan(41.47)
       expect(s.lon, k).toBeGreaterThan(2.07)

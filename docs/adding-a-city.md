@@ -1,6 +1,21 @@
 # Adding a city to Ciudad
 
-Victor adds a city when the family travels. Edinburgh (v0.67, `src/lib/edinburgh.ts`) is the worked example: copy its shape. Barcelona is the full city; a trip city is usually much lighter.
+Victor adds a city when the family travels. Edinburgh (v0.67–v0.68, `src/lib/edinburgh.ts`) is the worked example: copy its shape.
+
+## The format: the same six sections as Barcelona
+
+**Every city kit fills the same sections as Barcelona** (Victor, 27 Dec 2026: "a city kit is supposed to respect the same format"):
+
+| Section | What it holds | Where it comes from in a trip city |
+|---|---|---|
+| **Cine** | films with their sessions, a day picker | the cinemas' listings for the trip's days (`films`, `cinemas`) |
+| **Escena** | comedy, impro and theatre, with sessions | the rooms' own pages (`shows`, rooms in `STAGE_VENUES`) |
+| **Música** | concerts and regular nights | the programme, the venues' pages (`gigs`) |
+| **Comer y beber** | restaurants and bars, walks from a start | a trusted guide (`FOOD`, `BARS`, `foodFrom`) |
+| **Libros** | a book of the week | books to read there, hand-picked with our own synopsis (`bookPicks`) |
+| **Expos y ferias** | exhibitions, fairs and markets | museums', galleries' and the city's pages (`agenda`) |
+
+«Tot» shows all of it by day, as in Barcelona. There is **no per-city list of sections**: the tabs are the same everywhere. For a trip it's fine to **fix the content by hand** for the trip's dates, from official pages. Barcelona reads its sources every day; a trip city is typed in once. A section only stays empty when nothing in it can be checked; say so to Victor and link out instead.
 
 ## What stays the same wherever you are
 
@@ -17,7 +32,7 @@ These come from `CLAUDE.md` and still apply on a trip:
 
 1. **Propose first.** Ask Victor for the dates, what kind of plans the trip needs, and the landmark to draw. Wait for his yes. Build on a branch with a pull request, so he can test the Vercel preview before leaving.
 2. **Never invent anything.** Every event, address and regular night comes from a public page you have checked. Each place has `refs`. Opening hours are never claimed. A regular night is said as one («habitual: confírmalo»). If the programme doesn't give a fact (a route, a price), leave it out or say it in general words.
-3. **A light kit is fine.** A trip city usually has no weekly readers: dated events from an official programme, a few regular nights, a guide's restaurants and pubs, one or two outdoor spots, and links out for everything else (cinemas, agendas). Only build a reader when a public, stable source exists and the trip is long enough to need it.
+3. **Same format, typed in by hand.** A trip city usually has no readers: fill each of the six sections from official pages for the trip's dates (see the table above). Only build a reader when a public, stable source exists and the city will be used for longer. If a venue gives no session times anywhere public, leave the show out and link to it (Edinburgh's King's Theatre panto). If only some sessions are known, list those and set `more: true` on the show, so its page says there are more on the room's site.
 4. **The workspace can't reach most sites.** To check pages or get coordinates, use the `diag-feeds` branch on GitHub Actions (see "Checking sources" below), or ask Victor to run something on his PC.
 
 ## Step by step
@@ -35,7 +50,7 @@ Add it to `CITIES` if it isn't there yet:
 
 ### 2. The city's own file — `src/lib/<city>.ts`
 
-Copy `src/lib/edinburgh.ts`. It holds four things:
+Copy `src/lib/edinburgh.ts`. It holds one block per section, plus the walking start and the links out:
 
 - **The walking start**, e.g. `EDINBURGH_FROM = [{ id: 'castle', name: 'Edinburgh Castle', lat, lon }]`: a public place that Victor chooses. Comer's walking times and the «Després» bar are measured from it.
 - **Dated events** (`AgendaItem`, kind `'plan'` / `'expo'` / `'feria'`), each with:
@@ -46,10 +61,14 @@ Copy `src/lib/edinburgh.ts`. It holds four things:
   - `lang` (the title's language; the default is Catalan).
 
   Keep only those inside the 8-day window (`inWindow`), so past events disappear by themselves.
+- **Cine** (`Film[]`, `cinema` = an id in the kit's `cinemas`): title, minutes, `sessions` as `{ day, time }`. A classic can carry its year as `label`. The List's listings site (film.datathistle.com) has per-day times for UK cinemas.
+- **Escena** (`Show[]`): `kind` (`comedia` / `impro` / `teatro`), `venueId` (a room you add to `STAGE_VENUES` in stage.ts with `city: '<id>'`, empty `road`/`number`, `small`, `site`, `refs`), `sessions`, `until`, `url`, `from` (lowest price) and `minutes` when the page gives them, `more: true` when only some sessions are known.
+- **Libros** (`<CITY>_BOOKS: Book[]`, `shop: 'picked'`): two or three books to read there, `category` = «Para leer en …» in three languages, `blurb` = our own short synopsis in three languages, `url` = a public page about the book (Wikipedia). The book of the week turns through them; Barcelona's library link only shows in Barcelona.
 - **Concerts and regular nights**: use `Gig` (`gigs`), not agenda rows. A `Gig` gets music's drawing and the music sorting. Leave out `venueId` (that is only for Barcelona's `VENUES`). Put «habitual: confírmalo» in `note`. Give one per day for a nightly session.
-- **Links out** (`<CITY>_LINKS(lang)`): the official programme, the cinemas, the city's agenda. Their `id` is one of `'concerts' | 'weekend' | 'fairs' | 'more'`.
+- **Expos y ferias**: agenda rows of kind `'expo'` / `'feria'` with `day` (first day, even if before the trip) and `until`; the window keeps anything still running. Give each its coordinates (`at`, OpenStreetMap) for «Después».
+- **Links out** (`<CITY>_LINKS(lang)`): the official programme, what couldn't be listed (another cinema, a show with no times), the city's listings. Their `id` is one of `'concerts' | 'weekend' | 'fairs' | 'more'`.
 
-`read<City>Week(lang, get, now)` returns a `CityWeek` with `city`, `from`, `at`, and empty lists for what the city doesn't have (`films: []`, `failed: []`…).
+`read<City>Week(lang, get, now)` returns a `CityWeek` with `city`, `from`, `at`, `films`, `shows`, `gigs`, `agenda` (each cut to today + 7 days) and `failed: []`.
 
 Write the file's header comment like Edinburgh's: what is read, from where, and the date it was checked.
 
@@ -60,20 +79,22 @@ Add an entry to `KITS`:
 ```ts
 edinburgh: {
   id: 'edinburgh',
-  cinemas: [],                      // Cine follows these; [] = none
+  cinemas: EDINBURGH_CINEMAS,       // Cine follows these
   readWeek: readEdinburghWeek,
   foodFrom: EDINBURGH_FROM,
   defaultFoodFrom: 'castle',
   skyline: 'edinburgh',             // the drawing behind the balcony; leave out = open sea
-  sections: ['comer'],              // Ciudad's section words; leave out = all of them
+  bookPicks: EDINBURGH_BOOKS,       // Libros' book of the week
   links: EDINBURGH_LINKS,
-  credit: 'Edinburgh’s Hogmanay, CAMRA, Time Out Edinburgh, OpenStreetMap',
+  credit: 'Edinburgh’s Hogmanay, The List, …',   // the week's foot
+  credits: { cine: 'The List', escena: 'The Stand, The Lyceum', musica: '…', expos: '…' }, // each section's foot
 },
 ```
 
-- `sections`: only the sections the city really fills (`cine`, `escena`, `musica`, `comer`, `libros`, `expos`; ids from `SECTIONS` in `src/screens/city/sections.tsx`). «Tot» is always there. Edinburgh has only `comer`: its gigs and events show in «Tot».
-- `books`: leave it out (the book of the week is Barcelona's bookshops).
-- `credit`: the source names shown at the foot of the week (names only, no links).
+- There is no `sections` field: every kit has the six sections.
+- `bookPicks`: required for any city but Barcelona (whose book of the week comes from its bookshops).
+- `credit` and `credits`: the source names at the foot of the week and of each section (names only, no links). Without them the Barcelona lines would show.
+- Coordinates for the cinemas and rooms go in `SPOTS` (spots.ts: `cine:<id>`, `escena:<id>`), from OpenStreetMap, so «Antes o después» finds a bar nearby.
 
 The Ciudad tab appears as soon as the kit exists (`hasCityTab`). Away from home, Ciudad's title becomes the city's name.
 
@@ -131,7 +152,8 @@ Every new word goes in `src/i18n/es.ts`, `ca.ts` and `en.ts`: cuisines, bar kind
 ### 8. Tests
 
 - **`src/lib/<city>.test.ts`** (copy `edinburgh.test.ts`). It checks that:
-  - the kit exists, with its sections, skyline and start;
+  - the kit exists, with its skyline, start, cinemas and book picks;
+  - every section has something on the trip's days (films, shows, gigs, expos, a book);
   - every place is inside the city's box and has `refs`;
   - the nearest pubs and the week's restaurants come only from that city;
   - the events fall on their days, and are gone once the dates pass.

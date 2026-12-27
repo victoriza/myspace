@@ -370,6 +370,7 @@ export const en: typeof es = {
     dayByDay: 'Day by day',
     allWeek: 'All week',
     untilShort: 'Until {{date}}',
+    fromShort: 'From {{date}}',
     foodMini: 'Two places to eat',
     endTitle: 'That’s the week',
     sourcesLine: 'Phenomena, SensaCine, betevé, Ajuntament de Barcelona',

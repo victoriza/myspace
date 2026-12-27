@@ -7,6 +7,15 @@ import type { Lang } from './types'
  */
 export const CHANGELOG: { version: string; notes: Record<Lang, string[]>; quiet?: boolean }[] = [
   {
+    version: '0.68.1',
+    quiet: true,
+    notes: {
+      es: ['Edimburgo: más exposiciones (Gwen John, Peter Doig, City Art Centre, Fruitmarket, Dovecot…) y Christmas at the Botanics.'],
+      en: ['Edinburgh: more exhibitions (Gwen John, Peter Doig, City Art Centre, Fruitmarket, Dovecot…) and Christmas at the Botanics.'],
+      ca: ['Edimburg: més exposicions (Gwen John, Peter Doig, City Art Centre, Fruitmarket, Dovecot…) i Christmas at the Botanics.'],
+    },
+  },
+  {
     version: '0.68.0',
     quiet: true,
     notes: {

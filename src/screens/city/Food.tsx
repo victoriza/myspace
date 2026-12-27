@@ -176,7 +176,7 @@ export function FoodFairs({ data, f }: { data: Data; f: Fmt }) {
       <ul>
         {fairs.map((a) => {
           const item = agendaItem(a, data.today)
-          return <Row key={a.id} kind={a.kind} title={a.title} meta={line(a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : dayName(a.day, data.today, f), a.place)} href={a.url} lang="ca" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+          return <Row key={a.id} kind={a.kind} title={a.title} meta={line(a.until && a.day > data.today ? t('cityTab.fromShort', { date: f.date(a.day) }) : a.until ? t('cityTab.untilShort', { date: f.date(a.until) }) : dayName(a.day, data.today, f), a.place)} href={a.url} lang={a.lang ?? 'ca'} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
         })}
       </ul>
     </Group>

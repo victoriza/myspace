@@ -73,6 +73,10 @@ describe('v0.68 — a city kit has the same six sections as Barcelona', () => {
     // Expos y ferias: what's on during the trip, including what opened before it.
     expect(w.agenda.filter((a) => a.kind === 'expo').map((a) => a.title)).toContain('Turner in January')
     expect(w.agenda.find((a) => a.kind === 'feria')?.until).toBe('2027-01-03')
+    // v0.68.1: about a dozen exhibitions, each placed on the map; the Botanics' light trail until 30 Dec.
+    expect(w.agenda.filter((a) => a.kind === 'expo').length).toBeGreaterThanOrEqual(10)
+    expect(w.agenda.filter((a) => a.kind === 'expo').every((a) => a.at)).toBe(true)
+    expect(w.agenda.find((a) => a.id === 'edi-botanics')).toMatchObject({ kind: 'plan', until: '2026-12-30' })
     // Libros: the book of the week comes from the kit's own picks.
     expect(pickBook(kitFor('edinburgh')!.bookPicks!, '2026-12-28', [])?.shop).toBe('picked')
   })

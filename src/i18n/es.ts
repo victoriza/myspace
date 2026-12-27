@@ -368,6 +368,7 @@ export const es = {
     dayByDay: 'Día a día',
     allWeek: 'Toda la semana',
     untilShort: 'Hasta {{date}}',
+    fromShort: 'Desde el {{date}}',
     foodMini: 'Para comer, dos sitios',
     endTitle: 'Esta es la semana',
     sourcesLine: 'Phenomena, SensaCine, betevé, Ajuntament de Barcelona',

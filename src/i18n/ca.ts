@@ -370,6 +370,7 @@ export const ca: typeof es = {
     dayByDay: 'Dia a dia',
     allWeek: 'Tota la setmana',
     untilShort: 'Fins al {{date}}',
+    fromShort: 'Des del {{date}}',
     foodMini: 'Per menjar, dos llocs',
     endTitle: 'Aquesta és la setmana',
     sourcesLine: 'Phenomena, SensaCine, betevé, Ajuntament de Barcelona',

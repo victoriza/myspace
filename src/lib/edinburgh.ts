@@ -134,6 +134,10 @@ function edinburghGigs(lang: Lang, days: string[]): Gig[] {
 
 /* ------------------------------------------------------------------ Expos, ferias and plans */
 
+const NGS = 'https://www.nationalgalleries.org/whats-on'
+const same = (place: string): L => ({ es: place, ca: place, en: place })
+const free = (place: string): L => ({ es: `${place}, gratis`, ca: `${place}, gratuït`, en: `${place}, free` })
+
 const AGENDA: { id: string; kind: AgendaItem['kind']; title: string; place: L; day: string; time?: string; until?: string; url: string; notable?: boolean }[] = [
   { id: 'hogmanay-torchlight', kind: 'plan', title: 'Edinburgh’s Hogmanay: Torchlight Procession', place: { es: `Casco antiguo, ${TICKETS.es}`, ca: `Ciutat vella, ${TICKETS.ca}`, en: `Old Town, ${TICKETS.en}` }, day: '2026-12-29', time: '18:30', url: HOGMANAY, notable: true },
   { id: 'hogmanay-street-party', kind: 'plan', title: 'Edinburgh’s Hogmanay: Street Party', place: { es: `Centro histórico, ${TICKETS.es}`, ca: `Centre històric, ${TICKETS.ca}`, en: `Historic city centre, ${TICKETS.en}` }, day: '2026-12-31', time: '20:00', url: HOGMANAY, notable: true },
@@ -141,6 +145,17 @@ const AGENDA: { id: string; kind: AgendaItem['kind']; title: string; place: L; d
   { id: 'turner-in-january', kind: 'expo', title: 'Turner in January', place: { es: 'Scottish National Gallery, gratis', ca: 'Scottish National Gallery, gratuït', en: 'Scottish National Gallery, free' }, day: '2027-01-01', until: '2027-01-31', url: 'https://www.nationalgalleries.org/exhibition/turner-january' },
   { id: 'roman-scotland', kind: 'expo', title: 'Roman Scotland: Life on the Edge of Empire', place: { es: 'National Museum of Scotland', ca: 'National Museum of Scotland', en: 'National Museum of Scotland' }, day: '2026-11-14', until: '2027-04-18', url: 'https://www.nms.ac.uk/national-museum-of-scotland/exhibitions-events' },
   { id: 'first-warriors', kind: 'expo', title: 'Scotland’s First Warriors', place: { es: 'National Museum of Scotland, gratis', ca: 'National Museum of Scotland, gratuït', en: 'National Museum of Scotland, free' }, day: '2026-06-27', until: '2027-05-17', url: 'https://www.nms.ac.uk/national-museum-of-scotland/exhibitions-events' },
+  // v0.68.1 (Victor: "more expos and markets", checked 27 Dec 2026). Where a page gives no first day, `day` is the
+  // trip's first day: rows with `until` show only «hasta …», so the first day is never claimed.
+  { id: 'gwen-john', kind: 'expo', title: 'Gwen John: Strange Beauties', place: same('Modern Two'), day: '2026-08-01', until: '2027-01-04', url: NGS },
+  { id: 'portrait-awards', kind: 'expo', title: 'Scottish Portrait Awards 2026', place: same('Scottish National Portrait Gallery'), day: '2026-11-28', until: '2027-04-11', url: NGS },
+  { id: 'doig', kind: 'expo', title: 'Peter Doig: Morning, Paramin', place: free('Modern One'), day: '2026-12-28', until: '2027-01-03', url: NGS },
+  { id: 'adesina', kind: 'expo', title: 'Ade Adesina', place: same('City Art Centre'), day: '2026-11-07', until: '2027-04-11', url: 'https://www.edinburgh.gov.uk/news/article/14334/city-art-centre-reveals-exhibitions-programme-for-2026' },
+  { id: 'dingwall', kind: 'expo', title: 'Kenneth Dingwall: Being', place: same('City Art Centre'), day: '2026-11-21', until: '2027-03-07', url: 'https://www.artrabbit.com/organisations/city-art-centre' },
+  { id: 'applebroog', kind: 'expo', title: 'Ida Applebroog: Portraits', place: same('Fruitmarket'), day: '2026-12-28', until: '2027-02-07', url: 'https://www.theskinny.co.uk/art/news/scottish-art-highlights-december-2026' },
+  { id: 'the-rupture', kind: 'expo', title: 'The Rupture', place: same('Talbot Rice Gallery'), day: '2026-12-28', until: '2027-02-13', url: 'https://www.e-flux.com/announcements/6788642/exhibition-programme-2027' },
+  { id: 'cosprop', kind: 'expo', title: 'Costume Couture: Sixty Years of Cosprop', place: same('Dovecot Studios'), day: '2026-07-18', until: '2027-01-09', url: 'https://airmail.news/arts-intel/venues/city-art-centre' },
+  { id: 'botanics', kind: 'plan', title: 'Christmas at the Botanics', place: { es: `Royal Botanic Garden, ${TICKETS.es}`, ca: `Royal Botanic Garden, ${TICKETS.ca}`, en: `Royal Botanic Garden, ${TICKETS.en}` }, day: '2026-11-19', until: '2026-12-30', url: 'https://www.rbge.org.uk/christmas/', notable: true },
 ]
 
 /** Where each agenda entry is, for «Después» (OpenStreetMap). */
@@ -149,6 +164,15 @@ export const EDINBURGH_AT: Record<string, { lat: number; lon: number }> = {
   'turner-in-january': { lat: 55.95088, lon: -3.19561 }, // Scottish National Gallery, The Mound
   'roman-scotland': { lat: 55.94707, lon: -3.18934 }, // National Museum of Scotland, Chambers Street
   'first-warriors': { lat: 55.94707, lon: -3.18934 },
+  'gwen-john': { lat: 55.95185, lon: -3.2241 }, // Modern Two, 73 Belford Road
+  'doig': { lat: 55.95082, lon: -3.2276 }, // Modern One, 75 Belford Road
+  'portrait-awards': { lat: 55.95548, lon: -3.1936 }, // 1 Queen Street
+  'adesina': { lat: 55.95101, lon: -3.18921 }, // City Art Centre, 2 Market Street
+  'dingwall': { lat: 55.95101, lon: -3.18921 },
+  'applebroog': { lat: 55.95126, lon: -3.18996 }, // Fruitmarket, 45 Market Street
+  'the-rupture': { lat: 55.94707, lon: -3.18777 }, // Talbot Rice, South Bridge
+  'cosprop': { lat: 55.94813, lon: -3.18506 }, // Dovecot, 10 Infirmary Street
+  'botanics': { lat: 55.9644, lon: -3.21235 }, // Royal Botanic Garden, Arboretum Place
 }
 
 /* ------------------------------------------------------------------ Libros */

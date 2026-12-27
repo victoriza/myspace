@@ -66,7 +66,7 @@ export function WeekView({ week, data, f, days }: { week: CityWeek; data: Data; 
           <ul>
             {running.map((a) => {
               const item = agendaItem(a, days[0])
-              return <Row key={a.id} kind={a.kind} title={a.title} meta={line(t('cityTab.untilShort', { date: f.date(a.until!) }), a.place)} href={a.url} lang="ca" saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
+              return <Row key={a.id} kind={a.kind} title={a.title} meta={line(a.day > data.today ? t('cityTab.fromShort', { date: f.date(a.day) }) : t('cityTab.untilShort', { date: f.date(a.until!) }), a.place)} href={a.url} lang={a.lang ?? 'ca'} saved={isSaved(data.plan, item.id)} onSave={() => data.toggle(item)} />
             })}
           </ul>
         </Group>

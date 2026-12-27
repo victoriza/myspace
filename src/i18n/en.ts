@@ -328,6 +328,7 @@ export const en: typeof es = {
       comer: 'Food',
       libros: 'Books',
       escena: 'Stage',
+      viaje: 'Your trip',
     },
     views: {
       cine: 'Cinema',
@@ -337,7 +338,9 @@ export const en: typeof es = {
       libros: 'Books',
       escena: 'Stage',
       salas: 'Venues',
+      viaje: 'Your trip',
     },
+    trip: { keep: 'Places to keep', tips: 'Before you go', none: 'This trip is over.' },
     failed: 'The city’s listings can’t be read right now. Try again later.',
     save: 'Save “{{title}}” to the plan',
     unsave: 'Remove “{{title}}” from the plan',

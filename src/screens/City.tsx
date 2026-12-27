@@ -88,7 +88,7 @@ export function City({ view = '', arg }: { view?: string; arg?: string }) {
               <Bookmark filled={saved > 0} size={18} />{t('cityTab.planBtn')}{saved ? ` · ${saved}` : ''}
             </a>
           </TabHeader>
-          <Tabs label={t('cityTab.chips.label')} active={v || 'all'} items={[{ id: 'all', label: t('cityTab.chips.all'), href: path('city') }, ...SECTIONS.filter((x) => x.tab).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`), href: path(`city/${x.view}`) }))]} />
+          <Tabs label={t('cityTab.chips.label')} active={v || 'all'} items={[{ id: 'all', label: t('cityTab.chips.all'), href: path('city') }, ...SECTIONS.filter((x) => x.tab && (!x.shown || x.shown(data.city, data.today))).map((x) => ({ id: x.view, label: t(`cityTab.chips.${x.view}`), href: path(`city/${x.view}`) }))]} />
         </>
       )}
       <main key={v} className={`page-main${firstOpen && !v ? ' first-open' : ''}`}>

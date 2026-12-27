@@ -328,6 +328,7 @@ export const ca: typeof es = {
       comer: 'Menjar',
       libros: 'Llibres',
       escena: 'Escena',
+      viaje: 'El teu viatge',
     },
     views: {
       cine: 'Cinema',
@@ -337,7 +338,9 @@ export const ca: typeof es = {
       libros: 'Llibres',
       escena: 'Escena',
       salas: 'Sales',
+      viaje: 'El teu viatge',
     },
+    trip: { keep: 'Per guardar', tips: 'Abans d’anar-hi', none: 'Aquest viatge ja ha passat.' },
     failed: 'Ara no es pot llegir què hi ha a la ciutat. Torna-ho a provar més tard.',
     save: 'Desar «{{title}}» al pla',
     unsave: 'Treure «{{title}}» del pla',

@@ -8,7 +8,7 @@
  */
 
 /** Ciudad's public parts: app view → address. */
-const SECTION_PATH: Record<string, string> = { cine: 'cine', escena: 'escena', musica: 'musica', comer: 'comer-y-beber', libros: 'libros', expos: 'expos' }
+const SECTION_PATH: Record<string, string> = { cine: 'cine', escena: 'escena', musica: 'musica', comer: 'comer-y-beber', libros: 'libros', expos: 'expos', viaje: 'viaje' }
 const SECTION_VIEW: Record<string, string> = Object.fromEntries(Object.entries(SECTION_PATH).map(([v, p]) => [p, v]))
 /** One-word app pages: route name ↔ address. */
 const PAGE_PATH: Record<string, string> = {

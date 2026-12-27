@@ -18,6 +18,7 @@
 import type { Book } from './books'
 import { addDays, ymd, type AgendaItem, type Cinema, type CityWeek, type Film, type Gig } from './cityweek'
 import type { Show } from './stage'
+import type { L as TL, Trip } from './trip'
 import type { Lang } from './types'
 
 const HOGMANAY = 'https://edwinterfest.com/hogmanay'
@@ -238,3 +239,86 @@ export const EDINBURGH_LINKS = (_lang: Lang) => [
   { id: 'more' as const, name: 'King’s Theatre: The Adventures of Pinocchio', url: 'https://www.capitaltheatres.com/shows/pinocchio/' },
   { id: 'concerts' as const, name: 'The List', url: 'https://list.co.uk/' },
 ]
+
+/* ------------------------------------------------------------------ Tu viaje (v0.69) */
+
+const t3 = (es: string, ca: string, en: string): TL => ({ es, ca, en })
+
+/**
+ * Victor's trip, 28–31 Dec 2026, from a plan ChatGPT suggested for two couples staying about 30 min on foot from the
+ * centre (Victor, 27 Dec 2026), rewritten and checked: the Torchlight Procession's times are the official ones; the
+ * Polar Ice Bar (no 2026 dates found) and Ho-Ho-Hogmanay (2026 line-up not confirmed) are left out; no prices, no ratings.
+ */
+export const EDINBURGH_TRIP: Trip = {
+  until: '2026-12-31',
+  days: [
+    {
+      day: '2026-12-28',
+      title: t3('Llegada, casco antiguo y Navidad', 'Arribada, ciutat vella i Nadal', 'Arrival, Old Town and Christmas'),
+      stops: [
+        { id: 'victoria-street', name: 'Victoria Street', icon: 'walk', line: t3('La calle curva y de colores; mejor aún con las luces de Navidad.', 'El carrer corbat i de colors; encara millor amb els llums de Nadal.', 'The curved, colourful street; even better with the Christmas lights.') },
+        { id: 'grassmarket', name: 'Grassmarket', icon: 'walk', line: t3('Plaza con pubs bajo el castillo, para la primera pinta.', 'Plaça amb pubs sota el castell, per a la primera pinta.', 'A square of pubs below the castle, for the first pint.') },
+        { id: 'royal-mile', name: 'Royal Mile', icon: 'walk', line: t3('La calle medieval de la ciudad: entrad en sus callejones (closes).', 'El carrer medieval de la ciutat: entreu als seus carrerons (closes).', 'The city’s medieval street: step into its closes.') },
+        { id: 'market', name: 'Edinburgh’s Christmas Market', icon: 'feria', url: 'https://edinburgh.org/festivals/edinburghs-christmas-hogmanay', line: t3('Puestos, vino caliente y la noria con el castillo delante.', 'Parades, vi calent i la sínia amb el castell al davant.', 'Stalls, mulled wine and the big wheel facing the castle.') },
+        { id: 'whiski-bar', name: 'Whiski Bar & Restaurant', icon: 'comer', saves: 'comer', line: t3('Cena escocesa en la Royal Mile; para cuatro, mejor reservar.', 'Sopar escocès a la Royal Mile; per a quatre, millor reservar.', 'A Scottish dinner on the Royal Mile; for four, book ahead.') },
+      ],
+    },
+    {
+      day: '2026-12-29',
+      title: t3('Castillo, Old Town y antorchas', 'Castell, Old Town i torxes', 'Castle, Old Town and torches'),
+      stops: [
+        { id: 'castle', name: 'Edinburgh Castle', time: '10:00', icon: 'ticket', saves: 'plan', url: 'https://www.edinburghcastle.scot/', line: t3('Más fortaleza que museo: murallas, patio y vistas. Hora y media o dos; entrada con reserva.', 'Més fortalesa que museu: muralles, pati i vistes. Hora i mitja o dues; entrada amb reserva.', 'More fortress than museum: walls, courtyard and views. An hour and a half to two; book ahead.') },
+        { id: 'vennel', name: 'The Vennel', time: '12:00', icon: 'walk', line: t3('Unas escaleras con una de las mejores vistas del castillo.', 'Unes escales amb una de les millors vistes del castell.', 'A flight of steps with one of the best views of the castle.') },
+        { id: 'greyfriars', name: 'Greyfriars Kirkyard', time: '12:30', icon: 'walk', line: t3('El cementerio con más ambiente de la ciudad.', 'El cementiri amb més ambient de la ciutat.', 'The city’s most atmospheric graveyard.') },
+        { id: 'torchlight', name: 'Torchlight Procession', time: '18:30', icon: 'plan', saves: 'plan', url: 'https://edwinterfest.com/whats-on/torchlight-procession', line: t3('Fiesta previa en The Meadows a las 18:30; la procesión sale a las 19:30 y acaba bajo el castillo hacia las 21:00. Llevar antorcha requiere entrada.', 'Festa prèvia a The Meadows a les 18:30; la processó surt a les 19:30 i acaba sota el castell cap a les 21:00. Portar torxa requereix entrada.', 'Warm-up at The Meadows at 18:30; the procession leaves at 19:30 and ends below the castle around 21:00. Carrying a torch needs a ticket.') },
+        { id: 'folk', name: 'Sandy Bell’s · The Royal Oak', time: '21:00', icon: 'musica', line: t3('Después, folk en un pub pequeño (habitual: confírmalo).', 'Després, folk en un pub petit (habitual: confirma-ho).', 'Then folk in a small pub (a regular night: check first).') },
+      ],
+    },
+    {
+      day: '2026-12-30',
+      title: t3('Dean Village, Stockbridge y rock', 'Dean Village, Stockbridge i rock', 'Dean Village, Stockbridge and rock'),
+      stops: [
+        { id: 'dean-village', name: 'Dean Village', time: '09:30', icon: 'walk', line: t3('Un antiguo pueblo de molinos junto al río, dentro de la ciudad.', 'Un antic poble de molins vora el riu, dins la ciutat.', 'An old mill village by the river, inside the city.') },
+        { id: 'water-of-leith', name: 'Water of Leith Walkway', icon: 'walk', line: t3('El paseo del río hasta Stockbridge.', 'El passeig del riu fins a Stockbridge.', 'The riverside path to Stockbridge.') },
+        { id: 'circus-lane', name: 'Stockbridge · Circus Lane', time: '11:30', icon: 'walk', line: t3('Barrio con aire de pueblo y la calle de casitas; buen sitio para comer.', 'Barri amb aire de poble i el carrer de caseta; bon lloc per dinar.', 'A village-like neighbourhood and its lane of little houses; a good place for lunch.') },
+        { id: 'arthurs-seat', name: 'Arthur’s Seat', time: '14:00', icon: 'sun', line: t3('Solo con tiempo seco y luz (anochece hacia las 15:45). Con lluvia, mejor las bóvedas subterráneas con visita guiada.', 'Només amb temps sec i llum (es fa fosc cap a les 15:45). Amb pluja, millor les voltes subterrànies amb visita guiada.', 'Only if it’s dry and still light (dark by about 15:45). If it rains, try a guided tour of the underground vaults.') },
+        { id: 'fratellis', name: 'The Fratellis: Night Afore Party', time: '18:00', icon: 'musica', saves: 'musica', url: HOGMANAY, line: t3('Rock escocés al aire libre bajo el castillo, en Princes Street Gardens; con entrada.', 'Rock escocès a l’aire lliure sota el castell, a Princes Street Gardens; amb entrada.', 'Scottish rock outdoors below the castle, in Princes Street Gardens; ticketed.') },
+      ],
+    },
+    {
+      day: '2026-12-31',
+      title: t3('Calton Hill, Royal Mile y Hogmanay', 'Calton Hill, Royal Mile i Hogmanay', 'Calton Hill, the Royal Mile and Hogmanay'),
+      stops: [
+        { id: 'calton-hill', name: 'Calton Hill', time: '10:00', icon: 'walk', line: t3('Subida corta y vistas del casco antiguo y Arthur’s Seat; mejor por la mañana.', 'Pujada curta i vistes de la ciutat vella i Arthur’s Seat; millor al matí.', 'A short climb with views of the Old Town and Arthur’s Seat; best in the morning.') },
+        { id: 'closes', name: 'Royal Mile · Advocate’s, Bakehouse, Dunbar’s Close', time: '11:00', icon: 'walk', line: t3('De arriba abajo, entrando en los callejones.', 'De dalt a baix, entrant als carrerons.', 'Top to bottom, stepping into the closes.') },
+        { id: 'holyrood', name: 'Palace of Holyroodhouse', time: '12:00', icon: 'walk', line: t3('El final de la Royal Mile; vale la pena aunque no entréis.', 'El final de la Royal Mile; val la pena encara que no hi entreu.', 'The end of the Royal Mile; worth it even from outside.') },
+        { id: 'lunch', name: t3('Comida en un pub', 'Dinar en un pub', 'Lunch in a pub'), time: '13:30', icon: 'comer', line: t3('Steak & ale pie, fish & chips o haggis con neeps & tatties; sticky toffee pudding de postre. Luego, a descansar.', 'Steak & ale pie, fish & chips o haggis amb neeps & tatties; sticky toffee pudding de postres. Després, a descansar.', 'Steak & ale pie, fish & chips or haggis, neeps & tatties; sticky toffee pudding to finish. Then rest.') },
+      ],
+    },
+  ],
+  night: {
+    day: '2026-12-31',
+    title: t3('Nochevieja, a elegir', 'Cap d’Any, a triar', 'New Year’s Eve: pick one'),
+    options: [
+      { id: 'street-party', name: 'Street Party', time: '20:00', icon: 'plan', saves: 'plan', url: HOGMANAY, line: t3('La gran fiesta en la calle: escenarios, gaiteros y fuegos sobre el castillo. Con entrada; se pasa frío.', 'La gran festa al carrer: escenaris, gaiters i focs sobre el castell. Amb entrada; s’hi passa fred.', 'The big street party: stages, pipers and fireworks over the castle. Ticketed; it gets cold.') },
+      { id: 'underworld', name: 'Underworld: Hogmanay in the Gardens', time: '20:00', icon: 'musica', saves: 'musica', url: HOGMANAY, line: t3('Concierto bajo el castillo hasta los fuegos de medianoche. Con entrada.', 'Concert sota el castell fins als focs de mitjanit. Amb entrada.', 'A concert below the castle until the midnight fireworks. Ticketed.') },
+      { id: 'ceilidh', name: 'Hogmanay Ceilidh Club', icon: 'musica', saves: 'musica', url: HOGMANAY, line: t3('Baile escocés guiado en McEwan Hall, bajo techo. Con entrada.', 'Ball escocès guiat a McEwan Hall, a cobert. Amb entrada.', 'Guided Scottish dancing in McEwan Hall, indoors. Ticketed.') },
+      { id: 'dinner', name: t3('Cena, pub y fuegos', 'Sopar, pub i focs', 'Dinner, a pub and fireworks'), icon: 'comer', line: t3('Sin entradas: cena larga y buscar sitio para ver los fuegos. Esa noche cierran accesos; mirad las indicaciones oficiales del día.', 'Sense entrades: sopar llarg i buscar lloc per veure els focs. Aquella nit tanquen accessos; mireu les indicacions oficials del dia.', 'No tickets: a long dinner, then find a spot for the fireworks. Areas close that night; check the official notices on the day.') },
+    ],
+  },
+  keep: [
+    { id: 'keep-whiski', name: 'Whiski Bar & Restaurant', icon: 'comer', saves: 'comer', line: t3('Cena escocesa y whisky, Royal Mile.', 'Sopar escocès i whisky, Royal Mile.', 'Scottish dinner and whisky, Royal Mile.') },
+    { id: 'keep-sandy', name: 'Sandy Bell’s', icon: 'musica', saves: 'comer', url: SANDY_BELLS, line: t3('Sesión de folk, Forrest Road.', 'Sessió de folk, Forrest Road.', 'A folk session, Forrest Road.') },
+    { id: 'keep-oak', name: 'The Royal Oak', icon: 'musica', saves: 'comer', url: ROYAL_OAK, line: t3('Pub diminuto con folk, Infirmary Street.', 'Pub minúscul amb folk, Infirmary Street.', 'A tiny folk pub, Infirmary Street.') },
+    { id: 'keep-last-drop', name: 'The Last Drop', icon: 'bar', saves: 'comer', line: t3('Una pinta en el Grassmarket.', 'Una pinta al Grassmarket.', 'A pint on the Grassmarket.') },
+    { id: 'keep-bramble', name: 'Bramble', icon: 'bar', saves: 'comer', line: t3('Cócteles en un sótano, Queen Street.', 'Còctels en un soterrani, Queen Street.', 'Cocktails in a basement, Queen Street.') },
+    { id: 'keep-monkey', name: 'Monkey Barrel Comedy', icon: 'escena', saves: 'comer', line: t3('Stand-up en un sótano, Blair Street.', 'Stand-up en un soterrani, Blair Street.', 'Stand-up in a basement, Blair Street.') },
+  ],
+  tips: [
+    t3('Anochece hacia las 15:45: dejad miradores y paseos para la mañana.', 'Es fa fosc cap a les 15:45: deixeu miradors i passejos per al matí.', 'It’s dark by about 15:45: keep viewpoints and walks for the morning.'),
+    t3('El lunes 28 es festivo en Escocia; algunos sitios tendrán otro horario.', 'Dilluns 28 és festiu a Escòcia; alguns llocs tindran un altre horari.', 'Monday 28 is a bank holiday in Scotland; some places keep different hours.'),
+    t3('Reservad pronto las entradas de Hogmanay y las cenas para cuatro.', 'Reserveu aviat les entrades de Hogmanay i els sopars per a quatre.', 'Book Hogmanay tickets and dinners for four early.'),
+    t3('Guantes, gorro y calzado impermeable; el 31, ropa para horas quietos en la calle y taxi para volver.', 'Guants, barret i calçat impermeable; el 31, roba per a hores quiets al carrer i taxi per tornar.', 'Gloves, a hat and waterproof shoes; on the 31st, clothes for hours standing outside, and a taxi home.'),
+  ],
+  credit: t3('Plan sugerido por ChatGPT, revisado con las webs oficiales de Hogmanay y del gobierno escocés.', 'Pla suggerit per ChatGPT, revisat amb els webs oficials de Hogmanay i del govern escocès.', 'A plan suggested by ChatGPT, checked against Hogmanay’s and the Scottish government’s official pages.'),
+}

@@ -18,7 +18,7 @@
 import { readBarcelonaWeek, BARCELONA_CINEMAS, type Cinema, type CityWeek } from './cityweek'
 import { DEFAULT_FROM, FOOD_FROM } from './food'
 import { moreLinks } from './plans'
-import { EDINBURGH_BOOKS, EDINBURGH_CINEMAS, EDINBURGH_FROM, EDINBURGH_LINKS, readEdinburghWeek } from './edinburgh'
+import { EDINBURGH_BOOKS, EDINBURGH_CINEMAS, EDINBURGH_FROM, EDINBURGH_LINKS, readEdinburghWeek, EDINBURGH_TRIP } from './edinburgh'
 import type { Book } from './books'
 import type { Lang, Settings } from './types'
 
@@ -30,6 +30,7 @@ export interface FoodFrom {
   lat: number
   lon: number
 }
+import type { Trip } from './trip'
 
 export interface CityKit {
   id: string
@@ -46,6 +47,8 @@ export interface CityKit {
   credit?: string
   /** v0.68: each section's sources (names only), at the foot of its page. Missing = Barcelona's own lines. */
   credits?: Partial<Record<'cine' | 'escena' | 'musica' | 'expos', string>>
+  /** v0.69: a one-time trip («Tu viaje»): an extra word under the balcony until `trip.until`. Optional, on top of the six sections. */
+  trip?: Trip
 }
 
 /** Where someone new starts (v0.37: Barcelona first). */
@@ -70,6 +73,7 @@ export const KITS: Record<string, CityKit> = {
     defaultFoodFrom: 'castle',
     skyline: 'edinburgh',
     bookPicks: EDINBURGH_BOOKS,
+    trip: EDINBURGH_TRIP,
     links: EDINBURGH_LINKS,
     credit: 'Edinburgh’s Hogmanay, The List, The Stand, The Lyceum, National Galleries, National Museums, CAMRA, Time Out Edinburgh, OpenStreetMap',
     credits: { cine: 'The List', escena: 'The Stand, The Lyceum', musica: 'Edinburgh’s Hogmanay, The Jazz Bar, CAMRA', expos: 'National Galleries, National Museums, Edinburgh’s Christmas' },
@@ -77,6 +81,12 @@ export const KITS: Record<string, CityKit> = {
 }
 
 export const kitFor = (city?: string): CityKit | undefined => (city ? KITS[city] : undefined)
+
+/** v0.69: the trip a city kit carries, while it lasts (missing or over → no «Tu viaje»). */
+export const tripFor = (city: string | undefined, today: string): Trip | undefined => {
+  const trip = kitFor(city)?.trip
+  return trip && today <= trip.until ? trip : undefined
+}
 
 /** Cities with a Ciudad tab: those with a kit. */
 export const hasCityTab = (city?: string) => !!kitFor(city)

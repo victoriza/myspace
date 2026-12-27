@@ -326,6 +326,7 @@ export const es = {
       comer: 'Comer',
       libros: 'Libros',
       escena: 'Escena',
+      viaje: 'Tu viaje',
     },
     views: {
       cine: 'Cine',
@@ -335,7 +336,9 @@ export const es = {
       libros: 'Libros',
       escena: 'Escena',
       salas: 'Salas',
+      viaje: 'Tu viaje',
     },
+    trip: { keep: 'Para guardar', tips: 'Antes de ir', none: 'Este viaje ya ha pasado.' },
     failed: 'Ahora no se puede leer qué hay en la ciudad. Prueba más tarde.',
     save: 'Guardar «{{title}}» en el plan',
     unsave: 'Quitar «{{title}}» del plan',

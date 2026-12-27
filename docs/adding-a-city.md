@@ -17,6 +17,10 @@ Victor adds a city when the family travels. Edinburgh (v0.67–v0.68, `src/lib/e
 
 «Tot» shows all of it by day, as in Barcelona. There is **no per-city list of sections**: the tabs are the same everywhere. For a trip it's fine to **fix the content by hand** for the trip's dates, from official pages. Barcelona reads its sources every day; a trip city is typed in once. A section only stays empty when nothing in it can be checked; say so to Victor and link out instead.
 
+### Optional: «Tu viaje» (a one-time trip plan)
+
+On top of the six sections, a kit may carry one `trip` (`src/lib/trip.ts`, v0.69, Edinburgh's is `EDINBURGH_TRIP`): a plan day by day, the big night's options, places to keep and a few tips, in ES/CA/EN and in our own words. It shows as an extra word under the balcony («Tu viaje») only while `today <= trip.until`, then disappears by itself. Typical source: a plan Victor got elsewhere (a chat, a friend). Check every dated fact against the official page and leave out what nothing confirms; no prices, ratings or reviews. Stops with `saves` can go to Tu plan; links go to the official page, else a map search.
+
 ## What stays the same wherever you are
 
 - **Hoy** (the daily news) follows `settings.homeCity` and never changes on a trip.
@@ -185,7 +189,7 @@ If a site answers servers with an anti-bot wall or Cloudflare errors (Filmhouse 
 
 ## After the trip
 
-Nothing to undo. Victor sets «Ahora estoy en» back to home, and the city stays in the list for next time. Past dated events leave by themselves. Before a return visit, check its restaurants and pubs again (places close) and replace the dated events.
+Nothing to undo: «Tu viaje» hides itself the day after `trip.until` (delete the `trip` when you next touch the kit). Victor sets «Ahora estoy en» back to home, and the city stays in the list for next time. Past dated events leave by themselves. Before a return visit, check its restaurants and pubs again (places close) and replace the dated events.
 
 To remove a city completely, delete:
 

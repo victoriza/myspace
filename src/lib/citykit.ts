@@ -7,14 +7,19 @@
  * - `cinemas`: the cinemas Cine follows.
  * - `foodFrom` / `defaultFoodFrom`: where Comer counts walks from (public places only).
  * - `skyline`: the drawing behind the balcony in Ciudad; none = the open sea.
+ * - `bookPicks`: the city's own hand-picked books for the book of the week; missing = Barcelona's bookshops.
  *
+ * v0.68 (Victor, 27 Dec 2026: "a city kit is supposed to respect the same format"): **every city has the same six
+ * sections as Barcelona** — Cine, Escena, Música, Comer y beber, Libros, Expos y ferias — filled from its readers or,
+ * for a trip, by hand from official pages (docs/adding-a-city.md). There is no per-city list of sections.
  * A city without a kit still gets the sky, the weather and its real sunrise and sunset; it just has no Ciudad tab.
  * Hand-picked places (rooms, restaurants, bars, outdoor spots, books) carry their own `city` and are filtered by it.
  */
 import { readBarcelonaWeek, BARCELONA_CINEMAS, type Cinema, type CityWeek } from './cityweek'
 import { DEFAULT_FROM, FOOD_FROM } from './food'
 import { moreLinks } from './plans'
-import { EDINBURGH_FROM, EDINBURGH_LINKS, readEdinburghWeek } from './edinburgh'
+import { EDINBURGH_BOOKS, EDINBURGH_CINEMAS, EDINBURGH_FROM, EDINBURGH_LINKS, readEdinburghWeek } from './edinburgh'
+import type { Book } from './books'
 import type { Lang, Settings } from './types'
 
 type Get = (url: string) => Promise<string>
@@ -33,14 +38,14 @@ export interface CityKit {
   foodFrom: FoodFrom[]
   defaultFoodFrom: string
   skyline?: 'barcelona' | 'edinburgh'
-  /** v0.67: Ciudad's section words under the balcony (missing = all of them). */
-  sections?: string[]
-  /** v0.67: the book of the week (Barcelona's bookshops). */
-  books?: boolean
+  /** v0.68: the city's own hand-picked books (the book of the week turns through them); missing = Barcelona's bookshops. */
+  bookPicks?: Book[]
   /** v0.67: «Más planes fuera de Balcó»: sites to look further, links only. */
   links: (lang: Lang) => { id: 'concerts' | 'weekend' | 'fairs' | 'more'; name: string; url: string }[]
   /** v0.67: the line naming where the week comes from (names only). Missing = Barcelona's own line. */
   credit?: string
+  /** v0.68: each section's sources (names only), at the foot of its page. Missing = Barcelona's own lines. */
+  credits?: Partial<Record<'cine' | 'escena' | 'musica' | 'expos', string>>
 }
 
 /** Where someone new starts (v0.37: Barcelona first). */
@@ -54,20 +59,20 @@ export const KITS: Record<string, CityKit> = {
     foodFrom: FOOD_FROM,
     defaultFoodFrom: DEFAULT_FROM,
     skyline: 'barcelona',
-    books: true,
     links: moreLinks,
   },
-  // v0.67 — Victor's trip, 28–31 Dec 2026: Hogmanay, folk nights, restaurants, pubs and outdoor spots, from the Castle.
+  // v0.67–v0.68 — Victor's trip, 28–31 Dec 2026: the six sections filled by hand from official pages, walks from the Castle.
   edinburgh: {
     id: 'edinburgh',
-    cinemas: [],
+    cinemas: EDINBURGH_CINEMAS,
     readWeek: readEdinburghWeek,
     foodFrom: EDINBURGH_FROM,
     defaultFoodFrom: 'castle',
     skyline: 'edinburgh',
-    sections: ['comer'],
+    bookPicks: EDINBURGH_BOOKS,
     links: EDINBURGH_LINKS,
-    credit: 'Edinburgh’s Hogmanay, CAMRA, Time Out Edinburgh, OpenStreetMap',
+    credit: 'Edinburgh’s Hogmanay, The List, The Stand, The Lyceum, National Galleries, National Museums, CAMRA, Time Out Edinburgh, OpenStreetMap',
+    credits: { cine: 'The List', escena: 'The Stand, The Lyceum', musica: 'Edinburgh’s Hogmanay, The Jazz Bar, CAMRA', expos: 'National Galleries, National Museums, Edinburgh’s Christmas' },
   },
 }
 

@@ -17,7 +17,7 @@ import { hashId, weekIndex, weekStart, weeksFrom } from './rotation'
  * The chosen book is kept on the phone for the week (`sf.books.v1`), so it doesn't change while the week lasts.
  */
 
-export type BookShop = 'gigamesh' | 'lacentral' | 'llibreter' | 'goodreads'
+export type BookShop = 'gigamesh' | 'lacentral' | 'llibreter' | 'goodreads' | 'picked'
 type Langs = { es: string; ca: string; en: string }
 
 export interface Book {
@@ -43,6 +43,8 @@ export const SHOPS: Record<BookShop, { name: string; url: string }> = {
   lacentral: { name: 'La Central', url: 'https://www.lacentral.com/' },
   llibreter: { name: 'Premi Llibreter', url: 'https://www.gremidellibreters.cat/' },
   goodreads: { name: 'Goodreads', url: 'https://www.goodreads.com/choiceawards/best-books-2026' },
+  // v0.68: a city kit's own hand-picked books (bookPicks), for a trip.
+  picked: { name: 'Balcó', url: 'https://www.balco.app/' },
 }
 
 /** The weekly order of sources. */

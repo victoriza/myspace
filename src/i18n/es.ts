@@ -222,6 +222,7 @@ export const es = {
       tickets: 'Entradas en su web',
       guide: 'En la Guía de Barcelona',
       guideName: 'Guía de Barcelona',
+      more: 'Más funciones en su web.',
     },
     bars: {
       fairs: 'Esta semana en la ciudad',

@@ -54,7 +54,7 @@ describe('Escena — reading the agenda', () => {
 
   it('asks the agenda only for our rooms', () => {
     const w = stageWhere()
-    expect(w.split(' OR ')).toHaveLength(STAGE_VENUES.length)
+    expect(w.split(' OR ')).toHaveLength(STAGE_VENUES.filter((v) => v.city === 'barcelona').length)
     expect(w).toContain(`"addresses_road_name" ILIKE '%Terol%' AND "addresses_start_street_number"='26'`)
   })
 })

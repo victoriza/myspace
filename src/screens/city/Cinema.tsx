@@ -1,3 +1,4 @@
+import { kitFor } from '../../lib/citykit'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Glide } from '../../components/Glide'
@@ -145,7 +146,7 @@ export function CinemaView({ week, data, f, days }: { week: CityWeek; data: Data
         <LinksGroup id="city-cycles" title={t('cityTab.cycles')} links={[...cycles.values()].slice(0, 4).map((c) => ({ key: c.name, name: c.name, meta: c.first === c.last ? f.dayLong(c.first) : `${f.day(c.first)} – ${f.day(c.last)}`, href: toPath(['city', 'film', c.film.id]), icon: 'star' as const, tone: 'cine' as const }))} />
       ) : null}
       <EndMark title={t('cityTab.endTitle')} />
-      <p className="page-note">{t('cityTab.cinemaSource')}</p>
+      <p className="page-note">{kitFor(data.city)?.credits?.cine ?? t('cityTab.cinemaSource')}</p>
     </>
   )
 }

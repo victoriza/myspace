@@ -72,7 +72,7 @@ export function WeekView({ week, data, f, days }: { week: CityWeek; data: Data; 
         </Group>
       ) : null}
       <Group id="city-eat-read" title={t('cityTab.eatAndRead')}>
-        <ul><FoodWeekRows data={data} />{kitFor(data.city)?.books ? <BookWeekRow data={data} /> : null}</ul>
+        <ul><FoodWeekRows data={data} /><BookWeekRow data={data} /></ul>
       </Group>
       <DayList entries={later} data={data} f={f} />
       <Failed week={week} />
